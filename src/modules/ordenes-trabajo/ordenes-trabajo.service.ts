@@ -572,18 +572,26 @@ export class OrdenesTrabajoService {
         itemsAfterVisibility.map((item) => item.OPV_ID ?? item.OPV),
       ),
     ]);
+    const externalLaboratorioLabels =
+      query.reportMode === true
+        ? await this.resolveExternalLaboratorioLabels(itemsAfterVisibility)
+        : new Map<string, string>();
     const labeledItems = itemsAfterVisibility.map((item) => {
       const asignId = this.normalizeText(item.ASIGN);
       const asignLabel = asignId == null ? null : asignLabels.get(asignId);
+      const externalLabLabel = externalLaboratorioLabels.get(
+        String(this.toInt(item.LABOR)),
+      );
+      const asignDisplayLabel = externalLabLabel ?? asignLabel;
       const opvId = this.normalizeText(item.OPV_ID ?? item.OPV);
       const opvLabel = opvId == null ? null : opvLabels.get(opvId);
-      if (asignLabel == null && opvLabel == null) return item;
+      if (asignDisplayLabel == null && opvLabel == null) return item;
       return {
         ...item,
         ...(asignId == null ? {} : { ASIGN_ID: asignId }),
-        ...(asignLabel == null
+        ...(asignDisplayLabel == null
           ? {}
-          : { ASIGN_LABEL: asignLabel, ASIGN: asignLabel }),
+          : { ASIGN_LABEL: asignDisplayLabel, ASIGN: asignDisplayLabel }),
         ...(opvId == null ? {} : { OPV_ID: opvId }),
         ...(opvLabel == null ? {} : { OPV_LABEL: opvLabel, OPV: opvLabel }),
       };
@@ -1302,31 +1310,54 @@ export class OrdenesTrabajoService {
 
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Mermas autorizadas');
-    sheet.columns = [
-      { header: 'SUC', key: 'SUC', width: 14 },
-      { header: 'Tipo', key: 'TIPO', width: 18 },
-      { header: 'Movimiento', key: 'MOVIMIENTO', width: 34 },
-      { header: 'OPV', key: 'OPV', width: 30 },
-      { header: 'Laboratorio', key: 'LABORATORIO_DESC', width: 28 },
-      { header: 'IORD', key: 'IORD', width: 22 },
-      { header: 'Cliente', key: 'CLIENTE', width: 32 },
-      { header: 'Artículo', key: 'ART', width: 20 },
-      { header: 'Descripción', key: 'DESCART', width: 36 },
-      { header: 'CTD', key: 'CTD_C_M', width: 12 },
-      { header: 'Flujo', key: 'FLUJO', width: 18 },
-      { header: 'Asignado', key: 'RESPONSABLE_MERMA', width: 32 },
-      { header: 'Motivo de Merma', key: 'MOTIVO_MERMA', width: 44 },
-      { header: 'Motivo Cambio de Material', key: 'MOTIVO_CAMBIO_MATERIAL', width: 44 },
-      { header: 'IORD autorización', key: 'IORD_NUEVA', width: 22 },
-      { header: 'Folio', key: 'IDFOL', width: 28 },
-      { header: 'Artículo nuevo', key: 'ART_NUEVA', width: 20 },
-      { header: 'Descripción nueva', key: 'DESCART_NUEVA', width: 36 },
-      { header: 'F. autorización', key: 'FCN_AUT_CYM', width: 22 },
-      { header: 'Importe de merma', key: 'PRECIO_COBRADO', width: 18 },
-      { header: 'Costo del artículo', key: 'COSTO_ARTICULO', width: 20 },
-      { header: 'Costo del servicio', key: 'COSTO_SERVICIO', width: 20 },
-      { header: 'Autorizó', key: 'USR_AUT_CYM', width: 22 },
-    ];
+    const includeSucursalColumn =
+      this.normalizeUpper(await this.resolveRoleCode(user)) === 'INVJEF';
+    sheet.columns = includeSucursalColumn
+      ? [
+          { header: 'SUC', key: 'SUC', width: 14 },
+          { header: 'Tipo', key: 'TIPO', width: 18 },
+          { header: 'Movimiento', key: 'MOVIMIENTO', width: 34 },
+          { header: 'Artículo', key: 'ART', width: 20 },
+          { header: 'Descripción', key: 'DESCART', width: 36 },
+          { header: 'Cantidad (CTD)', key: 'CTD', width: 16 },
+          { header: 'Asignado', key: 'RESPONSABLE_MERMA', width: 32 },
+          { header: 'Motivo de Merma', key: 'MOTIVO_MERMA', width: 44 },
+          { header: 'IORD autorización', key: 'IORD_NUEVA', width: 22 },
+          { header: 'Artículo nuevo', key: 'ART_NUEVA', width: 20 },
+          { header: 'Descripción nueva', key: 'DESCART_NUEVA', width: 36 },
+          { header: 'F. autorización', key: 'FCN_AUT_CYM', width: 22 },
+          { header: 'Importe de merma', key: 'PRECIO_COBRADO', width: 18 },
+          { header: 'Costo del artículo', key: 'COSTO_ARTICULO', width: 20 },
+        ]
+      : [
+          { header: 'SUC', key: 'SUC', width: 14 },
+          { header: 'Tipo', key: 'TIPO', width: 18 },
+          { header: 'Movimiento', key: 'MOVIMIENTO', width: 34 },
+          { header: 'OPV', key: 'OPV', width: 30 },
+          { header: 'Laboratorio', key: 'LABORATORIO_DESC', width: 28 },
+          { header: 'IORD', key: 'IORD', width: 22 },
+          { header: 'Cliente', key: 'CLIENTE', width: 32 },
+          { header: 'Artículo', key: 'ART', width: 20 },
+          { header: 'Descripción', key: 'DESCART', width: 36 },
+          { header: 'CTD', key: 'CTD_C_M', width: 12 },
+          { header: 'Flujo', key: 'FLUJO', width: 18 },
+          { header: 'Asignado', key: 'RESPONSABLE_MERMA', width: 32 },
+          { header: 'Motivo de Merma', key: 'MOTIVO_MERMA', width: 44 },
+          {
+            header: 'Motivo Cambio de Material',
+            key: 'MOTIVO_CAMBIO_MATERIAL',
+            width: 44,
+          },
+          { header: 'IORD autorización', key: 'IORD_NUEVA', width: 22 },
+          { header: 'Folio', key: 'IDFOL', width: 28 },
+          { header: 'Artículo nuevo', key: 'ART_NUEVA', width: 20 },
+          { header: 'Descripción nueva', key: 'DESCART_NUEVA', width: 36 },
+          { header: 'F. autorización', key: 'FCN_AUT_CYM', width: 22 },
+          { header: 'Importe de merma', key: 'PRECIO_COBRADO', width: 18 },
+          { header: 'Costo del artículo', key: 'COSTO_ARTICULO', width: 20 },
+          { header: 'Costo del servicio', key: 'COSTO_SERVICIO', width: 20 },
+          { header: 'Autorizó', key: 'USR_AUT_CYM', width: 22 },
+        ];
     sheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
     sheet.getRow(1).fill = {
       type: 'pattern',
@@ -1338,13 +1369,17 @@ export class OrdenesTrabajoService {
         ...row,
         CLIENTE: `${this.normalizeText(row.CLIEN) ?? ''} ${this.normalizeText(row.NCLIENTE) ?? ''}`.trim(),
         FCN_AUT_CYM:
-          row.FCN_AUT_CYM instanceof Date
+          this.normalizeText(row.FCN_AUT_CYM_LOCAL) ??
+          (row.FCN_AUT_CYM instanceof Date
             ? row.FCN_AUT_CYM
-            : this.normalizeText(row.FCN_AUT_CYM),
+            : this.normalizeText(row.FCN_AUT_CYM)),
       });
     }
     sheet.views = [{ state: 'frozen', ySplit: 1 }];
-    sheet.autoFilter = { from: 'A1', to: 'W1' };
+    sheet.autoFilter = {
+      from: 'A1',
+      to: includeSucursalColumn ? 'N1' : 'W1',
+    };
     const buffer = await workbook.xlsx.writeBuffer();
     return Buffer.from(buffer);
   }
@@ -1787,6 +1822,8 @@ export class OrdenesTrabajoService {
           o.LABOR,
           o.MOTR,
           o.SUC,
+          ${query.reportMode === true ? `LTRIM(RTRIM(ISNULL(lab.LAB, ''))) AS LABORATORIO_DESC,
+          UPPER(LTRIM(RTRIM(ISNULL(lab.UBILAB, '')))) AS LAB_UBILAB,` : ''}
           ${servicePriceSelect}
           ${materialCostSelect}
           h.FCNR AS FECHA_FLUJO,
@@ -1891,17 +1928,34 @@ export class OrdenesTrabajoService {
     const opvLabels = await this.resolveUsuarioLabels(
       reportItems.map((item) => item.OPV_ID ?? item.OPV),
     );
+    const laboratorioLabels = new Map(
+      context.laboratorios.map((laboratorio) => {
+        const option = laboratorio as Record<string, unknown>;
+        return [
+          String(option.id),
+          this.normalizeText(option.lab),
+        ] as const;
+      }),
+    );
     const labeledItems = reportItems.map((item) => {
       const asignId = this.normalizeText(item.ASIGN);
       const asignLabel = asignId == null ? null : asignLabels.get(asignId);
+      const externalLabLabel =
+        query.reportMode === true &&
+        this.normalizeUpper(item.LAB_UBILAB) === 'EXTERNO'
+          ? this.normalizeText(item.LABORATORIO_DESC) ??
+            laboratorioLabels.get(String(this.toInt(item.LABOR))) ??
+            null
+          : null;
+      const asignDisplayLabel = externalLabLabel ?? asignLabel;
       const opvId = this.normalizeText(item.OPV_ID ?? item.OPV);
       const opvLabel = opvId == null ? null : opvLabels.get(opvId);
       return {
         ...item,
         ...(asignId == null ? {} : { ASIGN_ID: asignId }),
-        ...(asignLabel == null
+        ...(asignDisplayLabel == null
           ? {}
-          : { ASIGN_LABEL: asignLabel, ASIGN: asignLabel }),
+          : { ASIGN_LABEL: asignDisplayLabel, ASIGN: asignDisplayLabel }),
         ...(opvId == null ? {} : { OPV_ID: opvId }),
         ...(opvLabel == null ? {} : { OPV_LABEL: opvLabel, OPV: opvLabel }),
       };
@@ -2449,6 +2503,10 @@ export class OrdenesTrabajoService {
       { header: 'F. sol', key: 'fsol', width: 14 },
       { header: 'F. ent', key: 'fent', width: 14 },
     ];
+    if (query.reportMode === true) {
+      sheet.getColumn('fsol').numFmt = 'dd/mm/yyyy';
+      sheet.getColumn('fent').numFmt = 'dd/mm/yyyy';
+    }
     sheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
     sheet.getRow(1).fill = {
       type: 'pattern',
@@ -2470,6 +2528,15 @@ export class OrdenesTrabajoService {
     sheet.autoFilter = `A1:${lastColumn}1`;
     const text = (value: unknown) =>
       value == null ? '' : String(value).trim();
+    const excelDate = (value: unknown) => {
+      if (value instanceof Date) {
+        return Number.isNaN(value.getTime()) ? '' : value;
+      }
+      const raw = text(value);
+      if (!raw) return '';
+      const parsed = new Date(raw);
+      return Number.isNaN(parsed.getTime()) ? raw : parsed;
+    };
     const laboratorioLabels = new Map(
       report.laboratorios.map((laboratorio) => [
         text(laboratorio.id),
@@ -2523,8 +2590,10 @@ export class OrdenesTrabajoService {
           ? { quienRealizo: text(item.QUIEN_REALIZO) }
           : {}),
         asignado: text(item.ASIGN_LABEL ?? item.ASIGN),
-        fsol: text(item.FCNS),
-        fent: text(item.FCNM),
+        fsol:
+          query.reportMode === true ? excelDate(item.FCNS) : text(item.FCNS),
+        fent:
+          query.reportMode === true ? excelDate(item.FCNM) : text(item.FCNM),
       });
     }
     const buffer = await workbook.xlsx.writeBuffer();
@@ -2549,7 +2618,24 @@ export class OrdenesTrabajoService {
         'Rol no autorizado para consultar motivos de cambio/merma',
       );
     }
-    const items = await this.resolveMovimientoMotivos(tipo ?? null);
+    const catalogItems = await this.resolveMovimientoMotivos(tipo ?? null);
+    const motivosMermaOcultos = new Set([
+      'MICA RAYADA',
+      'MICA ABERRADA',
+      'MICA QUEBRADA POR MAQUINA',
+      'MICA RAYADA POR LABORATORIO',
+      'MICA MAL ELABORADA POR LABORATORIO',
+      'MICA MAL CAPTURADA POR AUX TALLER',
+      'MICA AMARILLA',
+      'MICA ABERRADA POR MAQUINA',
+      'MICA MAL ELABORADA POR BISELADOR',
+      'MICA QUEBRADA AL DESBLOQUEAR',
+    ]);
+    const items = catalogItems.filter(
+      (item) =>
+        item.tipo !== 2 ||
+        !motivosMermaOcultos.has(this.normalizeUpper(item.label)),
+    );
     return {
       ok: true,
       tipo,
@@ -3186,12 +3272,57 @@ export class OrdenesTrabajoService {
       dto.motr,
     );
 
+    const esRecetaCajero =
+      tipo === 2 &&
+      this.normalizeUpper(motivo.label) ===
+        'RECETA MAL REALIZADA POR CAJERO';
+    const cajero = this.normalizeText(dto.cajero);
+    if (esRecetaCajero && !cajero) {
+      throw new BadRequestException(
+        'Debe seleccionar el cajero responsable de la receta mal realizada.',
+      );
+    }
+    if (esRecetaCajero && cajero) {
+      const scope = await this.resolveSucScope(user, null);
+      const params: string[] = [cajero];
+      const sucFilter = scope.isAdmin
+        ? ''
+        : `AND UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) IN (${scope.allowedSucs
+            .map((suc, index) => {
+              params.push(suc);
+              return `@${index + 1}`;
+            })
+            .join(',') || 'NULL'})`;
+      const cashierRows = await this.dataSource.query(
+        `
+        SELECT TOP 1 1 AS OK
+        FROM dbo.PV_OPV o
+        INNER JOIN dbo.USUARIO u
+          ON UPPER(LTRIM(RTRIM(ISNULL(u.USERNAME, '')))) =
+             UPPER(LTRIM(RTRIM(ISNULL(CAST(o.IDOPV AS NVARCHAR(100)), ''))))
+        WHERE LTRIM(RTRIM(ISNULL(CAST(o.IDOPV AS NVARCHAR(100)), ''))) = @0
+          AND UPPER(LTRIM(RTRIM(ISNULL(o.ESTATUS, '')))) = 'ACTIVO'
+          AND UPPER(LTRIM(RTRIM(ISNULL(u.ESTATUS, '')))) = 'ACTIVO'
+          AND UPPER(LTRIM(RTRIM(ISNULL(o.DEPTO, '')))) LIKE '%CAJA%'
+          ${sucFilter}
+        `,
+        params,
+      );
+      if (!this.firstRow(cashierRows)) {
+        throw new BadRequestException(
+          'El cajero seleccionado no está activo o no pertenece a una sucursal autorizada.',
+        );
+      }
+    }
+
     const labor =
       dto.labor == null
         ? this.toInt(original.row.LABOR)
         : this.toInt(dto.labor);
-    const asign = this.normalizeText(dto.asign);
-    if (asign && tipo === 2) {
+    const asign = esRecetaCajero
+      ? cajero
+      : this.normalizeText(dto.asign);
+    if (asign && tipo === 2 && !esRecetaCajero) {
       const laboratorioRows = await this.dataSource.query(
         `
         SELECT TOP 1 UPPER(LTRIM(RTRIM(ISNULL(l.SUC, '')))) AS SUC
@@ -3707,7 +3838,11 @@ export class OrdenesTrabajoService {
     });
   }
 
-  async listarColaboradoresAsignar(sucRaw: string, user: JwtPayload) {
+  async listarColaboradoresAsignar(
+    sucRaw: string,
+    user: JwtPayload,
+    deptoRaw?: string,
+  ) {
     const suc = this.normalizeUpper(sucRaw);
     if (!suc) {
       throw new BadRequestException('suc es requerida');
@@ -3730,7 +3865,22 @@ export class OrdenesTrabajoService {
         items: [],
       };
     }
-    const allowedDeptos = this.resolveAsignadoDeptos(user, roleCode);
+    const availableDeptos = this.resolveAsignadoDeptos(user, roleCode);
+    const requestedDepto = this.normalizeUpper(deptoRaw);
+    if (
+      requestedDepto &&
+      !['TALLER', 'BISELADO'].includes(requestedDepto)
+    ) {
+      throw new BadRequestException('depto debe ser TALLER o BISELADO');
+    }
+    if (requestedDepto && !availableDeptos.includes(requestedDepto)) {
+      throw new ForbiddenException(
+        'No tiene acceso a colaboradores de ese departamento.',
+      );
+    }
+    const allowedDeptos = requestedDepto
+      ? [requestedDepto]
+      : availableDeptos;
     if (!allowedDeptos.length) {
       return {
         ok: true,
@@ -3753,8 +3903,11 @@ export class OrdenesTrabajoService {
         LTRIM(RTRIM(ISNULL(o.APELP, ''))) AS APELP,
         LTRIM(RTRIM(ISNULL(o.APELM, ''))) AS APELM,
         UPPER(LTRIM(RTRIM(ISNULL(o.DEPTO, '')))) AS DEPTO,
-        UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) AS SUC
+        UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) AS SUC,
+        LTRIM(RTRIM(ISNULL(s.[DESC], ''))) AS SUC_NOMBRE
       FROM dbo.PV_OPV o
+      LEFT JOIN dbo.DAT_SUC s
+        ON UPPER(LTRIM(RTRIM(ISNULL(s.SUC, '')))) = UPPER(LTRIM(RTRIM(ISNULL(o.SUC, ''))))
       WHERE TRY_CONVERT(INT, o.NIVEL) = 41
         AND UPPER(LTRIM(RTRIM(ISNULL(o.ESTATUS, '')))) = 'ACTIVO'
         AND UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) IN (${sucPlaceholders})
@@ -3781,6 +3934,7 @@ export class OrdenesTrabajoService {
           label: label.length === 0 ? idopv : label,
           depto: this.normalizeUpper(rec.DEPTO) ?? '',
           suc: this.normalizeText(rec.SUC) ?? '',
+          sucNombre: this.normalizeText(rec.SUC_NOMBRE) ?? '',
         };
       })
       .filter(
@@ -3794,6 +3948,7 @@ export class OrdenesTrabajoService {
           label: string;
           depto: string;
           suc: string;
+          sucNombre: string;
         } => item !== null,
       );
 
@@ -3802,6 +3957,66 @@ export class OrdenesTrabajoService {
       suc,
       items,
     };
+  }
+
+  async listarCajerosMerma(user: JwtPayload) {
+    await this.assertActionPermission('MERMA', user);
+    const scope = await this.resolveSucScope(user, null);
+    const params: string[] = [];
+    const sucFilter = scope.isAdmin
+      ? ''
+      : `AND UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) IN (${scope.allowedSucs
+          .map((suc, index) => {
+            params.push(suc);
+            return `@${index}`;
+          })
+          .join(',') || 'NULL'})`;
+    const rows = await this.dataSource.query(
+      `
+      SELECT
+        LTRIM(RTRIM(ISNULL(CAST(o.IDOPV AS NVARCHAR(100)), ''))) AS IDOPV,
+        LTRIM(RTRIM(ISNULL(o.NOMB, ''))) AS NOMB,
+        LTRIM(RTRIM(ISNULL(o.APELP, ''))) AS APELP,
+        LTRIM(RTRIM(ISNULL(o.APELM, ''))) AS APELM,
+        UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) AS SUC,
+        LTRIM(RTRIM(ISNULL(s.[DESC], ''))) AS SUC_NOMBRE,
+        UPPER(LTRIM(RTRIM(ISNULL(o.DEPTO, '')))) AS DEPTO
+      FROM dbo.PV_OPV o
+      INNER JOIN dbo.USUARIO u
+        ON UPPER(LTRIM(RTRIM(ISNULL(u.USERNAME, '')))) =
+           UPPER(LTRIM(RTRIM(ISNULL(CAST(o.IDOPV AS NVARCHAR(100)), ''))))
+      LEFT JOIN dbo.DAT_SUC s
+        ON UPPER(LTRIM(RTRIM(ISNULL(s.SUC, '')))) = UPPER(LTRIM(RTRIM(ISNULL(o.SUC, ''))))
+      WHERE UPPER(LTRIM(RTRIM(ISNULL(o.ESTATUS, '')))) = 'ACTIVO'
+        AND UPPER(LTRIM(RTRIM(ISNULL(u.ESTATUS, '')))) = 'ACTIVO'
+        AND UPPER(LTRIM(RTRIM(ISNULL(o.DEPTO, '')))) LIKE '%CAJA%'
+        ${sucFilter}
+      ORDER BY SUC_NOMBRE, SUC, NOMB, APELP, APELM, IDOPV
+      `,
+      params,
+    );
+    const items = (Array.isArray(rows) ? rows : []).flatMap((row) => {
+      const rec = row as Record<string, unknown>;
+      const idopv = this.normalizeText(rec.IDOPV) ?? '';
+      if (!idopv) return [];
+      const nomb = this.normalizeText(rec.NOMB) ?? '';
+      const apelp = this.normalizeText(rec.APELP) ?? '';
+      const apelm = this.normalizeText(rec.APELM) ?? '';
+      const label = this.composeOpvLabel({ idopv, nomb, apelp, apelm });
+      return [
+        {
+          idopv,
+          nomb,
+          apelp,
+          apelm,
+          label: label || idopv,
+          suc: this.normalizeText(rec.SUC) ?? '',
+          sucNombre: this.normalizeText(rec.SUC_NOMBRE) ?? '',
+          depto: this.normalizeUpper(rec.DEPTO) ?? '',
+        },
+      ];
+    });
+    return { ok: true, items };
   }
 
   async validarAsignarOrd(dto: ValidateEnviarOrdDto, user: JwtPayload) {
@@ -3954,9 +4169,9 @@ export class OrdenesTrabajoService {
       fallbackError:
         'No se pudo regresar a tienda. Verifique estado y permisos.',
       singleMessage:
-        '1 ORD recibida en tienda (derivada de merma: padre con entrega 11 -> 10, sin entrega 11 -> 9.2; no derivada: TIPOM=1 -> 9.1, TIPOM=2 -> 9.2)',
+        '1 ORD recibida en tienda (TIPOM=1 -> 9.1; TIPOM=2: derivada con padre entregado -> 10, en otro caso -> 9.2; sin incidencia y con REEORD -> 10)',
       pluralMessagePrefix:
-        'ORDs recibidas en tienda (derivada de merma: padre con entrega 11 -> 10, sin entrega 11 -> 9.2; no derivada: TIPOM=1 -> 9.1, TIPOM=2 -> 9.2)',
+        'ORDs recibidas en tienda (TIPOM=1 -> 9.1; TIPOM=2: derivada con padre entregado -> 10, en otro caso -> 9.2; sin incidencia y con REEORD -> 10)',
       notFoundMessage:
         'No fue posible procesar las ORDs para regresar a tienda',
     });
@@ -5065,6 +5280,55 @@ export class OrdenesTrabajoService {
       this.normalizeText(values.apelm),
     ].filter((item): item is string => item != null && item.length > 0);
     return parts.join(' ').trim() || (this.normalizeText(values.idopv) ?? '');
+  }
+
+  private async resolveExternalLaboratorioLabels(
+    items: Record<string, unknown>[],
+  ) {
+    const ids = [
+      ...new Set(
+        items
+          .map((item) => this.toInt(item.LABOR))
+          .filter((id): id is number => id != null),
+      ),
+    ];
+    if (!ids.length) return new Map<string, string>();
+
+    const placeholders = ids.map((_, index) => `@${index}`).join(',');
+    const rows = await this.dataSource.query(
+      `
+      WITH LaboratorioRows AS (
+        SELECT
+          TRY_CONVERT(INT, lab.ID) AS ID,
+          LTRIM(RTRIM(ISNULL(lab.LAB, ''))) AS LAB,
+          UPPER(LTRIM(RTRIM(ISNULL(lab.UBILAB, '')))) AS UBILAB,
+          ROW_NUMBER() OVER (
+            PARTITION BY TRY_CONVERT(INT, lab.ID)
+            ORDER BY
+              CASE
+                WHEN UPPER(LTRIM(RTRIM(ISNULL(lab.UBILAB, '')))) = 'EXTERNO'
+                  THEN 0
+                ELSE 1
+              END,
+              LTRIM(RTRIM(ISNULL(lab.LAB, '')))
+          ) AS RN
+        FROM dbo.DAT_LAB lab
+        WHERE TRY_CONVERT(INT, lab.ID) IN (${placeholders})
+      )
+      SELECT ID, LAB
+      FROM LaboratorioRows
+      WHERE RN = 1 AND UBILAB = 'EXTERNO'
+      `,
+      ids,
+    );
+    const labels = new Map<string, string>();
+    for (const row of Array.isArray(rows) ? rows : []) {
+      const record = row as Record<string, unknown>;
+      const id = this.toInt(record.ID);
+      const label = this.normalizeText(record.LAB);
+      if (id != null && label) labels.set(String(id), label);
+    }
+    return labels;
   }
 
   private async resolveOpvLabels(idsRaw: unknown[]) {

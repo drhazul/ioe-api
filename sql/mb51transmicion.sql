@@ -238,8 +238,16 @@ BEGIN
           END,
           DOCP = @idfolNorm,
           ART = r.ART,
-          CTDA = ISNULL(r.CTD, 0) * @sign,
-          CTOT = ISNULL(r.CTD, 0) * ISNULL(r.CTOP, 0) * @sign,
+          CTDA = CASE
+            WHEN NULLIF(LTRIM(RTRIM(ISNULL(r.TICKET_REL, ''))), '') IS NOT NULL
+              THEN ISNULL(r.CTD, 0) * @sign
+            ELSE ABS(ISNULL(r.CTD, 0)) * @sign
+          END,
+          CTOT = CASE
+            WHEN NULLIF(LTRIM(RTRIM(ISNULL(r.TICKET_REL, ''))), '') IS NOT NULL
+              THEN ISNULL(r.CTD, 0) * ISNULL(r.CTOP, 0) * @sign
+            ELSE ABS(ISNULL(r.CTD, 0)) * ISNULL(r.CTOP, 0) * @sign
+          END,
           FCND = r.FCNM,
           FCNC = @processNow,
           TXT = @idfolNorm,

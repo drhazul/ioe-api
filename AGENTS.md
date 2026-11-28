@@ -1,6 +1,9 @@
 # Instrucciones de agente para ioe-api
 
+- Catálogo DAT_ART (2026-11-28): los endpoints de alta y modificación masiva deben rechazar usuarios con `IDROL=13008` y `SUC=DF01`; no ampliar la restricción a otros usuarios.
+
 - Punto de venta / fechas de proceso (2026-10-15): folios CP/CA/VF, cierre, staging/transmisión MB51 y sellos de facturación/CFDI usan hora local de México derivada de UTC; fechas recibidas como dato de negocio siguen intactas. Aplicar los scripts SQL actualizados junto con API.
+- Punto de venta / signo MB51 por clase (2026-11-25): `sp_mb51_transmitir_folio` normaliza CTD con `ABS` antes de aplicar el signo de `CLSM` (`201` salida negativa, `202` entrada positiva) para renglones regulares; los contramovimientos con `TICKET_REL` conservan su signo técnico. IOELOCAL queda actualizado con `sql/2026-11-25_mb51_signo_por_clase_fix.sql`.
 - Caja General/Retiros (2026-10-16): `DAT_RET_CTR_SVR.FCNR` conserva UTC y se filtra con límites semiabiertos UTC derivados de `Central Standard Time (Mexico)`; `DAT_CTR_DOC.FCND` y `DAT_CTRL_CTAS.FCND` generados al cerrar/revertir entrega usan hora México. La migración `sql/2026-10-16_retiros_caja_fecha_mexico.sql` es independiente; no ejecutarla sin autorización específica del destino y ventana.
 
 > Abre otros README/AGENTS solo cuando la tarea lo requiera; usa el índice de módulos.
@@ -54,6 +57,9 @@
 - Ordenes de trabajo / Consulta estado (2026-06-18, 2026-06-25): `PV_CTR_ORDS_ENTREGA` concentra firma/observaciones del lote y `PV_CTR_ORDS_ENTREGA_DET` registra la composición del folio de entrega con historial por folio, no solo por `IORD`.
 - Ordenes de trabajo / Incidencia (2026-04-07): `POST /ordenes-trabajo/regresar-incidencia/lote` valida `ESTSEGU=8` con colaborador asignado y actualiza a flujo `9`; `regresar-tienda` resuelve `9.1/9.2` según `TIPOM`.
 - Ordenes de trabajo / Cambio material y Merma (2026-04-08): se agrega `GET/POST /ordenes-trabajo/:iord/cambio-merma/context|preparar|solicitar-autorizacion|crear`, control por `selCtrlOrd` (`NULL/0/13/14/15/16`), staging `PV_ORD_CAMBIO_MERMA_TMP`, `CTD_C_M` (`1|0.5`) y SPs actualizados para diferencia económica sobre fracción afectada.
+- Ordenes de trabajo / Motivos de merma: solo la respuesta del catálogo `GET /ordenes-trabajo/motivos-movimiento` del módulo `DAT_JAO_ORD` oculta los diez motivos MICA solicitados; `DAT_ORD_MOTM` y el resolver interno compartido conservan todos los registros y motivos para otros flujos.
+- Ordenes de trabajo / Merma por receta de cajero: en solicitudes con motivo `RECETA MAL REALIZADA POR CAJERO`, el cajero debe estar `ACTIVO` en `PV_OPV` y `USUARIO`, pertenecer a una sucursal accesible y su `IDOPV` queda en `ASIGN` para la ORD derivada; `GET /ordenes-trabajo/merma/cajeros` entrega el catálogo con sucursal.
+- Ordenes de trabajo / Colaborador de merma: el selector del modal puede solicitar `GET /ordenes-trabajo/asignar/colaboradores?suc=...&depto=TALLER|BISELADO` para limitar la lista al departamento del laboratorio; las llamadas sin `depto` conservan el catálogo previo.
 - Ordenes de trabajo / Cambio material y Merma (2026-04-09): el cálculo `subtotal/iva/total/diferencia` usa `AUT/ORIGEN_AUT` + `REQF` de `PV_CTR_FOL_ASVR` (con compatibilidad `RQFAC`) y `DAT_SUC.IVA_INTEGRADO`, para no depender de `PV_CTR_ORDS.RQFAC` cuando viene `NULL`.
 - Ordenes de trabajo / Cambio material y Merma (2026-04-19): contexto/API y SPs priorizan fiscalidad del folio (`REQF` con fallback `RQFAC`) para mantener cálculo económico consistente al crear la ORD derivada.
 - Ordenes de trabajo / Cambio material y Merma (2026-04-19): contexto expone `hasStagingRecord` para ocultar captura hasta crear staging; la nueva ORD toma precio unitario desde `DAT_ART` por sucursal y artículo, mientras la original conserva `PVTAT base`.

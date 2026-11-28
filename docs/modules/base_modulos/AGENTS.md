@@ -1,5 +1,9 @@
 # Base de módulos (AGENTS API)
 
+## Catálogo DAT_ART / Encargado DF01 (2026-11-28)
+
+Los endpoints de alta y modificación masiva deben rechazar usuarios con `IDROL=13008` y `SUC=DF01`; no ampliar la restricción a otros usuarios.
+
 Navega a otros README/AGENTS solo cuando sea necesario.
 
 Enlaces relacionados:

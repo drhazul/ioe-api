@@ -311,9 +311,15 @@ export class OrdenesTrabajoController {
   @Get('asignar/colaboradores')
   listarColaboradoresAsignar(
     @Query('suc') suc: string,
+    @Query('depto') depto: string | undefined,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.listarColaboradoresAsignar(suc, user);
+    return this.service.listarColaboradoresAsignar(suc, user, depto);
+  }
+
+  @Get('merma/cajeros')
+  listarCajerosMerma(@CurrentUser() user: JwtPayload) {
+    return this.service.listarCajerosMerma(user);
   }
 
   @Post('asignar/validar')

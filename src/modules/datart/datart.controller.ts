@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Param,
   Patch,
@@ -27,6 +28,17 @@ import type { JwtPayload } from '../auth/jwt.strategy';
 @Controller('datart')
 export class DatArtController {
   constructor(private readonly service: DatArtService) {}
+
+  private ensureMassiveActionsAllowed(user: JwtPayload) {
+    if (
+      user.roleId === 13008 &&
+      (user.suc ?? '').trim().toUpperCase() === 'DF01'
+    ) {
+      throw new ForbiddenException(
+        'Las modificaciones masivas no están disponibles para este usuario.',
+      );
+    }
+  }
 
   @Get()
   findAll(
@@ -128,6 +140,7 @@ export class DatArtController {
     }),
   )
   massiveUpload(@UploadedFile() file: any, @CurrentUser() user: JwtPayload) {
+    this.ensureMassiveActionsAllowed(user);
     return this.service.massiveUpload(file, user);
   }
 }

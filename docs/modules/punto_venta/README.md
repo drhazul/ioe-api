@@ -276,6 +276,7 @@ Enlaces relacionados:
 - Tablas y campos que actualiza:
 - `PV_CTR_FOL_ASVR`: `ESTA='PAGADO'` al finalizar cierre (`MB51PROCES` se aplica después en `PATCH` desde frontend al salir), `IMPT=TOTAL`, `AUT='CA'|'VF'` (y `REQF`/campo equivalente si existe).
 - transmisión MB51/stock (2026-03): al finalizar cierre de cotización, backend ejecuta `dbo.sp_mb51_transmitir_folio` para insertar renglones en `DAT_MB51` y ajustar `DAT_ART.STOCK` por resumen de `ART+SUC`; el estado del folio se mantiene en `PAGADO`.
+- signo de transmisión MB51 (2026-11-25): en renglones regulares, el SP aplica `ABS(CTD)` antes del signo de movimiento, por lo que `CLSM=201` descuenta y `CLSM=202` suma aunque CTD fuente venga con signo contrario. Los contramovimientos técnicos con `TICKET_REL` conservan su signo. Script: `sql/2026-11-25_mb51_signo_por_clase_fix.sql`; solo afecta folios transmitidos después del cambio.
 - compatibilidad de homologación MB51 (2026-04): para ambientes con trigger legacy que convierte `MB51PROCES` a `TRANSMITIR`, ejecutar `sql/2026-04-03_mb51proceso_homologacion.sql` para conservar `MB51PROCES` como estado operativo de salida.
 - en `CP -> CA/VF`, `sp_pv_cotizacion_cerrar` genera nuevo `IDFOL` visible, conserva `IDFOLINICIAL` y religa `PV_TICKET_LOG`, `PV_CTR_ORDS` y `REF_DETALLE` al folio final dentro de la misma transacción.
 - en `CP -> CA/VF`, el cierre también sincroniza `PV_CTR_ORDS.RQFAC` con el `REQF/RQFAC` efectivo del folio final al mover la ORD a `ESTATUS=2`.

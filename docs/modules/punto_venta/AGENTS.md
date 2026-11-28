@@ -6,6 +6,10 @@
 - El consecutivo CP/CA/VF usa fecha local de proceso. Las fechas explícitas o editables recibidas de negocio no se normalizan.
 - Aplicar SQL de `sp_pvctrfolasvr_create`, `sp_pv_next_visible_folio`, cierre, transmisión MB51 y facturación junto con API; los datos históricos quedan fuera de esta corrección.
 
+## Signo de movimiento MB51 (2026-11-25)
+- `sp_mb51_transmitir_folio` normaliza CTD con `ABS` antes de aplicar el signo de clase en renglones regulares: `201` produce CTDA/CTOT negativas y `202` positivas, incluso cuando CTD de origen ya viene negativo. Los contramovimientos con `TICKET_REL` conservan su signo técnico.
+- Script de despliegue acotado: `sql/2026-11-25_mb51_signo_por_clase_fix.sql`. Esta corrección afecta transmisiones futuras; no reescribe filas históricas ni recalcula stock.
+
 Navega a otros README/AGENTS solo cuando sea necesario.
 
 Enlaces relacionados:

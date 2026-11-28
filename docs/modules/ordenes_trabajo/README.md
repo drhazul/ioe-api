@@ -143,4 +143,5 @@ Enlaces relacionados:
 - Consulta Estado de ORDs (`JEF_TALLER`): la grilla y la exportación Excel agregan `QUIEN_REALIZO` por movimiento histórico, vinculando los eventos de `PV_CTR_ORDS_FLUJO_HIST` con la auditoría y el usuario que los ejecutó.
 - Consulta Estado de ORDs (`JEF_TALLER`): el servicio agrega `TIEMPO_POR_FLUJO` desde `PV_CTR_ORDS_FLUJO_HIST.FCNR`; el flujo vigente se mide hasta la hora del servidor.
 - Reportes de Taller (`DAT_JAO_REP`, todos los roles y flujos): la grilla y Excel incluyen `Precio cobrado`, resuelto desde el snapshot por ORD, `PV_TICKET_LOG` o `FACT_TICKET_SHP`; si no existe registro histórico, queda vacío/guion.
+- Reportes de Taller (`DAT_JAO_REP`): en `Asignado`, cuando el laboratorio tiene `UBILAB='EXTERNO'`, se muestra el nombre del laboratorio, tenga o no colaborador asignado. En el Excel de este módulo, `F. sol` y `F. ent` usan el formato `dd/MM/yyyy`.
 - Reportes de Taller (`DAT_JAO_REP`, `JEF_TALLER`): al filtrar `Otros > Merma` (`CLSM=455`), `Costo del servicio` toma `DAT_ART.PVTA` del artículo y sucursal del movimiento; Excel incluye la misma columna. `Costo del artículo` conserva `DAT_ART.CTOP`.

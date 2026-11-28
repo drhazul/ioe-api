@@ -1,5 +1,9 @@
 # Base de módulos (API)
 
+## Catálogo DAT_ART: acceso de Encargado DF01
+
+Los usuarios con rol Encargado de Sucursal (`IDROL=13008`) y sucursal `DF01` reciben DAT_JAA_MB51, DAT_JAA_MB52 y DAT_JAA_CAT mediante el grupo `ENCSUC_DF01_CONSULTAS_CAT_MB51_MB52`. El grupo conserva los cuatro módulos que ya recibían por rol. Para esos usuarios, la app oculta Alta Masiva y Modificación Masiva y la API bloquea sus endpoints; los demás usuarios mantienen su acceso actual.
+
 Navega a otros README/AGENTS solo cuando la tarea lo requiera.
 
 Enlaces relacionados:

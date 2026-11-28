@@ -205,6 +205,12 @@ export class ActualizarArticuloCambioMermaDto extends CambioMermaContextDto {
 }
 
 export class SolicitarAutorizacionCambioMermaDto extends PrepararCambioMermaDto {
+  @ApiPropertyOptional({ example: 'CAJERO-001' })
+  @IsOptional()
+  @IsString()
+  @Length(0, 100)
+  cajero?: string;
+
   @ApiPropertyOptional({ example: '12345' })
   @IsOptional()
   @IsString()
