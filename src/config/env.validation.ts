@@ -15,6 +15,10 @@ export const envValidationSchema = Joi.object({
   JWT_SECRET: Joi.string().required(),
   JWT_EXPIRES_IN: Joi.string().default('15m'),
   REFRESH_EXPIRES_DAYS: Joi.number().default(30),
+  IOE_RIFA_VENTA_HABILITADA: Joi.boolean().default(false),
+  IOE_RIFA_CREDITO_HABILITADA: Joi.boolean().default(false),
+  IOE_RIFA_DEVOLUCION_HABILITADA: Joi.boolean().default(false),
+  IOE_CREDITOS_CONFIG_HABILITADO: Joi.boolean().optional(),
 
   QUADRUM_ENDPOINT: Joi.string()
     .valid(

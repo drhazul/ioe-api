@@ -1,3 +1,5 @@
+import { prepararRifaDevolucion } from '../promociones/rifa-devolucion';
+import { isRifaAllowedTarget } from '../../config/rifa-development-target';
 import {
   BadRequestException,
   ConflictException,
@@ -766,6 +768,8 @@ export class PvDevolucionesService {
         });
         idfolFinal = nextVisible.idfol;
       }
+
+      await this.aplicarRifaDevolucion(queryRunner, context, idfolFinal);
 
       await this.pruneFacturacionDevolucionArtifacts(queryRunner, [
         context.idfolDev,
@@ -1900,6 +1904,52 @@ export class PvDevolucionesService {
       tipotran: input.tipotran,
       rqfac: input.tipotran === 'CA' ? false : input.rqfac,
     };
+  }
+
+  private async aplicarRifaDevolucion(
+    executor: SqlExecutor,
+    context: DevolucionContext,
+    idfolFinal: string,
+  ) {
+    if (
+      String(this.config.get('IOE_RIFA_DEVOLUCION_HABILITADA') ?? '')
+        .trim()
+        .toLowerCase() !== 'true'
+    )
+      return;
+    if (!isRifaAllowedTarget({ DB_HOST: this.config.get('DB_HOST'), DB_PORT: this.config.get('DB_PORT'), DB_NAME: this.config.get('DB_NAME'), NODE_ENV: this.config.get('NODE_ENV') })) throw new ConflictException('RIFA_DEVOLUCION_BASE_NO_PERMITIDA');
+    const rows = await executor.query(
+      `
+      SELECT DB_NAME() AS BASE_DATOS, origen.SUC AS SUC_ORIGEN,
+             CONVERT(char(10), devolucion.FCNM, 23) AS FECHA_COMERCIAL
+      FROM dbo.PV_CTR_FOL_ASVR origen
+      CROSS JOIN dbo.PV_CTR_FOL_ASVR devolucion
+      WHERE origen.IDFOL=@0 AND devolucion.IDFOL=@1`,
+      [context.idfolOrig, idfolFinal],
+    );
+    const row = rows?.[0] as Record<string, unknown> | undefined;
+    const sucOrigen = this.normalizeText(row?.SUC_ORIGEN);
+    const fechaComercial = this.normalizeText(row?.FECHA_COMERCIAL);
+    if (
+      rows.length !== 1 ||
+      row?.BASE_DATOS !== this.config.get('DB_NAME') ||
+      !sucOrigen ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(fechaComercial)
+    ) {
+      throw new ConflictException('RIFA_DEVOLUCION_CONTEXTO_NO_DISPONIBLE');
+    }
+    const ivaIntegradoOriginal = await this.loadIvaIntegrado(
+      executor,
+      sucOrigen,
+    );
+    await prepararRifaDevolucion(executor, {
+      idfolOrigen: context.idfolOrig,
+      idfolDevolucion: idfolFinal,
+      fechaComercial,
+      tipoOriginal: context.tipotran,
+      ivaIntegradoOriginal,
+      requiereFacturaOriginal: context.rqfacDefault,
+    });
   }
 
   private async loadIvaIntegrado(executor: SqlExecutor, suc: string) {

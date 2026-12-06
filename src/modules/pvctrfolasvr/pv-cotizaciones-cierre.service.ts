@@ -8,6 +8,10 @@ import {
   Logger,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
+import { ConfigService } from '@nestjs/config';
+import { isRifaAllowedTarget } from '../../config/rifa-development-target';
+import { prepararRifaVenta } from '../promociones/rifa-venta';
+import { obtenerCuponesEmitidos, type CuponEmitido } from '../promociones/rifa-cupones';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { businessDateTime } from '../../common/time/fecha-negocio';
 import type { JwtPayload } from '../auth/jwt.strategy';
@@ -183,7 +187,7 @@ export class PvCotizacionesCierreService {
     'TERMIN',
   ];
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(private readonly dataSource: DataSource, private readonly config?: ConfigService) {}
 
   async getContext(idfolRaw: string, user: JwtPayload) {
     const idfol = this.normalizeIdfol(idfolRaw);
@@ -221,6 +225,35 @@ export class PvCotizacionesCierreService {
       context,
       totals,
     };
+  }
+
+  async getRifaReimpresion(idfolRaw: string, user: JwtPayload) {
+    const idfol = this.normalizeIdfol(idfolRaw);
+    const header = await this.dataSource.query(`SELECT TOP 1 IDFOL,SUC FROM dbo.PV_CTR_FOL_ASVR
+      WHERE IDFOL=@0 OR IDFOLINICIAL=@0 ORDER BY CASE WHEN IDFOL=@0 THEN 0 ELSE 1 END, FCN DESC`, [idfol]);
+    if (!header.length) throw new NotFoundException('Folio no encontrado');
+    const suc = this.normalizeText(header[0].SUC);
+    if (!suc) throw new ConflictException('Folio sin sucursal');
+    this.assertUserSucAccess(user,suc);
+    const rows = await this.dataSource.query(`
+      SELECT e.ID_EVENTO,e.ID_PROM,e.IDFOL_ORIGEN,CONVERT(char(10),e.FECHA_COMERCIAL,23) FECHA,
+        c.DESC_PROMO,c.DETALLE_PROMO,p.SUC,CONVERT(varchar(20),f.CONSECUTIVO) FOLIO
+      FROM dbo.PROMO_RIFA_EVENTO e JOIN dbo.PROMO_RIFA_FOLIO f ON f.ID_EVENTO_EMISION=e.ID_EVENTO AND f.ESTADO='ACTIVO'
+      JOIN dbo.PROMO_CAB c ON c.ID_PROM=e.ID_PROM JOIN dbo.PV_CTR_FOL_ASVR p ON p.IDFOL=e.IDFOL_ORIGEN
+      WHERE e.TIPO IN ('VENTA','CREDITO') AND (e.IDFOL_ORIGEN=@0 OR e.IDFOL_EVENTO=@0)
+      ORDER BY e.ID_EVENTO,f.CONSECUTIVO`, [this.normalizeText(header[0].IDFOL)]);
+    const groups = new Map<string,CuponEmitido>();
+    for (const row of rows as Record<string,unknown>[]) {
+      const key=String(row.ID_EVENTO), folio=String(row.FOLIO), idPromocion=Number(row.ID_PROM);
+      if (!/^\d+$/.test(folio) || BigInt(folio)<=0n || !Number.isSafeInteger(idPromocion) || idPromocion<=0) throw new ConflictException('Folios de rifa inconsistentes');
+      let cupon=groups.get(key);
+      if (!cupon) {
+        cupon={idPromocion,promocion:String(row.DESC_PROMO??''),descripcion:String(row.DETALLE_PROMO??''),sucursal:this.normalizeText(row.SUC),fechaComercial:this.normalizeText(row.FECHA),idfol:this.normalizeText(row.IDFOL_ORIGEN),folios:[]};
+        groups.set(key,cupon);
+      }
+      cupon.folios.push(folio);
+    }
+    return { cuponesRifa:[...groups.values()] };
   }
 
   async getPrintPreview(idfolRaw: string, user: JwtPayload) {
@@ -362,20 +395,39 @@ export class PvCotizacionesCierreService {
           `No existe ${procedureName}. Ejecute el script sql/sp_pv_cotizacion_cerrar_create.sql`,
         );
       }
-      const result = await this.executeCloseWithStoredProcedure(queryRunner, {
-        idfol,
-        suc: this.normalizeText(dto.suc) || null,
-        tipotran,
-        rqfac,
-        opv,
-        formas,
-      });
-      await this.executeMb51Transmission(queryRunner, {
-        idfol: result.idfol,
-        user: opv,
-      });
-
-      return result;
+      const rifaHabilitada = String(this.config?.get('IOE_RIFA_VENTA_HABILITADA') ?? '').trim().toLowerCase() === 'true';
+      let result: Awaited<ReturnType<PvCotizacionesCierreService['executeCloseWithStoredProcedure']>>;
+      let cuponesRifa: CuponEmitido[] | undefined;
+      try {
+        if (rifaHabilitada) {
+          const target = { DB_HOST: this.config?.get('DB_HOST'), DB_PORT: this.config?.get('DB_PORT'), DB_NAME: this.config?.get('DB_NAME'), NODE_ENV: this.config?.get('NODE_ENV') };
+          if (!isRifaAllowedTarget(target)) throw new ConflictException('RIFA_VENTA_BASE_NO_PERMITIDA');
+          await queryRunner.startTransaction();
+          const base = await queryRunner.query('SELECT DB_NAME() AS BASE_DATOS');
+          if (base?.[0]?.BASE_DATOS !== target.DB_NAME) throw new ConflictException('RIFA_VENTA_BASE_NO_PERMITIDA');
+        }
+        result = await this.executeCloseWithStoredProcedure(queryRunner, {
+          idfol, suc: this.normalizeText(dto.suc) || null, tipotran, rqfac, opv, formas,
+        }, rifaHabilitada);
+        if (rifaHabilitada) {
+          const emisiones = await this.aplicarRifaVenta(queryRunner, result);
+          cuponesRifa = await obtenerCuponesEmitidos(queryRunner, emisiones);
+          await queryRunner.commitTransaction();
+        }
+      } catch (error) {
+        if (queryRunner.isTransactionActive) await queryRunner.rollbackTransaction();
+        throw error;
+      }
+      let mb51: {estado: 'TRANSMITIDO' | 'PENDIENTE'; delta?: number; afterCount?: number} | undefined;
+      try {
+        const transmission = await this.executeMb51Transmission(queryRunner, { idfol: result.idfol, user: opv });
+        if (rifaHabilitada) mb51 = { estado: 'TRANSMITIDO', ...transmission };
+      } catch (error) {
+        if (!rifaHabilitada) throw error;
+        this.logger.error(`Cierre ${result.idfol} completado; MB51 pendiente (${error instanceof Error ? error.name : 'error desconocido'}).`);
+        mb51 = { estado: 'PENDIENTE' };
+      }
+      return { ...result, ...(cuponesRifa ? { cuponesRifa } : {}), ...(mb51 ? { mb51 } : {}) };
     } catch (error) {
       throw this.mapCloseError(error);
     } finally {
@@ -1444,6 +1496,49 @@ export class PvCotizacionesCierreService {
     );
   }
 
+  private async aplicarRifaVenta(
+    executor: SqlExecutor,
+    result: Awaited<
+      ReturnType<PvCotizacionesCierreService['executeCloseWithStoredProcedure']>
+    >,
+  ) {
+    const fechaRows = await executor.query(
+      `
+      SELECT CONVERT(char(10), FCNM, 23) AS FECHA_COMERCIAL
+      FROM dbo.PV_CTR_FOL_ASVR WHERE IDFOL=@0`,
+      [result.idfol],
+    );
+    const fecha = this.normalizeText(fechaRows?.[0]?.FECHA_COMERCIAL);
+    if (fechaRows.length !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+      throw new ConflictException('RIFA_VENTA_FECHA_NO_DISPONIBLE');
+    }
+    const table = await this.resolveFolioFormTable(executor);
+    const rows = await executor.query(
+      `
+      SELECT FORM, CONVERT(decimal(19,2), ISNULL(IMPP,0)-ISNULL(IMPC,0)) AS NETO
+      FROM ${table} WHERE IDFOL=@0`,
+      [result.idfol],
+    );
+    const formas = rows.map((row: Record<string, unknown>) => {
+      const importe = this.toNumber(row.NETO);
+      if (importe == null || importe < 0)
+        throw new ConflictException('RIFA_VENTA_FORMA_INVALIDA');
+      return {
+        forma: this.normalizeText(row.FORM),
+        importeNetoCentavos: Math.round(importe * 100),
+      };
+    });
+    return prepararRifaVenta(executor, {
+      idfolFinal: result.idfol,
+      fechaComercial: fecha,
+      tipo: result.tipotran,
+      ivaIntegrado: result.totales.ivaIntegrado,
+      requiereFactura: result.rqfac,
+      totalCentavos: Math.round(result.totales.total * 100),
+      formas,
+    });
+  }
+
   private async resolveFolioFormTable(executor: SqlExecutor) {
     const hasSvr = await this.tableExists(executor, 'dbo.PV_CTR_FOL_FORM_SVR');
     if (hasSvr) return 'dbo.PV_CTR_FOL_FORM_SVR';
@@ -1833,6 +1928,7 @@ export class PvCotizacionesCierreService {
       opv: string | null;
       formas: FormaNormalizada[];
     },
+    recuperarResultadoVf = false,
   ) {
     const formasJson = JSON.stringify(
       input.formas.map((item) => ({
@@ -1867,6 +1963,39 @@ export class PvCotizacionesCierreService {
       throw new ConflictException(
         'El SP de cierre no devolvio resultado de totales',
       );
+    }
+
+    // TypeORM devuelve solo el primer resultset. En VF el sincronizador fiscal
+    // puede producir uno antes del resultado de cierre; recuperar únicamente
+    // dentro de la transacción externa, verificando contra cabecera persistida.
+    if (recuperarResultadoVf && this.getRowValue(row, 'total') == null) {
+      const idfolFinal = this.normalizeText(this.getRowValue(row, 'idfol'));
+      if (input.tipotran !== 'VF' || !idfolFinal || this.getRowValue(row, 'SYNC_APPLIED') == null) {
+        throw new ConflictException('RIFA_CIERRE_RESULTADO_INCOMPLETO');
+      }
+      const saved = await executor.query(`
+        SELECT p.IDFOL,p.IMPT,p.REQF,p.ORIGEN_AUT,s.IVA_INTEGRADO,
+          (SELECT ROUND(SUM(ISNULL(t.CTD,0)*ISNULL(t.PVTA,0)),2)
+           FROM dbo.PV_TICKET_LOG t WHERE t.IDFOL=p.IDFOL) AS TOTAL_BASE
+        FROM dbo.PV_CTR_FOL_ASVR p JOIN dbo.DAT_SUC s ON s.SUC=p.SUC
+        WHERE p.IDFOL=@0`, [idfolFinal]);
+      if (saved.length !== 1) throw new ConflictException('RIFA_CIERRE_RESULTADO_INCOMPLETO');
+      const persisted = saved[0] as Record<string, unknown>;
+      const totalBase = this.toNumber(persisted.TOTAL_BASE);
+      const totalCabecera = this.toNumber(persisted.IMPT);
+      const ivaIntegrado = this.toInt(persisted.IVA_INTEGRADO);
+      const reqf = (this.toInt(persisted.REQF) ?? 0) !== 0;
+      if (totalBase == null || totalCabecera == null || ivaIntegrado == null ||
+          this.normalizeUpper(persisted.ORIGEN_AUT) !== 'VF' || reqf !== input.rqfac) {
+        throw new ConflictException('RIFA_CIERRE_RESULTADO_INCOMPLETO');
+      }
+      const totales = this.calculateTotals({ totalBase, ivaIntegrado, tipotran:'VF', rqfac:reqf });
+      const sumPagos = this.round2(input.formas.reduce((sum, item) => sum + item.impp, 0));
+      if (Math.abs(totales.total - totalCabecera) > 0.001 || sumPagos + 0.001 < totales.total) {
+        throw new ConflictException('RIFA_CIERRE_TOTALES_NO_CONCILIAN');
+      }
+      return { ok:true, idfol:idfolFinal, tipotran:'VF' as const, rqfac:reqf, totales,
+        sumPagos, cambio:this.round2(Math.max(0,sumPagos-totales.total)) };
     }
 
     const tipotranRes =

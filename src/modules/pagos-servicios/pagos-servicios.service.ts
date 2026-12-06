@@ -3,14 +3,18 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { developmentBusinessEnabled } from '../../common/guards/development-business.guard';
+import { creditosControlSqlHabilitado } from '../../common/guards/creditos-business.guard';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { AuditService } from '../audit/audit.service';
 import type { JwtPayload } from '../auth/jwt.strategy';
+import { prepararRifaLiquidaciones } from '../promociones/rifa-creditos';
+import { isRifaAllowedTarget } from '../../config/rifa-development-target';
+import { obtenerCuponesEmitidos, type CuponEmitido } from '../promociones/rifa-cupones';
 import { AddPsFormaPagoDto } from './dto/add-ps-forma-pago.dto';
 import { AddPsTicketServiceDto } from './dto/add-ps-ticket-service.dto';
 import { CreatePsFolioDto } from './dto/create-ps-folio.dto';
@@ -40,6 +44,7 @@ type FolioRow = {
 
 @Injectable()
 export class PagosServiciosService {
+  private readonly logger = new Logger(PagosServiciosService.name);
   constructor(
     private readonly dataSource: DataSource,
     private readonly audit: AuditService,
@@ -613,10 +618,8 @@ export class PagosServiciosService {
   }
 
   async getCreditosContexto(idFolRaw: string, user: JwtPayload) {
-    if (!developmentBusinessEnabled(this.config))
-      throw new ServiceUnavailableException(
-        'Configuración de créditos disponible únicamente en desarrollo',
-      );
+    if (!await creditosControlSqlHabilitado(this.config, this.dataSource))
+      throw new ServiceUnavailableException({ code: 'CREDITOS_CONTROL_DESHABILITADO', message: 'Control de créditos no habilitado en este entorno' });
     try {
       const folio = await this.loadFolio(idFolRaw, user);
       const items = await this.dataSource.query(
@@ -647,7 +650,7 @@ export class PagosServiciosService {
   }
 
   private async validarCreditosAntesDeProcesar(folio: FolioRow) {
-    if (!developmentBusinessEnabled(this.config)) return;
+    if (!await creditosControlSqlHabilitado(this.config, this.dataSource)) return;
     // Reuse the authoritative SQL validation, rolling back alias normalization.
     // Finalize repeats this under its own lock; this precheck is only early feedback.
     const runner = this.dataSource.createQueryRunner();
@@ -834,17 +837,60 @@ export class PagosServiciosService {
         );
       }
 
-      const rows = await this.dataSource.query(
-        'EXEC dbo.sp_ps_pago_finalize @IDFOL=@0, @FORMAS_JSON=@1, @USER=@2',
-        [folio.IDFOL, JSON.stringify(formas), this.auditActor(user)],
-      );
+      const args = [folio.IDFOL, JSON.stringify(formas), this.auditActor(user)];
+      const sqlFinalizar = 'EXEC dbo.sp_ps_pago_finalize @IDFOL=@0, @FORMAS_JSON=@1, @USER=@2';
+      const habilitada = String(this.config.get('IOE_RIFA_CREDITO_HABILITADA') ?? '').trim().toLowerCase() === 'true';
+      let rows: any[];
+      let cuponesRifa: CuponEmitido[] | undefined;
+      let revisionesRifa: { idfolOrigen: string; idProm: number }[] = [];
+      let controlRifaInactivo = false;
+      if (!habilitada) {
+        rows = await this.dataSource.query(sqlFinalizar, args);
+      } else {
+        const target = { DB_HOST: this.config.get('DB_HOST'), DB_PORT: this.config.get('DB_PORT'), DB_NAME: this.config.get('DB_NAME'), NODE_ENV: this.config.get('NODE_ENV') };
+        if (!isRifaAllowedTarget(target)) throw new ConflictException('RIFA_CREDITO_BASE_NO_PERMITIDA');
+        const runner = this.dataSource.createQueryRunner();
+        await runner.connect();
+        try {
+          await runner.startTransaction();
+          const db = await runner.query('SELECT DB_NAME() AS BASE_DATOS');
+          if (db?.[0]?.BASE_DATOS !== target.DB_NAME) throw new ConflictException('RIFA_CREDITO_BASE_NO_PERMITIDA');
+          rows = await runner.query(sqlFinalizar, args);
+          const final = this.firstRow(rows);
+          const idfol = this.normalize(final?.IDFOL ?? final?.idfol);
+          if (!idfol) throw new ConflictException('RIFA_CREDITO_FOLIO_FINAL_NO_DISPONIBLE');
+          if (await creditosControlSqlHabilitado(this.config, runner)) {
+            const resultadoRifa = await prepararRifaLiquidaciones(runner, idfol);
+            revisionesRifa = resultadoRifa.revisiones;
+            cuponesRifa = await obtenerCuponesEmitidos(runner, resultadoRifa.emisiones);
+          } else {
+            controlRifaInactivo = true;
+          }
+          await runner.commitTransaction();
+        } catch (error) {
+          if (runner.isTransactionActive) await runner.rollbackTransaction();
+          throw error;
+        } finally {
+          await runner.release();
+        }
+      }
       const result = this.firstRow(rows);
       const idfolFinal = this.normalize(
         result?.IDFOL ?? result?.idfol ?? folio.IDFOL,
       );
-      const summary = await this.fetchSummary(idfolFinal);
+      let summary: Awaited<ReturnType<PagosServiciosService['fetchSummary']>> | null = null;
+      const advertencias: string[] = [];
+      if (controlRifaInactivo) advertencias.push('RIFA_CONTROL_CREDITO_INACTIVO');
+      if (revisionesRifa.length) advertencias.push('RIFA_HISTORIAL_EN_REVISION');
+      try {
+        summary = await this.fetchSummary(idfolFinal);
+      } catch (error) {
+        if (!habilitada) throw error;
+        advertencias.push('RESUMEN_PENDIENTE');
+        this.logger.error(`Pago ${idfolFinal} confirmado; resumen pendiente.`);
+      }
 
-      await this.auditMutation({
+      try { await this.auditMutation({
         action: 'PS_PAGO_FINALIZAR',
         entity: 'PV_CTR_FOL_ASVR',
         entityId: idfolFinal,
@@ -858,7 +904,11 @@ export class PagosServiciosService {
         },
         user,
         ip,
-      });
+      }); } catch (error) {
+        if (!habilitada) throw error;
+        advertencias.push('AUDITORIA_PENDIENTE');
+        this.logger.error(`Pago ${idfolFinal} confirmado; auditoría pendiente.`);
+      }
 
       const resultPayload =
         result ??
@@ -871,6 +921,9 @@ export class PagosServiciosService {
         ok: true,
         result: resultPayload,
         summary,
+        ...(cuponesRifa ? { cuponesRifa } : {}),
+        ...(revisionesRifa.length ? { revisionesRifa } : {}),
+        ...(advertencias.length ? { advertencias } : {}),
       };
     } catch (error) {
       throw this.mapError(error, 'No se pudo finalizar pago de servicios');

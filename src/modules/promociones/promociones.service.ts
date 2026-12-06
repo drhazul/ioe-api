@@ -6,8 +6,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
+import { isRifaAllowedTarget } from '../../config/rifa-development-target';
+import { creditosBusinessEnabled, creditosControlSqlHabilitado } from '../../common/guards/creditos-business.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { ApplyPromocionesDto } from './dto/apply-promociones.dto';
+import { SaveRifaConfigDto } from './dto/save-rifa-config.dto';
 import { CreateCatalogOptionDto } from './dto/create-catalog-option.dto';
 import { CreatePromocionBeneficioDto } from './dto/create-promocion-beneficio.dto';
 import { CreatePromocionCriterioDto } from './dto/create-promocion-criterio.dto';
@@ -94,7 +98,28 @@ export class PromocionesService {
     return out;
   }
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(private readonly dataSource: DataSource, private readonly config?: ConfigService) {}
+
+  private rifaDestinoPermitido(): boolean {
+    return isRifaAllowedTarget({
+      DB_HOST: this.config?.get('DB_HOST'),
+      DB_PORT: this.config?.get('DB_PORT'),
+      DB_NAME: this.config?.get('DB_NAME'),
+      NODE_ENV: this.config?.get('NODE_ENV'),
+    });
+  }
+
+  private rifaFlujosHabilitados(): boolean {
+    if (!this.rifaDestinoPermitido() || !this.config || !creditosBusinessEnabled(this.config)) return false;
+    return [
+      'IOE_RIFA_VENTA_HABILITADA',
+      'IOE_RIFA_CREDITO_HABILITADA',
+      'IOE_RIFA_DEVOLUCION_HABILITADA',
+    ].every(
+      (key) =>
+        String(this.config?.get(key) ?? '').trim().toLowerCase() === 'true',
+    );
+  }
 
   async findAll(query?: PromoQuery, user?: JwtPayload) {
     await this.ensurePromoCabColumns();
@@ -265,7 +290,7 @@ export class PromocionesService {
     this.assertRequestedSucWithinAllowed(suc, allowedSucs);
     const search = this.normalizeText(searchRaw);
     const where: string[] = [
-      "TRY_CONVERT(INT, ISNULL(ESTATUS, 0)) = 0",
+      'TRY_CONVERT(INT, ISNULL(ESTATUS, 0)) = 0',
       'TRY_CONVERT(BIGINT, IDC) IS NOT NULL',
       'TRY_CONVERT(BIGINT, IDC) > 0',
     ];
@@ -730,11 +755,23 @@ export class PromocionesService {
     const hasDescApli = await this.tableExists('dbo.PROMO_TICKET_DESC_APLI');
     const hasGratisRel = await this.tableExists('dbo.PROMO_TICKET_GRATIS_REL');
     const hasGratisDet = await this.tableExists('dbo.PROMO_TICKET_GRATIS_DET');
+    const hasRifaConfig = await this.tableExists('dbo.PROMO_RIFA_CONFIG');
 
     const qr = this.dataSource.createQueryRunner();
     await qr.connect();
     await qr.startTransaction();
     try {
+      if (hasRifaConfig) {
+        const rifaRows = await qr.query(
+          `SELECT ID_PROM FROM dbo.PROMO_RIFA_CONFIG WITH (UPDLOCK, HOLDLOCK) WHERE ID_PROM = @0`,
+          [idProm],
+        );
+        if (rifaRows.length) {
+          throw new ConflictException(
+            'No se puede eliminar permanentemente una promoción con configuración de rifa; inactívela para conservar su historial',
+          );
+        }
+      }
       if (hasGratisDet && hasGratisRel) {
         await qr.query(
           `
@@ -787,6 +824,102 @@ export class PromocionesService {
     }
 
     return { deleted: true, hard: true, idProm, modPor: userId };
+  }
+
+  async getRifaConfig(idPromRaw: string, user: JwtPayload) {
+    await this.assertGestionAccess(user);
+    const idProm = this.parseIntStrict(idPromRaw, 'idProm');
+    await this.assertPromoScopeAccess(idProm, user);
+    await this.ensurePromoExists(idProm);
+    await this.ensureTableExists('dbo.PROMO_RIFA_CONFIG');
+    const rows = await this.dataSource.query(
+      `SELECT ID_PROM, MONTO_MINIMO, IMPORTE_POR_FOLIO, HABILITADA, TODAS_FORMAS
+       FROM dbo.PROMO_RIFA_CONFIG WHERE ID_PROM = @0`,
+      [idProm],
+    );
+    const formas = await this.dataSource.query(`
+      SELECT f.IDFORM, f.FORM, f.NOM, f.ESTADO,
+             CASE WHEN r.IDFORM IS NULL THEN 0 ELSE 1 END AS SELECCIONADA
+      FROM dbo.DAT_FORM f LEFT JOIN dbo.PROMO_RIFA_FORMA r ON r.IDFORM=f.IDFORM AND r.ID_PROM=@0
+      WHERE f.ESTADO=1 OR r.IDFORM IS NOT NULL ORDER BY f.FORM,f.IDFORM`, [idProm]);
+    const db=await this.dataSource.query('SELECT DB_NAME() AS BASE_DATOS');
+    return { ...(rows?.[0] ?? { ID_PROM: idProm, TODAS_FORMAS: true }), FORMAS_DISPONIBLES: formas,
+      PUEDE_HABILITAR: db?.[0]?.BASE_DATOS===this.config?.get('DB_NAME') && this.rifaFlujosHabilitados() && !!this.config && await creditosControlSqlHabilitado(this.config, this.dataSource) };
+  }
+
+  async saveRifaConfig(
+    idPromRaw: string,
+    dto: SaveRifaConfigDto,
+    user: JwtPayload,
+  ) {
+    await this.assertGestionAccess(user);
+    const idProm = this.parseIntStrict(idPromRaw, 'idProm');
+    await this.assertPromoScopeAccess(idProm, user);
+    await this.ensurePromoExists(idProm);
+    await this.ensureTableExists('dbo.PROMO_RIFA_CONFIG');
+    if ((dto.TODAS_FORMAS === undefined) !== (dto.FORMAS === undefined) ||
+        (dto.TODAS_FORMAS === true && dto.FORMAS?.length) ||
+        (dto.TODAS_FORMAS === false && !dto.FORMAS?.length)) {
+      throw new BadRequestException('Configure todas las formas o seleccione al menos una forma');
+    }
+    if(dto.HABILITADA===true && (!this.rifaFlujosHabilitados() || dto.TODAS_FORMAS===undefined || dto.FORMAS===undefined)) {
+      throw new ConflictException('Rifa requiere flujos habilitados y configuración completa');
+    }
+    const qr = this.dataSource.createQueryRunner();
+    await qr.connect();
+    await qr.startTransaction();
+    try {
+      const cabecera = await qr.query(
+        `SELECT T_PROM FROM dbo.PROMO_CAB WITH (UPDLOCK,HOLDLOCK) WHERE ID_PROM = @0`,
+        [idProm],
+      );
+      if (this.normalizeUpper(cabecera?.[0]?.T_PROM) !== 'RIFA') {
+        throw new BadRequestException(
+          'La configuración de rifa requiere una promoción tipo RIFA',
+        );
+      }
+      const rows = await qr.query(
+        `SELECT ID_PROM FROM dbo.PROMO_RIFA_CONFIG WITH (UPDLOCK, HOLDLOCK) WHERE ID_PROM = @0`,
+        [idProm],
+      );
+      if (rows.length) {
+        await qr.query(
+          `UPDATE dbo.PROMO_RIFA_CONFIG SET MONTO_MINIMO = @1, IMPORTE_POR_FOLIO = @2 WHERE ID_PROM = @0`,
+          [idProm, dto.MONTO_MINIMO, dto.IMPORTE_POR_FOLIO],
+        );
+      } else {
+        await qr.query(
+          `INSERT INTO dbo.PROMO_RIFA_CONFIG (ID_PROM, MONTO_MINIMO, IMPORTE_POR_FOLIO) VALUES (@0, @1, @2)`,
+          [idProm, dto.MONTO_MINIMO, dto.IMPORTE_POR_FOLIO],
+        );
+      }
+      if (dto.TODAS_FORMAS !== undefined && dto.FORMAS !== undefined) {
+        for (const idForma of dto.FORMAS) {
+          const found = await qr.query(`SELECT IDFORM FROM dbo.DAT_FORM WITH (UPDLOCK,HOLDLOCK) WHERE IDFORM=@0 AND ESTADO=1`, [idForma]);
+          if (found.length !== 1) throw new BadRequestException('Forma de pago inexistente o inactiva');
+        }
+        await qr.query(`UPDATE dbo.PROMO_RIFA_CONFIG SET TODAS_FORMAS=@1 WHERE ID_PROM=@0`, [idProm, dto.TODAS_FORMAS ? 1 : 0]);
+        await qr.query(`DELETE FROM dbo.PROMO_RIFA_FORMA WHERE ID_PROM=@0`, [idProm]);
+        for (const idForma of dto.FORMAS) await qr.query(`INSERT dbo.PROMO_RIFA_FORMA(ID_PROM,IDFORM) VALUES(@0,@1)`, [idProm,idForma]);
+      }
+      if(dto.HABILITADA !== undefined) {
+        const db = await qr.query('SELECT DB_NAME() AS BASE_DATOS');
+        if(db?.[0]?.BASE_DATOS!==this.config?.get('DB_NAME') || !this.rifaDestinoPermitido()) throw new ConflictException('Configuración de emisión no disponible en este destino');
+        if(dto.HABILITADA) {
+          if (!this.config || !await creditosControlSqlHabilitado(this.config, qr)) throw new ConflictException('Control de créditos no habilitado');
+          const criterio=await qr.query('SELECT TOP 1 ID_CRITERIO FROM dbo.PROMO_REGLA_CRITERIO WITH (UPDLOCK,HOLDLOCK) WHERE ID_PROM=@0 AND EST=1',[idProm]);
+          if(!criterio.length) throw new ConflictException('Guarde criterios de participación antes de habilitar rifa');
+        }
+        await qr.query('UPDATE dbo.PROMO_RIFA_CONFIG SET HABILITADA=@1 WHERE ID_PROM=@0',[idProm,dto.HABILITADA?1:0]);
+      }
+      await qr.commitTransaction();
+    } catch (error) {
+      await qr.rollbackTransaction();
+      throw error;
+    } finally {
+      await qr.release();
+    }
+    return this.getRifaConfig(idPromRaw, user);
   }
 
   async getConfig(idPromRaw: string, user?: JwtPayload) {
@@ -880,6 +1013,26 @@ export class PromocionesService {
     await qr.connect();
     await qr.startTransaction();
     try {
+      if (tBeneficio === 'RIFA') {
+        const cabecera = await qr.query(
+          `SELECT T_PROM FROM dbo.PROMO_CAB WITH (UPDLOCK, HOLDLOCK) WHERE ID_PROM = @0`,
+          [idProm],
+        );
+        if (this.normalizeUpper(cabecera?.[0]?.T_PROM) !== 'RIFA') {
+          throw new BadRequestException(
+            'La configuración de rifa requiere una promoción tipo RIFA',
+          );
+        }
+        const beneficios = await qr.query(
+          `SELECT TOP 1 ID_BENEFICIO FROM dbo.PROMO_REGLA_BENEFICIO WITH (UPDLOCK, HOLDLOCK) WHERE ID_PROM = @0`,
+          [idProm],
+        );
+        if (beneficios.length) {
+          throw new ConflictException(
+            'La promoción tiene beneficios de descuento; no se modificarán al configurar rifa',
+          );
+        }
+      }
       const existingRows = await qr.query(
         `SELECT TOP 1 ID_CONFIG FROM dbo.PROMO_CONFIG WHERE ID_PROM = @0`,
         [idProm],
@@ -983,11 +1136,13 @@ export class PromocionesService {
         [
           idProm,
           sucTodas ? '*' : sucList.join(','),
-          tBeneficio === 'PORCENTAJE'
-            ? 'PORCENTAJE'
-            : tBeneficio === 'IMP_FIJO'
-              ? 'IMP_FIJO'
-              : 'ART_GRATIS',
+          tBeneficio === 'RIFA'
+            ? null
+            : tBeneficio === 'PORCENTAJE'
+              ? 'PORCENTAJE'
+              : tBeneficio === 'IMP_FIJO'
+                ? 'IMP_FIJO'
+                : 'ART_GRATIS',
           prcDesc,
           impDesc,
           userId,
@@ -2566,9 +2721,12 @@ export class PromocionesService {
     await qr.query(`DELETE FROM dbo.PROMO_REGLA_CRITERIO WHERE ID_PROM = @0`, [
       idProm,
     ]);
-    await qr.query(`DELETE FROM dbo.PROMO_REGLA_BENEFICIO WHERE ID_PROM = @0`, [
-      idProm,
-    ]);
+    if (config.tBeneficio !== 'RIFA') {
+      await qr.query(
+        `DELETE FROM dbo.PROMO_REGLA_BENEFICIO WHERE ID_PROM = @0`,
+        [idProm],
+      );
+    }
 
     const sucs = config.sucTodas
       ? [null]
@@ -2642,6 +2800,7 @@ export class PromocionesService {
       }
     }
 
+    if (config.tBeneficio === 'RIFA') return;
     await qr.query(
       `
       INSERT INTO dbo.PROMO_REGLA_BENEFICIO (
@@ -3022,7 +3181,9 @@ export class PromocionesService {
     );
     if (username === 'ADMIN') return true;
 
-    const roleId = Number(raw.roleId ?? raw.IDROL ?? raw.idRol ?? raw.id_rol ?? 0);
+    const roleId = Number(
+      raw.roleId ?? raw.IDROL ?? raw.idRol ?? raw.id_rol ?? 0,
+    );
     const adminRoleIds = this.parseIds(
       process.env.ADMIN_ROLE_IDS,
       process.env.ADMIN_ROLE_ID,

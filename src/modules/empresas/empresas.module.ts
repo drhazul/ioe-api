@@ -9,6 +9,7 @@ import { EntidadesFiscalesController } from './entidades-fiscales.controller';
 import { EntidadesFiscalesService } from './entidades-fiscales.service';
 import { AdminOnlyGuard } from '../../common/guards/admin-only.guard';
 import { DevelopmentBusinessGuard } from '../../common/guards/development-business.guard';
+import { CreditosBusinessGuard } from '../../common/guards/creditos-business.guard';
 
 @Module({
   imports: [TypeOrmModule.forFeature([EmpresaEntity])],
@@ -23,6 +24,7 @@ import { DevelopmentBusinessGuard } from '../../common/guards/development-busine
     EntidadesFiscalesService,
     AdminOnlyGuard,
     DevelopmentBusinessGuard,
+    CreditosBusinessGuard,
   ],
   exports: [TypeOrmModule, EmpresasService],
 })

@@ -10,7 +10,7 @@ import {
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { DevelopmentBusinessGuard } from '../../common/guards/development-business.guard';
+import { CreditosBusinessGuard } from '../../common/guards/creditos-business.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { CreditosConfigService } from './creditos-config.service';
 import {
@@ -20,7 +20,7 @@ import {
 
 @ApiTags('empresas')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard, DevelopmentBusinessGuard)
+@UseGuards(JwtAuthGuard, CreditosBusinessGuard)
 @Controller('empresas/:id/configuracion/creditos')
 export class CreditosConfigController {
   constructor(private readonly service: CreditosConfigService) {}

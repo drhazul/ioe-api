@@ -13,5 +13,6 @@ import { CajonEstadoSupervisorGuard } from './guards/cajon-estado-supervisor.gua
     CajonEstadoSessionStore,
     CajonEstadoSupervisorGuard,
   ],
+  exports: [CajonEstadoSupervisorGuard, CajonEstadoSessionStore],
 })
 export class CajonEstadoModule {}

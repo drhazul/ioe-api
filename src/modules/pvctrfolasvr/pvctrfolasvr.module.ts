@@ -9,9 +9,11 @@ import { DatSucEntity } from '../dat-suc/dat-suc.entity';
 import { FactClientShpEntity } from '../factclientshp/factclientshp.entity';
 import { PvCotizacionesCierreController } from './pv-cotizaciones-cierre.controller';
 import { PvCotizacionesCierreService } from './pv-cotizaciones-cierre.service';
+import { CajonEstadoModule } from '../cajon-estado/cajon-estado.module';
 
 @Module({
   imports: [
+    CajonEstadoModule,
     TypeOrmModule.forFeature([
       PvCtrFolAsvrEntity,
       PvCtrFolFormEntity,

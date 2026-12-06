@@ -6,6 +6,7 @@ import type { JwtPayload } from '../auth/jwt.strategy';
 import { PvCotizacionCierreDto } from './dto/pv-cotizacion-cierre.dto';
 import { PvCotizacionCierrePreviewDto } from './dto/pv-cotizacion-cierre-preview.dto';
 import { PvCotizacionesCierreService } from './pv-cotizaciones-cierre.service';
+import { CajonEstadoSupervisorGuard } from '../cajon-estado/guards/cajon-estado-supervisor.guard';
 
 @ApiTags('pv-cotizaciones')
 @ApiBearerAuth('jwt-auth')
@@ -31,6 +32,12 @@ export class PvCotizacionesCierreController {
   @Get(':idfol/cierre/print-preview')
   printPreview(@Param('idfol') idfol: string, @CurrentUser() user: JwtPayload) {
     return this.service.getPrintPreview(idfol, user);
+  }
+
+  @Get(':idfol/rifa/reimpresion')
+  @UseGuards(CajonEstadoSupervisorGuard)
+  reimpresionRifa(@Param('idfol') idfol: string, @CurrentUser() user: JwtPayload) {
+    return this.service.getRifaReimpresion(idfol, user);
   }
 
   @Post(':idfol/cierre')

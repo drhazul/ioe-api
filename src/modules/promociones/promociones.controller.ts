@@ -21,6 +21,7 @@ import { CreatePromocionDto } from './dto/create-promocion.dto';
 import { CreateCatalogOptionDto } from './dto/create-catalog-option.dto';
 import { ReordenarPrioridadDto } from './dto/reordenar-prioridad.dto';
 import { SavePromoConfigDto } from './dto/save-promo-config.dto';
+import { SaveRifaConfigDto } from './dto/save-rifa-config.dto';
 import { UpdatePromocionBeneficioDto } from './dto/update-promocion-beneficio.dto';
 import { UpdatePromocionCriterioDto } from './dto/update-promocion-criterio.dto';
 import { UpdatePromocionDto } from './dto/update-promocion.dto';
@@ -181,6 +182,23 @@ export class PromocionesController {
   @Delete(':idProm')
   remove(@Param('idProm') idProm: string, @CurrentUser() user: JwtPayload) {
     return this.service.remove(idProm, user);
+  }
+
+  @Get(':idProm/rifa/configuracion')
+  getRifaConfig(
+    @Param('idProm') idProm: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.getRifaConfig(idProm, user);
+  }
+
+  @Put(':idProm/rifa/configuracion')
+  saveRifaConfig(
+    @Param('idProm') idProm: string,
+    @Body() dto: SaveRifaConfigDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.saveRifaConfig(idProm, dto, user);
   }
 
   @Get(':idProm/configuracion')
