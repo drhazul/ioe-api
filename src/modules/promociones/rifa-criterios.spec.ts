@@ -23,4 +23,26 @@ describe('sincronización de criterios de rifa', () => {
     expect(statements.some(statement => statement.includes('DELETE FROM dbo.PROMO_REGLA_BENEFICIO'))).toBe(true);
     expect(statements.some(statement => statement.includes('INSERT INTO dbo.PROMO_REGLA_BENEFICIO'))).toBe(true);
   });
+
+  it('devuelve la configuración guardada con el mismo usuario autenticado', async () => {
+    const query = jest.fn().mockImplementation(async (statement: string) => {
+      if (statement.includes('SELECT T_PROM FROM dbo.PROMO_CAB')) return [{ T_PROM: 'RIFA' }];
+      return [];
+    });
+    const runner = { query, connect: jest.fn(), startTransaction: jest.fn(),
+      commitTransaction: jest.fn(), rollbackTransaction: jest.fn(), release: jest.fn() };
+    const service = new PromocionesService({ createQueryRunner: () => runner } as any);
+    const internal = service as any;
+    internal.assertGestionAccess = jest.fn();
+    internal.ensureConfigTables = jest.fn();
+    internal.resolveAccessUserIdWithFallback = jest.fn().mockResolvedValue(1);
+    internal.assertPromoScopeAccess = jest.fn();
+    internal.ensurePromoExists = jest.fn();
+    internal.resolvePromoGestionAllowedSucs = jest.fn().mockResolvedValue([]);
+    const getConfig = jest.spyOn(service, 'getConfig').mockResolvedValue({ idProm: 12 } as any);
+    const user = { sub: 1 } as any;
+    await service.saveConfig('12', { T_BENEFICIO: 'RIFA', SUC_TODAS: true }, user);
+    expect(runner.commitTransaction).toHaveBeenCalled();
+    expect(getConfig).toHaveBeenCalledWith('12', user);
+  });
 });

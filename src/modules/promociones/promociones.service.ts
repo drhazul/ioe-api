@@ -1178,7 +1178,7 @@ export class PromocionesService {
       await qr.release();
     }
 
-    return this.getConfig(String(idProm));
+    return this.getConfig(String(idProm), user);
   }
 
   async reordenarPrioridad(
