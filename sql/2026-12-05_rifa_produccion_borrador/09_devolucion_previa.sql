@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; requiere preflight, transacción y ensayo completo.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 -- Solo IOELOCAL, instantáneas vacías; requiere transacción externa.
 IF DB_NAME()<>N'IOELOCAL' OR @@TRANCOUNT=0 THROW 57090,'Destino o transacción incorrectos',1;
 IF COL_LENGTH('dbo.PROMO_RIFA_LINEA','CTD_DEVUELTA_EMISION') IS NOT NULL THROW 57091,'Columna ya existe',1;

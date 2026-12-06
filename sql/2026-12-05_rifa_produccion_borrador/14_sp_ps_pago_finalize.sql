@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; basado en definición IOELOCAL hash 3AB11EA5DD9796E6FEDBE07E99A7A79C566776061CDC9D4B3B8BF93B6CCFB144.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 CREATE OR ALTER PROCEDURE dbo.sp_ps_pago_finalize
   @IDFOL NVARCHAR(255),
   @FORMAS_JSON NVARCHAR(MAX),

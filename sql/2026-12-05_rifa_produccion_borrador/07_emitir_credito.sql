@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; requiere preflight, transacción y ensayo completo.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 -- Crear en IOELOCAL. Requiere transacción del proceso comercial llamador.
 CREATE OR ALTER PROCEDURE dbo.sp_promo_rifa_emitir
   @ID_PROM int,

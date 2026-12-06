@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; pendiente ensayo productivo.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 CREATE OR ALTER PROCEDURE dbo.sp_creditos_config_sucursal_set
   @IDEMPRESA int,@SUC nvarchar(10),@PERMITIR bit=NULL,@VERSION_ESPERADA binary(8)=NULL,@ACTOR nvarchar(255)=NULL
 AS

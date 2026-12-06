@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; requiere preflight, transacción y ensayo completo.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 SET XACT_ABORT ON;
 IF DB_NAME() <> N'IOELOCAL' THROW 57001, 'Destino incorrecto', 1;
 IF OBJECT_ID(N'dbo.PROMO_RIFA_LINEA',N'U') IS NULL OR COL_LENGTH('dbo.PROMO_RIFA_LINEA','PRECIO_UNITARIO') IS NOT NULL

@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; requiere preflight, transacción y ensayo completo.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 -- Ejecutar con transacción externa y preflight: tablas de rifa vacías.
 IF DB_NAME() <> N'IOELOCAL' OR @@TRANCOUNT=0 THROW 57070, 'Destino o transacción incorrectos', 1;
 IF EXISTS(SELECT 1 FROM dbo.PROMO_RIFA_EVENTO WITH(TABLOCKX,HOLDLOCK)) THROW 57071, 'Eventos existentes; detener migración', 1;

@@ -1,6 +1,6 @@
 # Candidato SQL RIFA y fecha de crédito
 
-**Estado: borrador; no aplicar todavía.** El paquete está sujeto a revisión, respaldo externo verificado y ensayo de reversa. El directorio no contiene datos UAT.
+**Estado: candidato verificado en copia restaurada; no ejecutar lotes sueltos.** La aplicación requiere preflight actualizado, respaldo externo vigente y transacción controlada. El nombre histórico del directorio se conserva por compatibilidad con los ensayos. No contiene datos UAT.
 
 Destino planificado: servidor `dd7842d7ba7e`, base `IOELOCAL`, alcanzada por el alias de la API `ioe-sql-standby:1433`. El puerto 1433 del host `.40` corresponde a otra instancia; no usarlo como equivalencia del alias Docker.
 
@@ -13,7 +13,7 @@ Destino planificado: servidor `dd7842d7ba7e`, base `IOELOCAL`, alcanzada por el 
 5. `12_credito_preparar.sql`, `13_credito_confirmar.sql`, `14_sp_ps_pago_finalize.sql`.
 6. Revisar estructuras, restricciones, permisos, política de las 12 sucursales y `IOE_CREDITOS_RELEASE_CFG.HABILITADO=0` antes de confirmar transacción. No activar RIFA hasta que API, frontend y control de crédito estén coordinados.
 
-Los archivos son lotes separados. Las comprobaciones de `@@TRANCOUNT`, las transacciones anidadas y los lotes `CREATE PROCEDURE` requieren un ejecutor que mantenga la misma conexión y detecte rollback o pérdida de transacción. Un ensayo en esquema sintético confirmó creación y rollback; no sustituyó una instalación productiva ni una restauración.
+Los archivos son lotes separados. Las comprobaciones de `@@TRANCOUNT`, las transacciones anidadas y los lotes `CREATE PROCEDURE` requieren un ejecutor que mantenga la misma conexión y detecte rollback o pérdida de transacción. Además del ensayo sintético, los 19 lotes se ejecutaron y revirtieron sobre una copia restaurada del respaldo de IOELOCAL en SQL Server Developer local; el preflight original pasó después del rollback. Esa prueba no demuestra recuperación posterior al uso comercial.
 
 Antes de aplicar: comprobar SHA-256 de la definición viva de `sp_ps_pago_finalize`, trigger, objetos y whitelist con `00_preflight.sql`; respaldar `IOELOCAL` directamente fuera de `.40`, usar `COPY_ONLY`, `CHECKSUM`, `COMPRESSION` y `RESTORE VERIFYONLY`; repetir preflight inmediatamente antes de DDL. El rollback debe conservar fecha, abonos, eventos y folios ya utilizados; no ejecutar reversas destructivas si existen registros.
 

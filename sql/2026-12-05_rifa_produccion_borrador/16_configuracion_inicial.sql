@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; requiere whitelist fresca.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 /* Titular autorizo 2026-10-20 los 11 DAT_SUC, incluido 000, para IOE BUSINESS. */
 IF DB_NAME()<>N'IOELOCAL' OR @@SERVERNAME<>N'dd7842d7ba7e' THROW 53301,'Destino no autorizado.',1;
 SET NOCOUNT ON; SET XACT_ABORT ON;

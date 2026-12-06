@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; definición de desarrollo con fecha fija, pendiente adaptar a producción.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 
 CREATE   PROCEDURE dbo.sp_ps_creditos_confirmar
   @IDFOL_PS nvarchar(255),@CONTEXTO nvarchar(max),@MOVIMIENTOS nvarchar(max),@FECHA_PAGO datetime,@ACTOR nvarchar(255)=NULL

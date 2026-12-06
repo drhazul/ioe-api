@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; requiere preflight, transacción y ensayo completo.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 -- Solo IOELOCAL; el llamador debe compartir transacción de devolución.
 CREATE OR ALTER PROCEDURE dbo.sp_promo_rifa_devolucion
   @ID_PROM int,

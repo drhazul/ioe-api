@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; requiere preflight, transacción y ensayo completo.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 -- IOELOCAL únicamente. Objetos aditivos sin habilitar emisión.
 SET XACT_ABORT ON;
 IF DB_NAME() <> N'IOELOCAL' THROW 57001, 'Destino incorrecto', 1;

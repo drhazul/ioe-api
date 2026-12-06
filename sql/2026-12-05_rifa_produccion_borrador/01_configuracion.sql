@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; requiere preflight, transacción y ensayo completo.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 -- Solo IOELOCAL. Tabla aditiva; no activa promociones ni cambia datos comerciales.
 SET XACT_ABORT ON;
 IF DB_NAME() <> N'IOELOCAL'

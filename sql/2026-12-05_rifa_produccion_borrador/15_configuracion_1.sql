@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR; pendiente ensayo productivo.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 /* Integracion inicial para IOELOCAL. Ejecutar batches GO individualmente.
    Permisos HTTP y UI quedan para integracion de aplicacion; no se otorgan GRANT.
 */

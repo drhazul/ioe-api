@@ -1,4 +1,4 @@
--- BORRADOR: NO EJECUTAR. Requiere preflight y ensayo en copia aislada.
+-- Aplicar únicamente con preflight, respaldo externo verificado y transacción controlada.
 SET XACT_ABORT ON;
 IF DB_NAME() <> N'IOELOCAL' OR @@SERVERNAME <> N'dd7842d7ba7e' OR @@TRANCOUNT = 0
   THROW 57095, 'Destino o transaccion incorrectos', 1;
