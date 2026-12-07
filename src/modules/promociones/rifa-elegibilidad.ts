@@ -1,6 +1,16 @@
 /** Lectura de criterios de rifa. No modifica precio, reglas ni folios. */
 export const CONSULTAR_RENGLONES_RIFA = `
-SELECT c.ID_PROM, r.ID, r.IDFOL, r.CTD, r.CTDDF, r.PVTA, r.PVTAT, c.FCN_INI, c.FCN_TER, c.F_PGO, cfg.TODAS_FORMAS
+SELECT c.ID_PROM, r.ID, r.IDFOL,
+       neto.CTD_RESTANTE AS CTD,
+       r.CTDDF,
+       r.PVTA,
+       CONVERT(money, CASE
+         WHEN neto.CTD_RESTANTE > 0
+           THEN ROUND(r.PVTAT * neto.CTD_RESTANTE / NULLIF(r.CTD, 0), 2)
+         ELSE r.PVTAT
+       END) AS PVTAT,
+       ISNULL(relaciones.CONTRAS_INVALIDOS, 0) AS CONTRAS_INVALIDOS,
+       c.FCN_INI, c.FCN_TER, c.F_PGO, cfg.TODAS_FORMAS
 FROM dbo.PV_TICKET_LOG AS r
 JOIN dbo.PV_CTR_FOL_ASVR AS f ON f.IDFOL = r.IDFOL
 CROSS JOIN dbo.PROMO_CAB AS c
@@ -20,7 +30,79 @@ OUTER APPLY (
     AND (LTRIM(RTRIM(ISNULL(j.SUC, ''))) = LTRIM(RTRIM(ISNULL(f.SUC, ''))) OR LTRIM(RTRIM(ISNULL(j.SUC, ''))) = '')
   ORDER BY CASE WHEN LTRIM(RTRIM(ISNULL(j.SUC, ''))) = LTRIM(RTRIM(ISNULL(f.SUC, ''))) THEN 0 ELSE 1 END
 ) AS j
+OUTER APPLY (
+  SELECT SUM(CONVERT(decimal(19,4), contra.CTD)) AS CTD_CANCELADA
+  FROM dbo.PV_TICKET_LOG AS contra
+  CROSS APPLY (
+    SELECT RIGHT(
+      LTRIM(RTRIM(ISNULL(contra.TICKET_REL, ''))),
+      CASE
+        WHEN CHARINDEX('|', REVERSE(LTRIM(RTRIM(ISNULL(contra.TICKET_REL, ''))))) > 0
+          THEN CHARINDEX('|', REVERSE(LTRIM(RTRIM(ISNULL(contra.TICKET_REL, ''))))) - 1
+        ELSE 0
+      END
+    ) AS ID_POSITIVO
+  ) AS relacion
+  CROSS APPLY (
+    SELECT CASE WHEN
+      (NULLIF(LTRIM(RTRIM(ISNULL(contra.ART, ''))), '') IS NOT NULL
+       AND LTRIM(RTRIM(contra.ART)) = LTRIM(RTRIM(ISNULL(r.ART, ''))))
+      OR (NULLIF(LTRIM(RTRIM(ISNULL(contra.UPC, ''))), '') IS NOT NULL
+       AND LTRIM(RTRIM(contra.UPC)) = LTRIM(RTRIM(ISNULL(r.UPC, ''))))
+      THEN 1 ELSE 0 END AS MISMO_ARTICULO
+  ) AS articulo
+  WHERE contra.IDFOL = r.IDFOL
+    AND contra.CTD < 0
+    AND relacion.ID_POSITIVO = CONVERT(nvarchar(255), r.ID)
+    AND articulo.MISMO_ARTICULO = 1
+) AS canceladas
+OUTER APPLY (
+  SELECT COUNT(1) AS CONTRAS_INVALIDOS
+  FROM dbo.PV_TICKET_LOG AS contra
+  CROSS APPLY (
+    SELECT RIGHT(
+      LTRIM(RTRIM(ISNULL(contra.TICKET_REL, ''))),
+      CASE
+        WHEN CHARINDEX('|', REVERSE(LTRIM(RTRIM(ISNULL(contra.TICKET_REL, ''))))) > 0
+          THEN CHARINDEX('|', REVERSE(LTRIM(RTRIM(ISNULL(contra.TICKET_REL, ''))))) - 1
+        ELSE 0
+      END
+    ) AS ID_POSITIVO
+  ) AS relacion
+  CROSS APPLY (
+    SELECT CASE WHEN
+      (NULLIF(LTRIM(RTRIM(ISNULL(contra.ART, ''))), '') IS NOT NULL
+       AND LTRIM(RTRIM(contra.ART)) = LTRIM(RTRIM(ISNULL(r.ART, ''))))
+      OR (NULLIF(LTRIM(RTRIM(ISNULL(contra.UPC, ''))), '') IS NOT NULL
+       AND LTRIM(RTRIM(contra.UPC)) = LTRIM(RTRIM(ISNULL(r.UPC, ''))))
+      THEN 1 ELSE 0 END AS MISMO_ARTICULO
+  ) AS articulo
+  WHERE contra.IDFOL = r.IDFOL
+    AND contra.CTD < 0
+    AND (
+      (relacion.ID_POSITIVO = CONVERT(nvarchar(255), r.ID)
+       AND articulo.MISMO_ARTICULO = 0)
+      OR (articulo.MISMO_ARTICULO = 1 AND NOT EXISTS (
+        SELECT 1
+        FROM dbo.PV_TICKET_LOG AS positivo
+        WHERE positivo.IDFOL = contra.IDFOL
+          AND positivo.CTD > 0
+          AND CONVERT(nvarchar(255), positivo.ID) = relacion.ID_POSITIVO
+          AND (
+            (NULLIF(LTRIM(RTRIM(ISNULL(positivo.ART, ''))), '') IS NOT NULL
+             AND LTRIM(RTRIM(positivo.ART)) = LTRIM(RTRIM(ISNULL(contra.ART, ''))))
+            OR (NULLIF(LTRIM(RTRIM(ISNULL(positivo.UPC, ''))), '') IS NOT NULL
+             AND LTRIM(RTRIM(positivo.UPC)) = LTRIM(RTRIM(ISNULL(contra.UPC, ''))))
+          )
+      ))
+    )
+) AS relaciones
+CROSS APPLY (
+  SELECT CONVERT(decimal(19,4), r.CTD) + ISNULL(canceladas.CTD_CANCELADA, 0) AS CTD_RESTANTE
+) AS neto
 WHERE r.IDFOL = @0
+  AND r.CTD > 0
+  AND neto.CTD_RESTANTE <> 0
   AND UPPER(LTRIM(RTRIM(ISNULL(c.T_PROM, '')))) = 'RIFA'
   AND (c.EST IN (1, -1) OR c.EST IS NULL)
   AND (c.FCN_INI IS NULL OR CONVERT(date, c.FCN_INI) <= CONVERT(date, @1))

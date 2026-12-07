@@ -65,6 +65,13 @@ export async function prepararRifaVenta(
   >();
   const vistos = new Set<string>();
   for (const row of candidatos) {
+    const contrasInvalidos = Number(row.CONTRAS_INVALIDOS ?? 0);
+    if (!Number.isSafeInteger(contrasInvalidos) || contrasInvalidos < 0) {
+      throw new RangeError('Validación de contramovimientos RIFA inválida');
+    }
+    if (contrasInvalidos > 0) {
+      throw new RangeError('Contramovimiento RIFA sin vínculo compatible');
+    }
     const idProm = Number(row.ID_PROM);
     const idLinea = String(row.ID ?? '').trim();
     if (!idLinea || vistos.has(`${idProm}|${idLinea}`))

@@ -122,6 +122,46 @@ describe('preparación transaccional de rifa en venta', () => {
     expect(await prepararRifaVenta({ query }, base)).toEqual([]);
     expect(query).toHaveBeenCalledTimes(1);
   });
+  it('no genera emisión cuando contramovimientos dejan cantidad elegible en cero', async () => {
+    const query = jest.fn().mockResolvedValueOnce([]);
+    const out = await prepararRifaVenta(
+      { query },
+      { ...base, totalCentavos: 0, formas: [] },
+    );
+    expect(out).toEqual([]);
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+  it('falla cerrado ante contramovimiento sin vínculo compatible', async () => {
+    const query = jest.fn().mockResolvedValueOnce([
+      { ID_PROM: 7, ID: 'L1', CTD: 1, PVTA: 100, PVTAT: 100, CONTRAS_INVALIDOS: 1 },
+    ]);
+    await expect(prepararRifaVenta({ query }, base)).rejects.toThrow(
+      'Contramovimiento RIFA sin vínculo compatible',
+    );
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+  it('guarda cantidad e importe remanentes tras cancelación parcial', async () => {
+    const query = jest
+      .fn()
+      .mockResolvedValueOnce([
+        { ID_PROM: 7, ID: 'L1', CTD: 1.5, PVTA: 100, PVTAT: 150, TODAS_FORMAS: 1 },
+      ])
+      .mockResolvedValueOnce([{ ID_EVENTO: '9', REPETIDO: false }]);
+    await prepararRifaVenta(
+      { query },
+      {
+        ...base,
+        tipo: 'CA',
+        requiereFactura: false,
+        totalCentavos: 15000,
+        formas: [{ forma: 'EFECTIVO', importeNetoCentavos: 15000 }],
+      },
+    );
+    expect(query.mock.calls[1][1][2]).toBe('150.00');
+    expect(query.mock.calls[2][1]).toEqual([
+      '9', 7, 'L1', '1.5000', '100.0000', '150.00', '150.00', '0.0000',
+    ]);
+  });
   it('distribuye proporcionalmente pago mixto sobre artículos participantes', async () => {
     const query = jest
       .fn()
