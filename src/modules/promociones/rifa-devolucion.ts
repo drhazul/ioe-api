@@ -56,7 +56,7 @@ export async function prepararRifaDevolucion(
       throw new RangeError(
         'Instantánea o línea original de rifa no disponible',
       );
-    if (String(row.FOLIO_ACTUAL ?? '').trim() !== input.idfolOrigen.trim())
+    if (String(row.FOLIO_ACTUAL ?? '').trim().toUpperCase() !== input.idfolOrigen.trim().toUpperCase())
       throw new RangeError('Línea original pertenece a otro folio');
     if (grupo) grupo.lineas.push(row);
     else grupos.set(idProm, { evento, importe, lineas: [row] });
