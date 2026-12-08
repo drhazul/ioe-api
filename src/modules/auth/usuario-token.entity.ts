@@ -15,6 +15,9 @@ export class UsuarioTokenEntity {
   @Column({ type: 'int' })
   IDUSUARIO: number;
 
+  @Column({ type: 'uniqueidentifier', nullable: true })
+  IDSESION: string | null;
+
   @ManyToOne(() => UsuarioEntity, { nullable: false })
   @JoinColumn({ name: 'IDUSUARIO' })
   USUARIO: UsuarioEntity;

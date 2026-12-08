@@ -11,10 +11,14 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import { type StringValue } from 'ms';
-import { Repository, IsNull } from 'typeorm';
+import { EntityManager, Repository, IsNull } from 'typeorm';
 import { UsersService } from '../users/users.service';
 import { AuditService } from '../audit/audit.service';
 import { UsuarioTokenEntity } from './usuario-token.entity';
+import {
+  SessionRequestMeta,
+  SessionTimeoutService,
+} from './session-timeout.service';
 
 type JwtPayload = {
   sub: number;
@@ -23,9 +27,10 @@ type JwtPayload = {
   nivel: number;
   suc: string | null;
   mustChangePassword: boolean;
+  sid: string;
 };
 
-type AuthRequestMeta = { ip?: string; userAgent?: string };
+type AuthRequestMeta = SessionRequestMeta;
 
 @Injectable()
 export class AuthService {
@@ -34,6 +39,7 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly audit: AuditService,
+    private readonly sessionTimeout: SessionTimeoutService,
     @InjectRepository(UsuarioTokenEntity)
     private readonly tokenRepo: Repository<UsuarioTokenEntity>,
   ) {}
@@ -54,7 +60,7 @@ export class AuthService {
     NIVEL: number;
     SUC: string | null;
     FORZAR_CAMBIO_PASS: boolean;
-  }) {
+  }, sessionId: string) {
     const payload: JwtPayload = {
       sub: user.IDUSUARIO,
       username: user.USERNAME,
@@ -62,6 +68,7 @@ export class AuthService {
       nivel: user.NIVEL,
       suc: user.SUC ?? null,
       mustChangePassword: !!user.FORZAR_CAMBIO_PASS,
+      sid: sessionId,
     };
 
     return this.jwt.signAsync(payload, {
@@ -69,19 +76,21 @@ export class AuthService {
     });
   }
 
-  private async issueRefreshToken(userId: number, meta?: AuthRequestMeta) {
-    const refreshToken = randomUUID() + '.' + randomUUID();
+  private async issueRefreshToken(
+    userId: number,
+    sessionId: string,
+    expiresAt: Date,
+    meta?: AuthRequestMeta,
+  ) {
+    const jti = randomUUID();
+    const refreshToken = jti + '.' + randomUUID();
     const refreshHash = await bcrypt.hash(refreshToken, 10);
-
     const now = new Date();
-    const expiresAt = new Date(
-      now.getTime() + this.refreshDays() * 24 * 60 * 60 * 1000,
-    );
-
     await this.tokenRepo.save(
       this.tokenRepo.create({
         IDUSUARIO: userId,
-        JTI: randomUUID(),
+        IDSESION: sessionId,
+        JTI: jti,
         REFRESH_TOKEN_HASH: refreshHash,
         ISSUED_AT: now,
         EXPIRES_AT: expiresAt,
@@ -92,6 +101,45 @@ export class AuthService {
     );
 
     return refreshToken;
+  }
+
+  private async issueSessionTokens(
+    user: {
+      IDUSUARIO: number;
+      USERNAME: string;
+      IDROL: number;
+      NIVEL: number;
+      SUC: string | null;
+      FORZAR_CAMBIO_PASS: boolean;
+    },
+    meta?: AuthRequestMeta,
+  ) {
+    const sessionId = randomUUID();
+    const expiresAt = await this.sessionTimeout.createSession(
+      sessionId,
+      user.IDUSUARIO,
+      this.refreshDays(),
+      meta,
+    );
+    try {
+      const accessToken = await this.issueAccessToken(user, sessionId);
+      const refreshToken = await this.issueRefreshToken(
+        user.IDUSUARIO,
+        sessionId,
+        expiresAt,
+        meta,
+      );
+      const sessionPolicy = await this.sessionTimeout.getCurrentPolicy(
+        sessionId,
+        user.IDUSUARIO,
+      );
+      return { accessToken, refreshToken, sessionPolicy };
+    } catch (error) {
+      await this.sessionTimeout
+        .revokeSession(sessionId, user.IDUSUARIO)
+        .catch(() => {});
+      throw error;
+    }
   }
 
   private async logInactiveAccess(
@@ -133,20 +181,17 @@ export class AuthService {
     const ok = await bcrypt.compare(password, user.PASSWORD_HASH);
     if (!ok) throw new UnauthorizedException('Credenciales inválidas');
 
-    const accessToken = await this.issueAccessToken({
+    const tokens = await this.issueSessionTokens({
       IDUSUARIO: user.IDUSUARIO,
       USERNAME: user.USERNAME,
       IDROL: user.IDROL,
       NIVEL: user.NIVEL,
       SUC: user.SUC ?? null,
       FORZAR_CAMBIO_PASS: !!user.FORZAR_CAMBIO_PASS,
-    });
-
-    const refreshToken = await this.issueRefreshToken(user.IDUSUARIO, meta);
+    }, meta);
 
     return {
-      accessToken,
-      refreshToken,
+      ...tokens,
       tokenType: 'Bearer',
       expiresIn: this.accessExpiresIn(),
       user: {
@@ -165,55 +210,143 @@ export class AuthService {
 
   async refresh(refreshToken: string, meta?: AuthRequestMeta) {
     const now = new Date();
-
-    // Solo tokens activos
-    const candidates = await this.tokenRepo.find({
-      where: { REVOKED_AT: IsNull() },
-      order: { IDTOKEN: 'DESC' },
-      take: 100,
-      relations: { USUARIO: true },
-    });
-
-    for (const t of candidates) {
-      if (!t.USUARIO) continue;
-      if (t.EXPIRES_AT <= now) continue;
-
-      const match = await bcrypt.compare(refreshToken, t.REFRESH_TOKEN_HASH);
-      if (!match) continue;
-
-      if (t.USUARIO.ESTATUS !== 'ACTIVO') {
-        await this.logInactiveAccess(
-          'REFRESH_DENIED_INACTIVO',
-          t.USUARIO,
-          meta,
-        );
-        throw new ForbiddenException('Usuario inactivo');
-      }
-
-      // Rotación: revoca el usado
-      t.REVOKED_AT = now;
-      await this.tokenRepo.save(t);
-
-      const accessToken = await this.issueAccessToken({
-        IDUSUARIO: t.USUARIO.IDUSUARIO,
-        USERNAME: t.USUARIO.USERNAME,
-        IDROL: t.USUARIO.IDROL,
-        NIVEL: t.USUARIO.NIVEL,
-        SUC: t.USUARIO.SUC ?? null,
-        FORZAR_CAMBIO_PASS: !!t.USUARIO.FORZAR_CAMBIO_PASS,
+    const tokenParts = refreshToken.split('.');
+    const tokenId = tokenParts[0];
+    if (tokenParts.length !== 2 || !tokenId || !tokenParts[1]) {
+      throw new UnauthorizedException({
+        code: 'REFRESH_INVALID',
+        message: 'Refresh token inválido o expirado.',
       });
-
-      const newRefreshToken = await this.issueRefreshToken(t.USUARIO.IDUSUARIO);
-
-      return {
-        accessToken,
-        refreshToken: newRefreshToken,
-        tokenType: 'Bearer',
-        expiresIn: this.accessExpiresIn(),
-      };
     }
 
-    throw new UnauthorizedException('Refresh token inválido o expirado');
+    const token = await this.tokenRepo.findOne({
+      where: { JTI: tokenId, REVOKED_AT: IsNull() },
+      relations: { USUARIO: true },
+    });
+    if (
+      !token ||
+      !token.USUARIO ||
+      token.EXPIRES_AT <= now ||
+      !(await bcrypt.compare(refreshToken, token.REFRESH_TOKEN_HASH))
+    ) {
+      throw new UnauthorizedException({
+        code: 'REFRESH_INVALID',
+        message: 'Refresh token inválido o expirado.',
+      });
+    }
+    if (!token.IDSESION) {
+      throw new UnauthorizedException({
+        code: 'SESSION_REAUTH_REQUIRED',
+        message: 'Inicia sesión nuevamente para activar control de sesión.',
+      });
+    }
+    await this.sessionTimeout.assertActiveSession(
+      token.IDSESION,
+      token.IDUSUARIO,
+      meta,
+    );
+
+    if (token.USUARIO.ESTATUS !== 'ACTIVO') {
+      await this.logInactiveAccess(
+        'REFRESH_DENIED_INACTIVO',
+        token.USUARIO,
+        meta,
+      );
+      throw new ForbiddenException('Usuario inactivo');
+    }
+
+    const sessionId = token.IDSESION;
+    const newJti = randomUUID();
+    const newRefreshToken = newJti + '.' + randomUUID();
+    const newRefreshHash = await bcrypt.hash(newRefreshToken, 10);
+    let refreshExpiresAt = new Date(0);
+    await this.tokenRepo.manager.transaction(async (manager) => {
+      const rotation = await manager
+        .createQueryBuilder()
+        .update(UsuarioTokenEntity)
+        .set({ REVOKED_AT: now })
+        .where('IDTOKEN = :id AND REVOKED_AT IS NULL', { id: token.IDTOKEN })
+        .execute();
+      if (rotation.affected !== 1) {
+        throw new UnauthorizedException({
+          code: 'REFRESH_REUSED',
+          message: 'Refresh token inválido o ya utilizado.',
+        });
+      }
+      const sessionRows = await manager.query(
+        [
+          'UPDATE dbo.USUARIO_SESION',
+          'SET EXPIRA_EN_UTC = DATEADD(DAY, @0, SYSUTCDATETIME())',
+          'OUTPUT inserted.EXPIRA_EN_UTC',
+          'WHERE IDSESION = @1 AND IDUSUARIO = @2',
+          '  AND REVOCADA_EN_UTC IS NULL',
+          '  AND EXPIRA_EN_UTC > SYSUTCDATETIME();',
+        ].join('\n'),
+        [this.refreshDays(), sessionId, token.IDUSUARIO],
+      );
+      if (!Array.isArray(sessionRows) || sessionRows.length !== 1) {
+        throw new UnauthorizedException({
+          code: 'SESSION_INVALID',
+          message: 'La sesión ya no es válida. Inicia sesión nuevamente.',
+        });
+      }
+      refreshExpiresAt = new Date(sessionRows[0].EXPIRA_EN_UTC);
+      await this.saveRefreshToken(
+        manager,
+        token.IDUSUARIO,
+        sessionId,
+        newJti,
+        newRefreshHash,
+        refreshExpiresAt,
+        meta,
+      );
+    });
+
+    const accessToken = await this.issueAccessToken(
+      {
+        IDUSUARIO: token.USUARIO.IDUSUARIO,
+        USERNAME: token.USUARIO.USERNAME,
+        IDROL: token.USUARIO.IDROL,
+        NIVEL: token.USUARIO.NIVEL,
+        SUC: token.USUARIO.SUC ?? null,
+        FORZAR_CAMBIO_PASS: !!token.USUARIO.FORZAR_CAMBIO_PASS,
+      },
+      sessionId,
+    );
+    const sessionPolicy = await this.sessionTimeout.getCurrentPolicy(
+      sessionId,
+      token.IDUSUARIO,
+    );
+    return {
+      accessToken,
+      refreshToken: newRefreshToken,
+      tokenType: 'Bearer',
+      expiresIn: this.accessExpiresIn(),
+      sessionPolicy,
+    };
+  }
+
+  private async saveRefreshToken(
+    manager: EntityManager,
+    userId: number,
+    sessionId: string,
+    jti: string,
+    refreshHash: string,
+    expiresAt: Date,
+    meta?: AuthRequestMeta,
+  ) {
+    const row = manager.create(UsuarioTokenEntity, {
+      IDUSUARIO: userId,
+      IDSESION: sessionId,
+      JTI: jti,
+      REFRESH_TOKEN_HASH: refreshHash,
+      ISSUED_AT: new Date(),
+      EXPIRES_AT: expiresAt,
+      REVOKED_AT: null,
+      IP: meta?.ip ?? null,
+      USER_AGENT: meta?.userAgent ?? null,
+    });
+    await manager.save(UsuarioTokenEntity, row);
   }
 
   async changePassword(
@@ -254,20 +387,17 @@ export class AuthService {
 
     await this.logoutAll(user.IDUSUARIO);
 
-    const accessToken = await this.issueAccessToken({
+    const tokens = await this.issueSessionTokens({
       IDUSUARIO: user.IDUSUARIO,
       USERNAME: user.USERNAME,
       IDROL: user.IDROL,
       NIVEL: user.NIVEL,
       SUC: user.SUC ?? null,
       FORZAR_CAMBIO_PASS: false,
-    });
-
-    const refreshToken = await this.issueRefreshToken(user.IDUSUARIO, meta);
+    }, meta);
 
     return {
-      accessToken,
-      refreshToken,
+      ...tokens,
       tokenType: 'Bearer',
       expiresIn: this.accessExpiresIn(),
       user: {
@@ -292,7 +422,13 @@ export class AuthService {
       .set({ REVOKED_AT: now })
       .where('IDUSUARIO = :userId AND REVOKED_AT IS NULL', { userId })
       .execute();
+    await this.sessionTimeout.revokeAllSessions(userId);
 
+    return { ok: true };
+  }
+
+  async logoutSession(sessionId: string, userId: number) {
+    await this.sessionTimeout.revokeSession(sessionId, userId);
     return { ok: true };
   }
 }

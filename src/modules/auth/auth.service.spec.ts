@@ -7,6 +7,7 @@ import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
 import { AuditService } from '../audit/audit.service';
 import { UsuarioTokenEntity } from './usuario-token.entity';
+import { SessionTimeoutService } from './session-timeout.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -33,6 +34,17 @@ describe('AuthService', () => {
         {
           provide: AuditService,
           useValue: auditMock,
+        },
+        {
+          provide: SessionTimeoutService,
+          useValue: {
+            createSession: jest.fn(),
+            getCurrentPolicy: jest.fn(),
+            revokeSession: jest.fn(),
+            assertActiveSession: jest.fn(),
+            recordActivity: jest.fn(),
+            revokeAllSessions: jest.fn(),
+          },
         },
         {
           provide: JwtService,

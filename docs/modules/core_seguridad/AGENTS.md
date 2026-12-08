@@ -38,3 +38,8 @@ Enlaces relacionados:
 - Exportacion Excel global debe incluir `REQF` original y escribir importes como numericos con formato moneda.
 - `assertSucursalAccess` debe rechazar sucursales fuera de la interseccion autorizada.
 
+
+
+## Tiempo de espera de sesión — preproducción (2026-12-08)
+
+Tiempo de espera de sesión integrado en fuente local de preproducción: política Global, control de inactividad y sesiones vinculadas a JWT. Requiere esquema SQL correspondiente; paquete SQL incluido está restringido a IOEDESARROLLO. Validación integrada y migración del destino pendientes; no desplegar sin revisión y autorización correspondientes.

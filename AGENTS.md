@@ -264,3 +264,8 @@ Usar src/common/time y [CONTRATO_FECHAS_CDMX.md](docs/CONTRATO_FECHAS_CDMX.md). 
 ## Contrato CDMX activo (2026-11-05)
 
 Prevención desplegada junto con DDL/TZ en IOELOCAL; acta canónica ioe-api/docs/ACTIVACION_CDMX_20261105.md. No volver a aplicar manifiesto BEFORE ni reparación FCNC: estado es AFTER. Funciones experimentales de créditos/entidades fiscales requieren su activación propia; DevelopmentBusinessGuard y Env.developmentBusinessEnabled mantienen aislamiento productivo.
+
+
+## Tiempo de espera de sesión — preproducción (2026-12-08)
+
+Tiempo de espera de sesión integrado en fuente local de preproducción: política Global, control de inactividad y sesiones vinculadas a JWT. Requiere esquema SQL correspondiente; paquete SQL incluido está restringido a IOEDESARROLLO. Validación integrada y migración del destino pendientes; no desplegar sin revisión y autorización correspondientes.

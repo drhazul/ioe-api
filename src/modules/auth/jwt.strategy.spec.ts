@@ -4,6 +4,7 @@ import type { Request } from 'express';
 import { JwtStrategy } from './jwt.strategy';
 import { UsersService } from '../users/users.service';
 import { AuditService } from '../audit/audit.service';
+import { SessionTimeoutService } from './session-timeout.service';
 
 describe('JwtStrategy', () => {
   const config = {
@@ -16,6 +17,9 @@ describe('JwtStrategy', () => {
   const auditService = {
     log: jest.fn(),
   } as unknown as AuditService;
+  const sessionTimeout = {
+    assertActiveSession: jest.fn().mockResolvedValue({}),
+  } as unknown as SessionTimeoutService;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -29,7 +33,12 @@ describe('JwtStrategy', () => {
       SUC: 'DF01',
     });
 
-    const strategy = new JwtStrategy(config, usersService, auditService);
+    const strategy = new JwtStrategy(
+      config,
+      usersService,
+      auditService,
+      sessionTimeout,
+    );
 
     await expect(
       strategy.validate(
@@ -70,8 +79,13 @@ describe('JwtStrategy', () => {
       ESTATUS: 'ACTIVO',
       FORZAR_CAMBIO_PASS: true,
     });
-    const strategy = new JwtStrategy(config, usersService, auditService);
-    const payload = { sub: 12 } as never;
+    const strategy = new JwtStrategy(
+      config,
+      usersService,
+      auditService,
+      sessionTimeout,
+    );
+    const payload = { sub: 12, sid: 'session-12' } as never;
     await expect(
       strategy.validate(
         {

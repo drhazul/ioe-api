@@ -54,4 +54,11 @@ export class AuthController {
   logoutAll(@CurrentUser() user: { sub: number }) {
     return this.service.logoutAll(Number(user.sub));
   }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post('logout')
+  logout(@CurrentUser() user: { sub: number; sid: string }) {
+    return this.service.logoutSession(user.sid, Number(user.sub));
+  }
 }

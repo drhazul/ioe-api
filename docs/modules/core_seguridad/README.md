@@ -59,3 +59,8 @@ Opcionales:
 - `PATCH /facturacion/:idFol/cliente-fiscal` usa gestión `FACTURA` y limita la mutación al cliente relacionado con el folio `PENDIENTE`; el endpoint general `PATCH /factclientshp/:id` conserva su alcance propio por sucursal.
 - En unificación (`/facturacion/unificaciones/*`), no restringir por `user.suc` cuando el usuario ya tiene permisos de gestión.
 
+
+
+## Tiempo de espera de sesión — preproducción (2026-12-08)
+
+Tiempo de espera de sesión integrado en fuente local de preproducción: política Global, control de inactividad y sesiones vinculadas a JWT. Requiere esquema SQL correspondiente; paquete SQL incluido está restringido a IOEDESARROLLO. Validación integrada y migración del destino pendientes; no desplegar sin revisión y autorización correspondientes.

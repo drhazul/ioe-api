@@ -1,10 +1,15 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import type { Request } from 'express';
 import { UsersService } from '../users/users.service';
 import { AuditService } from '../audit/audit.service';
+import { SessionTimeoutService } from './session-timeout.service';
 
 export type JwtPayload = {
   idUsuario: any;
@@ -14,6 +19,7 @@ export type JwtPayload = {
   nivel: number;
   suc: string | null;
   mustChangePassword: boolean;
+  sid?: string;
 };
 
 @Injectable()
@@ -22,6 +28,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     config: ConfigService,
     private readonly usersService: UsersService,
     private readonly audit: AuditService,
+    private readonly sessionTimeout: SessionTimeoutService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -57,6 +64,26 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       }
       throw new ForbiddenException('Usuario inactivo');
     }
+
+    if (!payload.sid) {
+      throw new UnauthorizedException({
+        code: 'SESSION_REAUTH_REQUIRED',
+        message: 'Inicia sesión nuevamente para activar control de sesión.',
+      });
+    }
+    const ip =
+      (req.headers['x-forwarded-for'] as string) ||
+      req.socket?.remoteAddress ||
+      undefined;
+    await this.sessionTimeout.assertActiveSession(
+      payload.sid,
+      Number(payload.sub),
+      {
+        ip: ip ? String(ip) : undefined,
+        userAgent: String(req.headers['user-agent'] ?? ''),
+        url: req.originalUrl || req.url,
+      },
+    );
 
     const path = (req.originalUrl || req.url || '').split('?')[0];
     const isPasswordChange =
