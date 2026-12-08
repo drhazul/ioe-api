@@ -32,7 +32,12 @@ describe('PS validación anticipada de créditos', () => {
     service = new PagosServiciosService(
       db as DataSource,
       { log: jest.fn() } as unknown as AuditService,
-      new ConfigService({ DB_NAME: 'IOEDESARROLLO', NODE_ENV: 'test' }),
+      new ConfigService({
+        DB_HOST: '172.16.100.40',
+        DB_PORT: 1434,
+        DB_NAME: 'IOEDESARROLLO',
+        NODE_ENV: 'development',
+      }),
     );
     jest.spyOn(service as any, 'loadFolio').mockResolvedValue(folio);
   });
