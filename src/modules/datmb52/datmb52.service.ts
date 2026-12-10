@@ -117,7 +117,11 @@ export class Datmb52Service {
         M.ALMACEN,
         SUM(ISNULL(M.CTDA, 0)) AS STOCK_TOTAL_CTDA,
         SUM(ISNULL(M.CTOT, 0)) AS COSTO_TOTAL_CTOT
-      FROM dbo.DAT_MB51 M
+      FROM (
+        SELECT SUC, ART, ALMACEN, CTDA, CTOT FROM dbo.DAT_MB51
+        UNION ALL
+        SELECT SUC, ART, ALMACEN, CTDA, CTOT FROM dbo.TRASPASO_STOCK_ALMACEN
+      ) M
       LEFT JOIN (
         SELECT SUC, ART, MAX(DES) AS DES
         FROM dbo.DAT_ART

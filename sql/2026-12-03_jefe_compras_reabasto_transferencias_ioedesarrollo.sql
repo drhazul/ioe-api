@@ -1,0 +1,167 @@
+/*
+  Transfer the Jefe de Compras y Reabasto role's front-menu access from
+  IOELOCAL to IOEDESARROLLO. Preserve its active modules, add DAT_JAA_TRAN,
+  and deliberately exclude DAT_REP_TRAN.
+*/
+IF DB_NAME() <> N'IOEDESARROLLO'
+  THROW 59200, 'Este ajuste solo se permite en IOEDESARROLLO.', 1;
+GO
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+BEGIN TRY
+  BEGIN TRANSACTION;
+
+  DECLARE @roleCode NVARCHAR(50) = N'jefdecomyrea';
+  DECLARE @roleId INT;
+  DECLARE @groupId INT;
+  DECLARE @sourceRoleId INT;
+  DECLARE @sourceGroupCount INT;
+  DECLARE @targetRole TABLE (IDROL INT);
+  DECLARE @targetGroup TABLE (IDGRUPMOD_FRONT INT);
+  DECLARE @roleModules TABLE (CODIGO NVARCHAR(50) PRIMARY KEY);
+
+  SELECT @sourceRoleId = IDROL
+  FROM IOELOCAL.dbo.ROL
+  WHERE LOWER(LTRIM(RTRIM(CODIGO))) = @roleCode
+    AND UPPER(LTRIM(RTRIM(NOMBRE))) = N'JEFE DE COMPRAS Y REABASTO'
+    AND ACTIVO = 1;
+
+  IF @sourceRoleId IS NULL
+    THROW 59201, 'No se encontro activo el rol fuente en IOELOCAL.', 1;
+
+  IF EXISTS (
+    SELECT 1
+    FROM dbo.ROL
+    WHERE LOWER(LTRIM(RTRIM(CODIGO))) = @roleCode
+      AND UPPER(LTRIM(RTRIM(NOMBRE))) <> N'JEFE DE COMPRAS Y REABASTO'
+  )
+    THROW 59202, 'El codigo del rol ya existe con otro nombre en IOEDESARROLLO.', 1;
+
+  SELECT @roleId = IDROL
+  FROM dbo.ROL
+  WHERE LOWER(LTRIM(RTRIM(CODIGO))) = @roleCode;
+
+  IF @roleId IS NULL
+  BEGIN
+    INSERT INTO dbo.ROL (CODIGO, NOMBRE, IDDEPTO, DESCRIPCION, ACTIVO)
+    OUTPUT INSERTED.IDROL INTO @targetRole (IDROL)
+    SELECT CODIGO, NOMBRE, IDDEPTO, DESCRIPCION, ACTIVO
+    FROM IOELOCAL.dbo.ROL
+    WHERE IDROL = @sourceRoleId;
+
+    SELECT @roleId = IDROL FROM @targetRole;
+  END;
+
+  SELECT @sourceGroupCount = COUNT(DISTINCT e.IDGRUPMOD_FRONT)
+  FROM IOELOCAL.dbo.ROL_GRUPMOD_FRONT e
+  WHERE e.IDROL = @sourceRoleId AND e.ACTIVO = 1;
+
+  IF @sourceGroupCount = 0
+    THROW 59203, 'El rol fuente no tiene grupos front activos.', 1;
+
+  INSERT INTO @roleModules (CODIGO)
+  SELECT DISTINCT m.CODIGO
+  FROM IOELOCAL.dbo.ROL_GRUPMOD_FRONT e
+  JOIN IOELOCAL.dbo.GRUPMOD_FRONT_MOD gm
+    ON gm.IDGRUPMOD_FRONT = e.IDGRUPMOD_FRONT
+  JOIN IOELOCAL.dbo.MOD_FRONT m
+    ON m.IDMOD_FRONT = gm.IDMOD_FRONT
+  WHERE e.IDROL = @sourceRoleId
+    AND e.ACTIVO = 1
+    AND m.ACTIVO = 1
+    AND UPPER(LTRIM(RTRIM(m.CODIGO))) <> N'DAT_REP_TRAN';
+
+  IF NOT EXISTS (SELECT 1 FROM @roleModules WHERE CODIGO = N'DAT_JAA_TRAN')
+    INSERT INTO @roleModules (CODIGO) VALUES (N'DAT_JAA_TRAN');
+
+  IF EXISTS (
+    SELECT 1
+    FROM @roleModules wanted
+    LEFT JOIN dbo.MOD_FRONT targetModule
+      ON UPPER(LTRIM(RTRIM(targetModule.CODIGO))) = UPPER(wanted.CODIGO)
+     AND targetModule.ACTIVO = 1
+    WHERE targetModule.IDMOD_FRONT IS NULL
+  )
+    THROW 59204, 'Falta uno o mas modulos requeridos en IOEDESARROLLO.', 1;
+
+  IF EXISTS (
+    SELECT 1
+    FROM dbo.ROL_GRUPMOD_FRONT e
+    JOIN dbo.GRUPMOD_FRONT g ON g.IDGRUPMOD_FRONT = e.IDGRUPMOD_FRONT
+    WHERE e.IDROL = @roleId
+      AND e.ACTIVO = 1
+      AND UPPER(LTRIM(RTRIM(g.NOMBRE))) <> N'JEFE DE COMPRAS Y REABASTO - TRASPASOS'
+  )
+    THROW 59205, 'El rol ya tiene enrolamientos front adicionales; se requiere revisar antes de sustituirlos.', 1;
+
+  SELECT @groupId = g.IDGRUPMOD_FRONT
+  FROM dbo.GRUPMOD_FRONT g
+  WHERE UPPER(LTRIM(RTRIM(g.NOMBRE))) = N'JEFE DE COMPRAS Y REABASTO - TRASPASOS';
+
+  IF @groupId IS NULL
+  BEGIN
+    INSERT INTO dbo.GRUPMOD_FRONT (NOMBRE, ACTIVO)
+    OUTPUT INSERTED.IDGRUPMOD_FRONT INTO @targetGroup (IDGRUPMOD_FRONT)
+    VALUES (N'JEFE DE COMPRAS Y REABASTO - TRASPASOS', 1);
+
+    SELECT @groupId = IDGRUPMOD_FRONT FROM @targetGroup;
+  END;
+
+  INSERT INTO dbo.GRUPMOD_FRONT_MOD (IDGRUPMOD_FRONT, IDMOD_FRONT)
+  SELECT @groupId, m.IDMOD_FRONT
+  FROM @roleModules wanted
+  JOIN dbo.MOD_FRONT m
+    ON UPPER(LTRIM(RTRIM(m.CODIGO))) = UPPER(wanted.CODIGO)
+   AND m.ACTIVO = 1
+  WHERE NOT EXISTS (
+    SELECT 1
+    FROM dbo.GRUPMOD_FRONT_MOD existing
+    WHERE existing.IDGRUPMOD_FRONT = @groupId
+      AND existing.IDMOD_FRONT = m.IDMOD_FRONT
+  );
+
+  DELETE gm
+  FROM dbo.GRUPMOD_FRONT_MOD gm
+  JOIN dbo.MOD_FRONT m ON m.IDMOD_FRONT = gm.IDMOD_FRONT
+  WHERE gm.IDGRUPMOD_FRONT = @groupId
+    AND UPPER(LTRIM(RTRIM(m.CODIGO))) = N'DAT_REP_TRAN';
+
+  IF NOT EXISTS (
+    SELECT 1 FROM dbo.ROL_GRUPMOD_FRONT
+    WHERE IDROL = @roleId AND IDGRUPMOD_FRONT = @groupId
+  )
+    INSERT INTO dbo.ROL_GRUPMOD_FRONT (IDROL, IDGRUPMOD_FRONT, ACTIVO)
+    VALUES (@roleId, @groupId, 1);
+  ELSE
+    UPDATE dbo.ROL_GRUPMOD_FRONT
+    SET ACTIVO = 1
+    WHERE IDROL = @roleId AND IDGRUPMOD_FRONT = @groupId;
+
+  COMMIT TRANSACTION;
+
+  SELECT
+    DB_NAME() AS database_name,
+    r.IDROL AS role_id,
+    r.CODIGO AS role_code,
+    r.NOMBRE AS role_name,
+    g.IDGRUPMOD_FRONT AS group_id,
+    g.NOMBRE AS group_name,
+    m.CODIGO AS module_code
+  FROM dbo.ROL r
+  JOIN dbo.ROL_GRUPMOD_FRONT e
+    ON e.IDROL = r.IDROL AND e.ACTIVO = 1
+  JOIN dbo.GRUPMOD_FRONT g
+    ON g.IDGRUPMOD_FRONT = e.IDGRUPMOD_FRONT AND g.ACTIVO = 1
+  JOIN dbo.GRUPMOD_FRONT_MOD gm ON gm.IDGRUPMOD_FRONT = g.IDGRUPMOD_FRONT
+  JOIN dbo.MOD_FRONT m ON m.IDMOD_FRONT = gm.IDMOD_FRONT AND m.ACTIVO = 1
+  WHERE r.IDROL = @roleId
+    AND g.IDGRUPMOD_FRONT = @groupId
+  ORDER BY m.CODIGO;
+END TRY
+BEGIN CATCH
+  IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+  THROW;
+END CATCH;
+GO

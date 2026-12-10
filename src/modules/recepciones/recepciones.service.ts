@@ -37,6 +37,7 @@ export class RecepcionesService {
   private static readonly ADMIN_ROLES = new Set([0, 1]);
   private static readonly ADMINISTRATIVE_ROLES = new Set([
     'INVJEF',
+    'SUPDEINV',
     'JEFE_INVENTARIOS',
     'ANALISTA_INV',
     'ANALISTA DE INVENTARIOS',
@@ -481,7 +482,7 @@ export class RecepcionesService {
     user: JwtPayload,
   ) {
     const ctx = await this.resolveUserContext(user);
-    if (ctx.roleId !== 2) {
+    if (ctx.roleId !== 2 && ctx.roleCode !== 'SUPDEINV') {
       throw new ForbiddenException(
         'Solo el Jefe de Inventarios puede modificar los datos documentales.',
       );
@@ -514,7 +515,7 @@ export class RecepcionesService {
     user: JwtPayload,
   ) {
     const ctx = await this.resolveUserContext(user);
-    if (ctx.roleId !== 2) {
+    if (ctx.roleId !== 2 && ctx.roleCode !== 'SUPDEINV') {
       throw new ForbiddenException(
         'Solo el Jefe de Inventarios puede modificar el costo.',
       );
@@ -540,7 +541,7 @@ export class RecepcionesService {
     user: JwtPayload,
   ) {
     const ctx = await this.resolveUserContext(user);
-    if (ctx.roleId !== 2) {
+    if (ctx.roleId !== 2 && ctx.roleCode !== 'SUPDEINV') {
       throw new ForbiddenException(
         'Solo el Jefe de Inventarios puede modificar la cantidad física.',
       );

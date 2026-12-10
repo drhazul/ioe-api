@@ -111,8 +111,9 @@ export class TransferenciasService {
     // El jefe opera la cola activa PENDIENTE y tambien puede recuperar los
     // BORRADOR con cualquiera de los filtros del modulo.
     const baseStatusLimit = this.resolveStatusLimit(ctx);
-    const statusLimit =
-      !ctx.isAdmin && this.isInventoryChief(ctx)
+    const statusLimit = this.isComprasReabastoTransferenciasUser(ctx)
+      ? []
+      : !ctx.isAdmin && this.isInventoryChief(ctx)
         ? ['PENDIENTE', 'BORRADOR']
         : baseStatusLimit;
     const estatus = this.normalizeText(query.estatus).toUpperCase();
@@ -202,7 +203,7 @@ export class TransferenciasService {
 
   async reportes(query: TransferenciaQueryDto, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
-    this.assertInventoryChiefRole(ctx);
+    this.assertTransferenciasReportRole(ctx);
     const { page, limit, skip } = this.normalizePagination(
       query.page,
       query.limit,
@@ -333,7 +334,7 @@ export class TransferenciasService {
 
   async reporteDetalle(docRaw: string, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
-    this.assertInventoryChiefRole(ctx);
+    this.assertTransferenciasReportRole(ctx);
     const doc = this.requireText(docRaw, 'doc');
     const header = await this.fetchHeader(doc);
     const detalle = await this.fetchDetalle(doc, header.sucSal, header.sucEnt);
@@ -358,6 +359,7 @@ export class TransferenciasService {
 
   async create(dto: CreateTransferenciaDto, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
+    this.assertComprasReabastoAction(ctx, 'CREATE');
     const sucEnt = await this.resolveTargetSuc(dto.sucEnt, ctx);
     const sucSal = this.requireText(dto.sucSal, 'sucSal').toUpperCase();
     await this.assertSucAllowed(sucEnt, ctx);
@@ -385,6 +387,7 @@ export class TransferenciasService {
 
   async update(docRaw: string, dto: UpdateTransferenciaDto, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
+    this.assertComprasReabastoAction(ctx, 'UPDATE');
     const doc = this.requireText(docRaw, 'doc');
     const header = await this.fetchHeader(doc);
     await this.assertDocAccess(
@@ -397,7 +400,7 @@ export class TransferenciasService {
     const sucEnt = this.normalizeNullable(dto.sucEnt)?.toUpperCase();
     const sucSal = this.normalizeNullable(dto.sucSal)?.toUpperCase();
     if (sucEnt) await this.assertSucAllowed(sucEnt, ctx);
-    if (sucSal && !ctx.isAdmin && !this.isInventoryRole(ctx.roleCode)) {
+    if (sucSal && !ctx.isAdmin && !this.isInventoryRole(ctx)) {
       await this.assertSucAllowed(sucSal, ctx, false);
     }
 
@@ -431,6 +434,7 @@ export class TransferenciasService {
     user: JwtPayload,
   ) {
     const ctx = await this.resolveUserContext(user);
+    this.assertComprasReabastoAction(ctx, 'ADD_DETAIL');
     const doc = this.requireText(docRaw, 'doc');
     const header = await this.fetchHeader(doc);
     await this.assertDocAccess(
@@ -494,6 +498,7 @@ export class TransferenciasService {
     user: JwtPayload,
   ) {
     const ctx = await this.resolveUserContext(user);
+    this.assertComprasReabastoAction(ctx, 'ADD_DETAIL_BULK');
     const doc = this.requireText(docRaw, 'doc');
     const header = await this.fetchHeader(doc);
     await this.assertDocAccess(
@@ -634,6 +639,7 @@ export class TransferenciasService {
     user: JwtPayload,
   ) {
     const ctx = await this.resolveUserContext(user);
+    this.assertComprasReabastoAction(ctx, 'UPDATE_DETAIL');
     const doc = this.requireText(docRaw, 'doc');
     const idpd = this.requireText(idpdRaw, 'idpd');
     const header = await this.fetchHeader(doc);
@@ -680,7 +686,7 @@ export class TransferenciasService {
     if (dto.ctdR !== undefined) {
       const canEditIncidence =
         header.estatus === 'INCIDENCIA' &&
-        (ctx.isAdmin || ctx.roleId === 2 || this.isInventoryRole(ctx.roleCode));
+        (ctx.isAdmin || ctx.roleId === 2 || this.isInventoryRole(ctx));
       if (
         !['TRANSITO', 'REVISANDO'].includes(header.estatus) &&
         !canEditIncidence
@@ -703,7 +709,7 @@ export class TransferenciasService {
     if (dto.estatusR !== undefined) {
       const canEditIncidence =
         header.estatus === 'INCIDENCIA' &&
-        (ctx.isAdmin || ctx.roleId === 2 || this.isInventoryRole(ctx.roleCode));
+        (ctx.isAdmin || ctx.roleId === 2 || this.isInventoryRole(ctx));
       if (header.estatus !== 'REVISANDO' && !canEditIncidence) {
         throw new BadRequestException('estatusR solo se captura en REVISANDO.');
       }
@@ -732,6 +738,7 @@ export class TransferenciasService {
 
   async contabilizarTodoDetalle(docRaw: string, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
+    this.assertComprasReabastoAction(ctx, 'ACCOUNT');
     if (ctx.roleId !== 13008) {
       throw new ForbiddenException(
         'Accion reservada al encargado de sucursal.',
@@ -784,6 +791,7 @@ export class TransferenciasService {
 
   async removeDetalle(docRaw: string, idpdRaw: string, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
+    this.assertComprasReabastoAction(ctx, 'REMOVE_DETAIL');
     const doc = this.requireText(docRaw, 'doc');
     const idpd = this.requireText(idpdRaw, 'idpd');
     const header = await this.fetchHeader(doc);
@@ -809,6 +817,7 @@ export class TransferenciasService {
     user: JwtPayload,
   ) {
     const ctx = await this.resolveUserContext(user);
+    this.assertComprasReabastoAction(ctx, 'ADD_EVIDENCE');
     const doc = this.requireText(docRaw, 'doc');
     const idpd = this.requireText(idpdRaw, 'idpd');
     const header = await this.fetchHeader(doc);
@@ -823,7 +832,7 @@ export class TransferenciasService {
         'La evidencia solo se captura en PREPARACION.',
       );
     }
-    if (!ctx.isAdmin && !this.isInventoryRole(ctx.roleCode)) {
+    if (!ctx.isAdmin && !this.isInventoryRole(ctx)) {
       const allowed = await this.resolveAuthorizedSucs(ctx);
       if (!allowed.includes(this.normalizeText(header.sucSal).toUpperCase())) {
         throw new ForbiddenException(
@@ -851,6 +860,7 @@ export class TransferenciasService {
     user: JwtPayload,
   ) {
     const ctx = await this.resolveUserContext(user);
+    this.assertComprasReabastoAction(ctx, 'ADD_EVIDENCE');
     const doc = this.requireText(docRaw, 'doc');
     const header = await this.fetchHeader(doc);
     await this.assertDocAccess(
@@ -864,7 +874,7 @@ export class TransferenciasService {
         'La evidencia del documento solo se captura en LIBERADA o PREPARACION.',
       );
     }
-    if (!ctx.isAdmin && !this.isInventoryRole(ctx.roleCode)) {
+    if (!ctx.isAdmin && !this.isInventoryRole(ctx)) {
       const allowed = await this.resolveAuthorizedSucs(ctx);
       if (!allowed.includes(this.normalizeText(header.sucSal).toUpperCase())) {
         throw new ForbiddenException(
@@ -925,7 +935,7 @@ export class TransferenciasService {
 
   async catalogSucursales(user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
-    if (ctx.isAdmin || this.isInventoryRole(ctx.roleCode)) {
+    if (ctx.isAdmin || this.isInventoryRole(ctx)) {
       const rows = await this.dataSource.query(
         `SELECT SUC FROM dbo.DAT_SUC ORDER BY SUC ASC`,
       );
@@ -981,7 +991,7 @@ export class TransferenciasService {
     ];
     params.push(...notificationStatuses);
 
-    if (!ctx.isAdmin && !this.isInventoryRole(ctx.roleCode)) {
+    if (!ctx.isAdmin && !this.isInventoryRole(ctx)) {
       const sucs = await this.resolveAuthorizedSucs(ctx);
       const placeholders = sucs.map((_, i) => `@${params.length + i}`);
       where.push(
@@ -1142,6 +1152,10 @@ export class TransferenciasService {
     requireOrigin = false,
   ) {
     const ctx = await this.resolveUserContext(user);
+    this.assertComprasReabastoAction(
+      ctx,
+      sp === 'sp_trans_enviar' ? 'SEND' : 'STATUS_ACTION',
+    );
     if (requireInventory) this.assertInventoryRole(ctx);
     const doc = this.requireText(docRaw, 'doc');
     const header = await this.fetchHeader(doc);
@@ -1580,7 +1594,7 @@ export class TransferenciasService {
     allowInventoryAll = true,
   ) {
     if (ctx.isAdmin) return;
-    if (allowInventoryAll && this.isInventoryRole(ctx.roleCode)) return;
+    if (allowInventoryAll && this.isInventoryRole(ctx)) return;
     const allowed = await this.resolveAuthorizedSucs(ctx);
     if (allowed.includes(this.normalizeText(suc).toUpperCase())) return;
     throw new ForbiddenException(`No autorizado para la sucursal ${suc}.`);
@@ -1592,7 +1606,7 @@ export class TransferenciasService {
     ctx: UserContext,
     estatus?: string,
   ) {
-    if (ctx.isAdmin || this.isInventoryRole(ctx.roleCode)) return;
+    if (ctx.isAdmin || this.isInventoryRole(ctx)) return;
     const allowed = await this.resolveAuthorizedSucs(ctx);
     if (this.normalizeText(estatus).toUpperCase() === 'REVISANDO') {
       if (allowed.includes(this.normalizeText(sucEnt).toUpperCase())) return;
@@ -1609,9 +1623,12 @@ export class TransferenciasService {
     throw new ForbiddenException('Documento fuera de sucursales autorizadas.');
   }
 
-  private isInventoryRole(roleCode: string) {
-    return TransferenciasService.INVENTORY_ROLE_CODES.has(
-      this.normalizeText(roleCode).toUpperCase(),
+  private isInventoryRole(ctx: UserContext) {
+    return (
+      this.isInventoryChief(ctx) ||
+      TransferenciasService.INVENTORY_ROLE_CODES.has(
+        this.normalizeText(ctx.roleCode).toUpperCase(),
+      )
     );
   }
 
@@ -1624,7 +1641,7 @@ export class TransferenciasService {
   }
 
   private assertInventoryRole(ctx: UserContext) {
-    if (ctx.isAdmin || this.isInventoryRole(ctx.roleCode)) return;
+    if (ctx.isAdmin || this.isInventoryRole(ctx)) return;
     throw new ForbiddenException('Accion reservada a inventarios/admin.');
   }
 
@@ -1633,13 +1650,52 @@ export class TransferenciasService {
     throw new ForbiddenException('Accion reservada a jefe de inventarios.');
   }
 
+  private assertTransferenciasReportRole(ctx: UserContext) {
+    const roleCode = this.normalizeText(ctx.roleCode).toUpperCase();
+    if (
+      ctx.isAdmin ||
+      ctx.roleId === 2 ||
+      roleCode === 'INVJEF' ||
+      roleCode === 'JEFE_INVENTARIOS'
+    ) {
+      return;
+    }
+    throw new ForbiddenException(
+      'DAT_REP_TRAN esta reservado a jefe de inventarios/admin.',
+    );
+  }
+
+  private assertComprasReabastoAction(ctx: UserContext, action: string) {
+    if (!this.isComprasReabastoTransferenciasUser(ctx)) return;
+    if (['CREATE', 'ADD_DETAIL', 'ADD_DETAIL_BULK', 'SEND'].includes(action)) {
+      return;
+    }
+    throw new ForbiddenException(
+      'Jefe de Compras y Reabasto solo puede crear solicitudes, agregar articulos y enviarlas a autorizacion.',
+    );
+  }
+
   private isInventoryChief(ctx: UserContext) {
     const roleCode = this.normalizeText(ctx.roleCode).toUpperCase();
     return (
       ctx.isAdmin ||
       ctx.roleId === 2 ||
       roleCode === 'INVJEF' ||
-      roleCode === 'JEFE_INVENTARIOS'
+      roleCode === 'JEFE_INVENTARIOS' ||
+      this.isComprasReabastoTransferenciasUser(ctx)
+    );
+  }
+
+  private isComprasReabastoTransferenciasUser(ctx: UserContext) {
+    const username = this.normalizeText(ctx.username).toUpperCase();
+    const roleCode = this.normalizeText(ctx.roleCode).toUpperCase();
+    const roleName = this.normalizeText(ctx.roleName).toUpperCase();
+    return (
+      username === 'JEFCOM' &&
+      (roleCode === 'JEFDECOMYREA' ||
+        (roleName.includes('JEFE') &&
+          roleName.includes('COMPRAS') &&
+          roleName.includes('REABASTO')))
     );
   }
 

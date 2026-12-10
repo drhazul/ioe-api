@@ -1,0 +1,107 @@
+/*
+  Replica en IOELOCAL las reglas operativas DAT_JAO_ORD de SUPDEINV
+  verificadas en IOEDESARROLLO. Solo inserta reglas faltantes para SUPDEINV.
+*/
+IF DB_NAME() <> N'IOELOCAL'
+  THROW 59220, 'Este ajuste solo se permite en IOELOCAL.', 1;
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+BEGIN TRY
+  BEGIN TRANSACTION;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM dbo.ROL
+    WHERE UPPER(LTRIM(RTRIM(CODIGO))) = N'SUPDEINV'
+      AND ACTIVO = 1
+  )
+    THROW 59221, 'El rol SUPDEINV no existe o esta inactivo en IOELOCAL.', 1;
+
+  DECLARE @sourceRows INT;
+  SELECT @sourceRows = COUNT(1)
+  FROM IOEDESARROLLO.dbo.DAT_JAO_ORD_FLUJO_VIS
+  WHERE MODULO = N'DAT_JAO_ORD'
+    AND PANEL_MODE = N'operativo'
+    AND ROLE_CODE = N'SUPDEINV'
+    AND ACTIVO = 1;
+
+  IF @sourceRows <> 13
+    THROW 59222, 'IOEDESARROLLO no contiene las 13 reglas activas esperadas para SUPDEINV.', 1;
+
+  IF EXISTS (
+    SELECT 1
+    FROM IOEDESARROLLO.dbo.DAT_JAO_ORD_FLUJO_VIS src
+    JOIN dbo.DAT_JAO_ORD_FLUJO_VIS dst
+      ON dst.MODULO = src.MODULO
+     AND dst.PANEL_MODE = src.PANEL_MODE
+     AND dst.ROLE_CODE = src.ROLE_CODE
+     AND dst.ESTA = src.ESTA
+    WHERE src.MODULO = N'DAT_JAO_ORD'
+      AND src.PANEL_MODE = N'operativo'
+      AND src.ROLE_CODE = N'SUPDEINV'
+      AND src.ACTIVO = 1
+      AND (
+        ISNULL(dst.SOLO_EXTERNO, 0) <> ISNULL(src.SOLO_EXTERNO, 0)
+        OR ISNULL(dst.ACTIVO, 0) <> ISNULL(src.ACTIVO, 0)
+        OR ISNULL(dst.ORDEN, -1) <> ISNULL(src.ORDEN, -1)
+      )
+  )
+    THROW 59223, 'IOELOCAL ya contiene reglas SUPDEINV distintas; no se sobrescribieron.', 1;
+
+  INSERT dbo.DAT_JAO_ORD_FLUJO_VIS
+    (MODULO, PANEL_MODE, ROLE_CODE, ESTA, SOLO_EXTERNO, ACTIVO, ORDEN, FCREG)
+  SELECT
+    src.MODULO,
+    src.PANEL_MODE,
+    src.ROLE_CODE,
+    src.ESTA,
+    src.SOLO_EXTERNO,
+    src.ACTIVO,
+    src.ORDEN,
+    GETDATE()
+  FROM IOEDESARROLLO.dbo.DAT_JAO_ORD_FLUJO_VIS src
+  WHERE src.MODULO = N'DAT_JAO_ORD'
+    AND src.PANEL_MODE = N'operativo'
+    AND src.ROLE_CODE = N'SUPDEINV'
+    AND src.ACTIVO = 1
+    AND NOT EXISTS (
+      SELECT 1
+      FROM dbo.DAT_JAO_ORD_FLUJO_VIS dst
+      WHERE dst.MODULO = src.MODULO
+        AND dst.PANEL_MODE = src.PANEL_MODE
+        AND dst.ROLE_CODE = src.ROLE_CODE
+        AND dst.ESTA = src.ESTA
+    );
+
+  IF EXISTS (
+    SELECT MODULO, PANEL_MODE, ROLE_CODE, ESTA, SOLO_EXTERNO, ACTIVO, ORDEN
+    FROM IOEDESARROLLO.dbo.DAT_JAO_ORD_FLUJO_VIS
+    WHERE MODULO = N'DAT_JAO_ORD'
+      AND PANEL_MODE = N'operativo'
+      AND ROLE_CODE = N'SUPDEINV'
+      AND ACTIVO = 1
+    EXCEPT
+    SELECT MODULO, PANEL_MODE, ROLE_CODE, ESTA, SOLO_EXTERNO, ACTIVO, ORDEN
+    FROM dbo.DAT_JAO_ORD_FLUJO_VIS
+    WHERE MODULO = N'DAT_JAO_ORD'
+      AND PANEL_MODE = N'operativo'
+      AND ROLE_CODE = N'SUPDEINV'
+      AND ACTIVO = 1
+  )
+    THROW 59224, 'La verificacion de reglas SUPDEINV no coincide; se revierte la transaccion.', 1;
+
+  COMMIT TRANSACTION;
+
+  SELECT COUNT(1) AS ACTIVE_SUPDEINV_RULES
+  FROM dbo.DAT_JAO_ORD_FLUJO_VIS
+  WHERE MODULO = N'DAT_JAO_ORD'
+    AND PANEL_MODE = N'operativo'
+    AND ROLE_CODE = N'SUPDEINV'
+    AND ACTIVO = 1;
+END TRY
+BEGIN CATCH
+  IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+  THROW;
+END CATCH;

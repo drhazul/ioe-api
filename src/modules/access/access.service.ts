@@ -54,6 +54,7 @@ export class AccessService {
     'JEFE DE INENTARIOS',
     'ANALISTA DE INVENTARIOS',
     'ENCARGADO DE SUCURSAL',
+    'SUPERVISOR DE INVENTARIOS',
     'ADMINISTRADOR',
   ]);
 
@@ -692,7 +693,16 @@ export class AccessService {
         roleName,
         roleId,
       );
-      return (await includeControlCalidadEstadoModule(scopedRows)).sort(
+      const withTransferencias = await this.includeTransferenciasForComprasReabasto(
+        scopedRows,
+        roleName,
+      );
+      const withBranchScope = await this.restrictTraspasosForBranchManagers(
+        await includeControlCalidadEstadoModule(withTransferencias),
+        userId,
+        roleId,
+      );
+      return withBranchScope.sort(
         (a, b) => {
           const deptoA = (a.depto ?? '').trim();
           const deptoB = (b.depto ?? '').trim();
@@ -703,7 +713,15 @@ export class AccessService {
     }
 
     if (!resolved.allowedGroupIds || resolved.allowedGroupIds.length === 0) {
-      return includeControlCalidadEstadoModule([]);
+      const withTransferencias = await this.includeTransferenciasForComprasReabasto(
+        [],
+        roleName,
+      );
+      return this.restrictTraspasosForBranchManagers(
+        await includeControlCalidadEstadoModule(withTransferencias),
+        userId,
+        roleId,
+      );
     }
 
     const rel = await this.gfmRepo
@@ -733,7 +751,16 @@ export class AccessService {
       roleName,
       roleId,
     );
-    return (await includeControlCalidadEstadoModule(visibleRows)).sort(
+    const withTransferencias = await this.includeTransferenciasForComprasReabasto(
+      visibleRows,
+      roleName,
+    );
+    const withBranchScope = await this.restrictTraspasosForBranchManagers(
+      await includeControlCalidadEstadoModule(withTransferencias),
+      userId,
+      roleId,
+    );
+    return withBranchScope.sort(
       (a, b) => {
         const deptoA = (a.depto ?? '').trim();
         const deptoB = (b.depto ?? '').trim();
@@ -749,10 +776,61 @@ export class AccessService {
       .toUpperCase();
   }
 
+  private async restrictTraspasosForBranchManagers<
+    T extends { codigo: string },
+  >(modules: T[], userId: number, roleId: number): Promise<T[]> {
+    if (roleId !== 13008) return modules;
+    const user = await this.userRepo.findOne({
+      where: { IDUSUARIO: userId },
+      select: ['IDUSUARIO', 'SUC'],
+    });
+    const sucursal = this.normalizeText(user?.SUC);
+    if (['DF01', 'DF04', 'DF05'].includes(sucursal)) return modules;
+    return modules.filter(
+      (module) => module.codigo.toUpperCase() !== 'DAT_JAA_TRAS',
+    );
+  }
+
   private async resolveRoleNameById(roleId: number): Promise<string> {
     if (!Number.isFinite(roleId) || roleId <= 0) return '';
     const row = await this.rolRepo.findOne({ where: { IDROL: roleId } });
     return this.normalizeText(row?.NOMBRE);
+  }
+
+  private async includeTransferenciasForComprasReabasto(
+    modules: Array<{ codigo: string; nombre: string; depto: string | null }>,
+    roleName: string,
+  ) {
+    const normalizedRoleName = this.normalizeText(roleName);
+    if (
+      !normalizedRoleName.includes('JEFE') ||
+      !normalizedRoleName.includes('COMPRAS') ||
+      !normalizedRoleName.includes('REABASTO')
+    ) {
+      return modules;
+    }
+    const visibleModules = modules.filter(
+      (module) => this.normalizeText(module.codigo) !== 'DAT_REP_TRAN',
+    );
+    if (
+      visibleModules.some(
+        (module) => this.normalizeText(module.codigo) === 'DAT_JAA_TRAN',
+      )
+    ) {
+      return visibleModules;
+    }
+    const module = await this.modFrontRepo.findOne({
+      where: { CODIGO: 'DAT_JAA_TRAN', ACTIVO: true },
+    });
+    if (!module) return visibleModules;
+    return [
+      ...visibleModules,
+      {
+        codigo: module.CODIGO,
+        nombre: module.NOMBRE,
+        depto: module.DEPTO ?? null,
+      },
+    ];
   }
 
   private applyMermaModuleVisibilityByRoleName(

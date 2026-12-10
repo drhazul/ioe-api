@@ -1,7 +1,7 @@
 # Instrucciones de agente para Inventarios API
 
 ## Alcance
-- Modulos backend de inventario operativo: `datart`, `datmb51`, `datmb52`, `dat-cmov`, `mermas`, `transferencias` y `sugeridos`.
+- Modulos backend de inventario operativo: `datart`, `datmb51`, `datmb52`, `dat-cmov`, `mermas`, `traspasos-almacenes`, `transferencias` y `sugeridos`.
 - Persistencia MSSQL con tablas legacy `DAT_ART`, `DAT_MB51`, `DAT_MB51S`, `DAT_CMOV` y tablas de proceso especificas.
 
 ## Devoluciones a proveedor
@@ -42,7 +42,7 @@
 - Diferenciar rechazo físico del Encargado (`RECHAZADO`) de devolución administrativa (`DEVUELTO`): esta última reconstruye `REC_BORRADOR_REC*`, devuelve la O.C. a `PROCESADO` y no genera ni revierte inventario.
 
 ## Planeacion y sugeridos de compra
-- Al contabilizar una recepción, `sp_rec_recepcion_autorizar` debe cerrar también `REC_CAB_PED.ESTATUS` como `CONTABILIZADO`, aunque existan cantidades no recibidas; no debe dejar la O.C. en `PARCIAL` ni permitir una recepción posterior.
+- Al contabilizar una recepción, `sp_rec_recepcion_autorizar` mantiene `REC_CTRL_DOC_REC.ESTATUS_REC='CONTABILIZADO'` y cierra `REC_CAB_PED.ESTATUS='RECIBIDO'`, aunque existan faltantes; no deja la O.C. en `PARCIAL` ni permite otra recepción. El catálogo `ESTATUS_SUG` no ofrece `CONTABILIZADO`, porque ese estado corresponde al documento de recepción, no a la O.C. Migración: `sql/2026-12-10_recepcion_estatus_oc_recibido.sql`.
 - `ESTATUS_SUG` incluye `RECHAZADO`. Al rechazar una recepción, el SP sincroniza la cabecera de O.C.; `PATCH /sugeridos/:nped/detalle/:idped` acepta exclusivamente `ctdped` para ese estado y solo para el Jefe. Cancelar desde `RECHAZADO` conserva las validaciones de recepción/cantidades existentes.
 - Para retornar un rechazo, el Jefe usa `POST /sugeridos/:nped/devolver-sucursal` con `obs` obligatorio. El SP admite `RECHAZADO`, verifica ausencia de MB51, pasa la recepción a `DEVUELTO`, la O.C. a `PROCESADO` y reinicia cantidades/estatus del borrador.
 - `sp_rec_recepcion_solicitar` debe sincronizar `REC_CTRL_DOC_REC.ESTATUS_REC` y `REC_CAB_PED.ESTATUS` a `VALIDADO`. Jefe/Analista incluyen ese estado en la cola DAT_REC; Encargado no lo lista.
@@ -64,10 +64,22 @@
 - La evidencia `EVI_M` se recibe como data URL de imagen en JSON; `src/main.ts` mantiene body parser JSON/urlencoded en `1mb`, alineado al limite validado de 700000 caracteres.
 - Al contabilizar, `sp_merma_contabilizar` debe guardar `DAT_MB51.CTDA` y `CTOT` negativos porque es una salida de inventario.
 
+## Traspasos entre almacenes
+- `ENCARGADO DE SUCURSAL` (`IDROL=13008`) solo usa `DAT_JAA_TRAS` en `DF01/DF04/DF05`. Aplicar el alcance en menú y en cada endpoint, validar que origen y destino correspondan a su sucursal y no permitir inspección de historial o documentos de otras sucursales.
+- Para transferencias `BODEGA ↔ PISO DE VENTA` creadas con documento fuente, los artículos importados inician pendientes de selección. Persistir la confirmación y las inclusiones con `CONF_ART`/`INCLUIR`; el API debe rechazar liberación antes de confirmar y excluir renglones no seleccionados de importes y contabilización.
+- Al usar un traspaso de Piso de Venta como fuente hacia Bodega, aplicar `CONF_ART`/`INCLUIR` solamente cuando el documento fuente tenga estatus `COMPLETADO`; para otros estatus conservar la importación previa de todos los renglones con cantidad positiva.
+- Módulo `src/modules/traspasos-almacenes`, ruta `/traspasos-almacenes`.
+- El historial usa `TRASPASO_HIST (ID, FCND, ALMACEN, DESCRIPCION)`; registrar creación, alta/edición/eliminación de artículos y transiciones de estatus dentro de la transacción del cambio.
+- `GET /traspasos-almacenes/historial` devuelve eventos paginados en orden cronológico descendente. `ALMACEN` describe sucursal y almacenes de origen y destino; `DESCRIPCION` explica en texto claro la acción y el documento.
+- Registrar creación, liberación, envío, contabilización, cancelación/rechazo y cambios de artículos con fecha real dentro de la transacción correspondiente. El script idempotente `sql/2026-12-09_traspasos_historial.sql` recupera transiciones históricas de `AUDIT_LOG`; no inventar fechas para acciones sin timestamp.
+- El detalle de artículos debe leer el catálogo y preagrupar existencias para los artículos del documento en una sola consulta; evitar actualizar renglones en un GET. Usar índices por sucursal, almacén y artículo para consultar `DAT_MB51`/`TRASPASO_STOCK_ALMACEN`.
+
 ## Transferencias entre sucursales
 - Modulo API: `src/modules/transferencias`.
 - Ruta base: `/transferencias`.
 - Codigo front esperado para menu operativo: `DAT_JAA_TRAN`; reportes: `DAT_REP_TRAN`.
+- El rol `JEFE DE COMPRAS Y REABASTO` recibe `DAT_JAA_TRAN` en el menu y el mismo alcance operativo que `JEFE DE INVENTARIOS`, incluida la cola `PENDIENTE/BORRADOR`, autorizacion y liberacion. No mostrarle `DAT_REP_TRAN` ni permitirle sus endpoints.
+- Solo el usuario `jefcom` con este rol puede consultar y elegir todas las sucursales en `DAT_JAA_TRAN`; la autorizacion se valida por usuario y rol, sin cambiar el alcance de los otros perfiles.
 - Tablas oficiales: `TRAN_CTR_DOCPRE` y `TRAN_DET_ART`.
 - Catalogos soporte: `MOV_TRAN`, `PRIO_TRAN`, `ESTATUS_TRAN`, `TRAN_EVID`, `TRAN_PAQ_ENV`, `TRAN_INCIDN`.
 - `GET /transferencias/notificaciones` debe incluir `LIBERADA` para roles de sucursal solo con `SUC_SAL` y `TRANSITO` solo con `SUC_ENT`.

@@ -46,11 +46,17 @@ export class UsersService {
   }
 
   async findAuthById(id: number) {
-    return this.repo.findOne({ where: { IDUSUARIO: id } });
+    return this.repo.findOne({
+      where: { IDUSUARIO: id },
+      relations: { ROL: true },
+    });
   }
 
   async findByUsername(username: string) {
-    return this.repo.findOne({ where: { USERNAME: username } });
+    return this.repo.findOne({
+      where: { USERNAME: username },
+      relations: { ROL: true },
+    });
   }
 
   async nextCajaUsername() {

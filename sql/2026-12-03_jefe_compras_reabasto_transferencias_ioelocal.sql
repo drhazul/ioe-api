@@ -1,0 +1,143 @@
+/*
+  Replica en IOELOCAL el acceso de menu de DAT_JAA_TRAN validado en
+  IOEDESARROLLO para el rol Jefe de Compras y Reabasto / usuario jefcom.
+  Conserva los demas modulos y no altera otros usuarios ni roles.
+*/
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+IF DB_NAME() <> N'IOELOCAL'
+  THROW 59210, 'Este ajuste solo se permite en IOELOCAL.', 1;
+
+DECLARE @roleId INT;
+DECLARE @userId INT;
+DECLARE @targetGroupId INT;
+DECLARE @sourceGroupId INT;
+DECLARE @jaaModuleId INT;
+DECLARE @repModuleId INT;
+
+SELECT @roleId = IDROL
+FROM dbo.ROL
+WHERE LOWER(LTRIM(RTRIM(CODIGO))) = N'jefdecomyrea'
+  AND UPPER(LTRIM(RTRIM(NOMBRE))) = N'JEFE DE COMPRAS Y REABASTO'
+  AND ACTIVO = 1;
+
+SELECT @userId = IDUSUARIO
+FROM dbo.USUARIO
+WHERE UPPER(LTRIM(RTRIM(USERNAME))) = N'JEFCOM'
+  AND IDROL = @roleId
+  AND ESTATUS = N'ACTIVO';
+
+IF @roleId IS NULL OR @userId IS NULL
+  THROW 59211, 'No se encontro activo el rol y usuario esperados en IOELOCAL.', 1;
+
+SELECT @targetGroupId = IDGRUPMOD_FRONT
+FROM dbo.GRUPMOD_FRONT
+WHERE UPPER(LTRIM(RTRIM(NOMBRE))) = N'JEFE DE COMPRAS Y REABASTO'
+  AND ACTIVO = 1;
+
+SELECT @sourceGroupId = g.IDGRUPMOD_FRONT
+FROM IOEDESARROLLO.dbo.GRUPMOD_FRONT g
+JOIN IOEDESARROLLO.dbo.ROL_GRUPMOD_FRONT e
+  ON e.IDGRUPMOD_FRONT = g.IDGRUPMOD_FRONT
+JOIN IOEDESARROLLO.dbo.ROL r ON r.IDROL = e.IDROL
+WHERE UPPER(LTRIM(RTRIM(g.NOMBRE))) = N'JEFE DE COMPRAS Y REABASTO - TRASPASOS'
+  AND r.CODIGO = N'jefdecomyrea'
+  AND e.ACTIVO = 1
+  AND g.ACTIVO = 1;
+
+IF @targetGroupId IS NULL OR @sourceGroupId IS NULL
+  THROW 59212, 'No se encontro el grupo de menu fuente o destino.', 1;
+
+SELECT @jaaModuleId = IDMOD_FRONT
+FROM dbo.MOD_FRONT
+WHERE UPPER(LTRIM(RTRIM(CODIGO))) = N'DAT_JAA_TRAN'
+  AND ACTIVO = 1;
+
+SELECT @repModuleId = IDMOD_FRONT
+FROM dbo.MOD_FRONT
+WHERE UPPER(LTRIM(RTRIM(CODIGO))) = N'DAT_REP_TRAN';
+
+IF @jaaModuleId IS NULL OR @repModuleId IS NULL
+  THROW 59213, 'Falta DAT_JAA_TRAN o DAT_REP_TRAN en IOELOCAL.', 1;
+
+IF NOT EXISTS (
+  SELECT 1
+  FROM IOEDESARROLLO.dbo.GRUPMOD_FRONT_MOD gm
+  JOIN IOEDESARROLLO.dbo.MOD_FRONT m ON m.IDMOD_FRONT = gm.IDMOD_FRONT
+  WHERE gm.IDGRUPMOD_FRONT = @sourceGroupId
+    AND UPPER(LTRIM(RTRIM(m.CODIGO))) = N'DAT_JAA_TRAN'
+    AND m.ACTIVO = 1
+)
+  THROW 59214, 'IOEDESARROLLO no tiene DAT_JAA_TRAN activo para el rol fuente.', 1;
+
+IF EXISTS (
+  SELECT 1
+  FROM IOEDESARROLLO.dbo.GRUPMOD_FRONT_MOD gm
+  JOIN IOEDESARROLLO.dbo.MOD_FRONT m ON m.IDMOD_FRONT = gm.IDMOD_FRONT
+  WHERE gm.IDGRUPMOD_FRONT = @sourceGroupId
+    AND UPPER(LTRIM(RTRIM(m.CODIGO))) = N'DAT_REP_TRAN'
+)
+  THROW 59215, 'IOEDESARROLLO todavia asigna DAT_REP_TRAN al rol fuente.', 1;
+
+IF EXISTS (
+  SELECT 1 FROM dbo.ROL_GRUPMOD_FRONT
+  WHERE IDROL = @roleId AND ACTIVO = 1 AND IDGRUPMOD_FRONT <> @targetGroupId
+)
+  THROW 59216, 'El rol destino tiene otros grupos activos; se requiere revision.', 1;
+
+IF EXISTS (
+  SELECT 1 FROM dbo.USR_GRUPMOD_FRONT
+  WHERE IDUSUARIO = @userId AND ACTIVO = 1 AND IDGRUPMOD_FRONT <> @targetGroupId
+)
+  THROW 59217, 'El usuario destino tiene otros grupos activos; se requiere revision.', 1;
+
+IF EXISTS (
+  SELECT 1 FROM dbo.ROL_GRUPMOD_FRONT
+  WHERE IDGRUPMOD_FRONT = @targetGroupId AND ACTIVO = 1 AND IDROL <> @roleId
+)
+  THROW 59218, 'El grupo destino esta asignado a otro rol; se requiere revision.', 1;
+
+IF EXISTS (
+  SELECT 1 FROM dbo.USR_GRUPMOD_FRONT
+  WHERE IDGRUPMOD_FRONT = @targetGroupId AND ACTIVO = 1 AND IDUSUARIO <> @userId
+)
+  THROW 59219, 'El grupo destino esta asignado a otro usuario; se requiere revision.', 1;
+
+BEGIN TRY
+  BEGIN TRANSACTION;
+
+  INSERT INTO dbo.GRUPMOD_FRONT_MOD (IDGRUPMOD_FRONT, IDMOD_FRONT)
+  SELECT @targetGroupId, @jaaModuleId
+  WHERE NOT EXISTS (
+    SELECT 1 FROM dbo.GRUPMOD_FRONT_MOD
+    WHERE IDGRUPMOD_FRONT = @targetGroupId AND IDMOD_FRONT = @jaaModuleId
+  );
+
+  DELETE FROM dbo.GRUPMOD_FRONT_MOD
+  WHERE IDGRUPMOD_FRONT = @targetGroupId AND IDMOD_FRONT = @repModuleId;
+
+  COMMIT TRANSACTION;
+
+  SELECT
+    DB_NAME() AS database_name,
+    r.IDROL AS role_id,
+    r.CODIGO AS role_code,
+    u.USERNAME AS username,
+    g.IDGRUPMOD_FRONT AS group_id,
+    m.CODIGO AS module_code
+  FROM dbo.ROL r
+  JOIN dbo.USUARIO u ON u.IDROL = r.IDROL
+  JOIN dbo.ROL_GRUPMOD_FRONT e ON e.IDROL = r.IDROL AND e.ACTIVO = 1
+  JOIN dbo.GRUPMOD_FRONT g ON g.IDGRUPMOD_FRONT = e.IDGRUPMOD_FRONT AND g.ACTIVO = 1
+  JOIN dbo.GRUPMOD_FRONT_MOD gm ON gm.IDGRUPMOD_FRONT = g.IDGRUPMOD_FRONT
+  JOIN dbo.MOD_FRONT m ON m.IDMOD_FRONT = gm.IDMOD_FRONT AND m.ACTIVO = 1
+  WHERE r.IDROL = @roleId
+    AND u.IDUSUARIO = @userId
+    AND g.IDGRUPMOD_FRONT = @targetGroupId
+  ORDER BY m.CODIGO;
+END TRY
+BEGIN CATCH
+  IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+  THROW;
+END CATCH;

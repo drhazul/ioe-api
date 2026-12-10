@@ -14,6 +14,8 @@ export type JwtPayload = {
   nivel: number;
   suc: string | null;
   mustChangePassword: boolean;
+  roleCode?: string;
+  roleName?: string;
 };
 
 @Injectable()

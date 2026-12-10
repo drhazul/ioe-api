@@ -1,5 +1,20 @@
 # Inventarios API
 
+## Traspasos entre almacenes (`DAT_JAA_TRAS`)
+- Réplica en `IOELOCAL` aplicada el 2026-12-10: `sql/2026-12-10_traspasos_ioelocal.sql` instala el esquema, catálogo final, historial, soporte de existencias MB52, índices y acceso de menú para `ENCARGADO DE SUCURSAL`. No copia documentos ni saldos de `IOEDESARROLLO` ni modifica usuarios.
+- `ENCARGADO DE SUCURSAL` (`IDROL=13008`) tiene acceso únicamente en `DF01`, `DF04` y `DF05`; las consultas, historial, creación y operaciones del API quedan restringidas a la sucursal del token. El menú filtra otras sucursales. Configuración idempotente: `sql/2026-12-09_traspasos_encargado_sucursal.sql`.
+- `GET/POST /traspasos-almacenes` lista por almacén de entrada y crea cabeceras en `BORRADOR`.
+- `GET /traspasos-almacenes/historial` lista eventos paginados; registra solicitudes, cambios en artículos y transiciones de estatus en `TRASPASO_HIST`.
+- Las descripciones indican claramente cuándo se creó/liberó la solicitud, se envió el traspaso al destino o se contabilizó y actualizaron las existencias. El historial importa liberaciones y envíos previos desde `AUDIT_LOG` con sus fechas originales.
+- Script idempotente de historial: `sql/2026-12-09_traspasos_historial.sql`; también incorpora solicitudes y contabilizaciones históricas disponibles.
+- La consulta del detalle preagrupa el stock por documento y ubicación sin hacer escrituras al abrirlo; índices en sucursal/almacén/artículo se crean con `sql/2026-12-09_traspasos_detalle_performance.sql`.
+- Usa `TRASPASO_CTRL_DOCPRE`, `TRASPASO_DET_ART` y `TRASPASO_ESTATUS`; DDL en `sql/2026-11-30_traspasos_almacenes.sql`.
+- La creación de solicitud no registra movimientos de inventario.
+- `GET /:doc/articulos` devuelve existencia total (`SUM(DAT_MB51.CTDA)` por sucursal, almacén de salida y artículo) y costo unitario actual (`DAT_ART.CTOP`) como `IMP`; si hay varios UPC para el artículo, usa un costo no nulo/no cero disponible. `TOTAL` se calcula como cantidad por costo actual, también para renglones existentes con total guardado en cero. `POST /:doc/articulos` agrega renglones solo a documentos `BORRADOR`.
+- `PATCH /:doc/articulos/:idpd` actualiza cantidad y costo desde `DAT_ART.CTOP`, recalcula total de renglón y encabezado; `DELETE /:doc/articulos/:idpd` elimina el artículo y recalcula el encabezado. Ambos endpoints exigen que el documento permanezca en `BORRADOR`; no generan movimientos de inventario.
+- Al crear `002` → `001`, `docFuente` es opcional; si se proporciona, debe ser una recepción `CONTABILIZADO` del almacén `002` de la sucursal del usuario. Se guarda en `DOC_ENT` y se copian los artículos aceptados de `REC_CTO_HIST`. Al crear `001` → `002`, la referencia opcional debe ser un traspaso no cancelado/rechazado de la pestaña Piso de Venta (`ALM_ENT='001'`); se guarda en `DOC_SAL`. Solo si ese documento está `COMPLETADO`, se copian únicamente los artículos incluidos (`INCLUIR=1`) y se exige que la selección esté confirmada; para los demás estatus se conserva la importación de todos sus renglones con cantidad positiva. `GET /documentos-fuente` valida y previsualiza los renglones antes de crear. La creación y copia son transaccionales.
+- Cuando el borrador incluye documento fuente, los artículos importados inician sin confirmar (`CONF_ART=0`, `INCLUIR=0`). `PATCH /:doc/articulos/seleccion` confirma únicamente IDs seleccionados y cantidades capturadas; liberar está bloqueado hasta confirmar. `CONF_ART` e `INCLUIR` tienen migración idempotente `sql/2026-12-09_traspasos_seleccion_articulos.sql`; documentos anteriores conservan la selección confirmada por defecto.
+
 ## Devoluciones a proveedor DEV_PROVD (2026-08-28)
 
 - Módulo `src/modules/devoluciones-proveedor`, ruta `/devoluciones-proveedor`, exclusivo del Jefe de Inventarios y administradores.
@@ -39,7 +54,8 @@
 
 ## Planeacion y sugeridos de compra (2026-07-10)
 
-- Al contabilizar una recepción se cierra también la O.C. como `CONTABILIZADO`, incluso cuando queden cantidades no recibidas; esas diferencias permanecen como evidencia histórica y la O.C. no vuelve a Pedidos pendientes.
+- IOELOCAL actualizado el 2026-12-10 con `sql/2026-12-10_recepcion_estatus_oc_recibido.sql`: 388 O.C. con recepción contabilizada y movimiento 101 quedaron `RECIBIDO`; el documento de recepción conserva `CONTABILIZADO`, y ese estatus se desactivó del catálogo de O.C.
+- Al contabilizar una recepción, el documento en Recepción de mercancías queda `CONTABILIZADO` y la O.C. queda `RECIBIDO`, incluso cuando queden faltantes; las diferencias permanecen como evidencia histórica y la O.C. no vuelve a Pedidos pendientes.
 - El catálogo agrega `RECHAZADO`; `sp_rec_recepcion_rechazar` sincroniza ese estado en `REC_CAB_PED`. El Jefe puede cancelar la O.C. o actualizar únicamente `CTDPED`; se rechazan costo, unidad, altas y bajas mientras permanezca rechazada. Script `sql/2026-08-21_recepcion_rechazo_sincroniza_oc.sql`.
 - `POST /sugeridos/:nped/devolver-sucursal` devuelve una recepción `RECHAZADO` mediante motivo obligatorio. `sp_rec_recepcion_devolver_sucursal` la marca `DEVUELTO`, cambia la O.C. a `PROCESADO`, reconstruye el borrador y pone sus cantidades en cero para recaptura; script `sql/2026-08-21_recepcion_rechazada_devolver_sucursal.sql`.
 - La transición a `VALIDADO` sincroniza recepción y O.C.; el estado se agrega a `ESTATUS_SUG`, aparece en el filtro de Órdenes de compra y permanece visible para la revisión administrativa de DAT_REC. Script `sql/2026-08-21_recepcion_validado_sincroniza_oc.sql`.
@@ -61,6 +77,7 @@
 
 ## Transferencias entre sucursales (2026-06-09)
 
+- Acceso en `IOELOCAL` (2026-12-03): se replicó para `jefcom`/`Jefe de Compras y Reabasto` el menú `DAT_JAA_TRAN` validado en IOEDESARROLLO; se quitó `DAT_REP_TRAN` y se conservaron los demás módulos del grupo. El usuario y el rol ya existían en IOELOCAL. Script: `sql/2026-12-03_jefe_compras_reabasto_transferencias_ioelocal.sql`.
 - Nuevo modulo `TransferenciasModule` registrado en `AppModule`.
 - Endpoints principales: `GET/POST/PATCH /transferencias`, detalle `POST/PATCH/DELETE /transferencias/:doc/detalle/:idpd`, acciones `enviar`, `liberar`, `rechazar`, `preparar`, `transito`, `recibir`, `contabilizar`.
 - `GET /transferencias` soporta filtros separados `doc`, `usuario`, `from` y `to`; `GET /transferencias/notificaciones` devuelve documentos activos para seguimiento.

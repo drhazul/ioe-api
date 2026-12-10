@@ -80,6 +80,7 @@ import { TransferenciasModule } from './modules/transferencias/transferencias.mo
 import { SugeridosModule } from './modules/sugeridos/sugeridos.module';
 import { RecepcionesModule } from './modules/recepciones/recepciones.module';
 import { DevolucionesProveedorModule } from './modules/devoluciones-proveedor/devoluciones-proveedor.module';
+import { TraspasosAlmacenesModule } from './modules/traspasos-almacenes/traspasos-almacenes.module';
 
 @Module({
   imports: [
@@ -162,6 +163,7 @@ import { DevolucionesProveedorModule } from './modules/devoluciones-proveedor/de
     SugeridosModule,
     RecepcionesModule,
     DevolucionesProveedorModule,
+    TraspasosAlmacenesModule,
   ],
   providers: [
     {

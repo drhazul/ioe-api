@@ -232,8 +232,8 @@ export class OrdenesTrabajoService {
     ].includes(roleCode);
     const isJefeTallerHistoryRole =
       roleCode === 'JEF_TALLER' || isAuxJefeTallerRole;
-    // Control de Calidad usa la visibilidad de flujos de ANALISTA_ORD en
-    // Gestión de Orden, Consulta Estado y Reportes de Taller, en solo lectura.
+    // Control de Calidad usa los flujos de ANALISTA_ORD. En Gestión de Orden
+    // comparte sus acciones operativas; Consulta Estado y Reportes son lectura.
     const panelRoleCode = isControlCalidadOrdenesPanelUser
       ? 'ANALISTA_ORD'
       : roleCode;
@@ -264,7 +264,9 @@ export class OrdenesTrabajoService {
       query.reportMode === true &&
       ['JEF_TALLER', 'ANALISTA_ORD', 'ANALISTA'].includes(panelRoleCode);
     const allowedActions = isControlCalidadOrdenesPanelUser
-      ? ['VER_DETALLE']
+      ? !query.reportMode && panelMode === 'operativo'
+        ? this.resolveAllowedActions(user, panelRoleCode, panelMode)
+        : ['VER_DETALLE']
       : this.resolveAllowedActions(user, panelRoleCode, panelMode);
     if (
       query.reportMode === true &&
@@ -712,6 +714,7 @@ export class OrdenesTrabajoService {
       'TALLER',
       'JEF_TALLER',
       'INVJEF',
+      'SUPDEINV',
       'ANALISTA_INV',
       'ANALISTA_ORD',
       'ANALISTA',
@@ -812,7 +815,9 @@ export class OrdenesTrabajoService {
       INNER JOIN dbo.ROL rolAutoriza ON rolAutoriza.IDROL = usuarioAutoriza.IDROL
       WHERE UPPER(LTRIM(RTRIM(ISNULL(usuarioAutoriza.USERNAME, '')))) =
             UPPER(LTRIM(RTRIM(ISNULL(${usrAutSql}, ''))))
-        AND UPPER(LTRIM(RTRIM(ISNULL(rolAutoriza.CODIGO, '')))) = 'INVJEF'
+        AND UPPER(LTRIM(RTRIM(ISNULL(rolAutoriza.CODIGO, '')))) IN (
+          ${roleCode === 'SUPDEINV' ? "'INVJEF', 'SUPDEINV'" : "'INVJEF'"}
+        )
     )`;
     const motivoMermaJoinSql = hasMotivoTable
       ? `LEFT JOIN dbo.DAT_ORD_MOTM motivoMerma
@@ -1311,7 +1316,9 @@ export class OrdenesTrabajoService {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Mermas autorizadas');
     const includeSucursalColumn =
-      this.normalizeUpper(await this.resolveRoleCode(user)) === 'INVJEF';
+      ['INVJEF', 'SUPDEINV'].includes(
+        this.normalizeUpper(await this.resolveRoleCode(user)),
+      );
     sheet.columns = includeSucursalColumn
       ? [
           { header: 'SUC', key: 'SUC', width: 14 },
@@ -1918,7 +1925,7 @@ export class OrdenesTrabajoService {
       context.roleCode,
       selectedFlowCode,
     );
-    const reportItems =
+    let reportItems =
       query.reportMode === true
         ? await this.attachChargedArticlePrices(visibleItems)
         : visibleItems;
@@ -2149,6 +2156,121 @@ export class OrdenesTrabajoService {
     }));
   }
 
+  private async attachBilledServices(
+    items: Record<string, unknown>[],
+    includeMermaServiceCost = false,
+  ): Promise<Record<string, unknown>[]> {
+    if (!items.length) return items;
+
+    const orders = new Map<
+      string,
+      { iord: string; idfol: string | null; suc: string | null }
+    >();
+    for (const item of items) {
+      const iord = this.normalizeUpper(item.IORD);
+      if (!iord || orders.has(iord)) continue;
+      orders.set(iord, {
+        iord,
+        idfol: this.normalizeUpper(item.IDFOL),
+        suc: this.normalizeUpper(item.SUC),
+      });
+    }
+    const requestedOrders = [...orders.values()];
+    if (!requestedOrders.length) {
+      return items.map((item) => ({ ...item, SERVICIO: '-' }));
+    }
+
+    const servicesByOrder = new Map<
+      string,
+      Map<string, { description: string; cost: number | null }>
+    >();
+    for (let start = 0; start < requestedOrders.length; start += 500) {
+      const batch = requestedOrders.slice(start, start + 500);
+      const params: Array<string | null> = [];
+      const orderValues = batch
+        .map((order) => {
+          const first = params.length;
+          params.push(order.iord, order.idfol, order.suc);
+          return `(@${first}, @${first + 1}, @${first + 2})`;
+        })
+        .join(', ');
+      const rows = await this.dataSource.query(
+        `
+      WITH requestedOrders (IORD, IDFOL, SUC) AS (
+        SELECT IORD, IDFOL, SUC
+        FROM (VALUES ${orderValues}) AS requested(IORD, IDFOL, SUC)
+      ), ticketRows AS (
+        SELECT ORD, IDFOL, ART
+        FROM dbo.PV_TICKET_LOG
+        UNION ALL
+        SELECT ORD, IDFOL, NoIdentificacion AS ART
+        FROM dbo.FACT_TICKET_SHP
+      ), ticketServiceArticles AS (
+        SELECT requested.IORD, requested.SUC, ticket.ART
+        FROM requestedOrders requested
+        INNER JOIN ticketRows ticket ON ticket.ORD = requested.IORD
+        UNION ALL
+        -- A service charge can be recorded as a sibling ORD in the same sale folio.
+        SELECT requested.IORD, requested.SUC, ticket.ART
+        FROM requestedOrders requested
+        INNER JOIN ticketRows ticket ON ticket.IDFOL = requested.IDFOL
+      ), distinctServiceArticles AS (
+        SELECT DISTINCT IORD, SUC, ART
+        FROM ticketServiceArticles
+      )
+      SELECT DISTINCT
+        serviceArticle.IORD,
+        article.ART,
+        article.DES AS SERVICE_DESCRIPTION,
+        TRY_CONVERT(FLOAT, article.CTOP) AS CTOP
+      FROM distinctServiceArticles serviceArticle
+      INNER JOIN dbo.DAT_ART article
+        ON article.ART = serviceArticle.ART
+       AND article.SUC = serviceArticle.SUC
+      WHERE
+           UPPER(ISNULL(article.DES, '')) LIKE '%BISEL%'
+        OR UPPER(ISNULL(article.DES, '')) LIKE '%REBISEL%'
+        OR UPPER(ISNULL(article.DES, '')) LIKE '%TALLAD%'
+        OR UPPER(ISNULL(article.DES, '')) LIKE '%ENTINT%'
+        OR UPPER(ISNULL(article.DES, '')) LIKE '%FACET%'
+        OR UPPER(ISNULL(article.DES, '')) LIKE '%PLAQUET%'
+        OR UPPER(ISNULL(article.DES, '')) LIKE '%TORNIL%'
+        OR UPPER(ISNULL(article.DES, '')) LIKE '%AJUST%'
+        OR UPPER(ISNULL(article.DES, '')) LIKE '%GRAPA%'
+      `,
+        params,
+      );
+      for (const row of Array.isArray(rows) ? rows : []) {
+        const iord = this.normalizeUpper(row.IORD);
+        const article = this.normalizeUpper(row.ART);
+        const description = this.normalizeText(row.SERVICE_DESCRIPTION);
+        if (!iord || !article || !description) continue;
+        const services = servicesByOrder.get(iord) ?? new Map();
+        services.set(article, {
+          description,
+          cost: this.toFloat(row.CTOP),
+        });
+        servicesByOrder.set(iord, services);
+      }
+    }
+    return items.map((item) => {
+      const services = servicesByOrder.get(
+        this.normalizeUpper(item.IORD) ?? '',
+      );
+      const serviceRows = services ? [...services.values()] : [];
+      const result: Record<string, unknown> = { ...item };
+      if (includeMermaServiceCost) {
+        const costs = serviceRows
+          .map((service) => service.cost)
+          .filter((cost): cost is number => cost != null);
+        result.COSTO_SERVICIO = costs.length
+          ? costs.reduce((sum, cost) => sum + cost, 0)
+          : null;
+      }
+      return result;
+    });
+  }
+
   private async listMb51Movimiento455Report(
     query: ListOrdenesTrabajoQueryDto,
     context: {
@@ -2206,10 +2328,12 @@ export class OrdenesTrabajoService {
         o.IORD AS IORD,
         o.IDFOL AS IDFOL,
         o.TIPO AS TIPO,
+        o.MAT AS MAT,
+        o.DESCART AS ORD_DESCART,
         o.OPV AS OPV,
         o.CLIEN AS CLIEN,
         o.NCLIENTE AS NCLIENTE,
-        a.PVTA AS COSTO_SERVICIO,
+        CAST(NULL AS FLOAT) AS COSTO_SERVICIO,
         COALESCE(
           NULLIF(LTRIM(RTRIM(CONCAT(
             ISNULL(responsable.NOMB, ''),
@@ -2293,6 +2417,7 @@ export class OrdenesTrabajoService {
     let items = rows;
     if (query.reportMode === true) {
       items = await this.attachChargedArticlePrices(rows);
+      items = await this.attachBilledServices(items, true);
     }
     return {
       ok: true,
@@ -2315,7 +2440,9 @@ export class OrdenesTrabajoService {
     const rows = await this.dataSource.query(`
       SELECT IDOPV, NOMB, APELP, APELM, SUC, DEPTO, NIVEL, ESTATUS
       FROM dbo.PV_OPV
-      WHERE UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) IN ('TALLER', 'BISELADO')
+      WHERE UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) IN (
+        'TALLER', 'BISELADO', 'CONTROL DE CALIDAD', 'ANALISTA DE TALLER'
+      )
       ORDER BY SUC, NOMB, APELP, APELM, IDOPV
     `);
     const sucursalesRows = await this.dataSource.query(`
@@ -2331,6 +2458,72 @@ export class OrdenesTrabajoService {
     };
   }
 
+  async listarColaboradoresMermaAnalista(user: JwtPayload) {
+    await this.assertActionPermission('MERMA', user);
+    const scope = await this.resolveSucScope(user, null);
+    const params: string[] = [];
+    const sucFilter = scope.isAdmin
+      ? ''
+      : `AND UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) IN (${scope.allowedSucs
+          .map((suc, index) => {
+            params.push(suc);
+            return `@${index}`;
+          })
+          .join(',') || 'NULL'})`;
+    const rows = await this.dataSource.query(
+      `
+      SELECT
+        LTRIM(RTRIM(ISNULL(CAST(o.IDOPV AS NVARCHAR(100)), ''))) AS IDOPV,
+        LTRIM(RTRIM(ISNULL(o.NOMB, ''))) AS NOMB,
+        LTRIM(RTRIM(ISNULL(o.APELP, ''))) AS APELP,
+        LTRIM(RTRIM(ISNULL(o.APELM, ''))) AS APELM,
+        UPPER(LTRIM(RTRIM(ISNULL(o.DEPTO, '')))) AS DEPTO,
+        UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) AS SUC,
+        LTRIM(RTRIM(ISNULL(s.[DESC], ''))) AS SUC_NOMBRE
+      FROM dbo.PV_OPV o
+      LEFT JOIN dbo.DAT_SUC s
+        ON UPPER(LTRIM(RTRIM(ISNULL(s.SUC, '')))) =
+           UPPER(LTRIM(RTRIM(ISNULL(o.SUC, ''))))
+      WHERE UPPER(LTRIM(RTRIM(ISNULL(o.ESTATUS, '')))) = 'ACTIVO'
+        AND (
+          LTRIM(RTRIM(ISNULL(CAST(o.IDOPV AS NVARCHAR(100)), ''))) IN ('6003', '6008')
+          OR (
+            TRY_CONVERT(INT, o.NIVEL) = 41
+            AND UPPER(LTRIM(RTRIM(ISNULL(o.DEPTO, '')))) IN (
+              'CONTROL DE CALIDAD', 'ANALISTA DE TALLER'
+            )
+          )
+        )
+        ${sucFilter}
+      ORDER BY SUC_NOMBRE, SUC, NOMB, APELP, APELM, IDOPV
+      `,
+      params,
+    );
+    const items = (Array.isArray(rows) ? rows : []).flatMap((row) => {
+      const rec = row as Record<string, unknown>;
+      const idopv = this.normalizeText(rec.IDOPV) ?? '';
+      if (!idopv) return [];
+      const nomb = this.normalizeText(rec.NOMB) ?? '';
+      const apelp = this.normalizeText(rec.APELP) ?? '';
+      const apelm = this.normalizeText(rec.APELM) ?? '';
+      const label = this.composeOpvLabel({ idopv, nomb, apelp, apelm });
+      return [
+        {
+          idopv,
+          nomb,
+          apelp,
+          apelm,
+          label: label || idopv,
+          suc: this.normalizeText(rec.SUC) ?? '',
+          sucNombre: this.normalizeText(rec.SUC_NOMBRE) ?? '',
+          depto: this.normalizeUpper(rec.DEPTO) ?? '',
+          estatus: 'ACTIVO',
+        },
+      ];
+    });
+    return { ok: true, items };
+  }
+
   async crearColaboradorTaller(
     body: Record<string, unknown>,
     _user: JwtPayload,
@@ -2344,7 +2537,12 @@ export class OrdenesTrabajoService {
       !nomb ||
       !apelp ||
       !suc ||
-      !['TALLER', 'BISELADO'].includes(depto ?? '')
+      ![
+        'TALLER',
+        'BISELADO',
+        'CONTROL DE CALIDAD',
+        'ANALISTA DE TALLER',
+      ].includes(depto ?? '')
     ) {
       throw new BadRequestException(
         'Nombre, apellido, sucursal y departamento son requeridos',
@@ -2382,7 +2580,12 @@ export class OrdenesTrabajoService {
       !nomb ||
       !apelp ||
       !suc ||
-      !['TALLER', 'BISELADO'].includes(depto ?? '')
+      ![
+        'TALLER',
+        'BISELADO',
+        'CONTROL DE CALIDAD',
+        'ANALISTA DE TALLER',
+      ].includes(depto ?? '')
     ) {
       throw new BadRequestException(
         'Nombre, apellido, sucursal y departamento son requeridos',
@@ -2394,7 +2597,9 @@ export class OrdenesTrabajoService {
       SET NOMB = @0, APELP = @1, APELM = @2, SUC = @3, DEPTO = @4
       OUTPUT INSERTED.IDOPV AS IDOPV
       WHERE IDOPV = @5
-        AND UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) IN ('TALLER', 'BISELADO')
+        AND UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) IN (
+          'TALLER', 'BISELADO', 'CONTROL DE CALIDAD', 'ANALISTA DE TALLER'
+        )
       `,
       [nomb, apelp, apelm, suc, depto, idopv],
     );
@@ -2419,7 +2624,9 @@ export class OrdenesTrabajoService {
       UPDATE dbo.PV_OPV
       SET ESTATUS = @0
       WHERE IDOPV = @1
-        AND UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) IN ('TALLER', 'BISELADO')
+        AND UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) IN (
+          'TALLER', 'BISELADO', 'CONTROL DE CALIDAD', 'ANALISTA DE TALLER'
+        )
       `,
       [estatus, idopv],
     );
@@ -2470,7 +2677,6 @@ export class OrdenesTrabajoService {
       { header: 'Laboratorio', key: 'laboratorio', width: 28 },
       { header: 'IORD', key: 'iord', width: 20 },
       { header: 'Cliente', key: 'cliente', width: 32 },
-      { header: 'Articulo', key: 'articulo', width: 16 },
       { header: 'Descripcion', key: 'descripcion', width: 42 },
       { header: 'CTD', key: 'ctd', width: 10 },
       ...(includeChargedArticlePrice
@@ -2523,7 +2729,7 @@ export class OrdenesTrabajoService {
       includeFlowMovementActor,
     ].filter(Boolean).length;
     const lastColumn = String.fromCharCode(
-      'M'.charCodeAt(0) + optionalColumnCount,
+      'L'.charCodeAt(0) + optionalColumnCount,
     );
     sheet.autoFilter = `A1:${lastColumn}1`;
     const text = (value: unknown) =>
@@ -2569,7 +2775,6 @@ export class OrdenesTrabajoService {
           text(item.LABORATORIO_DESC ?? item.LABOR),
         iord: text(item.IORD),
         cliente: `${text(item.CLIEN)} ${text(item.NCLIENTE)}`.trim(),
-        articulo: text(item.ART),
         descripcion: text(item.DESCART),
         ctd: item.CTD ?? '',
         ...(includeChargedArticlePrice
@@ -3276,6 +3481,11 @@ export class OrdenesTrabajoService {
       tipo === 2 &&
       this.normalizeUpper(motivo.label) ===
         'RECETA MAL REALIZADA POR CAJERO';
+    const esTrabajoMalCapturadoPorAnalista =
+      tipo === 2 &&
+      (motivo.id === 21 ||
+        this.normalizeUpper(motivo.label) ===
+          'TRABAJO MAL CAPTURADO POR ANALISTA');
     const cajero = this.normalizeText(dto.cajero);
     if (esRecetaCajero && !cajero) {
       throw new BadRequestException(
@@ -3322,38 +3532,73 @@ export class OrdenesTrabajoService {
     const asign = esRecetaCajero
       ? cajero
       : this.normalizeText(dto.asign);
-    if (asign && tipo === 2 && !esRecetaCajero) {
-      const laboratorioRows = await this.dataSource.query(
-        `
-        SELECT TOP 1 UPPER(LTRIM(RTRIM(ISNULL(l.SUC, '')))) AS SUC
-        FROM dbo.DAT_LAB l
-        WHERE TRY_CONVERT(INT, l.ID) = TRY_CONVERT(INT, @0)
-        `,
-        [labor],
+    if (esTrabajoMalCapturadoPorAnalista && !asign) {
+      throw new BadRequestException(
+        'Para este motivo debe seleccionar al colaborador 6003, 6008, de Control de Calidad o Analista de Taller.',
       );
-      const sucAsign =
-        this.normalizeUpper(this.firstRow(laboratorioRows)?.SUC) ??
-        this.normalizeUpper(original.row.SUC);
-      const collaboratorSucs = this.normalizeUnique([
-        ...(sucAsign ? [sucAsign] : []),
-        ...(sucAsign ? await this.resolveAsignadoSharedSucs(sucAsign) : []),
-      ]);
+    }
+    if (asign && tipo === 2 && !esRecetaCajero) {
+      let collaboratorSucs: string[] = [];
+      let allowAnyScopedSuc = false;
+      if (esTrabajoMalCapturadoPorAnalista) {
+        const scope = await this.resolveSucScope(user, null);
+        collaboratorSucs = scope.allowedSucs;
+        allowAnyScopedSuc = scope.isAdmin;
+      } else {
+        const laboratorioRows = await this.dataSource.query(
+          `
+          SELECT TOP 1 UPPER(LTRIM(RTRIM(ISNULL(l.SUC, '')))) AS SUC
+          FROM dbo.DAT_LAB l
+          WHERE TRY_CONVERT(INT, l.ID) = TRY_CONVERT(INT, @0)
+          `,
+          [labor],
+        );
+        const sucAsign =
+          this.normalizeUpper(this.firstRow(laboratorioRows)?.SUC) ??
+          this.normalizeUpper(original.row.SUC);
+        collaboratorSucs = this.normalizeUnique([
+          ...(sucAsign ? [sucAsign] : []),
+          ...(sucAsign ? await this.resolveAsignadoSharedSucs(sucAsign) : []),
+        ]);
+      }
       const sucPlaceholders = collaboratorSucs
         .map((_, idx) => `@${idx + 1}`)
         .join(',');
+      const collaboratorSucPredicate = allowAnyScopedSuc
+        ? ''
+        : `AND UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) IN (${sucPlaceholders || 'NULL'})`;
+      const analystMotivePredicate = esTrabajoMalCapturadoPorAnalista
+        ? `AND UPPER(LTRIM(RTRIM(ISNULL(o.ESTATUS, '')))) = 'ACTIVO'
+          AND (
+            LTRIM(RTRIM(ISNULL(CAST(o.IDOPV AS NVARCHAR(100)), ''))) IN ('6003', '6008')
+            OR (
+              TRY_CONVERT(INT, o.NIVEL) = 41
+              AND UPPER(LTRIM(RTRIM(ISNULL(o.DEPTO, '')))) IN (
+                'CONTROL DE CALIDAD', 'ANALISTA DE TALLER'
+              )
+            )
+          )
+          `
+        : '';
+      const collaboratorLevelPredicate = esTrabajoMalCapturadoPorAnalista
+        ? ''
+        : 'AND TRY_CONVERT(INT, o.NIVEL) = 41';
       const collaboratorRows = await this.dataSource.query(
         `
         SELECT TOP 1 1 AS ok
         FROM dbo.PV_OPV o
         WHERE LTRIM(RTRIM(ISNULL(CAST(o.IDOPV AS NVARCHAR(100)), ''))) = @0
-          AND TRY_CONVERT(INT, o.NIVEL) = 41
-          AND UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) IN (${sucPlaceholders || 'NULL'})
+          ${collaboratorLevelPredicate}
+          ${collaboratorSucPredicate}
+          ${analystMotivePredicate}
         `,
         [asign, ...collaboratorSucs],
       );
       if (!this.firstRow(collaboratorRows)) {
         throw new BadRequestException(
-          'El colaborador seleccionado no está disponible para la sucursal de la ORD.',
+          esTrabajoMalCapturadoPorAnalista
+            ? 'El colaborador debe ser 6003, 6008, de Control de Calidad o Analista de Taller, estar activo y pertenecer a una sucursal autorizada.'
+            : 'El colaborador seleccionado no está disponible para la sucursal de la ORD.',
         );
       }
     }
@@ -5063,7 +5308,9 @@ export class OrdenesTrabajoService {
       this.normalizeUpper(await this.resolveRoleCode(user));
     const moduleCodes = this.resolveScopeModuleCodes(roleCode);
     const isInventoryOrdReviewer =
-      roleCode === 'ANALISTA_INV' || roleCode === 'INVJEF';
+      roleCode === 'ANALISTA_INV' ||
+      roleCode === 'INVJEF' ||
+      roleCode === 'SUPDEINV';
     const rows = isInventoryOrdReviewer
       ? await this.dataSource.query(`
           SELECT DISTINCT UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) AS SUC
@@ -5112,7 +5359,12 @@ export class OrdenesTrabajoService {
   }
 
   private async assertActionPermission(action: string, user: JwtPayload) {
-    const roleCode = await this.resolveRoleCode(user);
+    const resolvedRoleCode = await this.resolveRoleCode(user);
+    const roleCode =
+      resolvedRoleCode === 'CONTROL_CALIDAD' ||
+      (await this.isControlCalidadRole(user))
+        ? 'ANALISTA_ORD'
+        : resolvedRoleCode;
     if (this.isAdmin(user) && (!roleCode || roleCode === 'ADMIN')) return;
     if (!roleCode) return;
 
@@ -5142,6 +5394,7 @@ export class OrdenesTrabajoService {
       CAMBIO_MATERIAL: [
         'JEF_TALLER',
         'ANALISTA_ORD',
+        'SUPDEINV',
         'ENC_MAQUILA',
         'ENC_BISEL',
       ],
@@ -5155,6 +5408,7 @@ export class OrdenesTrabajoService {
         'AUX_JEFE_TALLER',
         'AUXILIAR_JEF_TALLER',
         'AUXILIAR_JEFE_TALLER',
+        'SUPDEINV',
       ],
       SCAN_RECIBIR: ['JEF_TALLER', 'ANALISTA_ORD', 'ENC_MAQUILA', 'ENC_BISEL'],
       SCAN_ENTREGAR: ['JEF_TALLER', 'ANALISTA_ORD'],
@@ -5204,7 +5458,11 @@ export class OrdenesTrabajoService {
 
   private resolveScopeModuleCodes(roleCodeRaw: string) {
     const roleCode = this.normalizeUpper(roleCodeRaw);
-    if (roleCode === 'INVJEF' || roleCode === 'ANALISTA_INV') {
+    if (
+      roleCode === 'INVJEF' ||
+      roleCode === 'ANALISTA_INV' ||
+      roleCode === 'SUPDEINV'
+    ) {
       return [
         ...OrdenesTrabajoService.MODULE_CODES,
         ...OrdenesTrabajoService.MODULE_CODES_INV_SCOPE,
@@ -5261,6 +5519,7 @@ export class OrdenesTrabajoService {
       'ANALISTA',
       'ANALISTA_INV',
       'INVJEF',
+      'SUPDEINV',
       'ENC_MAQUILA',
       'ENCARGADO_MAQUILA',
       'ENC_BISEL',
@@ -5608,7 +5867,9 @@ export class OrdenesTrabajoService {
     // que includeNullFlow habilite la cola de autorización pendiente.
     if (
       panelMode === 'operativo' &&
-      (roleCode === 'ANALISTA_INV' || roleCode === 'INVJEF')
+      (roleCode === 'ANALISTA_INV' ||
+        roleCode === 'INVJEF' ||
+        roleCode === 'SUPDEINV')
     ) {
       return [9.1, 9.2, 9.3];
     }
@@ -5652,7 +5913,11 @@ export class OrdenesTrabajoService {
     if (roleCode === 'ANALISTA_ORD') {
       return [2, 3, 3.1, 5, 9, 9.1, 9.2, 9.3, 10, 12];
     }
-    if (roleCode === 'ANALISTA_INV' || roleCode === 'INVJEF') {
+    if (
+      roleCode === 'ANALISTA_INV' ||
+      roleCode === 'INVJEF' ||
+      roleCode === 'SUPDEINV'
+    ) {
       return [9.1, 9.2, 9.3];
     }
     if (roleCode === 'ENC_MAQUILA' || roleCode === 'ENC_BISEL') {
@@ -5761,7 +6026,9 @@ export class OrdenesTrabajoService {
       roleCode === 'JEF_TALLER' ||
       roleCode === 'ANALISTA_ORD' ||
       (panelMode === 'operativo' &&
-        (roleCode === 'ANALISTA_INV' || roleCode === 'INVJEF'))
+        (roleCode === 'ANALISTA_INV' ||
+          roleCode === 'INVJEF' ||
+          roleCode === 'SUPDEINV'))
     );
   }
 
@@ -8530,7 +8797,11 @@ export class OrdenesTrabajoService {
   private async assertCambioMermaAuthorizationPermission(user: JwtPayload) {
     if (this.isAdmin(user)) return;
     const roleCode = this.normalizeUpper(await this.resolveRoleCode(user));
-    if (roleCode === 'ANALISTA_INV' || roleCode === 'INVJEF') {
+    if (
+      roleCode === 'ANALISTA_INV' ||
+      roleCode === 'INVJEF' ||
+      roleCode === 'SUPDEINV'
+    ) {
       return;
     }
     throw new ForbiddenException(
@@ -9103,6 +9374,7 @@ export class OrdenesTrabajoService {
       ],
       ANALISTA_INV: ['VER_DETALLE', 'CAMBIO_MATERIAL', 'MERMA'],
       INVJEF: ['VER_DETALLE', 'CAMBIO_MATERIAL', 'MERMA'],
+      SUPDEINV: ['VER_DETALLE', 'CAMBIO_MATERIAL', 'MERMA'],
       ENC_MAQUILA: [
         'VER_DETALLE',
         'ASIGNAR',

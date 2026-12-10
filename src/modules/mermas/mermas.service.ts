@@ -264,7 +264,7 @@ export class MermasService {
     const header = await this.fetchHeader(docmer);
     await this.assertDocAccess(header.suc, ctx);
     this.assertEditableStatus(header.idEstatus);
-    if (!ctx.isAdmin && this.isInventoryRole(ctx.roleCode)) {
+    if (!ctx.isAdmin && this.isInventoryGestionRole(ctx)) {
       throw new ForbiddenException(
         'Inventarios no edita cabecera en ABIERTO/REVISAR.',
       );
@@ -548,7 +548,7 @@ export class MermasService {
 
   async revisar(docmerRaw: string, dto: RevisarMermaDto, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
-    this.assertInventoryRole(ctx);
+    this.assertInventoryGestionRole(ctx);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
     await this.assertDocAccess(header.suc, ctx);
@@ -568,7 +568,7 @@ export class MermasService {
 
   async contabilizar(docmerRaw: string, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
-    this.assertInventoryRole(ctx);
+    this.assertInventoryGestionRole(ctx);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
     await this.assertDocAccess(header.suc, ctx);
@@ -588,7 +588,7 @@ export class MermasService {
 
   async anular(docmerRaw: string, dto: AnularMermaDto, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
-    this.assertInventoryRole(ctx);
+    this.assertInventoryGestionRole(ctx);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
     await this.assertDocAccess(header.suc, ctx);
@@ -1420,6 +1420,25 @@ export class MermasService {
 
   private async resolveAuthorizedSucsForMerma(ctx: UserContext) {
     if (ctx.isAdmin) return [] as string[];
+
+    if (this.normalizeText(ctx.roleCode).toUpperCase() === 'SUPDEINV') {
+      const rows = await this.dataSource.query(`
+        SELECT DISTINCT UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) AS SUC
+        FROM dbo.DAT_SUC
+        WHERE LTRIM(RTRIM(ISNULL(SUC, ''))) <> ''
+        ORDER BY UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) ASC
+      `);
+      return Array.from(
+        new Set(
+          (rows ?? [])
+            .map((row: Record<string, unknown>) =>
+              this.normalizeText(row.SUC).toUpperCase(),
+            )
+            .filter((suc) => suc.length > 0),
+        ),
+      );
+    }
+
     const username = this.normalizeText(ctx.username);
     if (!username) {
       throw new ForbiddenException('Usuario sin username.');
@@ -1461,7 +1480,8 @@ export class MermasService {
     return (
       roleName.includes('JEFE DE INVENTARIOS') ||
       roleName.includes('JEFE DE INENTARIOS') ||
-      roleName.includes('ANALISTA DE INVENTARIOS')
+      roleName.includes('ANALISTA DE INVENTARIOS') ||
+      roleName.includes('SUPERVISOR DE INVENTARIOS')
     );
   }
 
@@ -1471,8 +1491,20 @@ export class MermasService {
     );
   }
 
+  private isInventoryGestionRole(ctx: UserContext) {
+    return (
+      this.isInventoryRole(ctx.roleCode) ||
+      this.normalizeText(ctx.roleCode).toUpperCase() === 'SUPDEINV'
+    );
+  }
+
   private assertInventoryRole(ctx: UserContext) {
     if (ctx.isAdmin || this.isInventoryRole(ctx.roleCode)) return;
+    throw new ForbiddenException('Accion reservada a inventarios/admin.');
+  }
+
+  private assertInventoryGestionRole(ctx: UserContext) {
+    if (ctx.isAdmin || this.isInventoryGestionRole(ctx)) return;
     throw new ForbiddenException('Accion reservada a inventarios/admin.');
   }
 
@@ -1487,11 +1519,15 @@ export class MermasService {
     if (ctx.isAdmin)
       return ['ABIERTO', 'PENDIENTE', 'REVISAR', 'CONTABILIZADO'];
 
+    if (this.normalizeText(ctx.roleCode).toUpperCase() === 'SUPDEINV') {
+      return ['ABIERTO', 'PENDIENTE', 'ANULADO', 'REVISAR', 'AUDITADO'];
+    }
+
     const roleName = this.normalizeText(ctx.roleName).toUpperCase();
     if (
       roleName.includes('JEFE DE INVENTARIOS') ||
       roleName.includes('ANALISTA DE INVENTARIOS') ||
-      this.isInventoryRole(ctx.roleCode)
+      this.isInventoryGestionRole(ctx)
     ) {
       return ['ABIERTO', 'PENDIENTE'];
     }

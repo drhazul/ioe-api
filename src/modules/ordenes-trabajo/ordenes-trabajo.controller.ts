@@ -118,6 +118,13 @@ export class OrdenesTrabajoController {
     return this.service.listarColaboradoresTaller(user);
   }
 
+  @Get('merma/colaboradores-analista')
+  listarColaboradoresMermaAnalista(
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.listarColaboradoresMermaAnalista(user);
+  }
+
   @Post('taller-colaboradores')
   crearColaboradorTaller(
     @Body() body: Record<string, unknown>,

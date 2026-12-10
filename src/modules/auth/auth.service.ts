@@ -23,6 +23,8 @@ type JwtPayload = {
   nivel: number;
   suc: string | null;
   mustChangePassword: boolean;
+  roleCode?: string;
+  roleName?: string;
 };
 
 type AuthRequestMeta = { ip?: string; userAgent?: string };
@@ -54,6 +56,7 @@ export class AuthService {
     NIVEL: number;
     SUC: string | null;
     FORZAR_CAMBIO_PASS: boolean;
+    ROL?: { CODIGO?: string; NOMBRE?: string } | null;
   }) {
     const payload: JwtPayload = {
       sub: user.IDUSUARIO,
@@ -62,6 +65,8 @@ export class AuthService {
       nivel: user.NIVEL,
       suc: user.SUC ?? null,
       mustChangePassword: !!user.FORZAR_CAMBIO_PASS,
+      roleCode: user.ROL?.CODIGO ?? '',
+      roleName: user.ROL?.NOMBRE ?? '',
     };
 
     return this.jwt.signAsync(payload, {
@@ -147,6 +152,7 @@ export class AuthService {
       NIVEL: user.NIVEL,
       SUC: user.SUC ?? null,
       FORZAR_CAMBIO_PASS: !!user.FORZAR_CAMBIO_PASS,
+      ROL: user.ROL,
     });
 
     const refreshToken = await this.issueRefreshToken(user.IDUSUARIO, meta);
@@ -178,7 +184,7 @@ export class AuthService {
       where: { REVOKED_AT: IsNull() },
       order: { IDTOKEN: 'DESC' },
       take: 100,
-      relations: { USUARIO: true },
+      relations: { USUARIO: { ROL: true } },
     });
 
     for (const t of candidates) {
@@ -208,6 +214,7 @@ export class AuthService {
         NIVEL: t.USUARIO.NIVEL,
         SUC: t.USUARIO.SUC ?? null,
         FORZAR_CAMBIO_PASS: !!t.USUARIO.FORZAR_CAMBIO_PASS,
+        ROL: t.USUARIO.ROL,
       });
 
       const newRefreshToken = await this.issueRefreshToken(t.USUARIO.IDUSUARIO);
@@ -263,6 +270,7 @@ export class AuthService {
       NIVEL: user.NIVEL,
       SUC: user.SUC ?? null,
       FORZAR_CAMBIO_PASS: false,
+      ROL: user.ROL,
     });
 
     const refreshToken = await this.issueRefreshToken(user.IDUSUARIO, meta);

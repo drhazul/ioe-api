@@ -36,7 +36,8 @@ BEGIN TRY
   EXEC dbo.sp_rec_recepcion_solicitar @DOCREC=@DOCREC,@USR=@USR,@MOTIVO=NULL;
   EXEC dbo.sp_rec_recepcion_autorizar @DOCREC=@DOCREC,@USR=@USR,@MOTIVO=NULL;
   IF NOT EXISTS(SELECT 1 FROM dbo.DAT_MB51 WHERE DOCP=@DOCREC AND CLSM=101 AND CTDA=1) THROW 52000,'No se genero movimiento 101.',1;
-  IF (SELECT ESTATUS FROM dbo.REC_CAB_PED WHERE NPED=@NPED)<>'CONTABILIZADO' THROW 52000,'La orden no se cerro como contabilizada.',1;
+  IF (SELECT ESTATUS FROM dbo.REC_CAB_PED WHERE NPED=@NPED)<>'RECIBIDO' THROW 52000,'La O.C. no se cerro como recibida.',1;
+  IF (SELECT ESTATUS_REC FROM dbo.REC_CTRL_DOC_REC WHERE DOCREC=@DOCREC)<>'CONTABILIZADO' THROW 52000,'La recepcion no quedo contabilizada.',1;
   EXEC dbo.sp_rec_recepcion_autorizar @DOCREC=@DOCREC,@USR=@USR,@MOTIVO=NULL;
   IF (SELECT COUNT(*) FROM dbo.DAT_MB51 WHERE DOCP=@DOCREC)<>1 THROW 52000,'La reejecucion duplico el movimiento.',1;
 
