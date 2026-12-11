@@ -18,7 +18,11 @@ export class MeController {
 
   @Get('front-menu')
   getFrontMenu(@CurrentUser() user: any) {
-    return this.service.getFrontMenu(Number(user.sub), Number(user.roleId));
+    return this.service.getFrontMenu(
+      Number(user.sub),
+      Number(user.roleId),
+      user.username,
+    );
   }
 
   @Get('datmodulos')
@@ -26,6 +30,7 @@ export class MeController {
     return this.service.getRoleDatmodulos(
       Number(user.sub),
       Number(user.roleId),
+      user.username,
     );
   }
 

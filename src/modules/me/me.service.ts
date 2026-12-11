@@ -28,10 +28,36 @@ export class MeService {
     private readonly ugfRepo: Repository<UsrGrupmodFrontEntity>,
   ) {}
 
+  private async isVentasConsultaEspecial(
+    userId: number,
+    username?: string,
+  ): Promise<boolean> {
+    if (
+      String(username ?? '')
+        .trim()
+        .toUpperCase() === '5001'
+    )
+      return true;
+    const user = await this.userRepo.findOne({
+      where: { IDUSUARIO: userId },
+      relations: { ROL: true },
+    });
+    const roleName = String(user?.ROL?.NOMBRE ?? '')
+      .trim()
+      .toUpperCase();
+    return (
+      roleName === 'ENCARGADO DE SUCURSAL' || roleName === 'ENCARGADO_SUCURSAL'
+    );
+  }
+
   async getFrontMenu(
     userId: number,
     roleId: number,
+    username?: string,
   ): Promise<FrontMenuResponseDto> {
+    if (await this.isVentasConsultaEspecial(userId, username)) {
+      return this.getVentasFrontMenu(roleId);
+    }
     const { accesoTotal, allowedGroupIds } =
       await this.resolveEffectiveFrontGroups(userId, roleId);
 
@@ -86,7 +112,23 @@ export class MeService {
   async getRoleDatmodulos(
     userId: number,
     roleId: number,
+    username?: string,
   ): Promise<RoleDatmodulosResponseDto> {
+    if (await this.isVentasConsultaEspecial(userId, username)) {
+      const rows = await this.modFrontRepo.find({
+        where: { CODIGO: 'MOD_VENTAS', ACTIVO: true },
+      });
+      return {
+        roleId,
+        accesoTotal: false,
+        modulos: rows.map((m) => ({
+          codigo: m.CODIGO,
+          nombre: m.NOMBRE,
+          depto: m.DEPTO ?? null,
+          activo: !!m.ACTIVO,
+        })),
+      };
+    }
     const { accesoTotal, allowedGroupIds } =
       await this.resolveEffectiveFrontGroups(userId, roleId);
 
@@ -165,6 +207,47 @@ export class MeService {
         );
 
     return { accesoTotal, allowedGroupIds };
+  }
+
+  private async getVentasFrontMenu(
+    roleId: number,
+  ): Promise<FrontMenuResponseDto> {
+    const rows = await this.gfmRepo
+      .createQueryBuilder('gfm')
+      .leftJoinAndSelect('gfm.GRUPO', 'grupo')
+      .leftJoinAndSelect('gfm.MODULO', 'mod')
+      .where('grupo.ACTIVO = 1')
+      .andWhere('mod.ACTIVO = 1')
+      .andWhere('mod.CODIGO = :codigo', { codigo: 'MOD_VENTAS' })
+      .getMany();
+
+    const grupos = new Map<
+      number,
+      { id: number; nombre: string; items: any[] }
+    >();
+    for (const row of rows) {
+      const id = row.IDGRUPMOD_FRONT;
+      if (!grupos.has(id)) {
+        grupos.set(id, {
+          id,
+          nombre: row.GRUPO.NOMBRE,
+          items: [],
+        });
+      }
+      grupos.get(id)!.items.push({
+        id: row.MODULO.IDMOD_FRONT,
+        codigo: row.MODULO.CODIGO,
+        nombre: row.MODULO.NOMBRE,
+        depto: row.MODULO.DEPTO ?? null,
+        activo: !!row.MODULO.ACTIVO,
+      });
+    }
+
+    return {
+      roleId,
+      accesoTotal: false,
+      grupos: Array.from(grupos.values()),
+    };
   }
 
   async getBackendPerms(roleId: number): Promise<BackendPermsResponseDto> {

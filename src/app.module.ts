@@ -84,6 +84,7 @@ import { SugeridosModule } from './modules/sugeridos/sugeridos.module';
 import { RecepcionesModule } from './modules/recepciones/recepciones.module';
 import { DevolucionesProveedorModule } from './modules/devoluciones-proveedor/devoluciones-proveedor.module';
 import { OdooAccountingModule } from './modules/odoo-accounting/odoo-accounting.module';
+import { VentasModule } from './modules/ventas/ventas.module';
 
 @Module({
   imports: [
@@ -167,6 +168,7 @@ import { OdooAccountingModule } from './modules/odoo-accounting/odoo-accounting.
     RecepcionesModule,
     DevolucionesProveedorModule,
     OdooAccountingModule,
+    VentasModule,
   ],
   providers: [
     BusinessClockService,
