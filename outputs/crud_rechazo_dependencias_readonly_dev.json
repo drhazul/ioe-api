@@ -1,0 +1,82 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:17:23.275Z",
+  "db": {
+    "compatibility_level": 160,
+    "version": "16.0.4255.1"
+  },
+  "columns": [
+    {
+      "tabla": "DAT_LAB",
+      "columna": "ID",
+      "tipo": "int",
+      "nullable": false
+    },
+    {
+      "tabla": "DAT_LAB",
+      "columna": "SUC",
+      "tipo": "nvarchar",
+      "nullable": true
+    },
+    {
+      "tabla": "PV_CTR_ORDS",
+      "columna": "ESTATUS",
+      "tipo": "int",
+      "nullable": true
+    },
+    {
+      "tabla": "PV_CTR_ORDS",
+      "columna": "ESTSEGU",
+      "tipo": "float",
+      "nullable": true
+    },
+    {
+      "tabla": "PV_CTR_ORDS",
+      "columna": "FCNMOD",
+      "tipo": "datetime",
+      "nullable": true
+    },
+    {
+      "tabla": "PV_CTR_ORDS",
+      "columna": "IDFOL",
+      "tipo": "nvarchar",
+      "nullable": true
+    },
+    {
+      "tabla": "PV_CTR_ORDS",
+      "columna": "IORD",
+      "tipo": "nvarchar",
+      "nullable": false
+    },
+    {
+      "tabla": "PV_CTR_ORDS",
+      "columna": "LABOR",
+      "tipo": "int",
+      "nullable": true
+    },
+    {
+      "tabla": "PV_CTR_ORDS",
+      "columna": "SUC",
+      "tipo": "varchar",
+      "nullable": true
+    },
+    {
+      "tabla": "PV_CTR_ORDS",
+      "columna": "TIPO",
+      "tipo": "nvarchar",
+      "nullable": true
+    }
+  ],
+  "triggers": [
+    {
+      "tabla": "PV_CTR_ORDS",
+      "name": "tr_PV_CTR_ORDS_flujo_hist",
+      "is_disabled": false
+    }
+  ],
+  "objects": [],
+  "limitations": "Metadatos registrados no detectan SQL dinámico o clientes externos. No se ejecutó ni instaló el procedimiento."
+}

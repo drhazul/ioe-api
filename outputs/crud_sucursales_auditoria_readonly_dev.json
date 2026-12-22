@@ -1,0 +1,40 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:37:25.057Z",
+  "rows": [
+    {
+      "IDUSUARIO": 2,
+      "IDROL": 0,
+      "NIVEL": 1,
+      "ESTATUS": "ACTIVO",
+      "ACTION": "DELETE",
+      "total": "11",
+      "primera": "2026-04-22T09:56:00.000Z",
+      "ultima": "2026-05-04T18:33:03.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "IDROL": 0,
+      "NIVEL": 1,
+      "ESTATUS": "ACTIVO",
+      "ACTION": "PATCH",
+      "total": "1",
+      "primera": "2026-05-02T16:51:51.000Z",
+      "ultima": "2026-05-02T16:51:51.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "IDROL": 0,
+      "NIVEL": 1,
+      "ESTATUS": "ACTIVO",
+      "ACTION": "POST",
+      "total": "13",
+      "primera": "2026-04-22T09:55:41.000Z",
+      "ultima": "2026-05-04T18:32:48.000Z"
+    }
+  ],
+  "limitations": "AUDIT_LOG disponible en DEV; no captura clientes sin auditoría, usuarios externos, retención anterior o ambientes distintos. No prueba autorización actual."
+}

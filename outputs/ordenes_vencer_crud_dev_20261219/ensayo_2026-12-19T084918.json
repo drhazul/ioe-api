@@ -1,0 +1,356 @@
+{
+  "capturedAtUtc": "2026-12-19T08:49:18.379Z",
+  "action": "--ensayo",
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e",
+    "frontId": 21010,
+    "frontCode": "DAT_JAO_ORDENES_VENCER",
+    "moduleId": 2028,
+    "moduleCode": "ordenes-trabajo",
+    "groups": [
+      [
+        7003,
+        "JEFE TALLER"
+      ],
+      [
+        9003,
+        "ANALISTA TALLER"
+      ],
+      [
+        9004,
+        "ENC MAQUILA"
+      ],
+      [
+        9005,
+        "ENC BISEL"
+      ]
+    ]
+  },
+  "before": {
+    "identity": {
+      "databaseName": "IOEDESARROLLO",
+      "serverName": "dd7842d7ba7e",
+      "state": "ONLINE",
+      "isReadOnly": false
+    },
+    "front": {
+      "id": 21010,
+      "code": "DAT_JAO_ORDENES_VENCER",
+      "active": true
+    },
+    "module": {
+      "id": 2028,
+      "code": "ordenes-trabajo",
+      "active": true
+    },
+    "groups": [
+      {
+        "id": 7003,
+        "name": "JEFE TALLER",
+        "active": true
+      },
+      {
+        "id": 9003,
+        "name": "ANALISTA TALLER",
+        "active": true
+      },
+      {
+        "id": 9004,
+        "name": "ENC MAQUILA",
+        "active": true
+      },
+      {
+        "id": 9005,
+        "name": "ENC BISEL",
+        "active": true
+      }
+    ],
+    "links": [
+      {
+        "groupId": 7003,
+        "frontId": 21010
+      },
+      {
+        "groupId": 9003,
+        "frontId": 21010
+      },
+      {
+        "groupId": 9004,
+        "frontId": 21010
+      },
+      {
+        "groupId": 9005,
+        "frontId": 21010
+      }
+    ],
+    "enrollments": [
+      {
+        "groupId": 7003,
+        "activeRoleCount": 1,
+        "activeUserCount": 0
+      },
+      {
+        "groupId": 9003,
+        "activeRoleCount": 2,
+        "activeUserCount": 1
+      },
+      {
+        "groupId": 9004,
+        "activeRoleCount": 1,
+        "activeUserCount": 0
+      },
+      {
+        "groupId": 9005,
+        "activeRoleCount": 1,
+        "activeUserCount": 0
+      }
+    ],
+    "permissions": [],
+    "activeUmsRows": 0,
+    "columns": [
+      {
+        "name": "IDGRUPMOD_FRONT",
+        "typeName": "int",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "IDMOD_FRONT",
+        "typeName": "int",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "IDMODULO",
+        "typeName": "int",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "CAN_READ",
+        "typeName": "bit",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "CAN_CREATE",
+        "typeName": "bit",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "CAN_UPDATE",
+        "typeName": "bit",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "CAN_DELETE",
+        "typeName": "bit",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "ACTIVO",
+        "typeName": "bit",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "FCNR",
+        "typeName": "datetime2",
+        "nullable": false,
+        "identityColumn": false
+      }
+    ],
+    "indexes": [
+      {
+        "name": "PK_GRUPMOD_FRONT_PERM",
+        "isUnique": true,
+        "columnName": "IDGRUPMOD_FRONT",
+        "keyOrdinal": 1
+      },
+      {
+        "name": "PK_GRUPMOD_FRONT_PERM",
+        "isUnique": true,
+        "columnName": "IDMOD_FRONT",
+        "keyOrdinal": 2
+      },
+      {
+        "name": "PK_GRUPMOD_FRONT_PERM",
+        "isUnique": true,
+        "columnName": "IDMODULO",
+        "keyOrdinal": 3
+      }
+    ],
+    "triggers": [],
+    "hasTripleUniqueKey": true
+  },
+  "migration": {
+    "modo": "ensayo",
+    "FCNR": "2026-12-19T08:49:18"
+  },
+  "after": {
+    "identity": {
+      "databaseName": "IOEDESARROLLO",
+      "serverName": "dd7842d7ba7e",
+      "state": "ONLINE",
+      "isReadOnly": false
+    },
+    "front": {
+      "id": 21010,
+      "code": "DAT_JAO_ORDENES_VENCER",
+      "active": true
+    },
+    "module": {
+      "id": 2028,
+      "code": "ordenes-trabajo",
+      "active": true
+    },
+    "groups": [
+      {
+        "id": 7003,
+        "name": "JEFE TALLER",
+        "active": true
+      },
+      {
+        "id": 9003,
+        "name": "ANALISTA TALLER",
+        "active": true
+      },
+      {
+        "id": 9004,
+        "name": "ENC MAQUILA",
+        "active": true
+      },
+      {
+        "id": 9005,
+        "name": "ENC BISEL",
+        "active": true
+      }
+    ],
+    "links": [
+      {
+        "groupId": 7003,
+        "frontId": 21010
+      },
+      {
+        "groupId": 9003,
+        "frontId": 21010
+      },
+      {
+        "groupId": 9004,
+        "frontId": 21010
+      },
+      {
+        "groupId": 9005,
+        "frontId": 21010
+      }
+    ],
+    "enrollments": [
+      {
+        "groupId": 7003,
+        "activeRoleCount": 1,
+        "activeUserCount": 0
+      },
+      {
+        "groupId": 9003,
+        "activeRoleCount": 2,
+        "activeUserCount": 1
+      },
+      {
+        "groupId": 9004,
+        "activeRoleCount": 1,
+        "activeUserCount": 0
+      },
+      {
+        "groupId": 9005,
+        "activeRoleCount": 1,
+        "activeUserCount": 0
+      }
+    ],
+    "permissions": [],
+    "activeUmsRows": 0,
+    "columns": [
+      {
+        "name": "IDGRUPMOD_FRONT",
+        "typeName": "int",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "IDMOD_FRONT",
+        "typeName": "int",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "IDMODULO",
+        "typeName": "int",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "CAN_READ",
+        "typeName": "bit",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "CAN_CREATE",
+        "typeName": "bit",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "CAN_UPDATE",
+        "typeName": "bit",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "CAN_DELETE",
+        "typeName": "bit",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "ACTIVO",
+        "typeName": "bit",
+        "nullable": false,
+        "identityColumn": false
+      },
+      {
+        "name": "FCNR",
+        "typeName": "datetime2",
+        "nullable": false,
+        "identityColumn": false
+      }
+    ],
+    "indexes": [
+      {
+        "name": "PK_GRUPMOD_FRONT_PERM",
+        "isUnique": true,
+        "columnName": "IDGRUPMOD_FRONT",
+        "keyOrdinal": 1
+      },
+      {
+        "name": "PK_GRUPMOD_FRONT_PERM",
+        "isUnique": true,
+        "columnName": "IDMOD_FRONT",
+        "keyOrdinal": 2
+      },
+      {
+        "name": "PK_GRUPMOD_FRONT_PERM",
+        "isUnique": true,
+        "columnName": "IDMODULO",
+        "keyOrdinal": 3
+      }
+    ],
+    "triggers": [],
+    "hasTripleUniqueKey": true
+  }
+}

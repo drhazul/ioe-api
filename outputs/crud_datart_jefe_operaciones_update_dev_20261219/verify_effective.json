@@ -1,0 +1,27 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:13:57.139Z",
+  "userId": 5003,
+  "datart": {
+    "canRead": true,
+    "canCreate": false,
+    "canUpdate": true,
+    "canDelete": false
+  },
+  "jrq": {
+    "canRead": true,
+    "canCreate": false,
+    "canUpdate": true,
+    "canDelete": false
+  },
+  "ventas": {
+    "canRead": true,
+    "canCreate": false,
+    "canUpdate": false,
+    "canDelete": false
+  },
+  "limitations": "Resolver local y datos DEV; no prueba endpoint, JWT, sucursales ni UAT. Datart sigue sin guard conectado."
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "startedAtUtc": "2026-12-20T22:50:12.883Z",
+  "mode": "standalone read-only DEV HTTP harness",
+  "route": "GET /dat-form/consulta/PV_CAJAS",
+  "appModuleLoaded": false,
+  "jwtMode": "HS256 signed with process-random test secret; never persisted",
+  "databaseWritePolicy": "SELECT-only query guard",
+  "database": {
+    "configuredTarget": {
+      "host": "172.16.100.40",
+      "port": 1434,
+      "database": "IOEDESARROLLO"
+    },
+    "identityMatched": true,
+    "serverName": "dd7842d7ba7e",
+    "state": "ONLINE",
+    "updateability": "READ_WRITE"
+  },
+  "completedAtUtc": "2026-12-20T22:50:15.108Z",
+  "status": "ABORTED",
+  "failure": {
+    "phase": "HTTP_NEGATIVE_NO_READ",
+    "code": "HTTP_NO_READ_EXPECTED_403_GOT_500"
+  }
+}

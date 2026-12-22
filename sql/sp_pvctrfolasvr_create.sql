@@ -3,6 +3,17 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+IF OBJECT_ID(N'dbo.sp_ps_folio_mutex_acquire_set', N'P') IS NULL
+   OR OBJECT_ID(N'dbo.sp_ps_folio_mutex_acquire', N'P') IS NULL
+   OR OBJECT_ID(N'dbo.TR_PV_CTR_FOL_ASVR_PS_MUTEX_GUARD', N'TR') IS NULL
+   OR TYPE_ID(N'dbo.PS_FOLIO_MUTEX_INPUT') IS NULL
+   OR COL_LENGTH(N'dbo.PV_CTR_FOL_ASVR', N'IDFOL_MUTEX_KEY') IS NULL
+   OR COL_LENGTH(N'dbo.PV_CTR_FOL_ASVR', N'IDFOLINICIAL_MUTEX_KEY') IS NULL
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.PV_CTR_FOL_ASVR') AND name = N'UX_PV_CTR_FOL_ASVR_IDFOL_MUTEX_KEY' AND is_unique = 1 AND is_disabled = 0)
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.PV_CTR_FOL_ASVR') AND name = N'UX_PV_CTR_FOL_ASVR_IDFOLINICIAL_MUTEX_KEY' AND is_unique = 1 AND is_disabled = 0)
+   OR EXISTS (SELECT 1 FROM sys.triggers WHERE object_id = OBJECT_ID(N'dbo.TR_PV_CTR_FOL_ASVR_PS_MUTEX_GUARD') AND is_disabled = 1)
+  THROW 57500, N'Instalar y verificar sql/2026-12-21_ps_folio_mutex_helpers.sql antes de aplicar este overlay.', 1;
+GO
 CREATE OR ALTER PROCEDURE dbo.sp_pvctrfolasvr_create
   @SUC NVARCHAR(255),
   @OPV NVARCHAR(255),
@@ -26,6 +37,9 @@ BEGIN
   DECLARE @folioTipo VARCHAR(2);
   DECLARE @folioVisible NVARCHAR(255);
   DECLARE @folioConsec INT;
+  DECLARE @mutexCurrent NVARCHAR(255);
+  DECLARE @mutexInitial NVARCHAR(255);
+  DECLARE @mutexExists BIT = 0;
   DECLARE @processNow DATETIME = CAST(
     SYSUTCDATETIME() AT TIME ZONE 'UTC' AT TIME ZONE 'Central Standard Time (Mexico)'
     AS DATETIME
@@ -73,6 +87,17 @@ BEGIN
 
     IF ISNULL(LTRIM(RTRIM(@folioVisible)), '') = ''
       THROW 57110, 'No se pudo generar folio visible para PV_CTR_FOL_ASVR', 1;
+
+    EXEC dbo.sp_ps_folio_mutex_acquire
+      @IDFOL_INPUT = @folioVisible,
+      @ALLOW_CREATE = 1,
+      @IDFOL_CURRENT = @mutexCurrent OUTPUT,
+      @IDFOL_INITIAL = @mutexInitial OUTPUT,
+      @EXISTE = @mutexExists OUTPUT,
+      @IDFOLINICIAL_NUEVO = @folioVisible;
+    IF @mutexExists = 1
+      THROW 57508, N'El folio candidato ya existe o es alias.', 1;
+    SET @folioVisible = @mutexCurrent;
 
     SET @IDFOL_OUT = @folioVisible;
     SET @TRA_OUT = ISNULL(@folioConsec, 0);

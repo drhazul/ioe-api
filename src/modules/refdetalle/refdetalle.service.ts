@@ -1,3 +1,5 @@
+import { AccessService } from '../access/access.service';
+import { alcancePv } from '../pvctrfolasvr/alcance-pv';
 import { businessDateTime, businessSqlDate } from '../../common/time/fecha-negocio';
 import {
   BadRequestException,
@@ -8,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, QueryFailedError, Repository } from 'typeorm';
+import { DataSource, EntityManager, QueryFailedError, Repository } from 'typeorm';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { PvRefDetalleAsignarDto } from './dto/pv-refdetalle-asignar.dto';
 import { PvRefDetalleCrearDto } from './dto/pv-refdetalle-crear.dto';
@@ -31,22 +33,47 @@ export class RefDetalleService {
     @InjectRepository(RefDetalleEntity)
     private readonly repo: Repository<RefDetalleEntity>,
     private readonly dataSource: DataSource,
+    private readonly access: AccessService,
   ) {}
 
-  findAll() {
-    return this.repo.find({ order: { IDREF: 'ASC' } });
+  async findAll(user: JwtPayload) {
+    const scope = await this.scope(user, 'canRead');
+    const query = this.repo.createQueryBuilder('r').orderBy('r.IDREF', 'ASC');
+    if (!scope.accesoTotal) {
+      query.leftJoin('(SELECT IDFOL, SUC FROM dbo.PV_CTR_FOL_ASVR)', 'f', 'f.IDFOL = r.IDFOL')
+        .where(this.branchFilter(':...sucs'), { sucs: scope.sucursales });
+    }
+    return query.getMany();
   }
 
-  async findOne(idref: string) {
-    const row = await this.repo.findOne({ where: { IDREF: idref } });
+  private branchFilter(slots: string) {
+    const ref = "NULLIF(UPPER(LTRIM(RTRIM(r.SUC))), '')";
+    const folio = "NULLIF(UPPER(LTRIM(RTRIM(f.SUC))), '')";
+    return `COALESCE(${ref}, ${folio}) IN (${slots}) AND COALESCE(${folio}, ${ref}) IN (${slots})`;
+  }
+
+  private async checkReference(manager: EntityManager, scope: Awaited<ReturnType<typeof alcancePv>>,
+    row: Pick<RefDetalleEntity, 'IDFOL' | 'SUC'>) {
+    if (scope.accesoTotal) return;
+    const folio = row.IDFOL ? await manager.query(
+      'SELECT SUC FROM dbo.PV_CTR_FOL_ASVR WITH (HOLDLOCK) WHERE IDFOL = @0', [row.IDFOL]) : [];
+    this.assertBranches(scope, row.SUC, ...folio.map((f: { SUC: unknown }) => f.SUC));
+  }
+
+  private async checkedRow(manager: EntityManager, scope: Awaited<ReturnType<typeof alcancePv>>, idref: string) {
+    const row = await manager.findOne(RefDetalleEntity, { where: { IDREF: idref } });
     if (!row) throw new NotFoundException(`REF_DETALLE ${idref} no existe`);
+    await this.checkReference(manager, scope, row);
     return row;
   }
 
-  async create(dto: CreateRefDetalleDto) {
-    const exists = await this.repo.exist({ where: { IDREF: dto.IDREF } });
-    if (exists) throw new ConflictException(`IDREF ${dto.IDREF} ya existe`);
+  async findOne(idref: string, user: JwtPayload) {
+    const scope = await this.scope(user, 'canRead');
+    return this.dataSource.transaction('SERIALIZABLE', manager => this.checkedRow(manager, scope, idref));
+  }
 
+  async create(dto: CreateRefDetalleDto, user: JwtPayload) {
+    const scope = await this.scope(user, 'canCreate');
     const entity = this.repo.create({
       IDREF: dto.IDREF,
       SUC: dto.SUC ?? null,
@@ -61,11 +88,18 @@ export class RefDetalleService {
       ESTATUS: dto.ESTATUS ?? null,
     });
 
-    return this.repo.save(entity);
+    return this.dataSource.transaction('SERIALIZABLE', async manager => {
+      await this.checkReference(manager, scope, entity);
+      if (await manager.existsBy(RefDetalleEntity, { IDREF: entity.IDREF })) {
+        throw new ConflictException(`IDREF ${dto.IDREF} ya existe`);
+      }
+      await manager.insert(RefDetalleEntity, entity);
+      return entity;
+    });
   }
 
-  async update(idref: string, dto: UpdateRefDetalleDto) {
-    const row = await this.findOne(idref);
+  async update(idref: string, dto: UpdateRefDetalleDto, user: JwtPayload) {
+    const scope = await this.scope(user, 'canUpdate');
 
     const partial: Partial<RefDetalleEntity> = {};
     if (dto.SUC !== undefined) partial.SUC = dto.SUC ?? null;
@@ -81,8 +115,12 @@ export class RefDetalleService {
     if (dto.IMPT !== undefined) partial.IMPT = dto.IMPT ?? null;
     if (dto.ESTATUS !== undefined) partial.ESTATUS = dto.ESTATUS ?? null;
 
-    const updated = this.repo.merge(row, partial);
-    return this.repo.save(updated);
+    return this.dataSource.transaction('SERIALIZABLE', async manager => {
+      const row = await this.checkedRow(manager, scope, idref);
+      const updated = this.repo.merge(row, partial);
+      await this.checkReference(manager, scope, updated);
+      return manager.save(updated);
+    });
   }
 
   async findByFolioForPv(query: PvRefDetalleQueryDto, user: JwtPayload) {
@@ -91,32 +129,22 @@ export class RefDetalleService {
       throw new BadRequestException('idfol es requerido');
     }
     const tipo = this.normalizeUpper(query.tipo ?? '');
-    const userSuc = this.normalizeText(user?.suc ?? '');
+    const scope = await this.scope(user, 'canRead');
     const params: unknown[] = [idfol];
-    const where: string[] = ['IDFOL = @0'];
-    let index = 1;
-
+    const where = ['r.IDFOL = @0'];
     if (tipo) {
-      where.push("UPPER(LTRIM(RTRIM(ISNULL(TIPO, '')))) = @" + index);
+      where.push("UPPER(LTRIM(RTRIM(ISNULL(r.TIPO, '')))) = @1");
       params.push(tipo);
-      index += 1;
     }
-
-    if (!this.isAdmin(user) && userSuc && userSuc !== '000') {
-      where.push("UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) = @" + index);
-      params.push(userSuc.toUpperCase());
+    if (!scope.accesoTotal) {
+      const slots = scope.sucursales.map(suc => '@' + (params.push(suc) - 1)).join(',');
+      where.push(this.branchFilter(slots));
     }
-
-    const rows = await this.repo.query(
-      `
-      SELECT *
-      FROM dbo.REF_DETALLE
-      WHERE ${where.join(' AND ')}
-      ORDER BY FCNR DESC, IDREF DESC
-      `,
-      params,
-    );
-    return rows;
+    return this.repo.query(
+      `SELECT r.* FROM dbo.REF_DETALLE r
+       LEFT JOIN dbo.PV_CTR_FOL_ASVR f ON f.IDFOL = r.IDFOL
+       WHERE ${where.join(' AND ')}
+       ORDER BY r.FCNR DESC, r.IDREF DESC`, params);
   }
 
   async createForPv(dto: PvRefDetalleCrearDto, user: JwtPayload) {
@@ -149,7 +177,8 @@ export class RefDetalleService {
       );
     }
 
-    this.assertUserSucAccess(user, suc);
+    const scope = await this.scope(user, 'canCreate');
+    this.assertBranches(scope, suc);
 
     if (Number.isNaN(fcnd.getTime())) {
       throw new BadRequestException('fcnd invalida');
@@ -257,7 +286,7 @@ export class RefDetalleService {
       SELECT TOP 1
         SUC,
         CLIEN
-      FROM dbo.PV_CTR_FOL_ASVR
+      FROM dbo.PV_CTR_FOL_ASVR WITH (HOLDLOCK)
       WHERE IDFOL = @0
       `,
       [idfol],
@@ -277,96 +306,52 @@ export class RefDetalleService {
     if (!idref) throw new BadRequestException('idref es requerido');
     const expectedIdfol = this.normalizeText(dto.idfol ?? '');
 
-    const rowResult = await this.repo.query(
-      `
-      SELECT TOP 1 *
-      FROM dbo.REF_DETALLE
-      WHERE IDREF = @0
-      `,
-      [idref],
-    );
-    const row = (rowResult?.[0] ?? null) as Record<string, unknown> | null;
-    if (!row) {
-      throw new NotFoundException(`REF_DETALLE ${idref} no existe`);
-    }
-
-    const suc = this.normalizeText(row.SUC);
-    this.assertUserSucAccess(user, suc);
-
-    const idfol = this.normalizeText(row.IDFOL);
-    if (expectedIdfol && expectedIdfol !== idfol) {
-      throw new BadRequestException(
-        `La referencia ${idref} no pertenece al folio ${expectedIdfol}`,
-      );
-    }
-
-    const rfcEmisor = this.normalizeText(row.RfcEmisor ?? row.RFCEMISOR);
-    const impt = this.toNumber(row.IMPT);
-    if (!rfcEmisor) {
-      throw new BadRequestException(
-        `La referencia ${idref} no tiene RfcEmisor`,
-      );
-    }
-    if (!Number.isFinite(impt)) {
-      throw new BadRequestException(`La referencia ${idref} no tiene IMPT`);
-    }
-
-    await this.repo.query(
-      `
-      UPDATE dbo.REF_DETALLE
-      SET ESTATUS = 'PROCESADO'
-      WHERE IDREF = @0
-      `,
-      [idref],
-    );
-
-    return {
-      ok: true,
-      idref,
-    };
+    return this.mutateForPv(user, idref, expectedIdfol, 'canUpdate');
   }
 
-  async removeForPv(
-    idrefRaw: string,
-    idfolRaw: string | undefined,
-    user: JwtPayload,
-  ) {
+  async removeForPv(idrefRaw: string, idfolRaw: string | undefined, user: JwtPayload) {
     const idref = this.normalizeText(idrefRaw);
     if (!idref) throw new BadRequestException('idref es requerido');
-    const idfol = this.normalizeText(idfolRaw ?? '');
-
-    const rowResult = await this.repo.query(
-      `
-      SELECT TOP 1 *
-      FROM dbo.REF_DETALLE
-      WHERE IDREF = @0
-      `,
-      [idref],
-    );
-    const row = (rowResult?.[0] ?? null) as Record<string, unknown> | null;
-    if (!row) {
-      throw new NotFoundException(`REF_DETALLE ${idref} no existe`);
-    }
-
-    const rowIdfol = this.normalizeText(row.IDFOL);
-    if (idfol && rowIdfol !== idfol) {
-      throw new BadRequestException(
-        `La referencia ${idref} no pertenece al folio ${idfol}`,
-      );
-    }
-
-    this.assertUserSucAccess(user, this.normalizeText(row.SUC));
-
-    await this.repo.query('DELETE FROM dbo.REF_DETALLE WHERE IDREF = @0', [
-      idref,
-    ]);
-    return { deleted: true, idref };
+    return this.mutateForPv(user, idref, this.normalizeText(idfolRaw ?? ''), 'canDelete');
   }
 
-  async remove(idref: string) {
-    const row = await this.findOne(idref);
+  private async mutateForPv(
+    user: JwtPayload, idref: string, expectedIdfol: string, action: 'canUpdate' | 'canDelete',
+  ) {
+    const scope = await this.scope(user, action);
+    return this.dataSource.transaction(async manager => {
+      const rows = await manager.query(
+        `SELECT r.*, f.SUC AS FOLIO_SUC FROM dbo.REF_DETALLE r WITH (UPDLOCK, HOLDLOCK)
+         LEFT JOIN dbo.PV_CTR_FOL_ASVR f WITH (HOLDLOCK) ON f.IDFOL = r.IDFOL
+         WHERE r.IDREF = @0`, [idref]);
+      const row = rows[0];
+      if (!row) throw new NotFoundException(`REF_DETALLE ${idref} no existe`);
+      this.assertBranches(scope, row.SUC, row.FOLIO_SUC);
+      if (expectedIdfol && expectedIdfol !== this.normalizeText(row.IDFOL)) {
+        throw new BadRequestException(`La referencia ${idref} no pertenece al folio ${expectedIdfol}`);
+      }
+      if (action === 'canDelete') {
+        await manager.query('DELETE FROM dbo.REF_DETALLE WHERE IDREF = @0', [idref]);
+        return { deleted: true, idref };
+      }
+      if (!this.normalizeText(row.RfcEmisor ?? row.RFCEMISOR)) {
+        throw new BadRequestException(`La referencia ${idref} no tiene RfcEmisor`);
+      }
+      if (!Number.isFinite(this.toNumber(row.IMPT))) {
+        throw new BadRequestException(`La referencia ${idref} no tiene IMPT`);
+      }
+      await manager.query("UPDATE dbo.REF_DETALLE SET ESTATUS = 'PROCESADO' WHERE IDREF = @0", [idref]);
+      return { ok: true, idref };
+    });
+  }
+
+  async remove(idref: string, user: JwtPayload) {
+    const scope = await this.scope(user, 'canDelete');
     try {
-      await this.repo.remove(row);
+      await this.dataSource.transaction('SERIALIZABLE', async manager => {
+        const row = await this.checkedRow(manager, scope, idref);
+        await manager.remove(row);
+      });
     } catch (err) {
       if (err instanceof QueryFailedError) {
         throw new ConflictException(
@@ -416,18 +401,15 @@ export class RefDetalleService {
     return Number.isFinite(numberValue) ? numberValue : NaN;
   }
 
-  private isAdmin(user?: JwtPayload | null) {
-    return Number(user?.roleId ?? 0) === 1;
+  private scope(user: JwtPayload, action: Parameters<typeof alcancePv>[3]) {
+    return alcancePv(this.access, user, 'refdetalle', action, user?.username?.trim() ?? '');
   }
 
-  private assertUserSucAccess(user: JwtPayload, suc: string) {
-    if (this.isAdmin(user)) return;
-    const userSuc = this.normalizeText(user?.suc ?? '');
-    if (!userSuc || userSuc === '000') return;
-    if (this.normalizeUpper(userSuc) !== this.normalizeUpper(suc)) {
-      throw new ForbiddenException(
-        `No autorizado para operar referencias de la sucursal ${suc}`,
-      );
+  private assertBranches(scope: Awaited<ReturnType<typeof alcancePv>>, ...values: unknown[]) {
+    if (scope.accesoTotal) return;
+    const branches = values.map(value => this.normalizeUpper(value)).filter(Boolean);
+    if (!branches.length || branches.some(suc => !scope.sucursales.includes(suc))) {
+      throw new ForbiddenException('Sucursal de referencia fuera del alcance autorizado');
     }
   }
 

@@ -1,0 +1,136 @@
+{
+  "baseline": "2026-12-22T11:00:58.960Z",
+  "utc": "2026-12-22T11:19:56.410Z",
+  "active": 219,
+  "pairs": 101,
+  "gaps": [],
+  "losses": [],
+  "compareGroups": true,
+  "users": {
+    "active": 74,
+    "totalAccess": 6,
+    "individualFlags": 2968,
+    "losses": [],
+    "increases": []
+  },
+  "branches": {
+    "homes": {
+      "count": 70,
+      "losses": [],
+      "increases": []
+    },
+    "assignments": {
+      "count": 484,
+      "losses": [],
+      "increases": []
+    },
+    "sales": {
+      "count": 28,
+      "losses": [],
+      "increases": []
+    }
+  },
+  "eligibleRows": 219,
+  "eligibleLosses": [],
+  "eligibleIncreases": [],
+  "increases": [],
+  "unconfigured": [
+    "1/CATALOGOS",
+    "1/USUARIOS",
+    "1/SUCURSALES",
+    "7003/DAT_JAO_INSUMO",
+    "9004/DAT_JAO_INSUMO_MAQUILADO",
+    "9005/DAT_JAO_INSUMO_BISELADO"
+  ],
+  "unconfiguredDetails": [
+    {
+      "id": "1/CATALOGOS",
+      "mappedCandidates": [],
+      "users": {
+        "globalAccess": 6,
+        "groupMembersWithoutGlobalAccess": 0
+      },
+      "baselineMembershipLosses": {
+        "globalAccess": [],
+        "groupMembersWithoutGlobalAccess": []
+      },
+      "baselineFlagLosses": [],
+      "baselineEligibleFlagLosses": []
+    },
+    {
+      "id": "1/USUARIOS",
+      "mappedCandidates": [
+        "users"
+      ],
+      "users": {
+        "globalAccess": 6,
+        "groupMembersWithoutGlobalAccess": 0
+      },
+      "baselineMembershipLosses": {
+        "globalAccess": [],
+        "groupMembersWithoutGlobalAccess": []
+      },
+      "baselineFlagLosses": [],
+      "baselineEligibleFlagLosses": []
+    },
+    {
+      "id": "1/SUCURSALES",
+      "mappedCandidates": [
+        "dat-suc",
+        "sucursales"
+      ],
+      "users": {
+        "globalAccess": 6,
+        "groupMembersWithoutGlobalAccess": 0
+      },
+      "baselineMembershipLosses": {
+        "globalAccess": [],
+        "groupMembersWithoutGlobalAccess": []
+      },
+      "baselineFlagLosses": [],
+      "baselineEligibleFlagLosses": []
+    },
+    {
+      "id": "7003/DAT_JAO_INSUMO",
+      "mappedCandidates": [],
+      "users": {
+        "globalAccess": 6,
+        "groupMembersWithoutGlobalAccess": 5
+      },
+      "baselineMembershipLosses": {
+        "globalAccess": [],
+        "groupMembersWithoutGlobalAccess": []
+      },
+      "baselineFlagLosses": [],
+      "baselineEligibleFlagLosses": []
+    },
+    {
+      "id": "9004/DAT_JAO_INSUMO_MAQUILADO",
+      "mappedCandidates": [],
+      "users": {
+        "globalAccess": 6,
+        "groupMembersWithoutGlobalAccess": 2
+      },
+      "baselineMembershipLosses": {
+        "globalAccess": [],
+        "groupMembersWithoutGlobalAccess": []
+      },
+      "baselineFlagLosses": [],
+      "baselineEligibleFlagLosses": []
+    },
+    {
+      "id": "9005/DAT_JAO_INSUMO_BISELADO",
+      "mappedCandidates": [],
+      "users": {
+        "globalAccess": 6,
+        "groupMembersWithoutGlobalAccess": 4
+      },
+      "baselineMembershipLosses": {
+        "globalAccess": [],
+        "groupMembersWithoutGlobalAccess": []
+      },
+      "baselineFlagLosses": [],
+      "baselineEligibleFlagLosses": []
+    }
+  ]
+}

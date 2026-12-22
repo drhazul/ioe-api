@@ -14,13 +14,14 @@ import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { ConteosAccessGuard } from './conteos-access.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ConteosService } from './conteos.service';
 import type { JwtPayload } from '../auth/jwt.strategy';
 
 @ApiTags('conteos')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, ConteosAccessGuard)
 @Controller('conteos')
 export class ConteosController {
   constructor(private readonly service: ConteosService) {}

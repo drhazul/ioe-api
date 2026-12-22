@@ -1,0 +1,62 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:20:02.908Z",
+  "procedures": [
+    {
+      "nombre": "sp_ordenes_trabajo_garantia",
+      "sha256": "066599216937a45add83f9f90d5e42b5384ec19484f8b3c31b22c4d1a29e045b",
+      "execs": [
+        "sp_ordenes_trabajo_set_estado"
+      ],
+      "writes": [],
+      "sequence": false,
+      "dynamicSql": false,
+      "external": false
+    },
+    {
+      "nombre": "sp_ordenes_trabajo_set_estado",
+      "sha256": "6772866e8e52587ceca170c1edb7b49db2fc4db202e89e93f9e00193b1f0090e",
+      "execs": [],
+      "writes": [
+        {
+          "operation": "UPDATE",
+          "target": "PV_CTR_ORDS"
+        }
+      ],
+      "sequence": false,
+      "dynamicSql": false,
+      "external": false
+    }
+  ],
+  "dependencies": [
+    {
+      "origen": "sp_ordenes_trabajo_garantia",
+      "esquema": "dbo",
+      "objeto": "sp_ordenes_trabajo_set_estado",
+      "servidor": null
+    },
+    {
+      "origen": "sp_ordenes_trabajo_set_estado",
+      "esquema": "dbo",
+      "objeto": "DAT_LAB",
+      "servidor": null
+    },
+    {
+      "origen": "sp_ordenes_trabajo_set_estado",
+      "esquema": "dbo",
+      "objeto": "PV_CTR_ORDS",
+      "servidor": null
+    }
+  ],
+  "triggers": [
+    {
+      "tabla": "PV_CTR_ORDS",
+      "name": "tr_PV_CTR_ORDS_flujo_hist",
+      "is_disabled": false
+    }
+  ],
+  "limitations": "Metadatos y extracción textual; SQL dinámico y dependencias indirectas pueden ocultar efectos. No se ejecutó SP."
+}

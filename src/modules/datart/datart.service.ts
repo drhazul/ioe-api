@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -25,6 +26,7 @@ import {
   assertTrustedWorkbookBounds,
 } from '../../common/security/trusted-excel-upload';
 import { buildEan13FromUpc } from './ean13.util';
+import { DatArtAccess } from './datart-access';
 
 type DatArtStageRow = {
   RENGLON: number;
@@ -94,6 +96,7 @@ export class DatArtService {
     private readonly dataSource: DataSource,
     @InjectRepository(DatArtEntity)
     private readonly repo: Repository<DatArtEntity>,
+    private readonly access: DatArtAccess,
   ) {}
 
   private withEan13Metadata<T extends { UPC?: unknown }>(row: T) {
@@ -128,7 +131,8 @@ export class DatArtService {
     view?: string;
     loteId?: string;
     bloqNe?: string;
-  }) {
+  }, scope: string[] | null = null) {
+    if (scope !== null && scope.length === 0) throw new ForbiddenException('Sin sucursales autorizadas.');
     const buildLikePattern = (value: string | undefined, maxLen: number) => {
       const trimmed = value?.trim();
       if (!trimmed) return undefined;
@@ -254,6 +258,8 @@ export class DatArtService {
         .addOrderBy('art.ART', 'ASC')
         .addOrderBy('art.UPC', 'ASC');
 
+      if (scope !== null) qb.andWhere('UPPER(LTRIM(RTRIM(art.SUC))) IN (:...authorizedSucs)', { authorizedSucs: scope });
+
       if (sucNormalized && sucExact) {
         qb.andWhere('art.SUC = :sucExact', { sucExact: sucNormalized });
       } else {
@@ -305,12 +311,14 @@ export class DatArtService {
       return items.map((item) => this.withEan13Metadata(item));
     }
 
-    if (sucExact || bloqNe !== undefined) {
+    if (sucExact || bloqNe !== undefined || scope !== null) {
       const qb = this.repo
         .createQueryBuilder('art')
         .orderBy('art.SUC', 'ASC')
         .addOrderBy('art.ART', 'ASC')
         .addOrderBy('art.UPC', 'ASC');
+
+      if (scope !== null) qb.andWhere('UPPER(LTRIM(RTRIM(art.SUC))) IN (:...authorizedSucs)', { authorizedSucs: scope });
 
       if (sucNormalized && sucExact) {
         qb.andWhere('art.SUC = :sucExact', { sucExact: sucNormalized });
@@ -397,6 +405,7 @@ export class DatArtService {
   async massiveUpload(
     file: any,
     user: JwtPayload,
+    scope: string[] | null,
   ): Promise<DatArtMassiveUploadResult> {
     const { buffer } = assertTrustedExcelUpload(file);
     const rows = this.parseExcelRows(buffer);
@@ -405,6 +414,7 @@ export class DatArtService {
         'El archivo no contiene renglones con datos',
       );
     }
+    this.access.assertBatchBranches(scope, rows);
 
     const loteId = randomUUID();
     const usuario = (user?.username ?? '').trim() || String(user?.sub ?? '');
@@ -669,9 +679,13 @@ export class DatArtService {
     const rows: DatArtStageRow[] = [];
     rawRows.slice(1).forEach((raw, index) => {
       const values = Array.isArray(raw) ? raw : [];
+      const suc = this.toNullableString(pickCell(values, 'SUC'));
+      if (suc && (suc.length > 5 || suc.includes(','))) {
+        throw new BadRequestException(`Sucursal inválida en renglón ${index + 2}`);
+      }
       const stageRow: DatArtStageRow = {
         RENGLON: index + 2,
-        SUC: this.toNullableString(pickCell(values, 'SUC'), 5),
+        SUC: suc,
         TIPO: this.toNullableString(pickCell(values, 'TIPO'), 255),
         ART: this.toNullableString(pickCell(values, 'ART'), 10),
         UPC: this.toNullableString(pickCell(values, 'UPC'), 15),

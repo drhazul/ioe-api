@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "startedAtUtc": "2026-12-21T06:25:28.661Z",
+  "mode": "standalone read-only DEV HTTP harness",
+  "route": "GET /pvctrords",
+  "appModuleLoaded": false,
+  "jwtMode": "HS256 signed with process-random test secret; never persisted",
+  "databaseWritePolicy": "SELECT-only query guard",
+  "database": {
+    "configuredTarget": {
+      "host": "172.16.100.40",
+      "port": 1434,
+      "database": "IOEDESARROLLO"
+    },
+    "identityMatched": true,
+    "serverName": "dd7842d7ba7e",
+    "state": "ONLINE",
+    "updateability": "READ_WRITE"
+  },
+  "simulatedSession": true,
+  "checks": [
+    401,
+    200,
+    200
+  ],
+  "completedAtUtc": "2026-12-21T06:25:35.945Z",
+  "status": "ABORTED",
+  "failure": {
+    "phase": "DEV_USER_SELECTION",
+    "code": "SCOPE_HTTP"
+  }
+}

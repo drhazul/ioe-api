@@ -1,3 +1,6 @@
+import { operadoresPv } from '../pvctrfolasvr/operadores-pv';
+import { AccessService } from '../access/access.service';
+import { parseIdentityNumber } from '../../common/security/admin-identity';
 import {
   BadRequestException,
   ConflictException,
@@ -30,6 +33,7 @@ import {
   normalizeAut,
   normalizeEstadoOperativo,
 } from '../pvctrfolasvr/pv-folio-homologation.util';
+import { acquirePsFolioMutex } from '../pvctrfolasvr/ps-folio-mutex';
 
 type FolioRow = {
   IDFOL: string;
@@ -49,12 +53,30 @@ export class PagosServiciosService {
     private readonly dataSource: DataSource,
     private readonly audit: AuditService,
     private readonly config: ConfigService,
+    private readonly access: AccessService,
   ) {}
+
+  async operadoresAlta(user: JwtPayload) {
+    if ((await this.branches(user)) !== null) {
+      throw new ForbiddenException('Solo acceso total puede crear para otro OPV');
+    }
+    return operadoresPv(this.dataSource);
+  }
+
+  async branchOptions(user: JwtPayload) {
+    const branches = await this.branches(user);
+    const own = this.normalizeUpper(user.suc);
+    return {
+      accesoTotal: branches === null,
+      sucursales: branches ? [...branches] : [],
+      suc: !branches || branches.has(own) ? own : [...branches][0],
+      opv: this.normalize(user.username),
+    };
+  }
 
   async listFolios(query: ListPsFoliosQueryDto, user: JwtPayload) {
     try {
-      const isAdmin = this.isAdmin(user);
-      const actorSuc = this.normalize(user?.suc ?? '');
+      const branches = await this.branches(user);
       const actorOpv = this.normalize(user?.username ?? '');
       const requestedSuc = this.normalize(query.suc ?? '');
       const requestedOpv = this.normalize(query.opv ?? '');
@@ -69,20 +91,7 @@ export class PagosServiciosService {
       }
       const search = this.normalize(query.search ?? '');
 
-      if (!isAdmin && actorSuc.length === 0) {
-        throw new BadRequestException(
-          'Usuario sin sucursal para consultar panel PS',
-        );
-      }
-      if (
-        !isAdmin &&
-        requestedSuc &&
-        this.normalizeUpper(requestedSuc) !== this.normalizeUpper(actorSuc)
-      ) {
-        throw new ForbiddenException(
-          'No autorizado para consultar folios PS de otra sucursal',
-        );
-      }
+      if (requestedSuc) this.checkBranch(branches, requestedSuc);
 
       if (actorOpv.length === 0) {
         throw new BadRequestException(
@@ -98,7 +107,9 @@ export class PagosServiciosService {
         );
       }
 
-      const suc = isAdmin ? requestedSuc || null : requestedSuc || actorSuc;
+      const suc = requestedSuc || (branches
+        ? branches.has(this.normalizeUpper(user.suc)) ? this.normalizeUpper(user.suc) : [...branches][0]
+        : null);
       const opvNorm = this.normalizeUpper(actorOpv);
 
       const rows = await this.dataSource.query(
@@ -145,8 +156,7 @@ export class PagosServiciosService {
     ip: string | null,
   ) {
     try {
-      const isAdmin = this.isAdmin(user);
-      const actorSuc = this.normalize(user?.suc ?? '');
+      const branches = await this.branches(user);
       const actorOpv = this.normalize(user?.username ?? '');
 
       const suc = this.normalize(dto.suc);
@@ -160,17 +170,8 @@ export class PagosServiciosService {
         throw new BadRequestException('opv es requerido');
       }
 
-      if (!isAdmin) {
-        if (!actorSuc) {
-          throw new BadRequestException(
-            'Usuario sin sucursal para crear folio PS',
-          );
-        }
-        if (this.normalizeUpper(suc) !== this.normalizeUpper(actorSuc)) {
-          throw new ForbiddenException(
-            'No autorizado para crear folio PS en otra sucursal',
-          );
-        }
+      if (branches) {
+        this.checkBranch(branches, suc);
         if (
           actorOpv &&
           this.normalizeUpper(opv) !== this.normalizeUpper(actorOpv)
@@ -191,7 +192,7 @@ export class PagosServiciosService {
         await this.regularizePsFolioById(idfol, {
           autHint: 'PS',
           origenHint: 'CA',
-        });
+        }, user, 'canCreate');
       }
 
       await this.auditMutation({
@@ -309,7 +310,7 @@ export class PagosServiciosService {
         await this.regularizePsFolioById(folio.IDFOL, {
           autHint: ids,
           origenHint: 'CA',
-        });
+        }, user, 'canUpdate');
       }
 
       await this.auditMutation({
@@ -334,7 +335,7 @@ export class PagosServiciosService {
 
   async getAdeudosCliente(
     clientRaw: string,
-    _user: JwtPayload,
+    user: JwtPayload,
     folioRaw?: string,
   ) {
     try {
@@ -347,6 +348,7 @@ export class PagosServiciosService {
         throw new BadRequestException('client debe ser entero positivo');
       }
 
+      const branches = await this.branches(user);
       const folio = this.normalize(folioRaw ?? '');
       let rows: unknown[] = [];
       if (folio) {
@@ -405,6 +407,13 @@ export class PagosServiciosService {
         adeudosRes = adeudosRes.filter(byFolio);
       }
 
+      if (branches) {
+        const key = (r: Record<string, unknown>) => this.normalizeUpper(r.IDFOL ?? r.idfol ?? r.IdFol);
+        const refs = [...new Set([...adeudosR, ...adeudosRes].map(key).filter(Boolean))];
+        const allowed = await this.allowedOrigins(branches, refs, clientText, 'folio');
+        adeudosR = adeudosR.filter(r => allowed.has(key(r)));
+        adeudosRes = adeudosRes.filter(r => allowed.has(key(r)));
+      }
       return {
         ok: true,
         client: clientText,
@@ -419,7 +428,7 @@ export class PagosServiciosService {
   async getAdeudosFolioDetalle(
     clientRaw: string,
     idFolRaw: string,
-    _user: JwtPayload,
+    user: JwtPayload,
   ) {
     try {
       const clientText = this.normalize(clientRaw);
@@ -436,6 +445,7 @@ export class PagosServiciosService {
         throw new BadRequestException('idFol es requerido');
       }
 
+      await this.checkOrigins(await this.branches(user), [idFol], clientText, 'folio');
       const rows = await this.dataSource.query(
         'EXEC dbo.sp_ps_adeudos_folio_detalle @CLIENT=@0, @IDFOL=@1',
         [clientText, idFol],
@@ -470,8 +480,9 @@ export class PagosServiciosService {
     try {
       const folio = await this.loadFolio(idFolRaw, user);
       const refIdfol = this.normalize(dto.idFolRef);
+      await this.checkOrigins(await this.branches(user), [refIdfol], folio.CLIEN);
       const refOrigen = await this.resolveReferenceOriginByFolio(refIdfol);
-      await this.assertNoMixedOrigen(folio, refOrigen);
+      await this.assertNoMixedOrigen(folio, refOrigen, user);
 
       const rows = await this.dataSource.query(
         'EXEC dbo.sp_ps_ticket_set_reference_folio @IDFOL_ACTUAL=@0, @TICKET_LINE_ID=@1, @IDFOL_REF=@2, @USER=@3',
@@ -511,7 +522,7 @@ export class PagosServiciosService {
   ) {
     try {
       const folio = await this.loadFolio(idFolRaw, user);
-      await this.assertNoMixedOrigen(folio, 'CA');
+      await this.assertNoMixedOrigen(folio, 'CA', user);
 
       const rows = await this.dataSource.query(
         'EXEC dbo.sp_ps_ticket_set_reference_gasto @IDFOL_ACTUAL=@0, @TICKET_LINE_ID=@1, @REFGASTO=@2, @USER=@3',
@@ -591,6 +602,9 @@ export class PagosServiciosService {
   ) {
     try {
       const folio = await this.loadFolio(idFolRaw, user);
+      if (!['PENDIENTE', 'EDITANDO'].includes(this.normalizeUpper(folio.ESTA))) {
+        throw new ForbiddenException('Solo se pueden quitar líneas de un ticket abierto');
+      }
       const rows = await this.dataSource.query(
         'EXEC dbo.sp_ps_ticket_delete_line @IDFOL=@0, @ART=@1, @USER=@2',
         [folio.IDFOL, this.normalize(dto.art), this.auditActor(user)],
@@ -971,99 +985,173 @@ export class PagosServiciosService {
       throw new NotFoundException(`Folio PS ${idFol} no existe`);
     }
 
-    await this.regularizePsFolioRow(row);
-    this.assertFolioAccess(row, user);
-    return row;
+    await this.checkFolioScope(row, user);
+    return this.normalizedPsFolioRow(row);
   }
 
-  private assertFolioAccess(folio: FolioRow, user: JwtPayload) {
-    if (this.isAdmin(user)) return;
+  async readableBranches(user: JwtPayload) {
+    const flags = await this.access.getEffectiveCrudPermissions(user, 'PV_CAJAS', 'pagos-servicios', true);
+    if (!flags.canRead) throw new ForbiddenException('Sin lectura de Punto de Venta');
+    return this.branches(user);
+  }
 
-    const actorSuc = this.normalize(user?.suc ?? '');
-    const folioSuc = this.normalize(folio?.SUC ?? '');
+  async checkSharedFolio(
+    row: { IDFOL: string; SUC?: string | null; CLIEN?: number | string | null },
+    user: JwtPayload,
+    operation: 'canRead' | 'canUpdate' | 'canDelete',
+  ) {
+    const flags = await this.access.getEffectiveCrudPermissions(user, 'PV_CAJAS', 'pagos-servicios', true);
+    if (!flags.canRead || !flags[operation]) throw new ForbiddenException('Sin permiso para el folio PS');
+    await this.checkFolioScope(row, user);
+  }
 
-    if (!actorSuc) {
-      throw new ForbiddenException(
-        'Usuario sin sucursal para operar folios PS',
-      );
+  private async checkFolioScope(
+    row: { IDFOL: string; SUC?: string | null; CLIEN?: number | string | null },
+    user: JwtPayload,
+  ) {
+    const branches = await this.branches(user);
+    this.checkBranch(branches, row.SUC ?? null);
+    if (branches) {
+      const lines = await this.dataSource.query(
+        `SELECT DISTINCT ORD FROM dbo.PV_TICKET_LOG WHERE IDFOL=@0
+          AND UPPER(LTRIM(RTRIM(UPC))) IN ('AD','AP','CR')
+          AND LTRIM(RTRIM(ORD)) <> ''`, [row.IDFOL]);
+      await this.checkOrigins(branches, lines.map((line: { ORD: string }) => line.ORD), row.CLIEN ?? null);
     }
+  }
 
-    if (
-      folioSuc &&
-      this.normalizeUpper(actorSuc) !== this.normalizeUpper(folioSuc)
-    ) {
-      throw new ForbiddenException(
-        'No autorizado para operar folios PS de otra sucursal',
-      );
+  private async branches(user: JwtPayload): Promise<Set<string> | null> {
+    const id = parseIdentityNumber(user?.sub);
+    const role = parseIdentityNumber(user?.roleId);
+    if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(role) ||
+        role < 0 || !this.normalize(user?.username)) throw new ForbiddenException('Identidad PS incompleta');
+    const scope = await this.access.getUserBranchScope(user, 'PV_CAJAS');
+    if (scope.accesoTotal) return null;
+    const allowed = new Set(scope.sucursales.map(s => this.normalizeUpper(s)).filter(Boolean));
+    if (!scope.sucursales.length) {
+      const own = this.normalizeUpper(user.suc);
+      if (own && own !== '000') allowed.add(own);
     }
+    if (!allowed.size) throw new ForbiddenException('Sin sucursal autorizada para PS');
+    return allowed;
+  }
+
+  private checkBranch(branches: Set<string> | null, suc: string | null) {
+    if (branches && !branches.has(this.normalizeUpper(suc)))
+      throw new ForbiddenException('No autorizado para operar folios PS de otra sucursal');
+  }
+
+  private async checkOrigins(branches: Set<string> | null, refs: string[], client: string | number | null, mode: 'folio' | 'reference' = 'reference') {
+    if (!branches || !refs.length) return;
+    const allowed = await this.allowedOrigins(branches, refs, client, mode);
+    if (refs.some(ref => !allowed.has(this.normalizeUpper(ref))))
+      throw new ForbiddenException('Sucursal de origen del adeudo no autorizada');
+  }
+
+  private async allowedOrigins(branches: Set<string>, refs: string[], client: string | number | null, mode: 'folio' | 'reference') {
+    const allowed = new Set<string>();
+    if (!refs.length || !client) return allowed;
+    // Solo la vinculación y el cobro admiten NDOC. Lista y detalle usan IDFOL.
+    const rows: { ref: string; suc: string | null }[] = await this.dataSource.query(
+      `;WITH refs AS (SELECT DISTINCT UPPER(LTRIM(RTRIM(value))) ref FROM OPENJSON(@0)),
+      targets AS (
+        SELECT ref, ref id FROM refs
+        UNION
+        SELECT r.ref, UPPER(LTRIM(RTRIM(c.IDFOL))) FROM refs r
+        JOIN dbo.DAT_CTRL_CTAS c ON UPPER(LTRIM(RTRIM(c.NDOC)))=r.ref
+        WHERE @2=1 AND TRY_CONVERT(bigint,c.CLIENT)=TRY_CONVERT(bigint,@1)
+      )
+      SELECT DISTINCT t.ref,p.SUC suc FROM targets t
+      LEFT JOIN dbo.PV_CTR_FOL_ASVR p ON p.IDFOL=t.id OR
+        (p.IDFOLINICIAL=t.id AND NOT EXISTS (SELECT 1 FROM dbo.PV_CTR_FOL_ASVR z WHERE z.IDFOL=t.id)
+         AND (SELECT COUNT(*) FROM dbo.PV_CTR_FOL_ASVR z WHERE z.IDFOLINICIAL=t.id)=1)`,
+      [JSON.stringify(refs), String(client), mode === 'reference' ? 1 : 0]);
+    const denied = new Set<string>();
+    for (const row of rows) {
+      const key = this.normalizeUpper(row.ref);
+      if (branches.has(this.normalizeUpper(row.suc))) allowed.add(key);
+      else denied.add(key);
+    }
+    for (const key of denied) allowed.delete(key);
+    return allowed;
   }
 
   private async regularizePsFolioById(
     idFol: string,
     hints?: { autHint?: string; origenHint?: 'CA' | 'VF' },
+    user?: JwtPayload,
+    operation: 'canCreate' | 'canUpdate' = 'canUpdate',
   ) {
-    const rows = await this.dataSource.query(
-      `
-      SELECT TOP 1
-        IDFOL,
-        SUC,
-        ESTA,
-        OPV,
-        AUT,
-        ORIGEN_AUT,
-        IDFOLINICIAL,
-        TRY_CONVERT(FLOAT, CLIEN) AS CLIEN
-      FROM dbo.PV_CTR_FOL_ASVR
-      WHERE IDFOL = @0
-         OR IDFOLINICIAL = @0
-      ORDER BY CASE WHEN IDFOL = @0 THEN 0 ELSE 1 END, FCN DESC, FCNM DESC
-      `,
-      [idFol],
-    );
+    const runner = this.dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+    try {
+      const mutex = await acquirePsFolioMutex(runner, idFol);
+      if (!mutex.exists || !mutex.idfolCurrent) throw new NotFoundException(`Folio PS ${idFol} no existe`);
+      const rows = await runner.query(
+        `SELECT TOP 1 IDFOL,SUC,ESTA,OPV,AUT,ORIGEN_AUT,IDFOLINICIAL,
+                TRY_CONVERT(FLOAT, CLIEN) AS CLIEN
+         FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK)
+         WHERE IDFOL = @0`,
+        [mutex.idfolCurrent],
+      );
+      const row = this.firstRow(rows) as FolioRow | null;
+      if (!row) throw new NotFoundException(`Folio PS ${idFol} no existe`);
+      if (user) {
+        if (operation === 'canCreate') {
+          const flags = await this.access.getEffectiveCrudPermissions(
+            user,
+            'PV_CAJAS',
+            'pagos-servicios',
+            true,
+          );
+          if (!flags.canRead || !flags.canCreate) {
+            throw new ForbiddenException('Sin permiso para crear folio PS');
+          }
+          await this.checkFolioScope(row, user);
+        } else {
+          await this.checkSharedFolio(row, user, operation);
+        }
+      }
+      if (hints?.autHint) row.AUT = hints.autHint;
+      if (hints?.origenHint) row.ORIGEN_AUT = hints.origenHint;
 
-    const row = this.firstRow(rows) as FolioRow | null;
-    if (!row) return;
-
-    if (hints?.autHint) row.AUT = hints.autHint;
-    if (hints?.origenHint) row.ORIGEN_AUT = hints.origenHint;
-
-    await this.regularizePsFolioRow(row);
+      const normalized = this.normalizedPsFolioRow(row);
+      const needsUpdate =
+        this.normalize(row.AUT) !== normalized.AUT ||
+        this.normalizeUpper(row.ESTA ?? '') !== normalized.ESTA ||
+        this.normalize(row.IDFOLINICIAL ?? '') !== normalized.IDFOLINICIAL ||
+        this.normalizeUpper(row.ORIGEN_AUT ?? '') !== normalized.ORIGEN_AUT;
+      if (needsUpdate) {
+        await runner.query(
+          `UPDATE dbo.PV_CTR_FOL_ASVR
+           SET AUT = @1, ESTA = @2, IDFOLINICIAL = @3, ORIGEN_AUT = @4
+           WHERE IDFOL = @0`,
+          [row.IDFOL, normalized.AUT, normalized.ESTA, normalized.IDFOLINICIAL, normalized.ORIGEN_AUT],
+        );
+      }
+      await runner.commitTransaction();
+    } catch (error) {
+      if (runner.isTransactionActive) await runner.rollbackTransaction();
+      throw error;
+    } finally {
+      await runner.release();
+    }
   }
 
-  private async regularizePsFolioRow(row: FolioRow) {
+  private normalizedPsFolioRow(row: FolioRow): FolioRow {
     const aut = normalizeAut(row.AUT ?? 'PS');
-    const esta = normalizeEstadoOperativo(row.ESTA ?? 'PENDIENTE');
-    const idfolInicial = this.normalize(row.IDFOLINICIAL ?? '') || row.IDFOL;
-    const origenAut = inferOrigenAut({
-      aut,
-      origenAut: row.ORIGEN_AUT,
-      fallback: 'CA',
-    });
-
-    const needsUpdate =
-      this.normalize(row.AUT) !== aut ||
-      this.normalizeUpper(row.ESTA ?? '') !== esta ||
-      this.normalize(row.IDFOLINICIAL ?? '') !== idfolInicial ||
-      this.normalizeUpper(row.ORIGEN_AUT ?? '') !== origenAut;
-
-    if (!needsUpdate) return;
-
-    await this.dataSource.query(
-      `
-      UPDATE dbo.PV_CTR_FOL_ASVR
-      SET AUT = @1,
-          ESTA = @2,
-          IDFOLINICIAL = @3,
-          ORIGEN_AUT = @4
-      WHERE IDFOL = @0
-      `,
-      [row.IDFOL, aut, esta, idfolInicial, origenAut],
-    );
-
-    row.AUT = aut;
-    row.ESTA = esta;
-    row.IDFOLINICIAL = idfolInicial;
-    row.ORIGEN_AUT = origenAut;
+    return {
+      ...row,
+      AUT: aut,
+      ESTA: normalizeEstadoOperativo(row.ESTA ?? 'PENDIENTE'),
+      IDFOLINICIAL: this.normalize(row.IDFOLINICIAL ?? '') || row.IDFOL,
+      ORIGEN_AUT: inferOrigenAut({
+        aut,
+        origenAut: row.ORIGEN_AUT,
+        fallback: 'CA',
+      }),
+    };
   }
 
   private async resolveReferenceOriginByFolio(
@@ -1091,8 +1179,11 @@ export class PagosServiciosService {
     });
   }
 
-  private async hasLinkedReferences(idFol: string): Promise<boolean> {
-    const rows = await this.dataSource.query(
+  private async hasLinkedReferences(
+    idFol: string,
+    executor: { query(sql: string, params?: unknown[]): Promise<any> } = this.dataSource,
+  ): Promise<boolean> {
+    const rows = await executor.query(
       `
       SELECT TOP 1 1 AS HAS_REF
       FROM dbo.PV_TICKET_LOG
@@ -1107,37 +1198,48 @@ export class PagosServiciosService {
   private async assertNoMixedOrigen(
     folio: FolioRow,
     targetOrigin: 'CA' | 'VF',
+    user: JwtPayload,
   ) {
-    const explicitOrigin = this.normalizeUpper(folio.ORIGEN_AUT ?? '');
-    const aut = normalizeAut(folio.AUT ?? '');
-    const hasExplicit = explicitOrigin === 'CA' || explicitOrigin === 'VF';
-    const hasLinkedReferences = await this.hasLinkedReferences(folio.IDFOL);
-
-    if (hasExplicit && explicitOrigin !== targetOrigin && hasLinkedReferences) {
-      throw new ConflictException(
-        `No se permite mezclar referencias de origen ${explicitOrigin} con ${targetOrigin} en la misma transacción de pago de servicio.`,
+    const runner = this.dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+    try {
+      const mutex = await acquirePsFolioMutex(runner, folio.IDFOL);
+      if (!mutex.exists || !mutex.idfolCurrent) throw new NotFoundException(`Folio PS ${folio.IDFOL} no existe`);
+      const rows = await runner.query(
+        `SELECT TOP 1 IDFOL,SUC,ESTA,OPV,AUT,ORIGEN_AUT,IDFOLINICIAL,
+                TRY_CONVERT(FLOAT, CLIEN) AS CLIEN
+         FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK)
+         WHERE IDFOL = @0`,
+        [mutex.idfolCurrent],
       );
-    }
+      const current = this.firstRow(rows) as FolioRow | null;
+      if (!current) throw new NotFoundException(`Folio PS ${folio.IDFOL} no existe`);
+      await this.checkSharedFolio(current, user, 'canUpdate');
 
-    if (!hasExplicit && aut !== 'PS') {
-      const inferred = inferOrigenAut({
-        aut,
-        origenAut: explicitOrigin,
-        fallback: 'CA',
-      });
-      if (inferred !== targetOrigin && hasLinkedReferences) {
+      const explicitOrigin = this.normalizeUpper(current.ORIGEN_AUT ?? '');
+      const aut = normalizeAut(current.AUT ?? '');
+      const hasExplicit = explicitOrigin === 'CA' || explicitOrigin === 'VF';
+      const hasLinkedReferences = await this.hasLinkedReferences(current.IDFOL, runner);
+      if (hasExplicit && explicitOrigin !== targetOrigin && hasLinkedReferences) {
         throw new ConflictException(
-          `No se permite mezclar referencias de origen ${inferred} con ${targetOrigin} en la misma transacción de pago de servicio.`,
+          `No se permite mezclar referencias de origen ${explicitOrigin} con ${targetOrigin} en la misma transacción de pago de servicio.`,
         );
       }
-    }
-
-    if (explicitOrigin !== targetOrigin) {
-      await this.dataSource.query(
-        'UPDATE dbo.PV_CTR_FOL_ASVR SET ORIGEN_AUT = @1 WHERE IDFOL = @0',
-        [folio.IDFOL, targetOrigin],
-      );
-      folio.ORIGEN_AUT = targetOrigin;
+      if (!hasExplicit && aut !== 'PS') {
+        const inferred = inferOrigenAut({ aut, origenAut: explicitOrigin, fallback: 'CA' });
+        if (inferred !== targetOrigin && hasLinkedReferences) {
+          throw new ConflictException(
+            `No se permite mezclar referencias de origen ${inferred} con ${targetOrigin} en la misma transacción de pago de servicio.`,
+          );
+        }
+      }
+      await runner.commitTransaction();
+    } catch (error) {
+      if (runner.isTransactionActive) await runner.rollbackTransaction();
+      throw error;
+    } finally {
+      await runner.release();
     }
   }
 
@@ -1190,47 +1292,6 @@ export class PagosServiciosService {
 
   private normalizeUpper(value: unknown) {
     return this.normalize(value).toUpperCase();
-  }
-
-  private parseIds(...values: Array<string | undefined>) {
-    const out: number[] = [];
-    for (const value of values) {
-      if (!value) continue;
-      for (const part of value.split(',')) {
-        const n = Number(part.trim());
-        if (Number.isFinite(n)) out.push(n);
-      }
-    }
-    return out;
-  }
-
-  private isAdmin(user?: JwtPayload | null) {
-    const username = this.normalizeUpper(user?.username ?? '');
-    if (username === 'ADMIN') return true;
-
-    const roleId = Number(user?.roleId ?? 0);
-    const nivel = Number(user?.nivel ?? 0);
-
-    const adminRoleIds = this.parseIds(
-      this.config.get<string>('ADMIN_ROLE_IDS'),
-      this.config.get<string>('ADMIN_ROLE_ID'),
-      process.env.ADMIN_ROLE_IDS,
-      process.env.ADMIN_ROLE_ID,
-    );
-    const adminNiveles = this.parseIds(
-      this.config.get<string>('ADMIN_NIVELES'),
-      this.config.get<string>('ADMIN_NIVEL'),
-      process.env.ADMIN_NIVELES,
-      process.env.ADMIN_NIVEL,
-    );
-
-    const roleAllowed = (adminRoleIds.length ? adminRoleIds : [1]).includes(
-      roleId,
-    );
-    const nivelAllowed =
-      adminNiveles.length > 0 && adminNiveles.includes(nivel);
-
-    return roleAllowed || nivelAllowed;
   }
 
   private firstRow(rows: unknown[]): Record<string, unknown> | null {

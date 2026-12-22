@@ -3,28 +3,55 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource } from 'typeorm';
 import type { JwtPayload } from '../auth/jwt.strategy';
-import { UsrModSucEntity } from '../usr-mod-suc/usr-mod-suc.entity';
+import { AccessService } from '../access/access.service';
 import { CtrlCtasConsultaDto } from './dto/ctrl-ctas-consulta.dto';
 
 @Injectable()
 export class CtrlCtasService {
-  private static readonly CTRL_CTAS_MODULE_CODES = [
-    'DAT_CONS_CTAS',
-    'DAT_CTRL_CTAS',
-    'DAT_CTRL_CUENTAS',
-  ] as const;
+  private static readonly FRONT_MODULE_CODE = 'DAT_CONS_CTAS';
+  private static readonly BACKEND_MODULE_CODE = 'ctrl-ctas';
 
   constructor(
     private readonly dataSource: DataSource,
-    @InjectRepository(UsrModSucEntity)
-    private readonly usrModSucRepo: Repository<UsrModSucEntity>,
+    private readonly accessService: AccessService,
   ) {}
 
-  private isAdmin(user?: JwtPayload | null) {
-    return Number(user?.roleId ?? 0) === 1;
+  private async assertReadAccess(user: JwtPayload) {
+    const [permissions, accesoTotal] = await Promise.all([
+      this.accessService.getEffectiveCrudPermissions(
+        user,
+        CtrlCtasService.FRONT_MODULE_CODE,
+        CtrlCtasService.BACKEND_MODULE_CODE,
+        true,
+      ),
+      this.hasExplicitTotal(user),
+    ]);
+
+    // AccessService historically treats roleId 0 as total implicitly. Keep
+    // control-cuentas total access tied to explicit Front group 0 assignment.
+    if (!permissions.canRead || (Number(user?.roleId) === 0 && !accesoTotal)) {
+      throw new ForbiddenException(
+        'Sin permiso CRUD para consultar control de cuentas',
+      );
+    }
+
+    return accesoTotal;
+  }
+
+  private async hasExplicitTotal(user: JwtPayload) {
+    const userId = Number(user?.sub ?? user?.idUsuario);
+    const roleId = Number(user?.roleId);
+    if (
+      !Number.isSafeInteger(userId) ||
+      userId <= 0 ||
+      !Number.isSafeInteger(roleId) ||
+      roleId < 0
+    ) {
+      return false;
+    }
+    return this.accessService.hasExplicitFrontTotal(userId, roleId);
   }
 
   private normalizeList(values?: string[]) {
@@ -37,6 +64,20 @@ export class CtrlCtasService {
       out.push(value);
     }
     return out;
+  }
+
+  private normalizeSucs(values?: string[]) {
+    const normalized: string[] = [];
+    const seen = new Set<string>();
+    for (const raw of values ?? []) {
+      const value = String(raw ?? '')
+        .trim()
+        .toUpperCase();
+      if (!value || value === '000' || seen.has(value)) continue;
+      seen.add(value);
+      normalized.push(value);
+    }
+    return normalized;
   }
 
   private parseDate(value?: string) {
@@ -71,43 +112,58 @@ export class CtrlCtasService {
     return { fecIni, fecFin };
   }
 
-  private requireUserSuc(user?: JwtPayload | null) {
-    const suc = String(user?.suc ?? '').trim();
-    if (!suc.length) {
-      throw new ForbiddenException('Usuario sin sucursal asignada');
-    }
-    return suc;
-  }
-
   private async resolveAuthorizedSucs(user: JwtPayload) {
-    if (this.isAdmin(user)) return [];
-
-    const username = String(user?.username ?? '').trim();
-    if (!username.length) {
-      throw new ForbiddenException('Usuario sin username');
+    const scope = await this.accessService.getUserBranchScope(
+      user,
+      CtrlCtasService.FRONT_MODULE_CODE,
+    );
+    const hasExactAssignments = scope.sucursales.some(
+      (suc) => typeof suc === 'string' && suc.trim().length > 0,
+    );
+    const sucs = this.normalizeSucs(scope.sucursales);
+    if (sucs.length) return sucs;
+    if (hasExactAssignments) {
+      throw new ForbiddenException(
+        'USR_MOD_SUC no contiene sucursales válidas para control de cuentas',
+      );
     }
 
-    const rows = await this.usrModSucRepo.find({
-      select: { SUC: true },
-      where: {
-        USUARIO: username,
-        ACTIVO: true,
-        MODULO: In([...CtrlCtasService.CTRL_CTAS_MODULE_CODES]),
-      },
-      order: { SUC: 'ASC' },
-    });
-
-    const sucs = this.normalizeList(rows.map((row) => row.SUC));
-    if (sucs.length) return sucs;
-
-    // Compatibilidad legacy: si no hay asignaciones en USR_MOD_SUC, mantiene la SUC del usuario.
-    return [this.requireUserSuc(user)];
+    const fallbackSuc = String(user?.suc ?? '')
+      .trim()
+      .toUpperCase();
+    if (!fallbackSuc || fallbackSuc === '000') {
+      throw new ForbiddenException(
+        'Usuario sin sucursal válida asignada para control de cuentas',
+      );
+    }
+    const rows = await this.dataSource.query(
+      `SELECT TOP (1) LTRIM(RTRIM(SUC)) AS SUC
+       FROM dbo.DAT_SUC
+       WHERE UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) = @0
+         AND UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) <> '000'`,
+      [fallbackSuc],
+    );
+    const validSuc = this.normalizeSucs(
+      (rows as Array<{ SUC?: unknown }>).flatMap((row) =>
+        typeof row.SUC === 'string' ? [row.SUC] : [],
+      ),
+    );
+    if (!validSuc.length) {
+      throw new ForbiddenException(
+        'Sucursal propia inexistente en DAT_SUC para control de cuentas',
+      );
+    }
+    return validSuc;
   }
 
-  private async resolveSucs(user: JwtPayload, sucs?: string[]) {
-    const requested = this.normalizeList(sucs);
+  private async resolveSucs(
+    user: JwtPayload,
+    sucs: string[] | undefined,
+    accesoTotal: boolean,
+  ) {
+    const requested = this.normalizeSucs(sucs);
 
-    if (this.isAdmin(user)) {
+    if (accesoTotal) {
       return requested;
     }
 
@@ -151,15 +207,30 @@ export class CtrlCtasService {
     return Number.isFinite(value) && value === 1;
   }
 
-  private async hasDatCtrlSucData() {
-    const rows = await this.dataSource.query(
-      `
-      SELECT TOP 1 1 AS HAS_SUC
-      FROM dbo.DAT_CTRL_CTAS
-      WHERE NULLIF(LTRIM(RTRIM(SUC)), '') IS NOT NULL
-      `,
-    );
-    return Array.isArray(rows) && rows.length > 0;
+  private getSucursalScopePredicate() {
+    return `(
+          NOT EXISTS(SELECT 1 FROM @Sucs)
+          OR UPPER(LTRIM(RTRIM(CONVERT(nvarchar(255), ctas.SUC)))) IN
+             (SELECT UPPER(Value) FROM @Sucs)
+          OR (
+            NULLIF(LTRIM(RTRIM(CONVERT(nvarchar(255), ctas.SUC))), '') IS NULL
+            AND EXISTS (
+              SELECT 1
+              FROM dbo.PV_CTR_FOL_ASVR folio
+              INNER JOIN dbo.DAT_SUC suc
+                ON UPPER(LTRIM(RTRIM(CONVERT(nvarchar(255), suc.SUC)))) =
+                   UPPER(LTRIM(RTRIM(CONVERT(nvarchar(255), folio.SUC))))
+              WHERE NULLIF(LTRIM(RTRIM(CONVERT(nvarchar(255), folio.IDFOL))), '') IS NOT NULL
+                AND NULLIF(LTRIM(RTRIM(CONVERT(nvarchar(255), ctas.IDFOL))), '') IS NOT NULL
+                AND LTRIM(RTRIM(CONVERT(nvarchar(255), folio.IDFOL))) =
+                    LTRIM(RTRIM(CONVERT(nvarchar(255), ctas.IDFOL)))
+                AND UPPER(LTRIM(RTRIM(CONVERT(nvarchar(255), folio.SUC)))) IN
+                    (SELECT UPPER(Value) FROM @Sucs)
+              GROUP BY folio.IDFOL
+              HAVING COUNT(DISTINCT UPPER(LTRIM(RTRIM(CONVERT(nvarchar(255), folio.SUC))))) = 1
+            )
+          )
+        )`;
   }
 
   private getConsultaSelectSql(
@@ -168,6 +239,7 @@ export class CtrlCtasService {
       | 'sp_ctrlctas_resumen_transaccion'
       | 'sp_ctrlctas_detalle_transaccion',
   ) {
+    const sucursalScopePredicate = this.getSucursalScopePredicate();
     switch (consultaName) {
       case 'sp_ctrlctas_resumen_cliente':
         return `
@@ -179,11 +251,7 @@ export class CtrlCtasService {
       LEFT JOIN dbo.FACT_CLIENT_SHP cli
         ON cli.IDC = ctas.CLIENT
       WHERE
-        (
-          NOT EXISTS(SELECT 1 FROM @Sucs)
-          OR ctas.SUC IN (SELECT Value FROM @Sucs)
-          OR NULLIF(LTRIM(RTRIM(CONVERT(nvarchar(255), ctas.SUC))), '') IS NULL
-        )
+        ${sucursalScopePredicate}
         AND (NOT EXISTS(SELECT 1 FROM @Ctas) OR ctas.CTA IN (SELECT Value FROM @Ctas))
         AND (NOT EXISTS(SELECT 1 FROM @Clsds) OR ctas.CLSD IN (SELECT Value FROM @Clsds))
         AND (NOT EXISTS(SELECT 1 FROM @IdFols) OR ctas.IDFOL IN (SELECT Value FROM @IdFols))
@@ -215,11 +283,7 @@ export class CtrlCtasService {
       LEFT JOIN dbo.FACT_CLIENT_SHP cli
         ON cli.IDC = ctas.CLIENT
       WHERE
-        (
-          NOT EXISTS(SELECT 1 FROM @Sucs)
-          OR ctas.SUC IN (SELECT Value FROM @Sucs)
-          OR NULLIF(LTRIM(RTRIM(CONVERT(nvarchar(255), ctas.SUC))), '') IS NULL
-        )
+        ${sucursalScopePredicate}
         AND (NOT EXISTS(SELECT 1 FROM @Ctas) OR ctas.CTA IN (SELECT Value FROM @Ctas))
         AND (NOT EXISTS(SELECT 1 FROM @Clsds) OR ctas.CLSD IN (SELECT Value FROM @Clsds))
         AND (NOT EXISTS(SELECT 1 FROM @IdFols) OR ctas.IDFOL IN (SELECT Value FROM @IdFols))
@@ -266,11 +330,7 @@ export class CtrlCtasService {
         ON cli.IDC = ctas.CLIENT
       WHERE
         ctas.IDFOL IN (SELECT Value FROM @IdFols)
-        AND (
-          NOT EXISTS(SELECT 1 FROM @Sucs)
-          OR ctas.SUC IN (SELECT Value FROM @Sucs)
-          OR NULLIF(LTRIM(RTRIM(CONVERT(nvarchar(255), ctas.SUC))), '') IS NULL
-        )
+        AND ${sucursalScopePredicate}
         AND (NOT EXISTS(SELECT 1 FROM @Ctas) OR ctas.CTA IN (SELECT Value FROM @Ctas))
         AND (NOT EXISTS(SELECT 1 FROM @Clsds) OR ctas.CLSD IN (SELECT Value FROM @Clsds))
         AND (NOT EXISTS(SELECT 1 FROM @Clients) OR CAST(ctas.CLIENT AS nvarchar(255)) IN (SELECT Value FROM @Clients))
@@ -299,17 +359,10 @@ export class CtrlCtasService {
     dto: CtrlCtasConsultaDto,
     user: JwtPayload,
   ) {
+    const accesoTotal = await this.assertReadAccess(user);
     const hasIdopv = await this.hasIdopvColumn();
-    const requestedSucs = this.normalizeList(dto.sucs);
-    let sucs = await this.resolveSucs(user, requestedSucs);
-    if (!this.isAdmin(user) && requestedSucs.length === 0 && sucs.length > 0) {
-      const hasSucData = await this.hasDatCtrlSucData();
-      // Compatibilidad inicial: si DAT_CTRL_CTAS aun no tiene SUC poblada,
-      // no forzar filtro por sucursal para permitir consulta global.
-      if (!hasSucData) {
-        sucs = [];
-      }
-    }
+    const requestedSucs = this.normalizeSucs(dto.sucs);
+    const sucs = await this.resolveSucs(user, requestedSucs, accesoTotal);
     const ctas = this.normalizeList(dto.ctas);
     const clients = this.normalizeList(dto.clients);
     const clsds = this.normalizeList(dto.clsds);
@@ -387,8 +440,8 @@ export class CtrlCtasService {
   }
 
   async getConfig(user: JwtPayload) {
+    const isAdmin = await this.assertReadAccess(user);
     const hasIdopv = await this.hasIdopvColumn();
-    const isAdmin = this.isAdmin(user);
     const allowedSucs = isAdmin ? [] : await this.resolveAuthorizedSucs(user);
     return {
       hasIdopv,
@@ -415,7 +468,12 @@ export class CtrlCtasService {
     user: JwtPayload,
     query?: { search?: string; sucs?: string; limit?: string },
   ) {
-    const sucs = await this.resolveSucs(user, this.parseSucsQuery(query?.sucs));
+    const accesoTotal = await this.assertReadAccess(user);
+    const sucs = await this.resolveSucs(
+      user,
+      this.parseSucsQuery(query?.sucs),
+      accesoTotal,
+    );
     const search = String(query?.search ?? '').trim();
     const limit = this.normalizeLimit(query?.limit, 200);
 
@@ -443,7 +501,8 @@ export class CtrlCtasService {
         )
         AND (
           NOT EXISTS(SELECT 1 FROM @Sucs)
-          OR cat.SUC IN (SELECT Value FROM @Sucs)
+          OR UPPER(LTRIM(RTRIM(CONVERT(nvarchar(255), cat.SUC)))) IN
+             (SELECT UPPER(Value) FROM @Sucs)
           OR cat.SUC IS NULL
         )
       ORDER BY cat.CTA ASC;
@@ -456,7 +515,12 @@ export class CtrlCtasService {
     user: JwtPayload,
     query?: { search?: string; sucs?: string; limit?: string },
   ) {
-    const sucs = await this.resolveSucs(user, this.parseSucsQuery(query?.sucs));
+    const accesoTotal = await this.assertReadAccess(user);
+    const sucs = await this.resolveSucs(
+      user,
+      this.parseSucsQuery(query?.sucs),
+      accesoTotal,
+    );
     const search = String(query?.search ?? '').trim();
     const limit = this.normalizeLimit(query?.limit, 200);
 
@@ -483,8 +547,8 @@ export class CtrlCtasService {
         )
         AND (
           NOT EXISTS(SELECT 1 FROM @Sucs)
-          OR cli.SUC IN (SELECT Value FROM @Sucs)
-          OR cli.SUC IS NULL
+          OR UPPER(LTRIM(RTRIM(CONVERT(nvarchar(255), cli.SUC)))) IN
+             (SELECT UPPER(Value) FROM @Sucs)
         )
       ORDER BY cli.RazonSocialReceptor ASC, cli.IDC ASC;
       `,
@@ -496,10 +560,15 @@ export class CtrlCtasService {
     user: JwtPayload,
     query?: { search?: string; sucs?: string; limit?: string },
   ) {
+    const accesoTotal = await this.assertReadAccess(user);
     const hasIdopv = await this.hasIdopvColumn();
     if (!hasIdopv) return [];
 
-    const sucs = await this.resolveSucs(user, this.parseSucsQuery(query?.sucs));
+    const sucs = await this.resolveSucs(
+      user,
+      this.parseSucsQuery(query?.sucs),
+      accesoTotal,
+    );
     const search = String(query?.search ?? '').trim();
     const limit = this.normalizeLimit(query?.limit, 200);
 
@@ -533,7 +602,8 @@ export class CtrlCtasService {
         )
         AND (
           NOT EXISTS(SELECT 1 FROM @Sucs)
-          OR opv.SUC IN (SELECT Value FROM @Sucs)
+          OR UPPER(LTRIM(RTRIM(CONVERT(nvarchar(255), opv.SUC)))) IN
+             (SELECT UPPER(Value) FROM @Sucs)
         )
       ORDER BY opv.IDOPV ASC;
       `,

@@ -3,6 +3,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { DatContCtrlEntity } from '../datcontctrl/datcontctrl.entity';
 import { DatDetSvrEntity } from './datdetsvr.entity';
 import { DatDetSvrService } from './datdetsvr.service';
+import { AccessService } from '../access/access.service';
 
 describe('DatDetSvrService', () => {
   let service: DatDetSvrService;
@@ -29,6 +30,7 @@ describe('DatDetSvrService', () => {
             findOne: jest.fn(),
           },
         },
+        { provide: AccessService, useValue: { getUserBranchScope: jest.fn() } },
       ],
     }).compile();
 

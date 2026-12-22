@@ -1,0 +1,130 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:29:02.649Z",
+  "impact": [
+    {
+      "idUsuario": 2,
+      "username": "admin",
+      "estatus": "ACTIVO",
+      "ruta": "/articulos/alta-masiva/commit",
+      "eventos": 2,
+      "primero": "2026-02-09T11:29:28.000Z",
+      "ultimo": "2026-03-31T17:36:35.000Z",
+      "flags": {
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true
+      }
+    },
+    {
+      "idUsuario": 2,
+      "username": "admin",
+      "estatus": "ACTIVO",
+      "ruta": "/articulos/alta-masiva/preview",
+      "eventos": 1,
+      "primero": "2026-02-09T11:29:07.000Z",
+      "ultimo": "2026-02-09T11:29:07.000Z",
+      "flags": {
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true
+      }
+    },
+    {
+      "idUsuario": 2,
+      "username": "admin",
+      "estatus": "ACTIVO",
+      "ruta": "/articulos/alta-masiva/upload",
+      "eventos": 4,
+      "primero": "2026-02-09T11:29:16.000Z",
+      "ultimo": "2026-04-19T12:06:04.000Z",
+      "flags": {
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true
+      }
+    },
+    {
+      "idUsuario": 2,
+      "username": "admin",
+      "estatus": "ACTIVO",
+      "ruta": "/articulos/alta-masiva/validate",
+      "eventos": 4,
+      "primero": "2026-02-09T11:29:17.000Z",
+      "ultimo": "2026-04-19T12:06:05.000Z",
+      "flags": {
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true
+      }
+    },
+    {
+      "idUsuario": 1003,
+      "username": "udf01ja04",
+      "estatus": "ACTIVO",
+      "ruta": "/articulos/alta-masiva/commit",
+      "eventos": 342,
+      "primero": "2026-02-08T15:20:13.000Z",
+      "ultimo": "2026-10-19T23:40:50.000Z",
+      "flags": {
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true
+      }
+    },
+    {
+      "idUsuario": 1003,
+      "username": "udf01ja04",
+      "estatus": "ACTIVO",
+      "ruta": "/articulos/alta-masiva/preview",
+      "eventos": 15,
+      "primero": "2026-02-08T15:51:22.000Z",
+      "ultimo": "2026-10-17T00:03:35.000Z",
+      "flags": {
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true
+      }
+    },
+    {
+      "idUsuario": 1003,
+      "username": "udf01ja04",
+      "estatus": "ACTIVO",
+      "ruta": "/articulos/alta-masiva/upload",
+      "eventos": 494,
+      "primero": "2026-02-08T14:59:51.000Z",
+      "ultimo": "2026-10-19T23:40:49.000Z",
+      "flags": {
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true
+      }
+    },
+    {
+      "idUsuario": 1003,
+      "username": "udf01ja04",
+      "estatus": "ACTIVO",
+      "ruta": "/articulos/alta-masiva/validate",
+      "eventos": 494,
+      "primero": "2026-02-08T14:59:52.000Z",
+      "ultimo": "2026-10-19T23:40:49.000Z",
+      "flags": {
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true
+      }
+    }
+  ],
+  "limitations": "AUDIT_LOG puede ser incompleto; registra respuestas exitosas, no demuestra contenido o sucursales del lote. GET no auditado; no modifica datos."
+}

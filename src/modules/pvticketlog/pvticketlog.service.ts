@@ -1,3 +1,9 @@
+import { AccessService } from '../access/access.service';
+import { alcancePv } from '../pvctrfolasvr/alcance-pv';
+import {
+  acquirePsFolioMutex,
+  acquirePsFolioMutexSet,
+} from '../pvctrfolasvr/ps-folio-mutex';
 import { businessSqlDate } from '../../common/time/fecha-negocio';
 import {
   BadRequestException,
@@ -26,55 +32,175 @@ export class PvTicketLogService {
     private readonly dataSource: DataSource,
     private readonly audit: AuditService,
     private readonly promocionesService: PromocionesService,
+    private readonly access: AccessService,
   ) {}
 
-  findAll(idfol?: string) {
-    const idfolTrim = (idfol ?? '').trim();
-    if (idfolTrim) {
-      return this.repo.find({
-        where: { IDFOL: idfolTrim },
-        order: { UPDATED_AT: 'ASC' },
-      });
-    }
-    return this.repo.find({ order: { ID: 'ASC' } });
+  private scope(
+    user: JwtPayload,
+    action: 'canRead' | 'canUpdate' | 'canDelete',
+  ) {
+    return alcancePv(this.access, user, 'pvticketlog', action, user?.username?.trim() ?? '');
   }
 
-  async findOne(id: string) {
+  private async checkFolio(
+    scope: Awaited<ReturnType<typeof alcancePv>>,
+    idfol: unknown,
+    editing: boolean,
+    executor: { query(sql: string, params?: unknown[]): Promise<any> } = this.dataSource,
+  ) {
+    const folio = this.normalizeText(idfol);
+    if (!folio) throw new ForbiddenException('Se requiere folio del ticket');
+    const rows = await executor.query(
+      `SELECT TOP 2 SUC, AUT, ESTA FROM dbo.PV_CTR_FOL_ASVR
+       WHERE IDFOL = @0`, [folio],
+    );
+    const suc = this.normalizeUpper(rows[0]?.SUC);
+    if (rows.length !== 1 || !suc || (!scope.accesoTotal && !scope.sucursales.includes(suc))) {
+      throw new ForbiddenException('Folio fuera del alcance autorizado');
+    }
+    if (editing && (!['CA','CP','VF'].includes(this.normalizeUpper(rows[0].AUT)) ||
+        !['PENDIENTE','EDITANDO'].includes(this.normalizeUpper(rows[0].ESTA)))) {
+      throw new ForbiddenException('El ticket no corresponde a una cotización editable');
+    }
+    return suc;
+  }
+
+  async findAll(user: JwtPayload, idfol?: string) {
+    const scope = await this.scope(user, 'canRead');
+    const folio = idfol?.trim();
+    if (folio) {
+      await this.checkFolio(scope, folio, false);
+      return this.repo.find({ where: { IDFOL: folio }, order: { UPDATED_AT: 'ASC' } });
+    }
+    if (scope.accesoTotal) return this.repo.find({ order: { ID: 'ASC' } });
+    return this.repo.createQueryBuilder('ticket')
+      .where('EXISTS (SELECT 1 FROM dbo.PV_CTR_FOL_ASVR f WHERE f.IDFOL = ticket.IDFOL AND f.SUC IN (:...sucs))',
+        { sucs: scope.sucursales })
+      .orderBy('ticket.ID', 'ASC').getMany();
+  }
+
+  async findOne(id: string, user: JwtPayload) {
+    const scope = await this.scope(user, 'canRead');
+    const row = await this.loadLine(id);
+    await this.checkFolio(scope, row.IDFOL, false);
+    return row;
+  }
+
+  private async loadLine(id: string) {
     const row = await this.repo.findOne({ where: { ID: id } });
     if (!row) throw new NotFoundException(`PV_TICKET_LOG ${id} no existe`);
     return row;
   }
 
   async create(dto: CreatePvTicketLogDto, user: JwtPayload) {
-    const exists = await this.repo.exist({ where: { ID: dto.ID } });
-    if (exists) throw new ConflictException(`ID ${dto.ID} ya existe`);
-
-    const entity = this.repo.create({
-      ID: dto.ID,
-      IDFOL: dto.IDFOL ?? null,
-      UPC: dto.UPC ?? null,
-      ART: dto.ART ?? null,
-      DES: dto.DES ?? null,
-      CTD: dto.CTD ?? null,
-      PVTA: dto.PVTA ?? null,
-      PVTAT: dto.PVTAT ?? null,
-      ORD: dto.ORD ?? null,
-      IDDEV: dto.IDDEV ?? null,
-      CTDD: dto.CTDD ?? null,
-      CTDDF: dto.CTDDF ?? null,
-      TICKET_REL: dto.TICKET_REL ?? null,
-      UPDATED_AT: dto.UPDATED_AT ? businessSqlDate(dto.UPDATED_AT) : null,
-    });
-
-    const saved = await this.repo.save(entity);
-    await this.applyPromocionesForLine(saved, user);
-    return this.findOne(saved.ID);
+    // El renglón modifica una cotización existente, no crea un folio.
+    await this.scope(user, 'canUpdate');
+    const rawIdfol = this.normalizeText(dto.IDFOL);
+    if (!rawIdfol) throw new ForbiddenException('Se requiere folio del ticket');
+    const runner = this.dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+    let saved: PvTicketLogEntity;
+    try {
+      const mutex = await acquirePsFolioMutex(runner, rawIdfol);
+      if (!mutex.exists || !mutex.idfolCurrent) throw new NotFoundException(`PV_CTR_FOL_ASVR ${rawIdfol} no existe`);
+      const scope = await this.scope(user, 'canUpdate');
+      await this.checkFolio(scope, mutex.idfolCurrent, true, runner);
+      const repo = runner.manager.getRepository(PvTicketLogEntity);
+      const exists = await repo.exist({ where: { ID: dto.ID } });
+      if (exists) throw new ConflictException(`ID ${dto.ID} ya existe`);
+      const entity = repo.create({
+        ID: dto.ID,
+        IDFOL: mutex.idfolCurrent,
+        UPC: dto.UPC ?? null,
+        ART: dto.ART ?? null,
+        DES: dto.DES ?? null,
+        CTD: dto.CTD ?? null,
+        PVTA: dto.PVTA ?? null,
+        PVTAT: dto.PVTAT ?? null,
+        ORD: dto.ORD ?? null,
+        IDDEV: dto.IDDEV ?? null,
+        CTDD: dto.CTDD ?? null,
+        CTDDF: dto.CTDDF ?? null,
+        TICKET_REL: dto.TICKET_REL ?? null,
+        UPDATED_AT: dto.UPDATED_AT ? businessSqlDate(dto.UPDATED_AT) : null,
+      });
+      saved = await repo.save(entity);
+      await runner.commitTransaction();
+    } catch (error) {
+      if (runner.isTransactionActive) await runner.rollbackTransaction();
+      throw error;
+    } finally {
+      await runner.release();
+    }
+    await this.applyPromocionesForLine(saved!, user);
+    return this.loadLine(saved!.ID);
   }
 
   async update(id: string, dto: UpdatePvTicketLogDto, user: JwtPayload) {
-    const row = await this.findOne(id);
+    await this.scope(user, 'canUpdate');
+    const initialLine = await this.loadLine(id);
+    const rawIdfol = this.normalizeText(initialLine.IDFOL);
+    if (!rawIdfol) throw new ForbiddenException('Se requiere folio del ticket');
+    const runner = this.dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+    let saved: PvTicketLogEntity;
+    let shouldReapplyPromociones = false;
+    try {
+      const requestedDestination =
+        dto.IDFOL === undefined ? rawIdfol : this.normalizeText(dto.IDFOL);
+      if (!requestedDestination) {
+        throw new BadRequestException('IDFOL destino es requerido');
+      }
+      const mutexInputs = [
+        { requestId: 1, idfolInput: rawIdfol },
+        ...(this.normalizeUpper(requestedDestination) === this.normalizeUpper(rawIdfol)
+          ? []
+          : [{ requestId: 2, idfolInput: requestedDestination }]),
+      ];
+      const mutexes = await acquirePsFolioMutexSet(runner, mutexInputs);
+      const sourceMutex = mutexes.get(1);
+      const destinationMutex = mutexInputs.length === 1 ? sourceMutex : mutexes.get(2);
+      if (!sourceMutex?.exists || !sourceMutex.idfolCurrent) {
+        throw new NotFoundException(`PV_CTR_FOL_ASVR ${rawIdfol} no existe`);
+      }
+      if (!destinationMutex?.exists || !destinationMutex.idfolCurrent) {
+        throw new NotFoundException(`PV_CTR_FOL_ASVR ${requestedDestination} no existe`);
+      }
+      const lockedRows = await runner.query(
+        `SELECT TOP 1 * FROM dbo.PV_TICKET_LOG WITH (UPDLOCK, HOLDLOCK) WHERE ID = @0`,
+        [id],
+      );
+      const row = (lockedRows?.[0] ?? null) as PvTicketLogEntity | null;
+      if (!row) throw new NotFoundException(`PV_TICKET_LOG ${id} no existe`);
+      if (this.normalizeText(row.IDFOL) !== rawIdfol) throw new ConflictException('El renglón cambió de folio');
+      const scope = await this.scope(user, 'canUpdate');
+      const sourceSuc = await this.checkFolio(scope, sourceMutex.idfolCurrent, true, runner);
+      const destinationSuc = await this.checkFolio(scope, destinationMutex.idfolCurrent, true, runner);
+      if (!scope.accesoTotal && (!scope.sucursales.includes(sourceSuc) || !scope.sucursales.includes(destinationSuc))) {
+        throw new ForbiddenException('Traslado fuera de sucursales autorizadas');
+      }
     const ordAssigned = this.normalizeOrd(row.ORD);
     const relatedCounterMovement = this.isRelatedCounterMovementRow(row);
+    const transferring =
+      this.normalizeUpper(sourceMutex.idfolCurrent) !==
+      this.normalizeUpper(destinationMutex.idfolCurrent);
+    const destinationOrd = dto.ORD === undefined ? '' : this.normalizeText(dto.ORD);
+    const destinationTicketRel =
+      dto.TICKET_REL === undefined ? '' : this.normalizeText(dto.TICKET_REL);
+    if (
+      transferring &&
+      (ordAssigned ||
+        this.normalizeText(row.TICKET_REL) ||
+        relatedCounterMovement ||
+        destinationOrd ||
+        destinationTicketRel)
+    ) {
+      throw new ForbiddenException(
+        'No se puede trasladar un renglón con ORD o referencia de ticket; conserva su vínculo con la cotización original.',
+      );
+    }
 
     if (relatedCounterMovement && dto.CTD !== undefined) {
       throw new ForbiddenException(
@@ -113,7 +239,7 @@ export class PvTicketLogService {
     }
 
     const partial: Partial<PvTicketLogEntity> = {};
-    if (dto.IDFOL !== undefined) partial.IDFOL = dto.IDFOL ?? null;
+    if (dto.IDFOL !== undefined) partial.IDFOL = destinationMutex.idfolCurrent;
     if (dto.UPC !== undefined) partial.UPC = dto.UPC ?? null;
     if (dto.ART !== undefined) partial.ART = dto.ART ?? null;
     if (dto.DES !== undefined) partial.DES = dto.DES ?? null;
@@ -132,12 +258,22 @@ export class PvTicketLogService {
         : null;
     }
 
-    const updated = this.repo.merge(row, partial);
-    const saved = await this.repo.save(updated);
-    if (this.shouldReapplyPromocionesAfterUpdate(row, saved)) {
-      await this.applyPromocionesForLine(saved, user);
+    const repo = runner.manager.getRepository(PvTicketLogEntity);
+    // Repository.merge mutates its first argument. Keep the locked preimage so
+    // promotion invalidation can compare the actual old folio/article/quantity.
+    const previous = { ...row };
+    const updated = repo.merge(row, partial);
+    saved = await repo.save(updated);
+    shouldReapplyPromociones = this.shouldReapplyPromocionesAfterUpdate(previous, saved);
+    await runner.commitTransaction();
+    } catch (error) {
+      if (runner.isTransactionActive) await runner.rollbackTransaction();
+      throw error;
+    } finally {
+      await runner.release();
     }
-    return this.findOne(saved.ID);
+    if (shouldReapplyPromociones) await this.applyPromocionesForLine(saved!, user);
+    return this.loadLine(saved!.ID);
   }
 
   async updatePrice(
@@ -146,7 +282,29 @@ export class PvTicketLogService {
     user: JwtPayload,
     ip: string | null,
   ) {
-    const row = await this.findOne(id);
+    await this.scope(user, 'canUpdate');
+    const initialLine = await this.loadLine(id);
+    const rawIdfol = this.normalizeText(initialLine.IDFOL);
+    if (!rawIdfol) throw new ForbiddenException('Se requiere folio del ticket');
+    const runner = this.dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+    let updated: PvTicketLogEntity;
+    let suc = '';
+    let metadata: Record<string, unknown>;
+    let auditUserId: number | null = null;
+    try {
+      const mutex = await acquirePsFolioMutex(runner, rawIdfol);
+      if (!mutex.exists || !mutex.idfolCurrent) throw new NotFoundException(`PV_CTR_FOL_ASVR ${rawIdfol} no existe`);
+      const lockedRows = await runner.query(
+        `SELECT TOP 1 * FROM dbo.PV_TICKET_LOG WITH (UPDLOCK, HOLDLOCK) WHERE ID = @0`,
+        [id],
+      );
+      const row = (lockedRows?.[0] ?? null) as PvTicketLogEntity | null;
+      if (!row) throw new NotFoundException(`PV_TICKET_LOG ${id} no existe`);
+      if (this.normalizeText(row.IDFOL) !== rawIdfol) throw new ConflictException('El renglón cambió de folio');
+      const scope = await this.scope(user, 'canUpdate');
+      suc = await this.checkFolio(scope, mutex.idfolCurrent, true, runner);
     const ordAssigned = this.normalizeOrd(row.ORD);
     if (this.isRelatedCounterMovementRow(row)) {
       throw new ForbiddenException(
@@ -202,9 +360,9 @@ export class PvTicketLogService {
     row.PVTA = nextPvta;
     row.PVTAT = nextPvtat;
     row.UPDATED_AT = new Date();
-    const updated = await this.repo.save(row);
+    updated = await runner.manager.getRepository(PvTicketLogEntity).save(row);
 
-    const metadata = {
+    metadata = {
       idfol: row.IDFOL,
       art: row.ART,
       upc: row.UPC,
@@ -231,8 +389,16 @@ export class PvTicketLogService {
       },
     };
 
-    const auditUserId =
+    auditUserId =
       authorizedBy?.idUsuario ?? (Number(user.sub ?? 0) || null);
+
+    await runner.commitTransaction();
+    } catch (error) {
+      if (runner.isTransactionActive) await runner.rollbackTransaction();
+      throw error;
+    } finally {
+      await runner.release();
+    }
 
     await this.audit.log({
       IDUSUARIO: auditUserId,
@@ -240,16 +406,17 @@ export class PvTicketLogService {
       MODULO: 'punto-venta',
       ENTIDAD: 'PV_TICKET_LOG',
       ENTIDAD_ID: id,
-      SUC: user.suc ?? requester?.suc ?? null,
-      METADATA_JSON: JSON.stringify(metadata),
+      SUC: suc,
+      METADATA_JSON: JSON.stringify(metadata!),
       IP: ip,
     });
 
-    await this.promocionesService.clearPromoStateForLine(updated.ID);
-    return this.findOne(updated.ID);
+    await this.promocionesService.clearPromoStateForLine(updated!.ID, user);
+    return this.loadLine(updated.ID);
   }
 
-  async authorizePrice(dto: AuthorizePvTicketLogPriceDto, _user: JwtPayload) {
+  async authorizePrice(dto: AuthorizePvTicketLogPriceDto, user: JwtPayload) {
+    await this.scope(user, 'canRead');
     const authPassword = (dto.AUTH_PASSWORD ?? '').trim();
     if (!authPassword) {
       throw new ForbiddenException(
@@ -271,20 +438,27 @@ export class PvTicketLogService {
     };
   }
 
-  async remove(id: string) {
+  async remove(id: string, user: JwtPayload) {
+    await this.scope(user, 'canDelete');
+    const initialLine = await this.loadLine(id);
+    const rawIdfol = this.normalizeText(initialLine.IDFOL);
+    if (!rawIdfol) throw new ForbiddenException('Se requiere folio del ticket');
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
     try {
+      const mutex = await acquirePsFolioMutex(queryRunner, rawIdfol);
+      if (!mutex.exists || !mutex.idfolCurrent) throw new NotFoundException(`PV_CTR_FOL_ASVR ${rawIdfol} no existe`);
+      const scope = await this.scope(user, 'canDelete');
       const rows = await queryRunner.query(
         `
         SELECT TOP 1
-          ID,
+          ID, IDFOL,
           LTRIM(RTRIM(ISNULL(ORD, ''))) AS ORD,
           TRY_CONVERT(FLOAT, CTD) AS CTD,
           LTRIM(RTRIM(ISNULL(TICKET_REL, ''))) AS TICKET_REL
-        FROM dbo.PV_TICKET_LOG
+        FROM dbo.PV_TICKET_LOG WITH (UPDLOCK, HOLDLOCK)
         WHERE ID = @0
         `,
         [id],
@@ -293,7 +467,9 @@ export class PvTicketLogService {
       if (!row) {
         throw new NotFoundException(`PV_TICKET_LOG ${id} no existe`);
       }
+      if (this.normalizeText(row.IDFOL) !== rawIdfol) throw new ConflictException('El renglón cambió de folio');
 
+      await this.checkFolio(scope, mutex.idfolCurrent, true, queryRunner);
       const ordAssigned = this.normalizeOrd(row.ORD);
       if (ordAssigned) {
         throw new ForbiddenException(

@@ -1,0 +1,54 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:16:13.536Z",
+  "action": "--apply",
+  "after": [
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "IDMOD_FRONT": 8006,
+      "IDMODULO": 2028,
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T14:12:32"
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "IDMOD_FRONT": 8006,
+      "IDMODULO": 2028,
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T14:12:32"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 8006,
+      "IDMODULO": 2028,
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T14:12:32"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "IDMOD_FRONT": 8006,
+      "IDMODULO": 2028,
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T14:12:32"
+    }
+  ]
+}

@@ -1,4 +1,15 @@
 
+IF OBJECT_ID(N'dbo.sp_ps_folio_mutex_acquire_set', N'P') IS NULL
+   OR OBJECT_ID(N'dbo.sp_ps_folio_mutex_acquire', N'P') IS NULL
+   OR OBJECT_ID(N'dbo.TR_PV_CTR_FOL_ASVR_PS_MUTEX_GUARD', N'TR') IS NULL
+   OR TYPE_ID(N'dbo.PS_FOLIO_MUTEX_INPUT') IS NULL
+   OR COL_LENGTH(N'dbo.PV_CTR_FOL_ASVR', N'IDFOL_MUTEX_KEY') IS NULL
+   OR COL_LENGTH(N'dbo.PV_CTR_FOL_ASVR', N'IDFOLINICIAL_MUTEX_KEY') IS NULL
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.PV_CTR_FOL_ASVR') AND name = N'UX_PV_CTR_FOL_ASVR_IDFOL_MUTEX_KEY' AND is_unique = 1 AND is_disabled = 0)
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.PV_CTR_FOL_ASVR') AND name = N'UX_PV_CTR_FOL_ASVR_IDFOLINICIAL_MUTEX_KEY' AND is_unique = 1 AND is_disabled = 0)
+   OR EXISTS (SELECT 1 FROM sys.triggers WHERE object_id = OBJECT_ID(N'dbo.TR_PV_CTR_FOL_ASVR_PS_MUTEX_GUARD') AND is_disabled = 1)
+  THROW 57500, N'Instalar y verificar sql/2026-12-21_ps_folio_mutex_helpers.sql antes de aplicar este overlay.', 1;
+GO
 CREATE OR ALTER PROCEDURE dbo.sp_ps_pago_finalize
   @IDFOL NVARCHAR(255),
   @FORMAS_JSON NVARCHAR(MAX),
@@ -13,6 +24,18 @@ BEGIN
   DECLARE @idfolActual NVARCHAR(255);
   DECLARE @idfolInicial NVARCHAR(255);
   DECLARE @idfolVisibleNuevo NVARCHAR(255);
+  DECLARE @preIdfolActual NVARCHAR(255);
+  DECLARE @preIdfolInicial NVARCHAR(255);
+  DECLARE @preTraActual NVARCHAR(255);
+  DECLARE @preOrigenAut VARCHAR(2);
+  DECLARE @preSucDb NVARCHAR(20);
+  DECLARE @preOpvDb NVARCHAR(255);
+  DECLARE @preClien FLOAT;
+  DECLARE @preEstado NVARCHAR(40);
+  DECLARE @candidateRequestId INT;
+  DECLARE @mutexCurrent NVARCHAR(255);
+  DECLARE @mutexInitial NVARCHAR(255);
+  DECLARE @mutexExists BIT = 0;
   DECLARE @folioConsecNuevo INT = NULL;
   DECLARE @traActual NVARCHAR(255);
   DECLARE @traVisibleNuevo NVARCHAR(255);
@@ -86,6 +109,10 @@ BEGIN
   DECLARE @ndoc NVARCHAR(255);
   DECLARE @opvAudit NVARCHAR(255);
   DECLARE @movErr NVARCHAR(255);
+  DECLARE @mutexInputs dbo.PS_FOLIO_MUTEX_INPUT;
+  DECLARE @mutexResult TABLE (REQUEST_ID INT PRIMARY KEY, IDFOL_CURRENT NVARCHAR(255), IDFOL_INITIAL NVARCHAR(255), EXISTIA BIT);
+  DECLARE @preOrders TABLE (REQUEST_ID INT IDENTITY(2,1) PRIMARY KEY, IDFOL_INPUT NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NOT NULL UNIQUE);
+  DECLARE @postOrders TABLE (IDFOL_INPUT NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NOT NULL PRIMARY KEY);
   DECLARE @creditoContexto nvarchar(max)=N'[]',@creditoMovJson nvarchar(max)=N'[]';
   DECLARE @creditoMov table(NDOC nvarchar(255) PRIMARY KEY,IDFOL nvarchar(255),IMPORTE decimal(19,4));
 
@@ -165,18 +192,49 @@ BEGIN
       @opvDb = LTRIM(RTRIM(ISNULL(OPV, ''))),
       @clien = TRY_CONVERT(FLOAT, CLIEN),
       @estado = UPPER(LTRIM(RTRIM(ISNULL(ESTA, ''))))
-    FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK)
-    WHERE IDFOL = @idfolNorm
-       OR IDFOLINICIAL = @idfolNorm
-    ORDER BY CASE WHEN IDFOL = @idfolNorm THEN 0 ELSE 1 END, FCN DESC, FCNM DESC;
+    FROM dbo.PV_CTR_FOL_ASVR WITH (NOLOCK)
+    WHERE IDFOL_MUTEX_KEY = UPPER(@idfolNorm) COLLATE Latin1_General_100_BIN2;
+
+    IF ISNULL(@idfolActual, '') = ''
+    BEGIN
+      SELECT TOP 1
+        @idfolActual = LTRIM(RTRIM(ISNULL(IDFOL, ''))),
+        @idfolInicial = ISNULL(NULLIF(LTRIM(RTRIM(ISNULL(IDFOLINICIAL, ''))), ''), LTRIM(RTRIM(ISNULL(IDFOL, '')))),
+        @traActual = LTRIM(RTRIM(ISNULL(TRA, ''))),
+        @origenAut = CASE
+          WHEN UPPER(LTRIM(RTRIM(ISNULL(ORIGEN_AUT, '')))) IN ('CA', 'VF')
+            THEN UPPER(LTRIM(RTRIM(ISNULL(ORIGEN_AUT, ''))))
+          WHEN UPPER(LTRIM(RTRIM(ISNULL(AUT, '')))) IN ('DVF', 'VF')
+            THEN 'VF'
+          ELSE 'CA'
+        END,
+        @sucDb = LTRIM(RTRIM(ISNULL(SUC, ''))),
+        @opvDb = LTRIM(RTRIM(ISNULL(OPV, ''))),
+        @clien = TRY_CONVERT(FLOAT, CLIEN),
+        @estado = UPPER(LTRIM(RTRIM(ISNULL(ESTA, ''))))
+      FROM dbo.PV_CTR_FOL_ASVR WITH (NOLOCK)
+      WHERE IDFOLINICIAL_MUTEX_KEY = UPPER(@idfolNorm) COLLATE Latin1_General_100_BIN2;
+    END;
 
     IF ISNULL(@idfolActual, '') = ''
       THROW 57125, 'El folio PS no existe', 1;
 
-    IF @estado IN ('PAGADO','CERRADO_PS','TRANSMITIR','C','ANULADO','ANULADA','CANCELADO')
-      THROW 57126,'El folio ya esta concretado o anulado; no puede repetirse.',1;
+    SET @preIdfolActual = @idfolActual;
+    SET @preIdfolInicial = @idfolInicial;
+    SET @preTraActual = @traActual;
+    SET @preOrigenAut = @origenAut;
+    SET @preSucDb = @sucDb;
+    SET @preOpvDb = @opvDb;
+    SET @preClien = @clien;
+    SET @preEstado = @estado;
 
-    SET @idfolNorm = @idfolActual;
+    INSERT INTO @preOrders (IDFOL_INPUT)
+    SELECT DISTINCT UPPER(LTRIM(RTRIM(CONVERT(NVARCHAR(255), ORD)))) COLLATE Latin1_General_100_BIN2
+    FROM dbo.PV_TICKET_LOG WITH (NOLOCK)
+    WHERE IDFOL = @preIdfolActual
+      AND NULLIF(LTRIM(RTRIM(CONVERT(NVARCHAR(255), ORD))), '') IS NOT NULL;
+
+    SET @idfolNorm = @preIdfolActual;
     IF ISNULL(@idfolInicial, '') = ''
       SET @idfolInicial = @idfolActual;
     SET @tipoVisibleFinal = CASE
@@ -204,6 +262,75 @@ BEGIN
       SET @traVisibleNuevo = CONVERT(NVARCHAR(255), @folioConsecNuevo);
     END;
 
+    INSERT INTO @mutexInputs (REQUEST_ID, IDFOL_INPUT, ALLOW_CREATE, IDFOLINICIAL_NUEVO)
+    VALUES (1, LTRIM(RTRIM(ISNULL(@IDFOL, ''))), 0, NULL);
+    INSERT INTO @mutexInputs (REQUEST_ID, IDFOL_INPUT, ALLOW_CREATE, IDFOLINICIAL_NUEVO)
+    SELECT REQUEST_ID, IDFOL_INPUT, 1, NULL FROM @preOrders;
+
+    IF UPPER(ISNULL(@idfolVisibleNuevo, '')) <> UPPER(ISNULL(@preIdfolActual, ''))
+    BEGIN
+      SELECT @candidateRequestId = ISNULL(MAX(REQUEST_ID), 1) + 1 FROM @preOrders;
+      INSERT INTO @mutexInputs (REQUEST_ID, IDFOL_INPUT, ALLOW_CREATE, IDFOLINICIAL_NUEVO)
+      VALUES (@candidateRequestId, @idfolVisibleNuevo, 1, @idfolVisibleNuevo);
+    END;
+
+    INSERT INTO @mutexResult (REQUEST_ID, IDFOL_CURRENT, IDFOL_INITIAL, EXISTIA)
+    EXEC dbo.sp_ps_folio_mutex_acquire_set @INPUTS = @mutexInputs;
+
+    SELECT
+      @idfolActual = IDFOL_CURRENT,
+      @idfolInicial = IDFOL_INITIAL,
+      @mutexExists = EXISTIA
+    FROM @mutexResult
+    WHERE REQUEST_ID = 1;
+    IF @mutexExists <> 1 OR NULLIF(LTRIM(RTRIM(@idfolActual)), '') IS NULL
+      THROW 57506, N'No existe folio PS para el identificador solicitado.', 1;
+
+    IF @candidateRequestId IS NOT NULL
+       AND EXISTS (SELECT 1 FROM @mutexResult WHERE REQUEST_ID = @candidateRequestId AND EXISTIA = 1)
+      THROW 57508, N'El folio visible candidato ya existe o es alias.', 1;
+
+    SELECT TOP 1
+      @idfolActual = LTRIM(RTRIM(ISNULL(IDFOL, ''))),
+      @idfolInicial = ISNULL(NULLIF(LTRIM(RTRIM(ISNULL(IDFOLINICIAL, ''))), ''), LTRIM(RTRIM(ISNULL(IDFOL, '')))),
+      @traActual = LTRIM(RTRIM(ISNULL(TRA, ''))),
+      @origenAut = CASE
+        WHEN UPPER(LTRIM(RTRIM(ISNULL(ORIGEN_AUT, '')))) IN ('CA', 'VF')
+          THEN UPPER(LTRIM(RTRIM(ISNULL(ORIGEN_AUT, ''))))
+        WHEN UPPER(LTRIM(RTRIM(ISNULL(AUT, '')))) IN ('DVF', 'VF')
+          THEN 'VF'
+        ELSE 'CA'
+      END,
+      @sucDb = LTRIM(RTRIM(ISNULL(SUC, ''))),
+      @opvDb = LTRIM(RTRIM(ISNULL(OPV, ''))),
+      @clien = TRY_CONVERT(FLOAT, CLIEN),
+      @estado = UPPER(LTRIM(RTRIM(ISNULL(ESTA, ''))))
+    FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK)
+    WHERE IDFOL = @idfolActual;
+
+    IF ISNULL(@idfolActual, '') = ''
+       OR UPPER(ISNULL(@idfolActual, '')) <> UPPER(ISNULL(@preIdfolActual, ''))
+       OR UPPER(ISNULL(@idfolInicial, '')) <> UPPER(ISNULL(@preIdfolInicial, ''))
+       OR ISNULL(@traActual, '') <> ISNULL(@preTraActual, '')
+       OR ISNULL(@origenAut, '') <> ISNULL(@preOrigenAut, '')
+       OR ISNULL(@sucDb, '') <> ISNULL(@preSucDb, '')
+       OR ISNULL(@opvDb, '') <> ISNULL(@preOpvDb, '')
+       OR ISNULL(@clien, -1) <> ISNULL(@preClien, -1)
+       OR ISNULL(@estado, '') <> ISNULL(@preEstado, '')
+      THROW 57507, N'Cambiaron datos del folio PS durante mutex; reintente el pago.', 1;
+
+    INSERT INTO @postOrders (IDFOL_INPUT)
+    SELECT DISTINCT UPPER(LTRIM(RTRIM(CONVERT(NVARCHAR(255), ORD)))) COLLATE Latin1_General_100_BIN2
+    FROM dbo.PV_TICKET_LOG WITH (UPDLOCK, HOLDLOCK)
+    WHERE IDFOL = @idfolNorm
+      AND NULLIF(LTRIM(RTRIM(CONVERT(NVARCHAR(255), ORD))), '') IS NOT NULL;
+
+    IF EXISTS (SELECT IDFOL_INPUT FROM @preOrders EXCEPT SELECT IDFOL_INPUT FROM @postOrders)
+       OR EXISTS (SELECT IDFOL_INPUT FROM @postOrders EXCEPT SELECT IDFOL_INPUT FROM @preOrders)
+      THROW 57507, N'Cambiaron referencias del ticket durante mutex; reintente el pago.', 1;
+
+    IF @estado IN ('PAGADO','CERRADO_PS','TRANSMITIR','C','ANULADO','ANULADA','CANCELADO')
+      THROW 57126,'El folio ya esta concretado o anulado; no puede repetirse.',1;
 
     IF NOT EXISTS (SELECT 1 FROM dbo.PV_TICKET_LOG WHERE IDFOL = @idfolNorm)
       THROW 57127, 'El ticket no contiene renglones', 1;

@@ -1,3 +1,5 @@
+import { PvDevolucionesService } from '../pv-devoluciones/pv-devoluciones.service';
+import { PagosServiciosService } from '../pagos-servicios/pagos-servicios.service';
 import { businessSqlDate } from '../../common/time/fecha-negocio';
 import {
   BadRequestException,
@@ -6,7 +8,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { AccessService } from '../access/access.service';
+import { alcancePv } from './alcance-pv';
+import { operadoresPv } from './operadores-pv';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, QueryFailedError, Repository } from 'typeorm';
 import { PvCtrFolAsvrEntity } from './pvctrfolasvr.entity';
@@ -21,6 +25,7 @@ import {
   normalizeAut,
   normalizeEstadoOperativo,
 } from './pv-folio-homologation.util';
+import { acquirePsFolioMutex } from './ps-folio-mutex';
 
 @Injectable()
 export class PvCtrFolAsvrService {
@@ -28,12 +33,30 @@ export class PvCtrFolAsvrService {
     @InjectRepository(PvCtrFolAsvrEntity)
     private readonly repo: Repository<PvCtrFolAsvrEntity>,
     private readonly dataSource: DataSource,
-    private readonly config: ConfigService,
+    private readonly access: AccessService,
+    private readonly ps: PagosServiciosService,
+    private readonly devoluciones: PvDevolucionesService,
   ) {}
 
+  alcance(user: JwtPayload, action: 'canRead' | 'canCreate' | 'canUpdate' | 'canDelete' = 'canRead') {
+    return alcancePv(this.access, user, 'pvctrfolasvr', action, this.normalizeText(user?.username ?? ''));
+  }
+
+  async operadores(user: JwtPayload) {
+    if (!(await this.alcance(user)).accesoTotal) throw new ForbiddenException('Se requiere acceso total');
+    return operadoresPv(this.dataSource);
+  }
+
+  private assertBranch(scope: { accesoTotal: boolean; sucursales: string[] }, suc: string | null | undefined) {
+    if (!scope.accesoTotal && !scope.sucursales.includes(this.normalizeUpper(suc ?? ''))) {
+      throw new ForbiddenException('Sucursal no autorizada para cotizaciones');
+    }
+  }
+
   async findAll(query: ListPvCtrFolAsvrQueryDto, user: JwtPayload) {
-    const isAdmin = this.isAdmin(user);
-    const actorSuc = this.normalizeText(user?.suc ?? '');
+    const scope = await this.alcance(user, 'canRead');
+    const isAdmin = scope.accesoTotal;
+    const actorSuc = scope.suc;
     const actorOpv = this.normalizeText(user?.username ?? '');
 
     const requestedSuc = this.normalizeText(query?.suc ?? '');
@@ -53,7 +76,7 @@ export class PvCtrFolAsvrService {
     if (
       !isAdmin &&
       requestedSuc &&
-      this.normalizeUpper(requestedSuc) !== this.normalizeUpper(actorSuc)
+      !scope.sucursales.includes(this.normalizeUpper(requestedSuc))
     ) {
       throw new ForbiddenException(
         'No autorizado para consultar otra sucursal',
@@ -175,7 +198,29 @@ export class PvCtrFolAsvrService {
     return items;
   }
 
-  async findForReimpresion(query: ListPvCtrFolAsvrReimpresionQueryDto) {
+  async operadoresReimpresion(user: JwtPayload) {
+    if ((await this.ps.readableBranches(user)) !== null) {
+      throw new ForbiddenException('Selector de operadores reservado a acceso total');
+    }
+    const items = await this.dataSource.query(
+      `SELECT u.USERNAME AS username, u.SUC AS suc, u.ESTATUS AS estatus,
+              LTRIM(RTRIM(CONCAT(u.NOMBRE, ' ', u.APELLIDOS))) AS displayName,
+              r.CODIGO AS rolCodigo, r.NOMBRE AS rolNombre
+       FROM dbo.USUARIO u JOIN dbo.ROL r ON r.IDROL = u.IDROL
+       CROSS APPLY (SELECT UPPER(CONCAT(r.CODIGO, ' ', r.NOMBRE)) AS etiqueta) rol
+       WHERE NULLIF(LTRIM(RTRIM(u.SUC)), '') IS NOT NULL
+         AND UPPER(LTRIM(RTRIM(ISNULL(u.ESTATUS,'')))) IN ('','ACTIVO','A','1','TRUE')
+         AND (rol.etiqueta LIKE '%OPV%' OR rol.etiqueta LIKE '%SUPERVISOR%'
+              OR rol.etiqueta LIKE '%SUPERPV%')`,
+    );
+    return { items };
+  }
+
+  async findForReimpresion(query: ListPvCtrFolAsvrReimpresionQueryDto, user: JwtPayload) {
+    const branches = await this.ps.readableBranches(user);
+    if (branches && query.suc?.trim() && !branches.has(query.suc.trim().toUpperCase())) {
+      throw new ForbiddenException('Sucursal no autorizada para reimpresión');
+    }
     const suc = this.normalizeText(query?.suc ?? '');
     const opv = this.normalizeText(query?.opv ?? '');
     const search = this.normalizeText(query?.search ?? '');
@@ -203,6 +248,11 @@ export class PvCtrFolAsvrService {
     if (suc.length > 0) {
       where.push(`a.SUC = @${params.length}`);
       params.push(suc);
+    }
+
+    if (!suc && branches) {
+      const slots = [...branches].map(branch => '@' + (params.push(branch) - 1));
+      where.push(`a.SUC IN (${slots.join(',')})`);
     }
 
     if (opv.length > 0) {
@@ -271,7 +321,16 @@ export class PvCtrFolAsvrService {
     };
   }
 
-  async findOneForRead(idfol: string) {
+  private isPs(aut: unknown) {
+    // Mismos tipos que sp_ps_folios_list, incluidos los históricos.
+    return ['PS','PAD','PAP','PCR','PDC','PDG','AD','AP','CR','DC','DG'].includes(String(aut ?? '').trim().toUpperCase());
+  }
+
+  private isDevolucion(aut: unknown) {
+    return ['DCA', 'DVF'].includes(normalizeAut(aut));
+  }
+
+  async findOneForRead(idfol: string, user: JwtPayload) {
     const rows = await this.dataSource.query(
       `
       SELECT TOP 1
@@ -287,6 +346,9 @@ export class PvCtrFolAsvrService {
     );
     const row = rows?.[0];
     if (!row) throw new NotFoundException(`PV_CTR_FOL_ASVR ${idfol} no existe`);
+    if (this.isPs(row.AUT)) await this.ps.checkSharedFolio(row, user, 'canRead');
+    else if (this.isDevolucion(row.AUT)) await this.devoluciones.checkSharedFolio(user, row.SUC, 'canRead');
+    else this.assertBranch(await this.alcance(user, 'canRead'), row.SUC);
     await this.regularizeHistoricalFolioRow(row as Record<string, unknown>);
     return row;
   }
@@ -298,51 +360,79 @@ export class PvCtrFolAsvrService {
     return row;
   }
 
-  async create(dto: CreatePvCtrFolAsvrDto) {
-    const exists = await this.repo.exist({ where: { IDFOL: dto.IDFOL } });
-    if (exists) throw new ConflictException(`IDFOL ${dto.IDFOL} ya existe`);
+  async create(dto: CreatePvCtrFolAsvrDto, user: JwtPayload) {
+    if (this.isDevolucion(dto.AUT)) throw new ForbiddenException('Use el flujo de devoluciones');
+    if (this.isPs(dto.AUT)) {
+      throw new ForbiddenException(
+        'Los folios de Pago de Servicios deben crearse desde /ps/folios',
+      );
+    }
+    await this.alcance(user, 'canCreate');
+    const runner = this.dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+    try {
+      const idfolInicial =
+        String(dto.IDFOLINICIAL ?? dto.IDFOL ?? '').trim() || dto.IDFOL;
+      const mutex = await acquirePsFolioMutex(runner, dto.IDFOL, true, idfolInicial);
+      if (mutex.exists || mutex.idfolCurrent) {
+        throw new ConflictException(`IDFOL ${dto.IDFOL} ya existe`);
+      }
 
-    const opv = await this.normalizeOpvToUsername(dto.OPV ?? null);
-    const opvm = await this.normalizeOpvToUsername(dto.OPVM ?? null);
-    const aut = normalizeAut(dto.AUT ?? 'CP');
-    const esta = normalizeEstadoOperativo(dto.ESTA ?? 'PENDIENTE');
-    const idfolInicial =
-      String(dto.IDFOLINICIAL ?? dto.IDFOL ?? '').trim() || dto.IDFOL;
-    const origenAut = inferOrigenAut({
-      aut,
-      origenAut: dto.ORIGEN_AUT,
-      fallback: 'CA',
-    });
+      const scope = await this.alcance(user, 'canCreate');
+      const suc = this.normalizeUpper(dto.SUC ?? '') || scope.suc;
+      this.assertBranch(scope, suc);
+      const opv = await this.normalizeOpvToUsername(dto.OPV || scope.opv);
+      const opvm = await this.normalizeOpvToUsername(dto.OPVM ?? null);
+      if (!scope.accesoTotal && [opv, opvm].some(v => v && this.normalizeUpper(v) !== this.normalizeUpper(scope.opv))) {
+        throw new ForbiddenException('No autorizado para crear con otro OPV');
+      }
+      const aut = normalizeAut(dto.AUT ?? 'CP');
+      const esta = normalizeEstadoOperativo(dto.ESTA ?? 'PENDIENTE');
+      const origenAut = inferOrigenAut({
+        aut,
+        origenAut: dto.ORIGEN_AUT,
+        fallback: 'CA',
+      });
 
-    const entity = this.repo.create({
-      IDFOL: dto.IDFOL,
-      CLIEN: dto.CLIEN ?? null,
-      DOC: dto.DOC ?? null,
-      FCN: dto.FCN ? businessSqlDate(dto.FCN) : null,
-      SUC: dto.SUC ?? null,
-      TER: dto.TER ?? null,
-      TRA: dto.TRA ?? null,
-      OPV: opv,
-      ESTA: esta,
-      IMPT: dto.IMPT ?? null,
-      FPGO: dto.FPGO ?? null,
-      IMPP: dto.IMPP ?? null,
-      AUT: aut,
-      REQF: this.normalizeReqf(dto.REQF),
-      FCNM: dto.FCNM ? businessSqlDate(dto.FCNM) : null,
-      OPVM: opvm,
-      MOD: dto.MOD ?? null,
-      IDFOLORIG: dto.IDFOLORIG ?? null,
-      IDFOLINICIAL: idfolInicial,
-      ORIGEN_AUT: origenAut,
-    });
-
-    return this.repo.save(entity);
+      const repo = runner.manager.getRepository(PvCtrFolAsvrEntity);
+      const entity = repo.create({
+        IDFOL: dto.IDFOL,
+        CLIEN: dto.CLIEN ?? null,
+        DOC: dto.DOC ?? null,
+        FCN: dto.FCN ? businessSqlDate(dto.FCN) : null,
+        SUC: suc,
+        TER: dto.TER ?? null,
+        TRA: dto.TRA ?? null,
+        OPV: opv,
+        ESTA: esta,
+        IMPT: dto.IMPT ?? null,
+        FPGO: dto.FPGO ?? null,
+        IMPP: dto.IMPP ?? null,
+        AUT: aut,
+        REQF: this.normalizeReqf(dto.REQF),
+        FCNM: dto.FCNM ? businessSqlDate(dto.FCNM) : null,
+        OPVM: opvm,
+        MOD: dto.MOD ?? null,
+        IDFOLORIG: dto.IDFOLORIG ?? null,
+        IDFOLINICIAL: idfolInicial,
+        ORIGEN_AUT: origenAut,
+      });
+      const saved = await repo.save(entity);
+      await runner.commitTransaction();
+      return saved;
+    } catch (error) {
+      if (runner.isTransactionActive) await runner.rollbackTransaction();
+      throw error;
+    } finally {
+      await runner.release();
+    }
   }
 
   async createAuto(dto: CreatePvCtrFolAsvrAutoDto, user: JwtPayload) {
-    const isAdmin = this.isAdmin(user);
-    const actorSuc = this.normalizeText(user?.suc ?? '');
+    const scope = await this.alcance(user, 'canCreate');
+    const isAdmin = scope.accesoTotal;
+    const actorSuc = scope.suc;
     const actorOpvSource =
       this.normalizeText(user?.username ?? '') ||
       this.normalizeText(String(user?.sub ?? ''));
@@ -363,7 +453,7 @@ export class PvCtrFolAsvrService {
     if (
       !isAdmin &&
       requestedSuc &&
-      this.normalizeUpper(requestedSuc) !== this.normalizeUpper(actorSuc)
+      !scope.sucursales.includes(this.normalizeUpper(requestedSuc))
     ) {
       throw new ForbiddenException(
         'No autorizado para crear cotizaciones en otra sucursal',
@@ -426,13 +516,83 @@ export class PvCtrFolAsvrService {
     if (!rows?.length)
       throw new NotFoundException(`PV_CTR_FOL_ASVR ${idfol} no existe`);
 
-    await this.regularizeHistoricalFolioRow(rows[0] as Record<string, unknown>);
+    await this.regularizeHistoricalFolioRow(rows[0] as Record<string, unknown>, true, user);
     return rows[0];
   }
 
-  async update(idfol: string, dto: UpdatePvCtrFolAsvrDto) {
-    const row = await this.findOne(idfol);
+  async update(idfol: string, dto: UpdatePvCtrFolAsvrDto, user: JwtPayload) {
+    const initial = await this.findOne(idfol);
+    if (this.isDevolucion(initial.AUT)) {
+      await this.devoluciones.checkSharedFolio(user, initial.SUC, 'canUpdate');
+    } else if (this.isPs(initial.AUT)) {
+      await this.ps.checkSharedFolio(initial, user, 'canUpdate');
+    } else {
+      this.assertBranch(await this.alcance(user, 'canUpdate'), initial.SUC);
+    }
+    const runner = this.dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+    try {
+      const nextIdfolInicial = dto.IDFOLINICIAL === undefined
+        ? null
+        : String(dto.IDFOLINICIAL ?? '').trim() || initial.IDFOL;
+      const mutex = await acquirePsFolioMutex(runner, idfol, false, nextIdfolInicial);
+      if (!mutex.exists || !mutex.idfolCurrent) throw new NotFoundException(`PV_CTR_FOL_ASVR ${idfol} no existe`);
+      if (this.normalizeText(mutex.idfolCurrent) !== this.normalizeText(initial.IDFOL)) {
+        throw new ConflictException('El folio cambió; vuelva a cargarlo e intente de nuevo');
+      }
+      const rows = await runner.query(
+        `SELECT TOP 1 * FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK) WHERE IDFOL = @0`,
+        [mutex.idfolCurrent],
+      );
+      const row = (rows?.[0] ?? null) as PvCtrFolAsvrEntity | null;
+      if (!row) throw new NotFoundException(`PV_CTR_FOL_ASVR ${idfol} no existe`);
+      if (this.normalizeText(row.IDFOL) !== this.normalizeText(mutex.idfolCurrent)) {
+        throw new ConflictException('El folio cambió; vuelva a cargarlo e intente de nuevo');
+      }
+    if (this.isDevolucion(row.AUT)) {
+      await this.devoluciones.checkSharedFolio(user, row.SUC, 'canUpdate');
+      const next = this.normalizeUpper(dto.ESTA ?? '');
+      const current = this.normalizeUpper(row.ESTA ?? '');
+      const allowed = (next === 'ANULADO' && current === 'PENDIENTE') ||
+        (next === 'MB51PROCES' && ['PAGADO', 'TRANSMITIR', 'MB51PROCES'].includes(current));
+      if (!row.AUT || !row.SUC || !row.ESTA || !allowed ||
+          Object.entries(dto).some(([key, value]) => key !== 'ESTA' && value !== undefined)) {
+        throw new ForbiddenException('Cambio no permitido en devolución');
+      }
+      const result = await runner.manager.getRepository(PvCtrFolAsvrEntity).update(
+        { IDFOL: row.IDFOL, ESTA: row.ESTA, AUT: row.AUT, SUC: row.SUC },
+        { ESTA: next },
+      );
+      if (result.affected !== 1) throw new ConflictException('La devolución cambió');
+      await runner.commitTransaction();
+      return { ...row, ESTA: next };
+    }
+    if (this.isDevolucion(dto.AUT)) throw new ForbiddenException('Use el flujo de devoluciones');
+    if (this.isPs(row.AUT)) {
+      await this.ps.checkSharedFolio(row, user, 'canUpdate');
+      const next = String(dto.ESTA ?? '').trim().toUpperCase();
+      const current = String(row.ESTA ?? '').trim().toUpperCase();
+      const allowed = (next === 'ANULADO' && current === 'PENDIENTE') ||
+        (next === 'CERRADO_PS' && ['PAGADO','CERRADO_PS','TRANSMITIR'].includes(current));
+      if (!row.AUT || !row.SUC || !allowed || Object.entries(dto).some(([key,value]) => key !== 'ESTA' && value !== undefined)) {
+        throw new ForbiddenException('Cambio no permitido en folio PS');
+      }
+      const result = await runner.manager.getRepository(PvCtrFolAsvrEntity).update(
+        { IDFOL: row.IDFOL, ESTA: current, AUT: row.AUT, SUC: row.SUC },
+        { ESTA: next },
+      );
+      if (result.affected !== 1) throw new ConflictException('El folio PS cambió');
+      await runner.commitTransaction();
+      return { ...row, ESTA: next };
+    }
+    if (this.isPs(dto.AUT) || String(dto.ESTA ?? '').trim().toUpperCase() === 'CERRADO_PS') {
+      throw new ForbiddenException('No se puede convertir un folio en PS');
+    }
 
+    const scope = await this.alcance(user, 'canUpdate');
+    this.assertBranch(scope, row.SUC);
+    if (dto.SUC !== undefined) this.assertBranch(scope, dto.SUC);
     const partial: Partial<PvCtrFolAsvrEntity> = {};
     if (dto.CLIEN !== undefined) partial.CLIEN = dto.CLIEN ?? null;
     if (dto.DOC !== undefined) partial.DOC = dto.DOC ?? null;
@@ -465,7 +625,8 @@ export class PvCtrFolAsvrService {
         fallback: inferOrigenAut({ aut: row.AUT, origenAut: row.ORIGEN_AUT }),
       });
 
-    const merged = this.repo.merge(row, partial);
+    const repo = runner.manager.getRepository(PvCtrFolAsvrEntity);
+    const merged = repo.merge(row, partial);
     merged.IDFOLINICIAL =
       String(merged.IDFOLINICIAL ?? '').trim() || merged.IDFOL;
     merged.ORIGEN_AUT = inferOrigenAut({
@@ -474,63 +635,51 @@ export class PvCtrFolAsvrService {
       fallback: 'CA',
     });
 
-    return this.repo.save(merged);
+    const saved = await repo.save(merged);
+    await runner.commitTransaction();
+    return saved;
+    } catch (error) {
+      if (runner.isTransactionActive) await runner.rollbackTransaction();
+      throw error;
+    } finally {
+      await runner.release();
+    }
   }
 
-  async remove(idfol: string) {
-    const row = await this.findOne(idfol);
+  async remove(idfol: string, user: JwtPayload) {
+    const initial = await this.findOne(idfol);
+    if (this.isPs(initial.AUT)) await this.ps.checkSharedFolio(initial, user, 'canDelete');
+    else if (this.isDevolucion(initial.AUT)) await this.devoluciones.checkSharedFolio(user, initial.SUC, 'canDelete');
+    else this.assertBranch(await this.alcance(user, 'canDelete'), initial.SUC);
+    const runner = this.dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
     try {
-      await this.repo.remove(row);
+      const mutex = await acquirePsFolioMutex(runner, idfol);
+      if (!mutex.exists || !mutex.idfolCurrent) throw new NotFoundException(`PV_CTR_FOL_ASVR ${idfol} no existe`);
+      const rows = await runner.query(
+        `SELECT TOP 1 * FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK) WHERE IDFOL = @0`,
+        [mutex.idfolCurrent],
+      );
+      const row = (rows?.[0] ?? null) as PvCtrFolAsvrEntity | null;
+      if (!row) throw new NotFoundException(`PV_CTR_FOL_ASVR ${idfol} no existe`);
+      if (this.isPs(row.AUT)) await this.ps.checkSharedFolio(row, user, 'canDelete');
+      else if (this.isDevolucion(row.AUT)) await this.devoluciones.checkSharedFolio(user, row.SUC, 'canDelete');
+      else this.assertBranch(await this.alcance(user, 'canDelete'), row.SUC);
+      await runner.manager.getRepository(PvCtrFolAsvrEntity).remove(row);
+      await runner.commitTransaction();
     } catch (err) {
+      if (runner.isTransactionActive) await runner.rollbackTransaction();
       if (err instanceof QueryFailedError) {
         throw new ConflictException(
           `No se puede eliminar PV_CTR_FOL_ASVR ${idfol} porque está referenciado por otros registros.`,
         );
       }
       throw err;
+    } finally {
+      await runner.release();
     }
     return { deleted: true, IDFOL: idfol };
-  }
-
-  private parseIds(...values: Array<string | undefined>) {
-    const out: number[] = [];
-    for (const value of values) {
-      if (!value) continue;
-      for (const part of value.split(',')) {
-        const n = Number(part.trim());
-        if (Number.isFinite(n)) out.push(n);
-      }
-    }
-    return out;
-  }
-
-  private isAdmin(user?: JwtPayload | null) {
-    const username = this.normalizeUpper(user?.username ?? '');
-    if (username === 'ADMIN') return true;
-
-    const roleId = Number(user?.roleId ?? 0);
-    const nivel = Number(user?.nivel ?? 0);
-
-    const adminRoleIds = this.parseIds(
-      this.config.get<string>('ADMIN_ROLE_IDS'),
-      this.config.get<string>('ADMIN_ROLE_ID'),
-      process.env.ADMIN_ROLE_IDS,
-      process.env.ADMIN_ROLE_ID,
-    );
-    const adminNiveles = this.parseIds(
-      this.config.get<string>('ADMIN_NIVELES'),
-      this.config.get<string>('ADMIN_NIVEL'),
-      process.env.ADMIN_NIVELES,
-      process.env.ADMIN_NIVEL,
-    );
-
-    const roleAllowed = (adminRoleIds.length ? adminRoleIds : [1]).includes(
-      roleId,
-    );
-    const nivelAllowed =
-      adminNiveles.length > 0 && adminNiveles.includes(nivel);
-
-    return roleAllowed || nivelAllowed;
   }
 
   private normalizeText(value: string) {
@@ -688,9 +837,61 @@ export class PvCtrFolAsvrService {
     return resolved;
   }
 
-  private async regularizeHistoricalFolioRow(row: Record<string, unknown>) {
+  private async regularizeHistoricalFolioRow(
+    row: Record<string, unknown>,
+    persist = false,
+    user?: JwtPayload,
+  ) {
     const idfol = this.normalizeText(String(row?.IDFOL ?? ''));
     if (!idfol) return;
+
+    if (persist) {
+      const runner = this.dataSource.createQueryRunner();
+      await runner.connect();
+      await runner.startTransaction();
+      try {
+        const mutex = await acquirePsFolioMutex(runner, idfol);
+        if (!mutex.exists || !mutex.idfolCurrent) {
+          throw new NotFoundException(`PV_CTR_FOL_ASVR ${idfol} no existe`);
+        }
+        const rows = await runner.query(
+          `SELECT TOP 1 * FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK) WHERE IDFOL = @0`,
+          [mutex.idfolCurrent],
+        );
+        const current = rows?.[0] as Record<string, unknown> | undefined;
+        if (!current) throw new NotFoundException(`PV_CTR_FOL_ASVR ${idfol} no existe`);
+        if (!user) throw new ForbiddenException('Se requiere usuario para regularizar folio');
+        this.assertBranch(await this.alcance(user, 'canCreate'), String(current.SUC ?? ''));
+
+        const currentInicial = this.normalizeText(String(current.IDFOLINICIAL ?? ''));
+        const currentAut = normalizeAut(current.AUT ?? '');
+        const currentEsta = this.normalizeUpper(String(current.ESTA ?? ''));
+        const currentOrigen = this.normalizeUpper(String(current.ORIGEN_AUT ?? ''));
+        const nextInicial = currentInicial || mutex.idfolInitial || mutex.idfolCurrent;
+        const nextEsta = normalizeEstadoOperativo(currentEsta || 'PENDIENTE');
+        const nextOrigen = inferOrigenAut({ aut: currentAut, origenAut: currentOrigen, fallback: 'CA' });
+        if (currentInicial !== nextInicial || currentEsta !== nextEsta || currentOrigen !== nextOrigen) {
+          await runner.query(
+            `UPDATE dbo.PV_CTR_FOL_ASVR
+             SET IDFOLINICIAL = @1, ORIGEN_AUT = @2, ESTA = @3
+             WHERE IDFOL = @0`,
+            [mutex.idfolCurrent, nextInicial, nextOrigen, nextEsta],
+          );
+        }
+        Object.assign(row, current, {
+          IDFOLINICIAL: nextInicial,
+          ORIGEN_AUT: nextOrigen,
+          ESTA: nextEsta,
+        });
+        await runner.commitTransaction();
+      } catch (error) {
+        if (runner.isTransactionActive) await runner.rollbackTransaction();
+        throw error;
+      } finally {
+        await runner.release();
+      }
+      return;
+    }
 
     const currentInicial = this.normalizeText(String(row?.IDFOLINICIAL ?? ''));
     const currentAut = normalizeAut(row?.AUT ?? '');
@@ -704,25 +905,6 @@ export class PvCtrFolAsvrService {
       origenAut: currentOrigen,
       fallback: 'CA',
     });
-
-    const needsUpdate =
-      currentInicial !== nextInicial ||
-      currentEsta !== nextEsta ||
-      currentOrigen !== nextOrigen;
-
-    if (!needsUpdate) return;
-
-    await this.dataSource.query(
-      `
-      UPDATE dbo.PV_CTR_FOL_ASVR
-      SET
-        IDFOLINICIAL = @1,
-        ORIGEN_AUT = @2,
-        ESTA = @3
-      WHERE IDFOL = @0
-      `,
-      [idfol, nextInicial, nextOrigen, nextEsta],
-    );
 
     row.IDFOLINICIAL = nextInicial;
     row.ORIGEN_AUT = nextOrigen;

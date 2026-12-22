@@ -1,10 +1,13 @@
 import { CanActivate, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { isRifaAllowedTarget, isRifaDevelopmentTarget } from '../../config/rifa-development-target';
+import {
+  isCreditBusinessAllowedTarget,
+  isRifaDevelopmentTarget,
+} from '../../config/rifa-development-target';
 
 export function creditosBusinessEnabled(config: Pick<ConfigService, 'get'>): boolean {
   const target = { DB_HOST: config.get('DB_HOST'), DB_PORT: config.get('DB_PORT'), DB_NAME: config.get('DB_NAME'), NODE_ENV: config.get('NODE_ENV') };
-  if (!isRifaAllowedTarget(target)) return false;
+  if (!isCreditBusinessAllowedTarget(target)) return false;
   const flag = config.get('IOE_CREDITOS_CONFIG_HABILITADO');
   if (flag === undefined || flag === null || flag === '') return isRifaDevelopmentTarget(target);
   return String(flag).trim().toLowerCase() === 'true';

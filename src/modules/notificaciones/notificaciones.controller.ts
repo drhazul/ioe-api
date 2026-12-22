@@ -4,7 +4,6 @@ import {
   Param,
   ParseIntPipe,
   Patch,
-  Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -30,9 +29,4 @@ export class NotificacionesController {
     return this.service.markAsRead(id);
   }
 
-  @Post('cron/run')
-  @UseGuards(JwtAuthGuard)
-  runCron(@Query('fecha') fecha?: string) {
-    return this.service.runManual(fecha);
-  }
 }

@@ -1,0 +1,31 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "before": "2026-12-19T17:42:46.363Z",
+  "after": "2026-12-19T18:00:08.120Z",
+  "rowCountBefore": 69,
+  "rowCountAfter": 69,
+  "removed": [],
+  "added": [],
+  "changes": [
+    {
+      "key": [
+        8003,
+        "FACTURA_QUADRUM",
+        "cfdi_correo"
+      ],
+      "field": "CAN_CREATE",
+      "before": false,
+      "after": true
+    }
+  ],
+  "losses": [],
+  "catalogIdentical": {
+    "front": true,
+    "backend": true,
+    "grupos_front": true
+  },
+  "limitations": "Compara filas y catálogos capturados; no compara membresías, sucursales, acciones, HTTP ni clientes."
+}

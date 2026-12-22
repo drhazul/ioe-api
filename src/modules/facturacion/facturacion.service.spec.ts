@@ -11,7 +11,7 @@ describe('FacturacionService.actualizarClienteFiscal', () => {
   type AssertAccess = (
     user?: JwtPayload | null,
     action?: string,
-  ) => Promise<void>;
+  ) => Promise<string[] | null>;
   type GetFolioData = (idFol: string) => Promise<unknown>;
   type TestableFacturacionService = {
     assertFacturacionWriteAccess: AssertAccess;
@@ -39,8 +39,9 @@ describe('FacturacionService.actualizarClienteFiscal', () => {
       facturify,
       config,
       factClientShpService,
+      {} as never,
     );
-    assertAccess = jest.fn<AssertAccess>().mockResolvedValue(undefined);
+    assertAccess = jest.fn<AssertAccess>().mockResolvedValue(null);
     getFolioData = jest.fn<GetFolioData>();
     const internals = service as unknown as TestableFacturacionService;
     internals.assertFacturacionWriteAccess = assertAccess;
@@ -63,8 +64,8 @@ describe('FacturacionService.actualizarClienteFiscal', () => {
       user,
     );
 
-    expect(getFolioData).toHaveBeenCalledWith('OM01-20260724-VF-0003');
-    expect(updateFromFacturacion).toHaveBeenCalledWith(1462270003, dto);
+    expect(getFolioData).toHaveBeenCalledWith('OM01-20260724-VF-0003', null);
+    expect(updateFromFacturacion).toHaveBeenCalledWith(1462270003, dto, null);
     expect(result).toEqual({ IDC: 1462270003 });
   });
 
@@ -88,5 +89,94 @@ describe('FacturacionService.actualizarClienteFiscal', () => {
     ).rejects.toBeInstanceOf(ForbiddenException);
     expect(getFolioData).not.toHaveBeenCalled();
     expect(updateFromFacturacion).not.toHaveBeenCalled();
+  });
+});
+
+describe('FacturacionService QUADRUM pendientes: alcance de sucursal', () => {
+  const user = {
+    username: 'udf01facturacion',
+    suc: 'DF01',
+    sub: 17,
+    roleId: 2,
+  } as JwtPayload;
+
+  function setup(scope: { accesoTotal: boolean; sucursales: string[] }, results: unknown[][] = []) {
+    const query = jest.fn();
+    for (const result of results) query.mockResolvedValueOnce(result);
+    const access = {
+      getEffectiveCrudPermissions: jest.fn().mockResolvedValue({ canRead: true }),
+      getUserBranchScope: jest.fn().mockResolvedValue(scope),
+    };
+    const service = new FacturacionService(
+      { query } as unknown as DataSource,
+      {} as FacturifyClient,
+      {} as ConfigService,
+      {} as FactClientShpService,
+      access as never,
+    );
+    const internals = service as unknown as {
+      getFacSvrShapColumns: jest.Mock;
+      buildPendientesSelectSql: jest.Mock;
+    };
+    internals.getFacSvrShapColumns = jest.fn().mockResolvedValue(
+      new Set(['SUC', 'ESTATUS', 'FCN', 'FCNF', 'IDFOL']),
+    );
+    internals.buildPendientesSelectSql = jest.fn().mockResolvedValue(
+      'SELECT f.IDFOL FROM dbo.FAC_SVR_SHAP f',
+    );
+    return { service, query, access };
+  }
+
+  it.each([
+    ['GET pendientes', async (service: FacturacionService) => service.listarPendientes({}, user, 'quadrum')],
+    ['POST valida IDFOLs', async (service: FacturacionService) => service.validarIdFolsPendientes(['F-1'], user, 'quadrum')],
+    ['POST lista IDFOLs', async (service: FacturacionService) => service.listarPendientesPorIdFols(['F-1'], user, 'quadrum')],
+  ])('%s filtra por UMS de FACTURA_QUADRUM', async (_name, invoke) => {
+    const { service, query, access } = setup(
+      { accesoTotal: false, sucursales: ['DF04'] },
+      [[], [{ TOTAL: 0 }]],
+    );
+
+    await invoke(service);
+
+    expect(access.getUserBranchScope).toHaveBeenCalledWith(user, 'FACTURA_QUADRUM');
+    expect(access.getEffectiveCrudPermissions).toHaveBeenCalledWith(
+      user,
+      'FACTURA_QUADRUM',
+      'cfdi',
+      true,
+    );
+    expect(query).toHaveBeenCalled();
+    const calls = query.mock.calls as Array<[string, unknown[]?]>;
+    const branchQueries = calls.filter(([sql]) => /SUC.*IN|IN.*SUC/i.test(sql));
+    expect(branchQueries.length).toBeGreaterThan(0);
+    expect(branchQueries.some(([, params]) => params?.some((param) =>
+      param === 'DF04' || param === JSON.stringify(['DF04']),
+    ))).toBe(true);
+  });
+
+  it('usa sucursal propia si no hay UMS y rechaza SUC 000 sin total explícito', async () => {
+    const own = setup({ accesoTotal: false, sucursales: [] });
+    const internal = own.service as unknown as {
+      invoiceScope(user: JwtPayload, vista?: string): Promise<string[] | null>;
+    };
+    await expect(internal.invoiceScope(user, 'quadrum')).resolves.toEqual(['DF01']);
+
+    const unassigned = setup({ accesoTotal: false, sucursales: [] });
+    await expect(
+      (unassigned.service as unknown as typeof internal).invoiceScope(
+        { ...user, suc: '000' },
+        'quadrum',
+      ),
+    ).rejects.toThrow('Sin sucursal autorizada');
+  });
+
+  it('conserva total solo cuando el resolver lo devuelve explícitamente', async () => {
+    const { service, access } = setup({ accesoTotal: true, sucursales: [] });
+    const internal = service as unknown as {
+      invoiceScope(user: JwtPayload, vista?: string): Promise<string[] | null>;
+    };
+    await expect(internal.invoiceScope(user, 'quadrum')).resolves.toBeNull();
+    expect(access.getUserBranchScope).toHaveBeenCalledWith(user, 'FACTURA_QUADRUM');
   });
 });

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "executedAtUtc": "2026-12-19T12:32:54.813Z",
+  "destination": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "server": "dd7842d7ba7e"
+  },
+  "classification": "SELECT-only postflight; no DML/DDL",
+  "apiSmoke": {
+    "startedAtLocal": "2026-12-19 06:27 America/Mexico_City",
+    "healthStatus": 200,
+    "unauthenticatedJrqTemplateStatus": 401,
+    "stopped": true,
+    "emailWorkerOverride": false,
+    "typeormSynchronize": false,
+    "apiBoundTo": "0.0.0.0:3000",
+    "admsBoundTo": "0.0.0.0:8081"
+  },
+  "frontendSmoke": {
+    "url": "http://127.0.0.1:64002",
+    "served": true,
+    "stopped": true
+  },
+  "sucursalesMetadata": {
+    "databaseName": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e",
+    "modify_date": "2026-12-01T11:26:25.290Z"
+  },
+  "telemetryColumns": [
+    {
+      "name": "last_seen_at",
+      "type_name": "datetime2",
+      "max_length": 6,
+      "is_nullable": true
+    },
+    {
+      "name": "sucursal_token",
+      "type_name": "varchar",
+      "max_length": 64,
+      "is_nullable": true
+    }
+  ],
+  "interpretation": "modify_date predates API probe; both telemetry columns existed before this startup, so guarded startup ALTER statements did not add them. No scheduled task became due during brief probe; API was stopped after safety review.",
+  "productionConnected": false
+}

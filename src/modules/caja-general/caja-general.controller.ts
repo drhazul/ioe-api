@@ -25,6 +25,16 @@ import { CajaGeneralService } from './caja-general.service';
 export class CajaGeneralController {
   constructor(private readonly service: CajaGeneralService) {}
 
+  @Get('operadores')
+  getOperadores(@CurrentUser() user: JwtPayload) {
+    return this.service.getOperadores(user);
+  }
+
+  @Get('sucursales')
+  getSucursales(@CurrentUser() user: JwtPayload) {
+    return this.service.getSucursales(user);
+  }
+
   @Get('opv/resumen')
   getResumenOpv(
     @Query() query: CajaGeneralOpvQueryDto,

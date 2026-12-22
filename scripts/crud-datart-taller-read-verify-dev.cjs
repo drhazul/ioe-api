@@ -1,0 +1,31 @@
+require('reflect-metadata');
+const fs=require('node:fs'),path=require('node:path');
+const {DataSource}=require('typeorm');
+const {DatArtEntity}=require('../dist/modules/datart/datart.entity');
+const {DatArtService}=require('../dist/modules/datart/datart.service');
+const {DatArtController}=require('../dist/modules/datart/datart.controller');
+const {DatArtAccess}=require('../dist/modules/datart/datart-access');
+const {AccessService}=require('../dist/modules/access/access.service');
+const root=path.resolve(__dirname,'..'),env=require('dotenv').parse(fs.readFileSync(path.join(root,'.env')));
+if(env.DB_HOST?.trim()!=='172.16.100.40'||Number(env.DB_PORT)!==1434||env.DB_NAME?.trim()!=='IOEDESARROLLO')throw Error('Destino DEV incorrecto');
+const source=new DataSource({type:'mssql',host:'172.16.100.40',port:1434,username:env.DB_USER,password:env.DB_PASS,database:'IOEDESARROLLO',schema:'dbo',synchronize:false,entities:[DatArtEntity],options:{encrypt:false,trustServerCertificate:true},extra:{requestTimeout:60000}});
+async function main(){
+  await source.initialize();const query=async(t,p=[])=>{if(!/^\s*SELECT\b/i.test(t))throw Error('Solo SELECT');return source.query(t,p)};
+  const identity=(await query('SELECT DB_NAME() AS db, @@SERVERNAME AS servidor'))[0];if(identity.db!=='IOEDESARROLLO'||identity.servidor!=='dd7842d7ba7e')throw Error('Identidad DEV incorrecta');
+  const users=await query("SELECT IDUSUARIO,IDROL,USERNAME,SUC FROM dbo.USUARIO WHERE IDUSUARIO=12018 AND ESTATUS='ACTIVO'");if(users.length!==1)throw Error('Usuario cambió');
+  const ur={find:({where})=>query('SELECT IDGRUPMOD_FRONT FROM dbo.USR_GRUPMOD_FRONT WHERE IDUSUARIO=@0 AND ACTIVO=1',[where.IDUSUARIO])};
+  const rr={find:({where})=>query('SELECT IDGRUPMOD_FRONT FROM dbo.ROL_GRUPMOD_FRONT WHERE IDROL=@0 AND ACTIVO=1',[where.IDROL])};
+  const access=new DatArtAccess(new AccessService({},{},{},{},{},{},{manager:{query}},rr,ur,{},{}));
+  const controller=new DatArtController(new DatArtService(source,source.getRepository(DatArtEntity),access),access);
+  const u=users[0],user={sub:u.IDUSUARIO,roleId:u.IDROL,username:u.USERNAME,suc:u.SUC},scope=await access.resolveForFront(user,'DAT_JAO_ORD','canRead');
+  if(!scope||!scope.length)throw Error('Se esperaba alcance limitado');
+  const candidates=await query("SELECT DISTINCT SUC FROM dbo.DAT_ART WHERE SUC IN ('DF01','DF04','DF05','DF06','DF10','DF14','DF16','DF24')");
+  const outside=candidates.map(r=>String(r.SUC).trim().toUpperCase()).find(s=>!scope.includes(s));if(!outside)throw Error('Sin sucursal ajena existente para ensayo');
+  const page=await controller.findForConsumer('DAT_JAO_ORD',{limit:'30',view:'lite'},user);
+  if(!page.every(r=>scope.includes(String(r.SUC).trim().toUpperCase())))throw Error('Resultado ajeno');
+  const blocked=await controller.findForConsumer('DAT_JAO_ORD',{suc:outside,sucExact:'1',withTotal:'1'},user);
+  if(blocked.total!==0||blocked.items.length)throw Error('Filtro ajeno devolvió datos');
+  const result={identity,utc:new Date().toISOString(),userId:u.IDUSUARIO,scope,items:page.length,outsideBranch:outside,outsideTotal:blocked.total,limitations:'Controlador y consultas reales DEV; usuario simulado, sin JWT ni UAT. Endpoint antiguo sigue JWT-only.'};
+  fs.writeFileSync(path.join(root,'outputs','crud_datart_taller_read_verify_dev.json'),JSON.stringify(result,null,2)+'\n',{flag:'wx'});process.stdout.write(JSON.stringify(result)+'\n');
+}
+main().catch(e=>{process.stderr.write(`${e.message}\n`);process.exitCode=1}).finally(()=>source.isInitialized?source.destroy():undefined);

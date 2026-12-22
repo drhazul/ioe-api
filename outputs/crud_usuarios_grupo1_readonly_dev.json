@@ -1,0 +1,42 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:33:26.188Z",
+  "group": [
+    {
+      "IDGRUPMOD_FRONT": 1,
+      "NOMBRE": "CONFIGURACION",
+      "ACTIVO": true
+    }
+  ],
+  "front": [
+    {
+      "IDMOD_FRONT": 1,
+      "CODIGO": "CATALOGOS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 3,
+      "CODIGO": "SUCURSALES",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 2,
+      "CODIGO": "USUARIOS",
+      "ACTIVO": true
+    }
+  ],
+  "users": [],
+  "roles": [],
+  "grants": [],
+  "backend": [
+    {
+      "IDMODULO": 4,
+      "CODIGO": "users",
+      "ACTIVO": true
+    }
+  ],
+  "limitations": "Membresías y catálogo actuales; no prueba asignaciones futuras, usuarios de otros ambientes ni uso externo. Solo SELECT."
+}

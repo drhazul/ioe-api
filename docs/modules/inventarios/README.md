@@ -24,7 +24,7 @@
 - `GET /recepciones` acepta filtros independientes `oc`, `proveedor`, `from/to` y utiliza sucursales autorizadas de `DAT_SUC`, sin el registro general `000`.
 - `GET /recepciones/catalogos/proveedores` devuelve `DAT_PROVD` activo ordenado por ID numérico, igual que en Órdenes de compra; `GET /recepciones` acepta `prov` para filtrar por ID.
 - `GET /recepciones/historial` acepta `oc`, `prov`, `from/to` y `suc`; la pantalla no expone filtro de estatus.
-- `ENCARGADO DE SUCURSAL` (`IDROL=13008`) queda forzado a la sucursal asignada y no tiene acceso a `/recepciones/historial` ni `/recepciones/indicadores`.
+- `ENCARGADO DE SUCURSAL` (`IDROL=13008`) puede seleccionar entre sus sucursales autorizadas y no tiene acceso a `/recepciones/historial` ni `/recepciones/indicadores`.
 - La creación por Encargado transiciona automáticamente de `RECEPCION_FISICA` a `VALIDADO`; desde ese momento deja de aparecer en su listado, pero permanece activo y visible para autorización o rechazo por Jefe/Analista de Inventarios. Script: `sql/2026-08-17_recepcion_validado_encargado.sql`.
 - Borradores de captura: `GET/POST /recepciones/:nped/borrador`, tablas `REC_BORRADOR_REC/REC_BORRADOR_REC_DET` y SP `sp_rec_recepcion_borrador_guardar/eliminar`. Script: `sql/2026-08-11_recepcion_mercancias_borrador_sucursal.sql`.
 - `GET /recepciones/:nped` devuelve totales calculados y la recepción activa (`docrecActivo`/`estatusRecepcion`) para que el detalle cargue los datos persistidos en lugar de una captura vacía. `GET /recepciones/documentos/:docrec` conserva los campos `DEP/SDEP/CLS/SCLS/SCLS2/SPH/CYL/ADIC` y la ruta jerárquica por renglón para la revisión administrativa filtrable y agrupada.
@@ -64,11 +64,12 @@
 - Nuevo modulo `TransferenciasModule` registrado en `AppModule`.
 - Endpoints principales: `GET/POST/PATCH /transferencias`, detalle `POST/PATCH/DELETE /transferencias/:doc/detalle/:idpd`, acciones `enviar`, `liberar`, `rechazar`, `preparar`, `transito`, `recibir`, `contabilizar`.
 - `GET /transferencias` soporta filtros separados `doc`, `usuario`, `from` y `to`; `GET /transferencias/notificaciones` devuelve documentos activos para seguimiento.
-- Reportes `DAT_REP_TRAN`: `GET /transferencias/reportes` lista documentos de todos los estatus bajo filtro y `GET /transferencias/reportes/:doc` devuelve detalle de solo lectura; ambos son para jefe de inventarios/admin y exponen `hasIncidencia` por renglones con `ESTATUS_R=INCIDENCIA`.
+- Operacion `DAT_JAA_TRAN` y reportes `DAT_REP_TRAN` usan asignaciones independientes en Acceso por sucursal. Sin asignaciones activas se conserva la sucursal propia distinta de 000. El grupo Front 0 efectivo concede alcance total. En BORRADOR, TRANSITO y REVISANDO solo el destino ve el documento. Tras enviar a TRANSITO, un origen sin acceso al destino recibe confirmacion minima.
+- Reportes `DAT_REP_TRAN` requiere lectura efectiva y perfil jefe de inventarios/admin o acceso total explícito. Aplica también al selector de sucursales de reportes. `GET /transferencias/reportes` lista documentos de todos los estatus bajo filtro y `GET /transferencias/reportes/:doc` devuelve detalle de solo lectura. Ambos exponen `hasIncidencia` por renglones con `ESTATUS_R=INCIDENCIA`.
 - `GET /transferencias/catalogos/articulos` soporta filtros `searchBy`, `depa`, `subd`, `clas`, `scla`, `scla2`, `sph`, `cyl` y `adic`.
 - `POST /transferencias/:doc/detalle/:idpd/evidencia` guarda evidencia fotografica en `TRAN_EVID`; solo aplica en `PREPARACION` y para la sucursal origen/surtidora.
 - `POST /transferencias/:doc/transito` valida que todos los renglones activos tengan evidencia; la imagen recibida debe ser data URL de imagen, mayor a 500 bytes y maximo 500 KB.
-- El catalogo de articulos consulta `DAT_ART`; para sucursal origen `DF02` usa el inventario almacenado como `DF01` en `DAT_ART`.
+- El catalogo de articulos consulta `DAT_ART`; DF02 comparte inventario con DF01 y no es un origen seleccionable. La equivalencia de inventario no concede acceso documental.
 - Para rol `invjef`, el listado fuerza `estatus=PENDIENTE`, pero puede crear solicitudes desde el modulo operativo.
 - Para roles `aux` y `enc_sucursal`, el listado se limita a `BORRADOR`, `PREPARACION`, `TRANSITO` y `REVISANDO`; notificaciones agrega `LIBERADA` solo para la sucursal origen/surtidora (`SUC_SAL`) como mercancia por surtir y `TRANSITO` solo para la sucursal solicitante (`SUC_ENT`).
 - En listado general, documentos `TRANSITO` solo son visibles para la sucursal solicitante (`SUC_ENT`); la sucursal origen deja de verlos una vez enviados a transito.
@@ -82,3 +83,32 @@
 ## Contrato horario CDMX (2026-11-04)
 
 Fechas comerciales usan adaptación compartida SQL/API/Flutter, sin falsa Z ni conversión por zona del dispositivo; auditoría conserva UTC. MB51 adapta FCND/FCNC y filtros de calendario; PS/conteos comparten contrato central de respuesta. Mantener separado alcance de reparación FCNC de 15 filas NC300007708 y despliegue preventivo pendiente. [Contrato y validación](../../CONTRATO_FECHAS_CDMX.md).
+
+## Autorización CRUD de conteos (2026-12-18)
+
+Fuente local: `GET /conteos` requiere R; `POST /conteos/:cont/upload-items` requiere C; demás POST operativos requieren U. `POST apply-adjustment` sigue acción de negocio con efecto en stock y debe conservar sus controles específicos. `/datcontctrl` y `/datdetsvr` usan CRUD R/C/U/D por pareja Front `DAT_JAA_ALM` + Backend (`datcontctrl`/`datdetsvr`) y alcance UMS `DAT_JAA_ALM`; grupo Front `0` explícito es acceso total. `sync-capturas` requiere R en `DAT_CONT_CAPTURA` y asignación de esa misma sucursal. `datestord` no quedó integrado. DEV tiene tres permisos activos del grupo 3 para DAT_JAA_ALM (backend 10, 12 y 13). Verificar asignaciones individuales antes de UAT.
+
+
+## Ola76 — Sugeridos y órdenes de compra
+
+Cálculo consulta DAT_JAA_SUG. Lista, artículos por proveedor, alta y documentos de compra consultan DAT_ORD_COMP. GET /sugeridos/catalogos/sucursales usa ordenes=1 para el selector de órdenes. La operación del servidor determina el alcance de los datos. Solo grupo Front 0 efectivo concede alcance general. Sin vínculos activos se conserva la sucursal propia válida distinta de 000. Las restricciones de jefatura siguen separadas.
+
+## Recepciones por grupo Front
+
+Las 19 rutas exigen R por DAT_REC / recepciones. Alta y confirmar masiva requieren C adicional, guardar borrador requiere C y U, acciones y ediciones requieren U. Validar masiva es solo lectura. Las restricciones de negocio de encargado, jefe y autorizador siguen vigentes. Grupo 0 efectivo tiene alcance total. Para los demas se usan asignaciones activas de DAT_REC o sucursal propia de USUARIO si no existe asignacion. Se excluye 000. Proveedores sigue siendo catalogo comun. Flutter permite seleccionar entre destinos autorizados al encargado sin desbloquear historial ni indicadores. DEV_PROVD comparte detalle con el grupo 3.
+
+## Alcance de devoluciones y sugeridos
+
+DEV_PROVD exige R en sus 26 rutas y conserva las restricciones de negocio de Jefatura de Inventarios y administradores. Altas requieren C, cambios y acciones U, baja de partida D. Consolidar y reemplazar evidencia documental requieren C y U. Cada documento del envio debe pertenecer al alcance autorizado. El alta y el cambio de origen comprueban lectura, sucursal, proveedor y estado de la orden o recepcion. El borrador comprueba datos previos al modificar la cabecera. Sugeridos y Ordenes tienen 19 rutas con CRUD por grupo. El catalogo de proveedores admite lectura de cualquiera de los dos modulos.
+
+## Acceso a Mermas por vista
+
+Mermas exige lectura por vista y permiso adicional al escribir. DAT_JAA_MERM gestiona altas, cambios y bajas. DAT_CONSU_MERMA consulta y reportes. DAT_AUDIT_MERMA pendientes y auditoria. Catalogo de sucursales usa vista=consulta o vista=auditoria, gestion por defecto. Etiqueta admite vista=gestion para impresion operativa. Grupo 0 efectivo da alcance total. Sin asignaciones activas en la vista se usa la propia distinta de 000. Los permisos de otras vistas no se suman. DELETE de cabecera solo para editable sin partidas activas, anulacion con motivo por accion reservada. La solicitud delega validacion al SP de DEV que admite EVI_M o MERMA_EVIDENCIA.
+
+## Traspasos entre almacenes — CRUD por grupo Front
+
+- Módulo API `src/modules/traspasos-almacenes`, ruta `/traspasos-almacenes`; Front `DAT_JAA_TRAS` se relaciona con Backends `traspasos-almacenes`, `datart` y `jrq`.
+- La API requiere R/C/U/D por verbo en las rutas del módulo. `GET /traspasos-almacenes/catalogos/sucursales` devuelve solo sucursales permitidas con claves `{suc,nombre}`.
+- Lectura de artículos usa `/datart/consulta/DAT_JAA_TRAS` y solo acepta R. Catálogos JRQ usan `GET /jrq/:tabla?front=DAT_JAA_TRAS`, solo con R y alcance de sucursal válido; rutas JRQ históricas conservan su contrato.
+- Para datos del módulo, UMS activa `DAT_JAA_TRAS` es fuente exacta; sin asignaciones se usa `USUARIO.SUC` válida y diferente de `000`. Grupo Front `0` explícito da alcance total. Origen y destino deben estar autorizados en documentos.
+- Se conservaron estados, validaciones de Taller y lógica de existencias. Preflight DEV reporta `MODULO` ID 2041; CRUD/UMS siguen pendientes y esta integración no ejecutó DML ni modificó producción.

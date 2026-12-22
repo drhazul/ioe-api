@@ -6,7 +6,7 @@
     "deleteOutDir": false,
     "assets": [
       {
-        "include": "assets/fonts/**/*",
+        "include": "assets/**/*",
         "outDir": "dist"
       }
     ],

@@ -1,0 +1,220 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:34:52.276Z",
+  "modules": [
+    {
+      "IDMODULO": 5,
+      "CODIGO": "dat-suc",
+      "ACTIVO": true
+    }
+  ],
+  "front": [
+    {
+      "IDMOD_FRONT": 3,
+      "CODIGO": "SUCURSALES",
+      "ACTIVO": true
+    }
+  ],
+  "groups": [
+    {
+      "IDGRUPMOD_FRONT": 1,
+      "NOMBRE": "CONFIGURACION",
+      "ACTIVO": true
+    }
+  ],
+  "audits": [
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "PATCH",
+      "MODULO": "dat-suc",
+      "ENTIDAD": "dat-suc",
+      "FCNR": "2025-12-22T21:59:17.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "dat-suc",
+      "ENTIDAD": "dat-suc",
+      "FCNR": "2026-01-31T10:35:51.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-05-04T14:35:08.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "DELETE",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-05-04T15:03:27.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-05-04T18:32:48.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "DELETE",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-05-04T18:33:03.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-28T08:01:50.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-05-02T06:19:04.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "PATCH",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-05-02T16:51:51.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-05-02T17:03:29.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "DELETE",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-05-04T10:21:44.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "DELETE",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-05-04T10:22:33.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "DELETE",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-05-04T10:51:00.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "DELETE",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-05-04T10:51:13.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T09:55:41.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "DELETE",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T09:56:00.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T10:32:58.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T10:32:59.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "DELETE",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T10:33:00.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "DELETE",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T10:33:01.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T10:33:51.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T10:33:52.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "DELETE",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T10:33:54.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "DELETE",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T10:33:55.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T10:46:01.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T10:46:01.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "ACTION": "POST",
+      "MODULO": "sucursales",
+      "ENTIDAD": "sucursales",
+      "FCNR": "2026-04-22T21:48:51.000Z"
+    }
+  ],
+  "limitations": "Muestra de auditoría TOP 30 sin orden; no demuestra ausencia de uso, clientes externos o llamadas no auditadas. Solo SELECT."
+}

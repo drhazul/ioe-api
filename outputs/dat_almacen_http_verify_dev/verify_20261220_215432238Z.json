@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "startedAtUtc": "2026-12-20T21:54:32.239Z",
+  "mode": "standalone read-only DEV HTTP harness",
+  "route": "GET /dat-almacen/consulta/:front",
+  "appModuleLoaded": false,
+  "sessionMode": "simulated by harness provider",
+  "jwtMode": "HS256 signed with process-random test secret; never persisted",
+  "databaseWritePolicy": "SELECT-only query guard",
+  "database": {
+    "configuredTarget": {
+      "host": "172.16.100.40",
+      "port": 1434,
+      "database": "IOEDESARROLLO"
+    },
+    "identityMatched": true,
+    "serverName": "dd7842d7ba7e",
+    "state": "ONLINE",
+    "updateability": "READ_WRITE"
+  },
+  "completedAtUtc": "2026-12-20T21:54:36.657Z",
+  "status": "PASS",
+  "harness": {
+    "appModuleLoaded": false,
+    "httpMode": "Nest TestingModule + Supertest, in-process; no app listen call",
+    "authStrategy": "real JwtStrategy + real JwtAuthGuard",
+    "sessionMode": "simulated assertActiveSession provider",
+    "accessService": "real AccessService implementation; DB-backed SELECT reads",
+    "branchAccess": "real MbBranchAccess implementation",
+    "catalogService": "real DatAlmacenService + TypeORM repository on DEV",
+    "candidateUsersInspected": 2,
+    "sessionsValidated": 3,
+    "selectedPositiveSubjectsSame": true,
+    "negativeSubjectDistinctFromPositive": true
+  },
+  "checks": [
+    {
+      "name": "missing-token",
+      "status": 401
+    },
+    {
+      "name": "positive-mb51",
+      "front": "DAT_JAA_MB51",
+      "status": 200,
+      "userRef": "4a943a182a49",
+      "activeDevUserVerifiedBySql": true,
+      "effectiveRead": true,
+      "scope": {
+        "kind": "resolved-branches",
+        "branchCount": 1
+      },
+      "serviceReadCalls": 1,
+      "returnedRows": 4,
+      "responseSha256": "ee3a906626b6c79bda32c4e59e47281c058ddf37c23f04cc3e81be5728ed97af",
+      "orderedByAlmacen": true
+    },
+    {
+      "name": "positive-mb52",
+      "front": "DAT_JAA_MB52",
+      "status": 200,
+      "userRef": "4a943a182a49",
+      "activeDevUserVerifiedBySql": true,
+      "effectiveRead": true,
+      "scope": {
+        "kind": "resolved-branches",
+        "branchCount": 1
+      },
+      "serviceReadCalls": 1,
+      "returnedRows": 4,
+      "responseSha256": "ee3a906626b6c79bda32c4e59e47281c058ddf37c23f04cc3e81be5728ed97af",
+      "orderedByAlmacen": true
+    },
+    {
+      "name": "negative-no-read",
+      "front": "DAT_JAA_MB51",
+      "status": 403,
+      "userRef": "122e4579e470",
+      "activeDevUserVerifiedBySql": true,
+      "effectiveRead": false,
+      "serviceReadCalls": 0,
+      "responseBodyPersisted": false
+    }
+  ],
+  "databaseReadGuard": {
+    "allowedStatementKind": "SELECT",
+    "selectStatementsObserved": 40,
+    "blockedNonSelectStatements": 0,
+    "persistentDatabaseWrites": 0
+  },
+  "sanitization": {
+    "credentialsPersisted": false,
+    "jwtPersisted": false,
+    "usernamesPersisted": false,
+    "rawUserIdsPersisted": false,
+    "responseRowsPersisted": false,
+    "userReferences": "per-run HMAC labels only"
+  },
+  "limitations": [
+    "Session timeout was simulated; no real session row or session policy was exercised.",
+    "Only GET /dat-almacen/consulta/:front was exercised; no Flutter/UAT or production request.",
+    "The catalog is global because DAT_ALMACEN has no SUC column; route validates per-Front read and UMS scope before returning it."
+  ]
+}

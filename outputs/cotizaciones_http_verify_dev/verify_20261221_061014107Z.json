@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "startedAtUtc": "2026-12-21T06:10:14.107Z",
+  "mode": "standalone read-only DEV HTTP harness",
+  "route": "GET /pvctrfolasvr/operadores",
+  "appModuleLoaded": false,
+  "jwtMode": "HS256 signed with process-random test secret; never persisted",
+  "databaseWritePolicy": "SELECT-only query guard",
+  "database": {
+    "configuredTarget": {
+      "host": "172.16.100.40",
+      "port": 1434,
+      "database": "IOEDESARROLLO"
+    },
+    "identityMatched": true,
+    "serverName": "dd7842d7ba7e",
+    "state": "ONLINE",
+    "updateability": "READ_WRITE"
+  },
+  "simulatedSession": true,
+  "checks": {
+    "/pvctrfolasvr/operadores": [
+      401,
+      403,
+      200
+    ],
+    "search": 200,
+    "limited": [
+      200,
+      403,
+      403
+    ]
+  },
+  "counts": {
+    "operators": 37,
+    "previous": 37,
+    "differences": 0
+  },
+  "status": "PASS"
+}

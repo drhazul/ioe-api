@@ -1,0 +1,69 @@
+{
+  "kind": "crud-departamentos-verify",
+  "utc": "2026-12-20T06:28:16.775Z",
+  "target": {
+    "server": "172.16.100.40",
+    "port": 1434,
+    "db": "IOEDESARROLLO",
+    "sqlServerName": "dd7842d7ba7e"
+  },
+  "ready": true,
+  "checks": {
+    "databaseIdentity": true,
+    "activeGroup3": true,
+    "frontCodeUniqueOrAbsent": true,
+    "backendDeptosUniqueActive": true,
+    "group3AudienceNoOverrideAndOtherUsersTotal": true,
+    "frontLinkUniqueOrAbsent": true,
+    "targetGrantUniqueOrAbsent": true
+  },
+  "grantRCUD": true,
+  "group3Audience": [
+    {
+      "idUsuario": 3,
+      "idRol": 2,
+      "hasUserOverride": false,
+      "explicitFrontTotal": false
+    },
+    {
+      "idUsuario": 1002,
+      "idRol": 1,
+      "hasUserOverride": false,
+      "explicitFrontTotal": true
+    },
+    {
+      "idUsuario": 1003,
+      "idRol": 2,
+      "hasUserOverride": false,
+      "explicitFrontTotal": false
+    },
+    {
+      "idUsuario": 17027,
+      "idRol": 1,
+      "hasUserOverride": false,
+      "explicitFrontTotal": true
+    },
+    {
+      "idUsuario": 17029,
+      "idRol": 1,
+      "hasUserOverride": false,
+      "explicitFrontTotal": true
+    },
+    {
+      "idUsuario": 17030,
+      "idRol": 1,
+      "hasUserOverride": false,
+      "explicitFrontTotal": true
+    },
+    {
+      "idUsuario": 29038,
+      "idRol": 2,
+      "hasUserOverride": false,
+      "explicitFrontTotal": false
+    }
+  ],
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-20T01:39:21.232Z",
+  "mode": "rollback",
+  "front": "DAT_JAO_ORD",
+  "groups": [
+    3,
+    7003,
+    9003,
+    9004,
+    9005,
+    10006
+  ],
+  "audience": {
+    "3": {
+      "INVJEF": 3,
+      "ADMIN": 4
+    },
+    "7003": {
+      "JEF_TALLER": 5
+    },
+    "9003": {
+      "ANALISTA_ORD": 4,
+      "CONDECAL": 1
+    },
+    "9004": {
+      "ENC_MAQUILA": 2
+    },
+    "9005": {
+      "ENC_BISEL": 4
+    },
+    "10006": {
+      "JEF_TALLER": 1
+    }
+  },
+  "before": [
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    }
+  ],
+  "after": [
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    }
+  ],
+  "branchAssignmentsChanged": false,
+  "roleAssignmentsChanged": false,
+  "limitations": "Only DEV. Business role, status and branch guards remain required. Rollback restores target groups to R-only if no later flags changed."
+}

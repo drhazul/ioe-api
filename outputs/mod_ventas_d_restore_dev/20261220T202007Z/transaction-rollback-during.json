@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "serverName": "dd7842d7ba7e",
+    "databaseName": "IOEDESARROLLO",
+    "state": "ONLINE",
+    "isReadOnly": false
+  },
+  "permission": {
+    "groupId": 13010,
+    "frontId": 22012,
+    "backendId": 2006,
+    "canRead": true,
+    "canCreate": true,
+    "canUpdate": true,
+    "canDelete": false,
+    "active": true,
+    "stamp": "2026-12-20T20:20:08"
+  }
+}

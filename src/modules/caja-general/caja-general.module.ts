@@ -1,12 +1,11 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { AccessModule } from '../access/access.module';
 import { AuditModule } from '../audit/audit.module';
-import { UsrModSucEntity } from '../usr-mod-suc/usr-mod-suc.entity';
 import { CajaGeneralController } from './caja-general.controller';
 import { CajaGeneralService } from './caja-general.service';
 
 @Module({
-  imports: [AuditModule, TypeOrmModule.forFeature([UsrModSucEntity])],
+  imports: [AccessModule, AuditModule],
   controllers: [CajaGeneralController],
   providers: [CajaGeneralService],
 })

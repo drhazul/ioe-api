@@ -1,0 +1,50 @@
+{
+  "completedAtUtc": "2026-12-12T06:49:04.742Z",
+  "action": "--apply",
+  "target": {
+    "server": "dd7842d7ba7e",
+    "database": "IOEDESARROLLO",
+    "tunnelPort": 11434
+  },
+  "backup": {
+    "backupPath": "/var/opt/mssql/data/IOEDESARROLLO_pre_crud_front_20261212_064759103_ae750a64.bak",
+    "backupVerified": true,
+    "capacity": {
+      "available_mb": "30593",
+      "prior_compressed_mb": 2249.37767314843
+    }
+  },
+  "preflight": {
+    "identity": {
+      "server_name": "dd7842d7ba7e",
+      "database_name": "IOEDESARROLLO",
+      "state_desc": "ONLINE",
+      "is_read_only": false
+    },
+    "tableExists": false,
+    "postflight": {
+      "tableExists": true,
+      "editGroupId": 13010,
+      "effectivePermissions": [
+        {
+          "USERNAME": "5001",
+          "canRead": 1,
+          "canCreate": 0,
+          "canUpdate": 0,
+          "canDelete": 0
+        },
+        {
+          "USERNAME": "freddymh06",
+          "canRead": 1,
+          "canCreate": 1,
+          "canUpdate": 1,
+          "canDelete": 0
+        }
+      ],
+      "activeBranchRows": {
+        "5001": 11,
+        "freddymh06": 11
+      }
+    }
+  }
+}

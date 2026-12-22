@@ -10,6 +10,9 @@ import { DatDetSvrEntity } from '../datdetsvr/datdetsvr.entity';
 import { CreateDatContCtrlDto } from './dto/create-datcontctrl.dto';
 import { UpdateDatContCtrlDto } from './dto/update-datcontctrl.dto';
 import { businessSqlDate } from '../../common/time/fecha-negocio';
+import { ForbiddenException } from '@nestjs/common';
+import { AccessService } from '../access/access.service';
+import type { JwtPayload } from '../auth/jwt.strategy';
 
 @Injectable()
 export class DatContCtrlService {
@@ -18,20 +21,30 @@ export class DatContCtrlService {
     private readonly repo: Repository<DatContCtrlEntity>,
     @InjectRepository(DatDetSvrEntity)
     private readonly detRepo: Repository<DatDetSvrEntity>,
+    private readonly access: AccessService,
   ) {}
 
-  findAll() {
-    return this.repo.find({ order: { TOKENREG: 'ASC' } });
+  async findAll(user: JwtPayload) {
+    const scope = await this.access.getUserBranchScope(user, 'DAT_JAA_ALM');
+    if (scope.accesoTotal) return this.repo.find({ order: { TOKENREG: 'ASC' } });
+    if (!scope.sucursales.length) return [];
+    return this.repo
+      .createQueryBuilder('ctrl')
+      .where('ctrl.SUC IN (:...sucursales)', { sucursales: scope.sucursales })
+      .orderBy('ctrl.TOKENREG', 'ASC')
+      .getMany();
   }
 
-  async findOne(tokenreg: string) {
+  async findOne(tokenreg: string, user: JwtPayload) {
     const row = await this.repo.findOne({ where: { TOKENREG: tokenreg } });
     if (!row)
       throw new NotFoundException(`DAT_CONT_CTRL ${tokenreg} no existe`);
+    await this.assertSucursalAccess(user, row.SUC);
     return row;
   }
 
-  async create(dto: CreateDatContCtrlDto) {
+  async create(dto: CreateDatContCtrlDto, user: JwtPayload) {
+    await this.assertSucursalAccess(user, dto.SUC);
     const exists = await this.repo.exist({ where: { TOKENREG: dto.TOKENREG } });
     if (exists)
       throw new ConflictException(`DAT_CONT_CTRL ${dto.TOKENREG} ya existe`);
@@ -54,8 +67,9 @@ export class DatContCtrlService {
     return this.repo.save(entity);
   }
 
-  async update(tokenreg: string, dto: UpdateDatContCtrlDto) {
-    const row = await this.findOne(tokenreg);
+  async update(tokenreg: string, dto: UpdateDatContCtrlDto, user: JwtPayload) {
+    const row = await this.findOne(tokenreg, user);
+    if (dto.SUC !== undefined) await this.assertSucursalAccess(user, dto.SUC);
 
     const partial: Partial<DatContCtrlEntity> = {};
 
@@ -107,19 +121,21 @@ export class DatContCtrlService {
     return this.repo.save(updated);
   }
 
-  async remove(tokenreg: string) {
-    const row = await this.findOne(tokenreg);
-    const cont = (row.CONT ?? '').trim();
-    const suc = (row.SUC ?? '').trim();
+  async remove(tokenreg: string, user: JwtPayload) {
+    const scope = await this.access.getUserBranchScope(user, 'DAT_JAA_ALM');
     try {
-      if (cont.length > 0) {
-        if (suc.length > 0) {
-          await this.detRepo.delete({ CONT: cont, SUC: suc });
-        } else {
-          await this.detRepo.delete({ CONT: cont });
-        }
-      }
-      await this.repo.remove(row);
+      await this.repo.manager.transaction(async (manager) => {
+        const row = await manager.findOne(DatContCtrlEntity, {
+          where: { TOKENREG: tokenreg }, lock: { mode: 'pessimistic_write' },
+        });
+        if (!row) throw new NotFoundException(`DAT_CONT_CTRL ${tokenreg} no existe`);
+        this.assertSucursalInScope(row.SUC, scope);
+        const cont = (row.CONT ?? '').trim();
+        const suc = (row.SUC ?? '').trim();
+        if (cont && !suc) throw new ConflictException('No se puede eliminar un conteo sin sucursal');
+        if (cont) await manager.delete(DatDetSvrEntity, { CONT: cont, SUC: suc });
+        await manager.remove(DatContCtrlEntity, row);
+      });
     } catch (err) {
       if (err instanceof QueryFailedError) {
         throw new ConflictException(
@@ -129,5 +145,21 @@ export class DatContCtrlService {
       throw err;
     }
     return { deleted: true, TOKENREG: tokenreg };
+  }
+
+  private async assertSucursalAccess(user: JwtPayload, sucursal?: string | null) {
+    const scope = await this.access.getUserBranchScope(user, 'DAT_JAA_ALM');
+    this.assertSucursalInScope(sucursal, scope);
+  }
+
+  private assertSucursalInScope(
+    sucursal: string | null | undefined,
+    scope: { accesoTotal: boolean; sucursales: string[] },
+  ) {
+    const suc = sucursal?.trim().toUpperCase() ?? '';
+    if (!suc) throw new ForbiddenException('Registro sin sucursal autorizable');
+    if (!scope.accesoTotal && !scope.sucursales.some((item) => item.toUpperCase() === suc)) {
+      throw new ForbiddenException(`Sin acceso a sucursal ${suc}`);
+    }
   }
 }

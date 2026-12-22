@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:23:14.636Z",
+  "checks": {
+    "missingJwt": 401,
+    "invalidJwt": 401,
+    "withoutFrontPermission": 403,
+    "unauthorizedBranch": 403,
+    "authorizedBranch": 201,
+    "individual": 201,
+    "batch": 201,
+    "analystBatch": 201,
+    "qualityDenied": 403
+  },
+  "limitations": "JWT/estrategia/controlador, permisos, rol y sucursales DEV reales; sesión, auditoría, validación ORD y SP simulados; no prueba persistencia de firma ni UAT."
+}

@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { DatContCtrlController } from './datcontctrl.controller';
 import { DatContCtrlService } from './datcontctrl.service';
+import { DatContCtrlAccessGuard } from './datcontctrl-access.guard';
+import { AccessService } from '../access/access.service';
 
 describe('DatContCtrlController', () => {
   let controller: DatContCtrlController;
@@ -9,6 +11,8 @@ describe('DatContCtrlController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [DatContCtrlController],
       providers: [
+        { provide: AccessService, useValue: { getEffectiveCrudPermissions: jest.fn() } },
+        { provide: DatContCtrlAccessGuard, useValue: { canActivate: jest.fn().mockResolvedValue(true) } },
         {
           provide: DatContCtrlService,
           useValue: {

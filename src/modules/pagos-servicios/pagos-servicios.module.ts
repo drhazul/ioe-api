@@ -1,11 +1,13 @@
+import { AccessModule } from '../access/access.module';
 import { Module } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module';
-import { PagosServiciosController } from './pagos-servicios.controller';
+import { PagosServiciosController, PsCrudGuard } from './pagos-servicios.controller';
 import { PagosServiciosService } from './pagos-servicios.service';
 
 @Module({
-  imports: [AuditModule],
+  imports: [AuditModule, AccessModule],
+  exports: [PagosServiciosService],
   controllers: [PagosServiciosController],
-  providers: [PagosServiciosService],
+  providers: [PagosServiciosService, PsCrudGuard],
 })
 export class PagosServiciosModule {}

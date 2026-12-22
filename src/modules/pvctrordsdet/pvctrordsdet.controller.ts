@@ -1,3 +1,5 @@
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/jwt.strategy';
 import {
   Body,
   Controller,
@@ -22,27 +24,31 @@ export class PvCtrOrdsDetController {
   constructor(private readonly service: PvCtrOrdsDetService) {}
 
   @Get()
-  findAll() {
-    return this.service.findAll();
+  findAll(@CurrentUser() user: JwtPayload) {
+    return this.service.findAll(user);
   }
 
   @Get(':iordp')
-  findOne(@Param('iordp') iordp: string) {
-    return this.service.findOne(iordp);
+  findOne(@Param('iordp') iordp: string, @CurrentUser() user: JwtPayload) {
+    return this.service.findOne(iordp, user);
   }
 
   @Post()
-  create(@Body() dto: CreatePvCtrOrdsDetDto) {
-    return this.service.create(dto);
+  create(@Body() dto: CreatePvCtrOrdsDetDto, @CurrentUser() user: JwtPayload) {
+    return this.service.create(dto, user);
   }
 
   @Patch(':iordp')
-  update(@Param('iordp') iordp: string, @Body() dto: UpdatePvCtrOrdsDetDto) {
-    return this.service.update(iordp, dto);
+  update(
+    @Param('iordp') iordp: string,
+    @Body() dto: UpdatePvCtrOrdsDetDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.update(iordp, dto, user);
   }
 
   @Delete(':iordp')
-  remove(@Param('iordp') iordp: string) {
-    return this.service.remove(iordp);
+  remove(@Param('iordp') iordp: string, @CurrentUser() user: JwtPayload) {
+    return this.service.remove(iordp, user);
   }
 }

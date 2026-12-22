@@ -1,0 +1,77 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "snapshotUtc": "2026-12-19T18:02:40.201Z",
+  "groupsWithActiveGrants": 66,
+  "missingPairs": [],
+  "unmappedActiveGrants": [
+    {
+      "grupo": 9006,
+      "front": "DAT_JAO_ORD",
+      "backends": [
+        "access"
+      ]
+    }
+  ],
+  "frontsWithoutCatalog": [
+    {
+      "id": 1,
+      "codigo": "CATALOGOS"
+    },
+    {
+      "id": 2,
+      "codigo": "USUARIOS"
+    },
+    {
+      "id": 3,
+      "codigo": "SUCURSALES"
+    },
+    {
+      "id": 14,
+      "codigo": "DAT_JAA_TRAS"
+    },
+    {
+      "id": 17,
+      "codigo": "DAT_JAO_ORD"
+    },
+    {
+      "id": 8006,
+      "codigo": "DAT_JAO_ORD_ENTREGADAS"
+    },
+    {
+      "id": 9005,
+      "codigo": "DAT_JAO_ORD_ENVIAR"
+    },
+    {
+      "id": 9006,
+      "codigo": "DAT_JAO_ORD_ASIGNAR"
+    },
+    {
+      "id": 9007,
+      "codigo": "DAT_JAO_ORD_RECIBIR"
+    },
+    {
+      "id": 9008,
+      "codigo": "DAT_JAO_ORD_REGRESAR_TIENDA"
+    },
+    {
+      "id": 9009,
+      "codigo": "DAT_JAO_ORD_ENTREGAR"
+    },
+    {
+      "id": 21011,
+      "codigo": "DAT_JAO_INSUMO"
+    },
+    {
+      "id": 22014,
+      "codigo": "DAT_JAO_INSUMO_MAQUILADO"
+    },
+    {
+      "id": 22015,
+      "codigo": "DAT_JAO_INSUMO_BISELADO"
+    }
+  ],
+  "limitations": "Compara catálogo de código y snapshot; no certifica usuarios efectivos, sucursales, endpoints ni consumidores. No crea permisos para grupos sin flags."
+}

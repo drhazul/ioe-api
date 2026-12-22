@@ -1,0 +1,203 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-21T15:06:05.142Z",
+  "columns": [
+    {
+      "name": "IDGRUPMOD_FRONT",
+      "tipo": "int",
+      "scale": 0,
+      "is_nullable": false,
+      "valor": null
+    },
+    {
+      "name": "IDMOD_FRONT",
+      "tipo": "int",
+      "scale": 0,
+      "is_nullable": false,
+      "valor": null
+    },
+    {
+      "name": "IDMODULO",
+      "tipo": "int",
+      "scale": 0,
+      "is_nullable": false,
+      "valor": null
+    },
+    {
+      "name": "CAN_READ",
+      "tipo": "bit",
+      "scale": 0,
+      "is_nullable": false,
+      "valor": "((0))"
+    },
+    {
+      "name": "CAN_CREATE",
+      "tipo": "bit",
+      "scale": 0,
+      "is_nullable": false,
+      "valor": "((0))"
+    },
+    {
+      "name": "CAN_UPDATE",
+      "tipo": "bit",
+      "scale": 0,
+      "is_nullable": false,
+      "valor": "((0))"
+    },
+    {
+      "name": "CAN_DELETE",
+      "tipo": "bit",
+      "scale": 0,
+      "is_nullable": false,
+      "valor": "((0))"
+    },
+    {
+      "name": "ACTIVO",
+      "tipo": "bit",
+      "scale": 0,
+      "is_nullable": false,
+      "valor": "((1))"
+    },
+    {
+      "name": "FCNR",
+      "tipo": "datetime2",
+      "scale": 0,
+      "is_nullable": false,
+      "valor": "(sysdatetime())"
+    }
+  ],
+  "keys": [
+    {
+      "name": "IX_GMFP_GROUP_BACKEND",
+      "is_primary_key": false,
+      "is_disabled": false,
+      "has_filter": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "columna": "IDMOD_FRONT"
+    },
+    {
+      "name": "IX_GMFP_GROUP_BACKEND",
+      "is_primary_key": false,
+      "is_disabled": false,
+      "has_filter": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "columna": "CAN_READ"
+    },
+    {
+      "name": "IX_GMFP_GROUP_BACKEND",
+      "is_primary_key": false,
+      "is_disabled": false,
+      "has_filter": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "columna": "CAN_CREATE"
+    },
+    {
+      "name": "IX_GMFP_GROUP_BACKEND",
+      "is_primary_key": false,
+      "is_disabled": false,
+      "has_filter": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "columna": "CAN_UPDATE"
+    },
+    {
+      "name": "IX_GMFP_GROUP_BACKEND",
+      "is_primary_key": false,
+      "is_disabled": false,
+      "has_filter": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "columna": "CAN_DELETE"
+    },
+    {
+      "name": "IX_GMFP_GROUP_BACKEND",
+      "is_primary_key": false,
+      "is_disabled": false,
+      "has_filter": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "columna": "ACTIVO"
+    },
+    {
+      "name": "IX_GMFP_GROUP_BACKEND",
+      "is_primary_key": false,
+      "is_disabled": false,
+      "has_filter": false,
+      "key_ordinal": 1,
+      "is_included_column": false,
+      "columna": "IDGRUPMOD_FRONT"
+    },
+    {
+      "name": "IX_GMFP_GROUP_BACKEND",
+      "is_primary_key": false,
+      "is_disabled": false,
+      "has_filter": false,
+      "key_ordinal": 2,
+      "is_included_column": false,
+      "columna": "IDMODULO"
+    },
+    {
+      "name": "PK_GRUPMOD_FRONT_PERM",
+      "is_primary_key": true,
+      "is_disabled": false,
+      "has_filter": false,
+      "key_ordinal": 1,
+      "is_included_column": false,
+      "columna": "IDGRUPMOD_FRONT"
+    },
+    {
+      "name": "PK_GRUPMOD_FRONT_PERM",
+      "is_primary_key": true,
+      "is_disabled": false,
+      "has_filter": false,
+      "key_ordinal": 2,
+      "is_included_column": false,
+      "columna": "IDMOD_FRONT"
+    },
+    {
+      "name": "PK_GRUPMOD_FRONT_PERM",
+      "is_primary_key": true,
+      "is_disabled": false,
+      "has_filter": false,
+      "key_ordinal": 3,
+      "is_included_column": false,
+      "columna": "IDMODULO"
+    }
+  ],
+  "foreign": [
+    {
+      "name": "FK_GMFP_FRONT_MOD",
+      "is_disabled": false,
+      "is_not_trusted": false,
+      "esquema": "dbo",
+      "destino": "GRUPMOD_FRONT_MOD",
+      "columna": "IDGRUPMOD_FRONT",
+      "referencia": "IDGRUPMOD_FRONT"
+    },
+    {
+      "name": "FK_GMFP_FRONT_MOD",
+      "is_disabled": false,
+      "is_not_trusted": false,
+      "esquema": "dbo",
+      "destino": "GRUPMOD_FRONT_MOD",
+      "columna": "IDMOD_FRONT",
+      "referencia": "IDMOD_FRONT"
+    },
+    {
+      "name": "FK_GMFP_MODULO",
+      "is_disabled": false,
+      "is_not_trusted": false,
+      "esquema": "dbo",
+      "destino": "MODULO",
+      "columna": "IDMODULO",
+      "referencia": "IDMODULO"
+    }
+  ],
+  "triggers": []
+}

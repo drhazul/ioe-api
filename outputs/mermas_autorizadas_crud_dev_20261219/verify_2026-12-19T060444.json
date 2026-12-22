@@ -1,0 +1,63 @@
+{
+  "capturedAtUtc": "2026-12-19T06:09:30.756Z",
+  "action": "--verify",
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "identity": {
+    "server_name": "dd7842d7ba7e",
+    "database_name": "IOEDESARROLLO",
+    "state_desc": "ONLINE",
+    "is_read_only": false
+  },
+  "before": {
+    "front_rows": 1,
+    "active_groups": 2,
+    "linked_groups": 2,
+    "module_rows": 1,
+    "front_crud_rows": 2,
+    "ums_rows": 0
+  },
+  "after": {
+    "front_rows": 1,
+    "active_groups": 2,
+    "linked_groups": 2,
+    "module_rows": 1,
+    "front_crud_rows": 2,
+    "ums_rows": 0
+  },
+  "coverage": {
+    "front_active": 53,
+    "front_with_active_group": 44,
+    "front_with_active_crud": 24
+  },
+  "details": [
+    {
+      "IDMODULO": 2032,
+      "CODIGO": "mermas-autorizadas",
+      "NOMBRE": "Mermas Autorizadas",
+      "IDGRUPMOD_FRONT": 3,
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T06:04:44.000Z"
+    },
+    {
+      "IDMODULO": 2032,
+      "CODIGO": "mermas-autorizadas",
+      "NOMBRE": "Mermas Autorizadas",
+      "IDGRUPMOD_FRONT": 7003,
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T06:04:44.000Z"
+    }
+  ]
+}

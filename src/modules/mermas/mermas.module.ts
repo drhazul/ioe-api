@@ -1,3 +1,5 @@
+import { AccessModule } from '../access/access.module';
+import { MermasAccessGuard } from './mermas-access.guard';
 ﻿import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MermasController } from './mermas.controller';
@@ -11,6 +13,7 @@ import { MermaEvidenciaEntity } from './entities/merma-evidencia.entity';
 
 @Module({
   imports: [
+    AccessModule,
     TypeOrmModule.forFeature([
       DocCtrlMermaEntity,
       DetArtMermaEntity,
@@ -21,7 +24,7 @@ import { MermaEvidenciaEntity } from './entities/merma-evidencia.entity';
     ]),
   ],
   controllers: [MermasController],
-  providers: [MermasService],
+  providers: [MermasService, MermasAccessGuard],
   exports: [MermasService],
 })
 export class MermasModule {}

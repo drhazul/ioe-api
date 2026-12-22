@@ -1,0 +1,116 @@
+{
+  "baseline": "2026-12-20T00:52:00.709Z",
+  "utc": "2026-12-20T02:41:59.830Z",
+  "active": 130,
+  "pairs": 98,
+  "gaps": [],
+  "losses": [],
+  "increases": [
+    {
+      "key": "3/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9003/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9003/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9004/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9004/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9005/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9005/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "10006/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "10006/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    }
+  ],
+  "unconfigured": [
+    "1/CATALOGOS",
+    "1/USUARIOS",
+    "1/SUCURSALES",
+    "3/DAT_JAA_TRAS",
+    "7003/DAT_JAO_INSUMO",
+    "9004/DAT_JAO_INSUMO_MAQUILADO",
+    "9005/DAT_JAO_INSUMO_BISELADO",
+    "13009/DAT_JAA_TRAS"
+  ]
+}

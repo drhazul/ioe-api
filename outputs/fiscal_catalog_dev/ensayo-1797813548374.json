@@ -1,0 +1,13 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "at": "2026-12-21T00:39:08.374Z",
+  "inserted": {
+    "id": 22022,
+    "stamp": "2026-12-21T00:39:08"
+  },
+  "rollbackVerified": true,
+  "identityConsumed": true
+}

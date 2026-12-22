@@ -1,0 +1,351 @@
+{
+  "utc": "2026-12-22T00:07:52.003Z",
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "procedure": {
+    "exists": true,
+    "definitionSha256": "8cd76d16caf3a601dcada6b929b99e1dcc9faa993907ee6129f8f3bd5b77326f",
+    "deleteTicketLog": true
+  },
+  "permissions": [
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "datcatreg",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "datcatuso",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "dat-form",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "factclientshp",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "formas-pago-cambios",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "jrq",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "pagos-servicios",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "pvctrfolasvr",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "pvctrfolform",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "pvctrords",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "pvctrordsdet",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "pv-devoluciones",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "pvticketlog",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "refdetalle",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "backend": "retiros",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "datcatreg",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "datcatuso",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "dat-form",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "factclientshp",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "formas-pago-cambios",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "jrq",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "pagos-servicios",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "pvctrfolasvr",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "pvctrfolform",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "pvctrords",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "pvctrordsdet",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "pv-devoluciones",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "pvticketlog",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "refdetalle",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "backend": "retiros",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "datcatreg",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "datcatuso",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "dat-form",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "factclientshp",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "formas-pago-cambios",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "jrq",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "pagos-servicios",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "pvctrfolasvr",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "pvctrfolform",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "pvctrords",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "pvctrordsdet",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "pv-devoluciones",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "pvticketlog",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "refdetalle",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "backend": "retiros",
+      "CAN_READ": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    }
+  ],
+  "limitations": "SELECT only; regex does not prove full procedure semantics or runtime behavior"
+}

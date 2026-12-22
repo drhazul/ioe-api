@@ -12,6 +12,7 @@ import { GrupmodModuloEntity } from './entities/grupmod-modulo.entity';
 import { GrupmodFrontEntity } from '../me/entities/grupmod-front.entity';
 import { ModFrontEntity } from '../me/entities/mod-front.entity';
 import { GrupmodFrontModEntity } from '../me/entities/grupmod-front-mod.entity';
+import { RolEntity } from '../roles/rol.entity';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { GrupmodFrontModEntity } from '../me/entities/grupmod-front-mod.entity';
       // permisos
       RolGrupmodFrontEntity,
       RolGrupModuloPermEntity,
+      RolEntity,
 
       // backend catalog
       GrupModuloEntity,

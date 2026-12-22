@@ -1,0 +1,13 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T17:55:34.992Z",
+  "activeUsers": 74,
+  "effectiveGroup8003": 3,
+  "gainedCreate": 3,
+  "unchangedCreate": 0,
+  "source": "AccessService explicitTotalOnly=true; comparación hipotética pre-cambio",
+  "limitations": "Solo CAN_CREATE de cfdi_correo; no comprueba sucursales, endpoint ni permisos especiales."
+}

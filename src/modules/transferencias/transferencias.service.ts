@@ -1,3 +1,5 @@
+import { AccessService } from '../access/access.service';
+import { isAdminIdentity, parseIdentityNumber } from '../../common/security/admin-identity';
 import { businessDateTime } from '../../common/time/fecha-negocio';
 import {
   BadRequestException,
@@ -25,11 +27,12 @@ type UserContext = {
   roleCode: string;
   roleName: string;
   isAdmin: boolean;
+  accesoTotal: boolean;
+  sucursales: string[];
 };
 
 @Injectable()
 export class TransferenciasService {
-  private static readonly MODULE_CODES = ['DAT_JAA_TRAN'];
   private static readonly INVENTORY_ROLE_CODES = new Set([
     'INVJEF',
     'ANALISTA_INV',
@@ -48,7 +51,7 @@ export class TransferenciasService {
     ['DF02', 'DF01'],
   ]);
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(private readonly dataSource: DataSource, private readonly access: AccessService) {}
 
   async findAll(query: TransferenciaQueryDto, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
@@ -60,27 +63,8 @@ export class TransferenciasService {
     const params: unknown[] = [];
 
     const suc = this.normalizeText(query.suc).toUpperCase();
-    if (!ctx.isAdmin && !this.isInventoryChief(ctx)) {
-      const sucs = await this.resolveAuthorizedSucs(ctx);
-      const placeholders = sucs.map((_, i) => `@${params.length + i}`);
-      where.push(
-        `(
-          (
-            UPPER(LTRIM(RTRIM(ISNULL(h.ESTATUS, '')))) IN ('BORRADOR', 'TRANSITO', 'REVISANDO')
-            AND UPPER(LTRIM(RTRIM(ISNULL(h.SUC_ENT, h.ALM_ENT)))) IN (${placeholders.join(', ')})
-          )
-          OR
-          (
-            UPPER(LTRIM(RTRIM(ISNULL(h.ESTATUS, '')))) NOT IN ('BORRADOR', 'TRANSITO', 'REVISANDO')
-            AND (
-              UPPER(LTRIM(RTRIM(ISNULL(h.SUC_ENT, h.ALM_ENT)))) IN (${placeholders.join(', ')})
-              OR UPPER(LTRIM(RTRIM(ISNULL(h.SUC_SAL, h.ALM_SAL)))) IN (${placeholders.join(', ')})
-            )
-          )
-        )`,
-      );
-      params.push(...sucs);
-    } else if (suc) {
+    this.applyBranchScope(ctx, where, params);
+    if (suc) {
       where.push(
         `(UPPER(LTRIM(RTRIM(ISNULL(h.SUC_ENT, h.ALM_ENT)))) = @${params.length} OR UPPER(LTRIM(RTRIM(ISNULL(h.SUC_SAL, h.ALM_SAL)))) = @${params.length})`,
       );
@@ -202,7 +186,7 @@ export class TransferenciasService {
   }
 
   async reportes(query: TransferenciaQueryDto, user: JwtPayload) {
-    const ctx = await this.resolveUserContext(user);
+    const ctx = await this.resolveUserContext(user, 'DAT_REP_TRAN');
     this.assertInventoryChiefRole(ctx);
     const { page, limit, skip } = this.normalizePagination(
       query.page,
@@ -211,6 +195,7 @@ export class TransferenciasService {
     const where: string[] = [];
     const params: unknown[] = [];
 
+    this.applyBranchScope(ctx, where, params);
     const search = this.normalizeText(query.search);
     if (search) {
       where.push(
@@ -333,10 +318,11 @@ export class TransferenciasService {
   }
 
   async reporteDetalle(docRaw: string, user: JwtPayload) {
-    const ctx = await this.resolveUserContext(user);
+    const ctx = await this.resolveUserContext(user, 'DAT_REP_TRAN');
     this.assertInventoryChiefRole(ctx);
     const doc = this.requireText(docRaw, 'doc');
     const header = await this.fetchHeader(doc);
+    await this.assertDocAccess(header.sucEnt, header.sucSal, ctx, header.estatus);
     const detalle = await this.fetchDetalle(doc, header.sucSal, header.sucEnt);
     const paqueteria = await this.fetchPaqueteria(doc);
     return { ...header, detalle, paqueteria };
@@ -362,6 +348,7 @@ export class TransferenciasService {
     const sucEnt = await this.resolveTargetSuc(dto.sucEnt, ctx);
     const sucSal = this.requireText(dto.sucSal, 'sucSal').toUpperCase();
     await this.assertSucAllowed(sucEnt, ctx);
+    await this.assertSucAllowed(sucSal, ctx);
     await this.assertBranchPair(sucEnt, sucSal);
 
     try {
@@ -399,9 +386,7 @@ export class TransferenciasService {
     const sucEnt = this.normalizeNullable(dto.sucEnt)?.toUpperCase();
     const sucSal = this.normalizeNullable(dto.sucSal)?.toUpperCase();
     if (sucEnt) await this.assertSucAllowed(sucEnt, ctx);
-    if (sucSal && !ctx.isAdmin && !this.isInventoryRole(ctx.roleCode)) {
-      await this.assertSucAllowed(sucSal, ctx, false);
-    }
+    if (sucSal) await this.assertSucAllowed(sucSal, ctx);
     if (sucEnt || sucSal) {
       await this.assertBranchPair(
         sucEnt ?? header.sucEnt,
@@ -831,8 +816,8 @@ export class TransferenciasService {
         'La evidencia solo se captura en PREPARACION.',
       );
     }
-    if (!ctx.isAdmin && !this.isInventoryRole(ctx.roleCode)) {
-      const allowed = await this.resolveAuthorizedSucs(ctx);
+    if (!ctx.accesoTotal) {
+      const allowed = ctx.sucursales;
       if (!allowed.includes(this.normalizeText(header.sucSal).toUpperCase())) {
         throw new ForbiddenException(
           'Solo la sucursal origen puede capturar evidencia.',
@@ -872,8 +857,8 @@ export class TransferenciasService {
         'La evidencia del documento solo se captura en LIBERADA o PREPARACION.',
       );
     }
-    if (!ctx.isAdmin && !this.isInventoryRole(ctx.roleCode)) {
-      const allowed = await this.resolveAuthorizedSucs(ctx);
+    if (!ctx.accesoTotal) {
+      const allowed = ctx.sucursales;
       if (!allowed.includes(this.normalizeText(header.sucSal).toUpperCase())) {
         throw new ForbiddenException(
           'Solo la sucursal origen puede capturar evidencia.',
@@ -919,7 +904,6 @@ export class TransferenciasService {
   }
 
   async transito(doc: string, dto: TransferenciaActionDto, user: JwtPayload) {
-    await this.assertTransferEvidenceComplete(doc);
     return this.execAction(doc, user, 'sp_trans_transito', false, dto, true);
   }
 
@@ -931,9 +915,10 @@ export class TransferenciasService {
     return this.execAction(doc, user, 'sp_trans_contabilizar');
   }
 
-  async catalogSucursales(user: JwtPayload) {
-    const ctx = await this.resolveUserContext(user);
-    if (ctx.isAdmin || this.isInventoryRole(ctx.roleCode)) {
+  async catalogSucursales(user: JwtPayload, reportes = false) {
+    const ctx = await this.resolveUserContext(user, reportes ? 'DAT_REP_TRAN' : 'DAT_JAA_TRAN');
+    if (reportes) this.assertInventoryChiefRole(ctx);
+    if (ctx.accesoTotal) {
       const rows = await this.dataSource.query(
         `SELECT SUC FROM dbo.DAT_SUC WHERE LTRIM(RTRIM(SUC)) NOT IN ('', '000') ORDER BY SUC ASC`,
       );
@@ -941,14 +926,15 @@ export class TransferenciasService {
         this.normalizeText(row.SUC),
       );
     }
-    return this.resolveAuthorizedSucs(ctx);
+    return ctx.sucursales;
   }
 
   async catalogSucursalesOrigen(user: JwtPayload, destino?: string) {
-    await this.resolveUserContext(user);
+    const ctx = await this.resolveUserContext(user);
     const rows = await this.dataSource.query(
       `SELECT SUC FROM dbo.DAT_SUC WHERE LTRIM(RTRIM(SUC)) NOT IN ('', '000') ORDER BY SUC`,
     );
+    const allowed = ctx.accesoTotal ? null : new Set(ctx.sucursales);
     return (rows ?? [])
       .map((row: Record<string, unknown>) =>
         this.normalizeText(row.SUC).toUpperCase(),
@@ -956,6 +942,7 @@ export class TransferenciasService {
       .filter(
         (suc: string) =>
           suc &&
+          (allowed == null || allowed.has(suc)) &&
           this.resolveDatArtSuc(suc) === suc &&
           (!destino ||
             this.resolveDatArtSuc(suc) !== this.resolveDatArtSuc(destino)),
@@ -1031,8 +1018,8 @@ export class TransferenciasService {
     ];
     params.push(...notificationStatuses);
 
-    if (!ctx.isAdmin && !this.isInventoryRole(ctx.roleCode)) {
-      const sucs = await this.resolveAuthorizedSucs(ctx);
+    if (!ctx.accesoTotal) {
+      const sucs = ctx.sucursales;
       const placeholders = sucs.map((_, i) => `@${params.length + i}`);
       where.push(
         `(
@@ -1112,7 +1099,8 @@ export class TransferenciasService {
     const sucEnt = this.normalizeText(query.sucEnt).toUpperCase();
     const artSucSal = this.resolveDatArtSuc(sucSal);
     const artSucEnt = this.resolveDatArtSuc(sucEnt);
-    await this.resolveAuthorizedSucs(ctx);
+    await this.assertSucAllowed(sucSal, ctx);
+    if (sucEnt) await this.assertSucAllowed(sucEnt, ctx);
     const where: string[] = [`LTRIM(RTRIM(ISNULL(a.SUC, ''))) = @0`];
     const params: unknown[] = [artSucSal];
     const search = this.normalizeText(query.search);
@@ -1195,8 +1183,9 @@ export class TransferenciasService {
     if (requireInventory) this.assertInventoryRole(ctx);
     const doc = this.requireText(docRaw, 'doc');
     const header = await this.fetchHeader(doc);
-    await this.assertDocAccess(header.sucEnt, header.sucSal, ctx);
-    if (requireOrigin) await this.assertSucAllowed(header.sucSal, ctx, false);
+    await this.assertDocAccess(header.sucEnt, header.sucSal, ctx, header.estatus);
+    if (requireOrigin) await this.assertSucAllowed(header.sucSal, ctx);
+    if (sp === 'sp_trans_transito') await this.assertTransferEvidenceComplete(doc);
     try {
       if (sp === 'sp_trans_rechazar') {
         await this.dataSource.query(
@@ -1220,6 +1209,10 @@ export class TransferenciasService {
           doc,
           ctx.username,
         ]);
+      }
+      if (sp === 'sp_trans_transito' && !ctx.accesoTotal &&
+          !ctx.sucursales.includes(header.sucEnt.toUpperCase())) {
+        return { doc, estatus: 'TRANSITO', fueraDeAlcance: true };
       }
       return this.findOne(doc, user);
     } catch (error) {
@@ -1547,16 +1540,22 @@ export class TransferenciasService {
 
   private async resolveUserContext(
     user?: JwtPayload | null,
+    modulo = 'DAT_JAA_TRAN',
   ): Promise<UserContext> {
     const raw = (user ?? {}) as Record<string, unknown>;
-    const userId = Number(raw.sub ?? raw.idUsuario ?? 0);
-    const roleId = Number(raw.roleId ?? 0);
-    const username = this.normalizeText(raw.username);
-    const suc = this.normalizeText(raw.suc).toUpperCase();
-    const isAdmin =
-      roleId === 1 || username.toUpperCase() === 'ADMIN' || roleId === 0;
-    if (!userId || !username) {
+    const userId = parseIdentityNumber(raw.sub ?? raw.idUsuario);
+    const roleId = parseIdentityNumber(raw.roleId ?? raw.idRol ?? raw.IDROL);
+    const username = typeof raw.username === 'string' ? raw.username.trim() : '';
+    const suc = typeof raw.suc === 'string' ? raw.suc.trim().toUpperCase() : '';
+    if (!(userId > 0) || !(roleId >= 0) || !username) {
       throw new ForbiddenException('Token de usuario invalido.');
+    }
+    const scope = await this.access.getUserBranchScope({ sub: userId, roleId, username }, modulo);
+    const sucursales = scope.sucursales.length
+      ? scope.sucursales.map(value => value.trim().toUpperCase())
+      : suc && suc !== '000' ? [suc] : [];
+    if (!scope.accesoTotal && !sucursales.length) {
+      throw new ForbiddenException('Usuario sin sucursal autorizada.');
     }
     const rows = await this.dataSource.query(
       `
@@ -1575,13 +1574,15 @@ export class TransferenciasService {
       roleId,
       roleCode: this.normalizeText(rows?.[0]?.CODIGO).toUpperCase(),
       roleName: this.normalizeText(rows?.[0]?.NOMBRE).toUpperCase(),
-      isAdmin,
+      isAdmin: isAdminIdentity({ roleId }),
+      accesoTotal: scope.accesoTotal,
+      sucursales,
     };
   }
 
   private async resolveTargetSuc(sucRaw: string | undefined, ctx: UserContext) {
     const requested = this.normalizeText(sucRaw).toUpperCase();
-    if (ctx.isAdmin) {
+    if (ctx.accesoTotal) {
       if (!requested) throw new BadRequestException('sucEnt es requerida.');
       return requested;
     }
@@ -1593,45 +1594,36 @@ export class TransferenciasService {
     return ctx.suc;
   }
 
-  private async resolveAuthorizedSucs(ctx: UserContext) {
-    if (ctx.isAdmin) return [] as string[];
-    const moduleParams = TransferenciasService.MODULE_CODES.map(
-      (_, i) => `@${i + 1}`,
-    ).join(', ');
-    const rows = await this.dataSource.query(
-      `
-      SELECT DISTINCT UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) AS SUC
-      FROM dbo.USR_MOD_SUC
-      WHERE UPPER(LTRIM(RTRIM(ISNULL(USUARIO, '')))) = @0
-        AND UPPER(LTRIM(RTRIM(ISNULL(MODULO, '')))) IN (${moduleParams})
-        AND ISNULL(ACTIVO, 1) = 1
-        AND LTRIM(RTRIM(ISNULL(SUC, ''))) <> ''
-      ORDER BY UPPER(LTRIM(RTRIM(ISNULL(SUC, ''))))
-      `,
-      [ctx.username.toUpperCase(), ...TransferenciasService.MODULE_CODES],
-    );
-    const allowed = Array.from(
-      new Set(
-        (rows ?? [])
-          .map((row: Record<string, unknown>) =>
-            this.normalizeText(row.SUC).toUpperCase(),
+  private applyBranchScope(ctx: UserContext, where: string[], params: unknown[]) {
+    if (!ctx.accesoTotal) {
+      const sucs = ctx.sucursales;
+      const placeholders = sucs.map((_, i) => `@${params.length + i}`);
+      where.push(
+        `(
+          (
+            UPPER(LTRIM(RTRIM(ISNULL(h.ESTATUS, '')))) IN ('BORRADOR', 'TRANSITO', 'REVISANDO')
+            AND UPPER(LTRIM(RTRIM(ISNULL(h.SUC_ENT, h.ALM_ENT)))) IN (${placeholders.join(', ')})
           )
-          .filter(Boolean),
-      ),
-    );
-    if (allowed.length) return allowed;
-    if (!ctx.suc) throw new ForbiddenException('Usuario sin sucursal.');
-    return [ctx.suc];
+          OR
+          (
+            UPPER(LTRIM(RTRIM(ISNULL(h.ESTATUS, '')))) NOT IN ('BORRADOR', 'TRANSITO', 'REVISANDO')
+            AND (
+              UPPER(LTRIM(RTRIM(ISNULL(h.SUC_ENT, h.ALM_ENT)))) IN (${placeholders.join(', ')})
+              OR UPPER(LTRIM(RTRIM(ISNULL(h.SUC_SAL, h.ALM_SAL)))) IN (${placeholders.join(', ')})
+            )
+          )
+        )`,
+      );
+      params.push(...sucs);
+    }
   }
 
   private async assertSucAllowed(
     suc: string,
     ctx: UserContext,
-    allowInventoryAll = true,
   ) {
-    if (ctx.isAdmin) return;
-    if (allowInventoryAll && this.isInventoryRole(ctx.roleCode)) return;
-    const allowed = await this.resolveAuthorizedSucs(ctx);
+    if (ctx.accesoTotal) return;
+    const allowed = ctx.sucursales;
     if (allowed.includes(this.normalizeText(suc).toUpperCase())) return;
     throw new ForbiddenException(`No autorizado para la sucursal ${suc}.`);
   }
@@ -1642,12 +1634,12 @@ export class TransferenciasService {
     ctx: UserContext,
     estatus?: string,
   ) {
-    if (ctx.isAdmin || this.isInventoryRole(ctx.roleCode)) return;
-    const allowed = await this.resolveAuthorizedSucs(ctx);
-    if (this.normalizeText(estatus).toUpperCase() === 'REVISANDO') {
+    if (ctx.accesoTotal) return;
+    const allowed = ctx.sucursales;
+    if (['BORRADOR', 'TRANSITO', 'REVISANDO'].includes(this.normalizeText(estatus).toUpperCase())) {
       if (allowed.includes(this.normalizeText(sucEnt).toUpperCase())) return;
       throw new ForbiddenException(
-        'Documento en revision solo disponible para la sucursal solicitante.',
+        'Documento solo disponible para la sucursal solicitante.',
       );
     }
     if (
@@ -1679,7 +1671,7 @@ export class TransferenciasService {
   }
 
   private assertInventoryChiefRole(ctx: UserContext) {
-    if (this.isInventoryChief(ctx)) return;
+    if (ctx.accesoTotal || this.isInventoryChief(ctx)) return;
     throw new ForbiddenException('Accion reservada a jefe de inventarios.');
   }
 

@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:06:37.270Z",
+  "userId": 12018,
+  "scope": [
+    "DF04",
+    "DF05",
+    "DF10",
+    "DF14",
+    "DF24"
+  ],
+  "items": 30,
+  "outsideBranch": "DF01",
+  "outsideTotal": 0,
+  "limitations": "Controlador y consultas reales DEV; usuario simulado, sin JWT ni UAT. Endpoint antiguo sigue JWT-only."
+}

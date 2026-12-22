@@ -1,3 +1,4 @@
+import { RetiroAction, RetirosGuard } from './retiros.guard';
 import {
   Body,
   Controller,
@@ -20,12 +21,13 @@ import { RetirosService } from './retiros.service';
 
 @ApiTags('retiros')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RetirosGuard)
 @Controller('retiros')
 export class RetirosController {
   constructor(private readonly service: RetirosService) {}
 
   @Post()
+  @RetiroAction('canCreate')
   create(
     @Body() dto: CreateRetiroDto,
     @CurrentUser() user: JwtPayload,
@@ -35,16 +37,19 @@ export class RetirosController {
   }
 
   @Get('today')
+  @RetiroAction('canRead')
   listToday(@CurrentUser() user: JwtPayload) {
     return this.service.listToday(user);
   }
 
   @Get(':idret')
+  @RetiroAction('canRead')
   getById(@Param('idret') idret: string, @CurrentUser() user: JwtPayload) {
     return this.service.getById(idret, user);
   }
 
   @Post(':idret/detalles')
+  @RetiroAction('canUpdate')
   addDetalle(
     @Param('idret') idret: string,
     @Body() dto: AddRetiroDetalleDto,
@@ -55,6 +60,7 @@ export class RetirosController {
   }
 
   @Put('detalles/:idfor/efectivo')
+  @RetiroAction('canUpdate')
   setEfectivo(
     @Param('idfor') idfor: string,
     @Body() dto: SetRetiroEfectivoDto,
@@ -65,6 +71,7 @@ export class RetirosController {
   }
 
   @Delete('detalles/:idfor')
+  @RetiroAction('canDelete')
   deleteDetalle(
     @Param('idfor') idfor: string,
     @CurrentUser() user: JwtPayload,
@@ -74,6 +81,7 @@ export class RetirosController {
   }
 
   @Post(':idret/finalize')
+  @RetiroAction('canUpdate')
   finalize(
     @Param('idret') idret: string,
     @CurrentUser() user: JwtPayload,
@@ -83,6 +91,7 @@ export class RetirosController {
   }
 
   @Post(':idret/cancel')
+  @RetiroAction('canUpdate')
   cancel(
     @Param('idret') idret: string,
     @CurrentUser() user: JwtPayload,

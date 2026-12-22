@@ -3,13 +3,12 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
-import { DataSource, QueryFailedError, Repository } from 'typeorm';
+import { DataSource, QueryFailedError } from 'typeorm';
 import { fechaEnZona } from '../../common/time/fecha-zona';
+import { AccessService } from '../access/access.service';
 import { AuditService } from '../audit/audit.service';
 import type { JwtPayload } from '../auth/jwt.strategy';
-import { UsrModSucEntity } from '../usr-mod-suc/usr-mod-suc.entity';
 import { CajaGeneralFormaDetalleQueryDto } from './dto/caja-general-forma-detalle-query.dto';
 import { CajaGeneralGlobalQueryDto } from './dto/caja-general-global-query.dto';
 import { CajaGeneralOpvQueryDto } from './dto/caja-general-opv-query.dto';
@@ -22,20 +21,73 @@ type SupervisorAuthorizer = {
   roleCode: string;
 };
 
+type CajaGeneralCrudCapability = 'canRead' | 'canCreate' | 'canUpdate';
+
 @Injectable()
 export class CajaGeneralService {
-  private static readonly CAJA_GENERAL_MODULE_CODES = [
-    'DAT_FORM_ENTR_OPV',
-    'DAT_RES_ENTRE_CAJ',
-    'PV_ENTREGA_CG',
-  ] as const;
+  private static readonly FRONT_MODULE_CODE = 'PV_ENTREGA_CG';
+  private static readonly BACKEND_MODULE_CODE = 'caja-general';
 
   constructor(
     private readonly dataSource: DataSource,
     private readonly audit: AuditService,
-    @InjectRepository(UsrModSucEntity)
-    private readonly usrModSucRepo: Repository<UsrModSucEntity>,
+    private readonly accessService: AccessService,
   ) {}
+
+  async getOperadores(user: JwtPayload) {
+    await this.assertCrudPermission(user, 'canRead');
+    const sucs = await this.resolveAuthorizedSucsForCajaGeneral(user);
+    const scope = sucs === null ? '1=1' : sucs.length
+      ? `UPPER(LTRIM(RTRIM(u.SUC))) IN (${sucs.map((_, i) => '@' + (i + 1)).join(',')})`
+      : '1=0';
+    // El propio usuario permite identificar jefatura aunque su SUC no esté asignada.
+    const items = await this.dataSource.query(
+      `SELECT u.USERNAME AS username, u.SUC AS suc, u.ESTATUS AS estatus,
+              LTRIM(RTRIM(CONCAT(u.NOMBRE, ' ', u.APELLIDOS))) AS displayName,
+              r.CODIGO AS rolCodigo, r.NOMBRE AS rolNombre
+       FROM dbo.USUARIO u LEFT JOIN dbo.ROL r ON r.IDROL = u.IDROL
+       CROSS APPLY (SELECT UPPER(CONCAT(r.CODIGO, ' ', r.NOMBRE)) AS etiqueta) rol
+       WHERE u.IDUSUARIO = @0 OR (
+         ${scope} AND LTRIM(RTRIM(u.SUC)) NOT IN ('','000')
+         AND UPPER(LTRIM(RTRIM(ISNULL(u.ESTATUS,'')))) IN ('','ACTIVO','A','1','TRUE')
+         AND (rol.etiqueta LIKE '%OPV%' OR rol.etiqueta LIKE '%SUPERVISOR%'
+              OR rol.etiqueta LIKE '%SUPERPV%'))`,
+      [user.sub, ...(sucs ?? [])],
+    );
+    return { items };
+  }
+
+  async getSucursales(user: JwtPayload) {
+    try {
+      await this.assertCrudPermission(user, 'canRead');
+      const authorizedSucs =
+        await this.resolveAuthorizedSucsForCajaGeneral(user);
+      const branchFilter =
+        authorizedSucs === null
+          ? ''
+          : authorizedSucs.length
+            ? `AND UPPER(LTRIM(RTRIM(SUC))) IN (${authorizedSucs
+                .map((_, index) => `@${index}`)
+                .join(', ')})`
+            : 'AND 1 = 0';
+      const rows = await this.dataSource.query(
+        `SELECT LTRIM(RTRIM(SUC)) AS SUC,
+                LTRIM(RTRIM(ISNULL([DESC], ''))) AS [DESC]
+         FROM dbo.DAT_SUC
+         WHERE NULLIF(LTRIM(RTRIM(ISNULL(SUC, ''))), '') IS NOT NULL
+           AND UPPER(LTRIM(RTRIM(SUC))) <> '000'
+           ${branchFilter}
+         ORDER BY LTRIM(RTRIM(SUC)) ASC`,
+        authorizedSucs ?? [],
+      );
+      return { ok: true, items: rows ?? [] };
+    } catch (error) {
+      throw this.mapError(
+        error,
+        'No se pudieron consultar sucursales de caja general',
+      );
+    }
+  }
 
   async getResumenOpv(query: CajaGeneralOpvQueryDto, user: JwtPayload) {
     try {
@@ -44,7 +96,11 @@ export class CajaGeneralService {
       const fcn = this.normalizeDate(query.fcn);
       const tipo = this.normalizeTipo(query.tipo);
 
-      await this.assertSucursalAccess(suc, user);
+      await this.assertSucursalAccess(suc, user, [
+        'canRead',
+        'canCreate',
+        'canUpdate',
+      ]);
 
       await this.dataSource.query(
         'EXEC dbo.sp_cg_sync_entrega_opv_abierta @SUC=@0, @FCN=@1, @OPV=@2, @TIPO_CORTE=@3',
@@ -118,7 +174,7 @@ export class CajaGeneralService {
         throw new BadRequestException('form es obligatorio');
       }
 
-      await this.assertSucursalAccess(suc, user);
+      await this.assertSucursalAccess(suc, user, 'canRead');
 
       const rows = await this.dataSource.query(
         `
@@ -204,7 +260,7 @@ export class CajaGeneralService {
       const fcn = this.normalizeDate(query.fcn);
       const tipo = this.normalizeTipo(query.tipo);
 
-      await this.assertSucursalAccess(suc, user);
+      await this.assertSucursalAccess(suc, user, 'canRead');
 
       const rows = await this.dataSource.query(
         'EXEC dbo.sp_cg_opv_pendiente_transacciones @SUC=@0, @FCN=@1, @OPV=@2, @TIPO_CORTE=@3',
@@ -244,7 +300,7 @@ export class CajaGeneralService {
       const ter = this.normalize(dto.ter ?? '') || null;
       const actor = this.resolveActor(dto.user, user);
 
-      await this.assertSucursalAccess(suc, user);
+      await this.assertSucursalAccess(suc, user, 'canCreate');
 
       const entregas =
         dto.entregas?.map((item) => ({
@@ -300,7 +356,7 @@ export class CajaGeneralService {
       const authPassword = this.normalize(dto.authPassword ?? '');
       const isHistoricalDate = !this.isOperableDate(fcn);
 
-      await this.assertSucursalAccess(suc, user);
+      await this.assertSucursalAccess(suc, user, 'canUpdate');
 
       let supervisor: SupervisorAuthorizer | null = null;
       if (isHistoricalDate) {
@@ -399,7 +455,7 @@ export class CajaGeneralService {
       const fcn = this.normalizeDate(query.fcn);
       const tipo = this.normalizeTipo(query.tipo);
 
-      await this.assertSucursalAccess(suc, user);
+      await this.assertSucursalAccess(suc, user, 'canRead');
 
       const rows = await this.dataSource.query(
         'EXEC dbo.sp_cg_resumen_global_dia @SUC=@0, @FCN=@1, @TIPO_CORTE=@2',
@@ -431,7 +487,7 @@ export class CajaGeneralService {
       const fcn = this.normalizeDate(query.fcn);
       const tipo = this.normalizeTipo(query.tipo);
 
-      await this.assertSucursalAccess(suc, user);
+      await this.assertSucursalAccess(suc, user, 'canRead');
 
       const rows = await this.dataSource.query(
         'EXEC dbo.sp_cg_reporte_entrega_opv @SUC=@0, @FCN=@1, @OPV=@2, @TIPO_CORTE=@3',
@@ -463,7 +519,7 @@ export class CajaGeneralService {
       const fcn = this.normalizeDate(query.fcn);
       const tipo = this.normalizeTipo(query.tipo);
 
-      await this.assertSucursalAccess(suc, user);
+      await this.assertSucursalAccess(suc, user, 'canRead');
 
       const rows = await this.dataSource.query(
         'EXEC dbo.sp_cg_reporte_entrega_global @SUC=@0, @FCN=@1, @TIPO_CORTE=@2',
@@ -494,7 +550,7 @@ export class CajaGeneralService {
       const suc = this.normalizeUpper(query.suc);
       const fcn = this.normalizeDate(query.fcn);
 
-      await this.assertSucursalAccess(suc, user);
+      await this.assertSucursalAccess(suc, user, 'canRead');
 
       const [formsGlobalRows, formsVfRows, formsCaRows, detalleRows] =
         await Promise.all([
@@ -577,7 +633,7 @@ export class CajaGeneralService {
       const fcn = this.normalizeDate(query.fcn);
       const tipo = this.normalizeTipo(query.tipo);
 
-      await this.assertSucursalAccess(suc, user);
+      await this.assertSucursalAccess(suc, user, 'canRead');
 
       const rows = await this.dataSource.query(
         'EXEC dbo.sp_cg_opv_pendientes @SUC=@0, @FCN=@1, @TIPO_CORTE=@2',
@@ -596,60 +652,51 @@ export class CajaGeneralService {
     }
   }
 
-  private async assertSucursalAccess(suc: string, user: JwtPayload) {
-    if (this.isAdmin(user)) return;
-
-    const actorSuc = this.normalizeUpper(user?.suc ?? '');
-    if (actorSuc === suc) return;
-
-    const username = this.normalizeUpper(user?.username ?? '');
-    if (!username && !actorSuc) {
-      throw new BadRequestException(
-        'Usuario sin sucursal para operar caja general',
-      );
+  private async assertSucursalAccess(
+    suc: string,
+    user: JwtPayload,
+    capability:
+      | CajaGeneralCrudCapability
+      | readonly CajaGeneralCrudCapability[],
+  ) {
+    await this.assertCrudPermission(user, capability);
+    if (!suc || suc === '000') {
+      throw new BadRequestException('Sucursal inválida para caja general');
     }
 
-    const authorizedSucs = await this.resolveAuthorizedSucsForCajaGeneral(
-      username,
-      actorSuc,
-    );
-    if (authorizedSucs.includes(suc)) return;
+    const authorizedSucs = await this.resolveAuthorizedSucsForCajaGeneral(user);
+    if (authorizedSucs === null || authorizedSucs.includes(suc)) return;
 
     throw new ForbiddenException(
-      'No autorizado para operar otra sucursal en caja general',
+      'No autorizado para operar esta sucursal en caja general',
     );
   }
 
   private async resolveAuthorizedSucsForCajaGeneral(
-    username: string,
-    fallbackSuc: string,
-  ) {
-    if (!username) {
-      return fallbackSuc ? [fallbackSuc] : [];
-    }
-
-    const rows = await this.usrModSucRepo
-      .createQueryBuilder('ums')
-      .select("UPPER(LTRIM(RTRIM(ISNULL(ums.SUC, ''))))", 'SUC')
-      .where("UPPER(LTRIM(RTRIM(ISNULL(ums.USUARIO, '')))) = :username", {
-        username,
-      })
-      .andWhere('ums.ACTIVO = :activo', { activo: true })
-      .andWhere(
-        "UPPER(LTRIM(RTRIM(ISNULL(ums.MODULO, '')))) IN (:...modulos)",
-        {
-          modulos: [...CajaGeneralService.CAJA_GENERAL_MODULE_CODES],
-        },
-      )
-      .orderBy("UPPER(LTRIM(RTRIM(ISNULL(ums.SUC, ''))))", 'ASC')
-      .getRawMany<{ SUC?: string }>();
-
-    const sucs = this.normalizeUniqueSucs(
-      (rows ?? []).map((row) => this.normalizeUpper(row?.SUC ?? '')),
+    user: JwtPayload,
+  ): Promise<string[] | null> {
+    const scope = await this.accessService.getUserBranchScope(
+      user,
+      CajaGeneralService.FRONT_MODULE_CODE,
     );
-    if (sucs.length) return sucs;
+    if (scope.accesoTotal) return null;
 
-    return fallbackSuc ? [fallbackSuc] : [];
+    const assignedSucs = this.normalizeUniqueSucs(scope.sucursales).filter(
+      (suc) => suc !== '000',
+    );
+    if (assignedSucs.length) return assignedSucs;
+
+    const fallbackSuc = this.normalizeUpper(user?.suc ?? '');
+    if (!fallbackSuc || fallbackSuc === '000') return [];
+
+    const rows = await this.dataSource.query(
+      `SELECT TOP (1) LTRIM(RTRIM(SUC)) AS SUC
+       FROM dbo.DAT_SUC
+       WHERE UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) = @0
+         AND UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) <> '000'`,
+      [fallbackSuc],
+    );
+    return rows?.length ? [fallbackSuc] : [];
   }
 
   private normalizeUniqueSucs(values: string[]) {
@@ -657,7 +704,7 @@ export class CajaGeneralService {
     const seen = new Set<string>();
     for (const raw of values ?? []) {
       const value = this.normalizeUpper(raw);
-      if (!value || seen.has(value)) continue;
+      if (!value || value === '000' || seen.has(value)) continue;
       seen.add(value);
       output.push(value);
     }
@@ -751,9 +798,32 @@ export class CajaGeneralService {
     return null;
   }
 
-  private isAdmin(user: JwtPayload) {
-    if (Number(user?.roleId ?? 0) === 1) return true;
-    return this.normalizeUpper(user?.username ?? '') === 'ADMIN';
+  private async assertCrudPermission(
+    user: JwtPayload,
+    capability:
+      | CajaGeneralCrudCapability
+      | readonly CajaGeneralCrudCapability[],
+  ) {
+    const permissions = await this.accessService.getEffectiveCrudPermissions(
+      user,
+      CajaGeneralService.FRONT_MODULE_CODE,
+      CajaGeneralService.BACKEND_MODULE_CODE,
+      true,
+    );
+    const required = Array.isArray(capability) ? capability : [capability];
+    const missing = required.filter((item) => !permissions[item]);
+    if (!missing.length) return;
+
+    const operationNames: Record<CajaGeneralCrudCapability, string> = {
+      canRead: 'consultar',
+      canCreate: 'crear/cerrar',
+      canUpdate: 'actualizar/reactivar',
+    };
+    throw new ForbiddenException(
+      `Sin permiso CRUD para ${missing
+        .map((item) => operationNames[item])
+        .join(' y ')} entrega de caja general`,
+    );
   }
 
   private normalize(value: unknown) {

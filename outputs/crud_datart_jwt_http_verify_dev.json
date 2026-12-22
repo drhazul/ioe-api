@@ -1,0 +1,14 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:24:39.090Z",
+  "validSignatureAllowed": true,
+  "invalidSignatureDenied": true,
+  "absentTokenDenied": true,
+  "outsideBranchDenied": true,
+  "createDenied": true,
+  "writesSimulated": 1,
+  "limitations": "JWT firmado y estrategia reales con secreto efímero; usuario, sesión y escritor simulados. Permisos y sucursales consultados en DEV; no es login ni escritura real."
+}

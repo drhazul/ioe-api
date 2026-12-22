@@ -1,0 +1,18 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:20:30.306Z",
+  "scope": [
+    "DF01",
+    "DF04",
+    "DF05",
+    "DF06",
+    "DF14"
+  ],
+  "allowedUpdatesSimulated": 5,
+  "deniedOutsideScope": true,
+  "deniedCreate": true,
+  "limitations": "Controlador y resolver reales con consultas DEV, servicio escritor simulado; sin HTTP/JWT ni escrituras comerciales."
+}

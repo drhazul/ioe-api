@@ -1,3 +1,6 @@
+import { AccessService } from '../access/access.service';
+import { isAdminIdentity, parseIdentityNumber } from '../../common/security/admin-identity';
+import { mermaCodes } from './mermas-access.guard';
 import { businessDateTime } from '../../common/time/fecha-negocio';
 ﻿import {
   BadRequestException,
@@ -26,6 +29,7 @@ type UserContext = {
   roleCode: string;
   roleName: string;
   isAdmin: boolean;
+  branches: string[] | null;
 };
 
 @Injectable()
@@ -36,17 +40,10 @@ export class MermasService {
     'JEFE_INVENTARIOS',
     'ANALISTA_INVENTARIOS',
   ]);
-  private static readonly MERMA_MODULE_CODES = [
-    'DAT_JAA_MERM',
-    'DAT_JAA_MEM',
-    'DAT_CONSU_MERMA',
-    'DAT_AUDIT_MERMA',
-  ];
+  constructor(private readonly dataSource: DataSource, private readonly access: AccessService) {}
 
-  constructor(private readonly dataSource: DataSource) {}
-
-  async findAll(query: MermaQueryDto, user: JwtPayload, readOnly: boolean) {
-    const ctx = await this.resolveUserContext(user);
+  async findAll(query: MermaQueryDto, user: JwtPayload, readOnly: boolean, audit = false) {
+    const ctx = await this.resolveUserContext(user, audit ? 'auditoria' : readOnly ? 'consulta' : 'gestion');
     const { page, limit, skip } = this.normalizePagination(
       query.page,
       query.limit,
@@ -54,14 +51,7 @@ export class MermasService {
     const where: string[] = [];
     const params: unknown[] = [];
 
-    if (!ctx.isAdmin) {
-      this.ensureSuc(ctx);
-      where.push(`LTRIM(RTRIM(ISNULL(m.SUC, ''))) = @${params.length}`);
-      params.push(ctx.suc);
-    } else if (this.normalizeText(query.suc)) {
-      where.push(`LTRIM(RTRIM(ISNULL(m.SUC, ''))) = @${params.length}`);
-      params.push(this.normalizeText(query.suc));
-    }
+    this.filterBranches(where, params, ctx, query.suc, 'm');
 
     const docmer = this.normalizeText(query.docmer);
     if (docmer) {
@@ -168,11 +158,11 @@ export class MermasService {
     };
   }
 
-  async findOne(docmerRaw: string, user: JwtPayload) {
-    const ctx = await this.resolveUserContext(user);
+  async findOne(docmerRaw: string, user: JwtPayload, view: keyof typeof mermaCodes = 'gestion') {
+    const ctx = await this.resolveUserContext(user, view);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
+    this.assertDocAccess(header.suc, ctx);
     const detalle = await this.fetchDetalle(docmer);
     return { ...header, detalle };
   }
@@ -183,29 +173,9 @@ export class MermasService {
     const allowedStatuses = this.gestionAllowedStatusesByRole(ctx);
     const statusParams = allowedStatuses.map((_, i) => `@${i}`).join(', ');
     const params: unknown[] = [...allowedStatuses];
-    let whereSucSql = '';
-
-    if (ctx.isAdmin) {
-      if (requestedSuc) {
-        whereSucSql = `AND UPPER(LTRIM(RTRIM(ISNULL(m.SUC, '')))) = @${params.length}`;
-        params.push(requestedSuc);
-      }
-    } else {
-      const authorizedSucs = await this.resolveAuthorizedSucsForMerma(ctx);
-      const allowedSet = new Set(authorizedSucs);
-      const canUseRequestedSuc = requestedSuc && allowedSet.has(requestedSuc);
-
-      if (canUseRequestedSuc) {
-        whereSucSql = `AND UPPER(LTRIM(RTRIM(ISNULL(m.SUC, '')))) = @${params.length}`;
-        params.push(requestedSuc);
-      } else {
-        const sucParams = authorizedSucs
-          .map((_, i) => `@${params.length + i}`)
-          .join(', ');
-        whereSucSql = `AND UPPER(LTRIM(RTRIM(ISNULL(m.SUC, '')))) IN (${sucParams})`;
-        params.push(...authorizedSucs);
-      }
-    }
+    const where: string[] = [];
+    this.filterBranches(where, params, ctx, requestedSuc, 'm');
+    const whereSucSql = 'AND ' + where.join(' AND ');
 
     const rows = await this.dataSource.query(
       `
@@ -231,12 +201,12 @@ export class MermasService {
   }
 
   async findOneConsulta(docmerRaw: string, user: JwtPayload) {
-    return this.findOne(docmerRaw, user);
+    return this.findOne(docmerRaw, user, 'consulta');
   }
 
   async create(dto: CreateMermaDto, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
-    const suc = await this.resolveTargetSuc(dto.suc, ctx);
+    const suc = this.resolveTargetSuc(dto.suc, ctx);
     const txt = this.normalizeNullable(dto.txt);
     const areaM = this.normalizeNullable(dto.areaM);
 
@@ -263,7 +233,7 @@ export class MermasService {
     const ctx = await this.resolveUserContext(user);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
+    this.assertDocAccess(header.suc, ctx);
     this.assertEditableStatus(header.idEstatus);
     if (!ctx.isAdmin && this.isInventoryRole(ctx.roleCode)) {
       throw new ForbiddenException(
@@ -291,74 +261,30 @@ export class MermasService {
     const ctx = await this.resolveUserContext(user);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
-    if (header.idEstatus === 5 || header.idEstatus === 6) {
-      throw new BadRequestException(
-        'No se puede eliminar un documento contabilizado o auditado.',
+    this.assertDocAccess(header.suc, ctx);
+    this.assertEditableStatus(header.idEstatus);
+    await this.dataSource.transaction(async manager => {
+      const locked = await manager.query(
+        `SELECT m.DOCMER FROM dbo.DOC_CTRL_MERMA m WITH (UPDLOCK,HOLDLOCK)
+         WHERE m.DOCMER=@0 AND m.SUC=@1 AND ${this.statusIdSql('m')} IN (1,4)
+         AND NOT EXISTS (SELECT 1 FROM dbo.DET_ART_MERMA d WITH (UPDLOCK,HOLDLOCK)
+          WHERE d.DOCMER=m.DOCMER AND ISNULL(d.BLOQ,0)<>-1)`,
+        [docmer, header.suc],
       );
-    }
-
-    const detailRows = await this.dataSource.query(
-      `
-      SELECT COUNT(1) AS TOTAL
-      FROM dbo.DET_ART_MERMA
-      WHERE DOCMER = @0
-        AND ISNULL(BLOQ, 0) <> -1
-      `,
-      [docmer],
-    );
-    const activeDetails =
-      this.toInt(detailRows?.[0]?.TOTAL ?? detailRows?.[0]?.total) ?? 0;
-
-    // Si el documento nunca tuvo artÃ­culos activos, lo borramos fÃ­sicamente
-    // para no consumir consecutivo al cancelar la creaciÃ³n.
-    if (
-      (header.idEstatus === 1 || header.idEstatus === 4) &&
-      activeDetails <= 0
-    ) {
-      await this.dataSource.query(
-        `
-        DELETE FROM dbo.DET_ART_MERMA
-        WHERE DOCMER = @0
-        `,
-        [docmer],
-      );
-      await this.dataSource.query(
-        `
-        DELETE FROM dbo.DOC_CTRL_MERMA
-        WHERE DOCMER = @0
-        `,
-        [docmer],
-      );
-      return { deleted: true, docmer, hardDeleted: true };
-    }
-
-    await this.dataSource.query(
-      `
-      UPDATE dbo.DET_ART_MERMA
-      SET BLOQ = -1
-      WHERE DOCMER = @0
-      `,
-      [docmer],
-    );
-    await this.dataSource.query(
-      `
-      UPDATE dbo.DOC_CTRL_MERMA
-      SET ESTATS = 'ANULADO',
-          ID_ESTATUS = 3,
-          FCNM = GETDATE()
-      WHERE DOCMER = @0
-      `,
-      [docmer],
-    );
-    return { deleted: true, docmer };
+      if (locked?.length !== 1) {
+        throw new BadRequestException('Solo se puede eliminar un documento editable vacio. Para anular indique el motivo.');
+      }
+      await manager.query('DELETE FROM dbo.DET_ART_MERMA WHERE DOCMER=@0', [docmer]);
+      await manager.query('DELETE FROM dbo.DOC_CTRL_MERMA WHERE DOCMER=@0', [docmer]);
+    });
+    return { deleted: true, docmer, hardDeleted: true };
   }
 
   async listDetalle(docmerRaw: string, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
+    this.assertDocAccess(header.suc, ctx);
     return this.fetchDetalle(docmer);
   }
 
@@ -370,7 +296,7 @@ export class MermasService {
     const ctx = await this.resolveUserContext(user);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
+    this.assertDocAccess(header.suc, ctx);
     this.assertEditableStatus(header.idEstatus);
     const spRows = await this.dataSource.query(
       `EXEC dbo.sp_merma_agregar_articulo @DOCMER=@0, @ART=@1, @CTD=@2, @MOT_M=@3, @RESP_M=@4, @OBS_M=@5, @USER=@6`,
@@ -420,7 +346,7 @@ export class MermasService {
     const docmer = this.requireText(docmerRaw, 'docmer');
     const idpd = this.requireText(idpdRaw, 'idpd');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
+    this.assertDocAccess(header.suc, ctx);
     this.assertEditableStatus(header.idEstatus);
     const current = await this.dataSource.query(
       `SELECT TOP 1 * FROM dbo.DET_ART_MERMA WHERE DOCMER=@0 AND IDPD=@1`,
@@ -471,19 +397,23 @@ export class MermasService {
     const docmer = this.requireText(docmerRaw, 'docmer');
     const idpd = this.requireText(idpdRaw, 'idpd');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
+    this.assertDocAccess(header.suc, ctx);
     this.assertEditableStatus(header.idEstatus);
-    await this.dataSource.query(
-      `
-      DELETE FROM dbo.MERMA_EVIDENCIA
-      WHERE LTRIM(RTRIM(ISNULL(IDPD, ''))) = @0
-      `,
-      [idpd],
-    );
-    await this.dataSource.query(
-      `DELETE FROM dbo.DET_ART_MERMA WHERE DOCMER=@0 AND IDPD=@1`,
-      [docmer, idpd],
-    );
+    await this.dataSource.transaction(async manager => {
+      const rows = await manager.query(
+        `SELECT d.IDPD FROM dbo.DET_ART_MERMA d WITH (UPDLOCK,HOLDLOCK)
+         JOIN dbo.DOC_CTRL_MERMA m WITH (UPDLOCK,HOLDLOCK) ON m.DOCMER=d.DOCMER
+         WHERE d.DOCMER=@0 AND d.IDPD=@1 AND m.SUC=@2 AND ${this.statusIdSql('m')} IN (1,4)`,
+        [docmer, idpd, header.suc],
+      );
+      if (rows?.length !== 1) throw new NotFoundException('Detalle no encontrado.');
+      await manager.query(
+        'DELETE FROM dbo.MERMA_EVIDENCIA WHERE IDPD=@0', [idpd],
+      );
+      await manager.query(
+        'DELETE FROM dbo.DET_ART_MERMA WHERE DOCMER=@0 AND IDPD=@1', [docmer, idpd],
+      );
+    });
     await this.recalcDocumento(docmer);
     return this.findOne(docmer, user);
   }
@@ -492,7 +422,7 @@ export class MermasService {
     const ctx = await this.resolveUserContext(user);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
+    this.assertDocAccess(header.suc, ctx);
 
     if (header.idEstatus !== 1 && header.idEstatus !== 4) {
       throw new BadRequestException(
@@ -500,50 +430,14 @@ export class MermasService {
       );
     }
 
-    const activeRows = await this.dataSource.query(
-      `
-      SELECT COUNT(1) AS TOTAL
-      FROM dbo.DET_ART_MERMA d
-      WHERE d.DOCMER = @0
-        AND ISNULL(d.BLOQ, 0) <> -1
-      `,
-      [docmer],
-    );
-    const activeCount =
-      this.toInt(activeRows?.[0]?.TOTAL ?? activeRows?.[0]?.total) ?? 0;
-    if (activeCount <= 0) {
-      throw new BadRequestException('Documento sin articulos activos.');
-    }
-
-    const invalidRows = await this.dataSource.query(
-      `
-      SELECT COUNT(1) AS TOTAL
-      FROM dbo.DET_ART_MERMA d
-      WHERE d.DOCMER = @0
-        AND ISNULL(d.BLOQ, 0) <> -1
-        AND (ISNULL(d.CTD, 0) <= 0 OR d.MOT_M IS NULL)
-      `,
-      [docmer],
-    );
-    const invalidCount =
-      this.toInt(invalidRows?.[0]?.TOTAL ?? invalidRows?.[0]?.total) ?? 0;
-    if (invalidCount > 0) {
-      throw new BadRequestException(
-        'Todos los articulos deben tener cantidad > 0 y motivo.',
+    try {
+      await this.dataSource.query(
+        'EXEC dbo.sp_merma_solicitar_autorizacion @DOCMER=@0, @USER=@1',
+        [docmer, ctx.username],
       );
+    } catch (error) {
+      this.throwSqlBusinessError(error, 'No fue posible solicitar autorizacion.');
     }
-
-    await this.dataSource.query(
-      `
-      UPDATE dbo.DOC_CTRL_MERMA
-      SET ESTATS = 'PENDIENTE',
-          ID_ESTATUS = 2,
-          USER_R = @1,
-          FCNM = GETDATE()
-      WHERE DOCMER = @0
-      `,
-      [docmer, ctx.username],
-    );
     return this.findOne(docmer, user);
   }
 
@@ -552,7 +446,7 @@ export class MermasService {
     this.assertInventoryRole(ctx);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
+    this.assertDocAccess(header.suc, ctx);
     try {
       await this.dataSource.query(
         `EXEC dbo.sp_merma_revisar @DOCMER=@0, @USER=@1, @OBS=@2`,
@@ -572,7 +466,7 @@ export class MermasService {
     this.assertInventoryRole(ctx);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
+    this.assertDocAccess(header.suc, ctx);
     try {
       await this.dataSource.query(
         `EXEC dbo.sp_merma_contabilizar @DOCMER=@0, @USER=@1`,
@@ -592,7 +486,7 @@ export class MermasService {
     this.assertInventoryRole(ctx);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
+    this.assertDocAccess(header.suc, ctx);
     try {
       await this.dataSource.query(
         `EXEC dbo.sp_merma_anular @DOCMER=@0, @USER=@1, @OBS=@2`,
@@ -605,11 +499,11 @@ export class MermasService {
   }
 
   async auditar(docmerRaw: string, dto: AuditarMermaDto, user: JwtPayload) {
-    const ctx = await this.resolveUserContext(user);
+    const ctx = await this.resolveUserContext(user, 'auditoria');
     this.assertInventoryRole(ctx);
     const docmer = this.requireText(docmerRaw, 'docmer');
     const header = await this.fetchHeader(docmer);
-    await this.assertDocAccess(header.suc, ctx);
+    this.assertDocAccess(header.suc, ctx);
     try {
       await this.dataSource.query(
         `EXEC dbo.sp_merma_auditar @DOCMER=@0, @USER=@1, @OBS_AUDIT=@2, @CONFIRM_FISICA=@3`,
@@ -623,7 +517,7 @@ export class MermasService {
     } catch (error) {
       this.throwSqlBusinessError(error, 'No fue posible auditar el documento.');
     }
-    return this.findOne(docmer, user);
+    return this.findOne(docmer, user, 'auditoria');
   }
 
   async listAuditoriaPendientes(query: MermaQueryDto, user: JwtPayload) {
@@ -633,6 +527,7 @@ export class MermasService {
         estatus: 'CONTABILIZADO',
       },
       user,
+      true,
       true,
     );
     return {
@@ -662,8 +557,8 @@ export class MermasService {
     };
   }
 
-  async buildEtiqueta(docmerRaw: string, user: JwtPayload) {
-    const one = await this.findOneConsulta(docmerRaw, user);
+  async buildEtiqueta(docmerRaw: string, user: JwtPayload, gestion = false) {
+    const one = await this.findOne(docmerRaw, user, gestion ? 'gestion' : 'consulta');
     const payload = one.docmer;
     return {
       docmer: one.docmer,
@@ -733,11 +628,9 @@ export class MermasService {
     }));
   }
 
-  async catalogSucursales(user: JwtPayload) {
-    const ctx = await this.resolveUserContext(user);
-    const allowedSucs = ctx.isAdmin
-      ? null
-      : await this.resolveAuthorizedSucsForMerma(ctx);
+  async catalogSucursales(user: JwtPayload, view: keyof typeof mermaCodes = 'gestion') {
+    const ctx = await this.resolveUserContext(user, view);
+    const allowedSucs = ctx.branches;
     const params: unknown[] = [];
     let whereAllowed = '';
     if (allowedSucs && allowedSucs.length > 0) {
@@ -751,7 +644,7 @@ export class MermasService {
       SELECT DISTINCT
         LTRIM(RTRIM(ISNULL(s.SUC, ''))) AS SUC
       FROM dbo.DAT_SUC s
-      WHERE LTRIM(RTRIM(ISNULL(s.SUC, ''))) <> ''
+      WHERE LTRIM(RTRIM(ISNULL(s.SUC, ''))) NOT IN ('', '000')
         ${whereAllowed}
       ORDER BY LTRIM(RTRIM(ISNULL(s.SUC, ''))) ASC
       `,
@@ -774,15 +667,7 @@ export class MermasService {
     const where: string[] = [`LTRIM(RTRIM(ISNULL(a.ART, ''))) <> ''`];
     const params: unknown[] = [];
 
-    const suc = this.normalizeText(query.suc);
-    if (!ctx.isAdmin) {
-      this.ensureSuc(ctx);
-      where.push(`LTRIM(RTRIM(ISNULL(a.SUC, ''))) = @${params.length}`);
-      params.push(ctx.suc);
-    } else if (suc) {
-      where.push(`LTRIM(RTRIM(ISNULL(a.SUC, ''))) = @${params.length}`);
-      params.push(suc);
-    }
+    this.filterBranches(where, params, ctx, query.suc, 'a');
 
     const addNumberEq = (col: string, value?: string) => {
       const text = this.normalizeText(value);
@@ -1025,18 +910,11 @@ export class MermasService {
     query: MermaReporteQueryDto,
     user: JwtPayload,
   ) {
-    const ctx = await this.resolveUserContext(user);
+    const ctx = await this.resolveUserContext(user, 'consulta');
     const where: string[] = [`${this.statusIdSql('m')} IN (5, 6)`];
     const params: unknown[] = [];
 
-    if (!ctx.isAdmin) {
-      this.ensureSuc(ctx);
-      where.push(`LTRIM(RTRIM(ISNULL(m.SUC, ''))) = @${params.length}`);
-      params.push(ctx.suc);
-    } else if (this.normalizeText(query.suc)) {
-      where.push(`LTRIM(RTRIM(ISNULL(m.SUC, ''))) = @${params.length}`);
-      params.push(this.normalizeText(query.suc));
-    }
+    this.filterBranches(where, params, ctx, query.suc, 'm');
 
     const from = this.normalizeDate(query.from);
     if (from) {
@@ -1329,22 +1207,31 @@ export class MermasService {
     END`;
   }
 
+  async contextoGestion(user: JwtPayload) {
+    const ctx = await this.resolveUserContext(user, 'gestion');
+    return {
+      roleName: ctx.roleName,
+      isAdmin: ctx.isAdmin,
+      isInventoryRole: this.isInventoryRole(ctx.roleCode),
+    };
+  }
+
   private async resolveUserContext(
     user?: JwtPayload | null,
+    view: keyof typeof mermaCodes = 'gestion',
   ): Promise<UserContext> {
     const raw = (user ?? {}) as Record<string, unknown>;
-    const userId = Number(raw.sub ?? raw.idUsuario ?? 0);
-    const roleId = Number(
-      raw.roleId ?? raw.idRol ?? raw.IDROL ?? raw.rolId ?? raw.role ?? -1,
-    );
+    const userId = parseIdentityNumber(raw.sub ?? raw.idUsuario);
+    const roleId = parseIdentityNumber(raw.roleId ?? raw.idRol ?? raw.IDROL ?? raw.rolId ?? raw.role);
     const username = this.normalizeText(raw.username);
-    const suc = this.normalizeText(raw.suc);
-    const isAdmin =
-      roleId === 1 || username.toUpperCase() === 'ADMIN' || roleId === 0;
-
-    if (!userId || !username) {
+    const suc = this.normalizeText(raw.suc).toUpperCase();
+    if (!(userId > 0) || !username || !(roleId >= 0)) {
       throw new ForbiddenException('Token de usuario invalido.');
     }
+    const scope = await this.access.getUserBranchScope({ sub: userId, username, roleId }, mermaCodes[view]);
+    const branches = scope.accesoTotal ? null : (scope.sucursales.length ? scope.sucursales : [suc])
+      .map(s => s.trim().toUpperCase()).filter(s => s && s !== '000');
+    if (branches && !branches.length) throw new ForbiddenException('Sin sucursal autorizada.');
 
     let roleCode = '';
     let roleName = '';
@@ -1368,96 +1255,37 @@ export class MermasService {
       roleId,
       roleCode,
       roleName,
-      isAdmin,
+      isAdmin: isAdminIdentity({ roleId }),
+      branches,
     };
   }
 
-  private ensureSuc(ctx: UserContext) {
-    if (!ctx.suc)
-      throw new ForbiddenException('Usuario sin sucursal asignada.');
+  private filterBranches(where: string[], params: unknown[], ctx: UserContext, raw: string | undefined, alias: 'm' | 'a') {
+    const suc = this.normalizeText(raw).toUpperCase();
+    if (suc) this.assertDocAccess(suc, ctx);
+    const allowed = suc ? [suc] : ctx.branches;
+    const column = `UPPER(LTRIM(RTRIM(${alias}.SUC)))`;
+    if (allowed) {
+      where.push(`${column} IN (${allowed.map((_, i) => '@' + (params.length + i)).join(', ')})`);
+      params.push(...allowed);
+    } else {
+      where.push(`${column} NOT IN ('','000')`);
+    }
   }
 
-  private async resolveTargetSuc(sucRaw: string | undefined, ctx: UserContext) {
-    const sucDto = this.normalizeText(sucRaw);
-    if (ctx.isAdmin) {
-      if (!sucDto)
-        throw new BadRequestException('suc es requerida para admin.');
-      return sucDto;
-    }
-    const allowedSucs = await this.resolveAuthorizedSucsForMerma(ctx);
-    const allowedSet = new Set(allowedSucs);
-    if (sucDto) {
-      if (!allowedSet.has(sucDto.toUpperCase())) {
-        throw new ForbiddenException(
-          `No autorizado para la sucursal ${sucDto}.`,
-        );
-      }
-      return sucDto;
-    }
-    const fallback = this.normalizeText(ctx.suc).toUpperCase();
-    if (fallback && allowedSet.has(fallback)) return fallback;
-    if (!allowedSucs.length) {
-      throw new ForbiddenException(
-        'Usuario sin sucursales autorizadas para merma.',
-      );
-    }
-    return allowedSucs[0];
+  private resolveTargetSuc(sucRaw: string | undefined, ctx: UserContext) {
+    const suc = this.normalizeText(sucRaw).toUpperCase()
+      || (ctx.branches?.includes(ctx.suc) ? ctx.suc : ctx.branches?.[0]);
+    if (!suc) throw new BadRequestException('suc es requerida.');
+    this.assertDocAccess(suc, ctx);
+    return suc;
   }
 
-  private async assertDocAccess(docSuc: string, ctx: UserContext) {
-    if (ctx.isAdmin) return;
-    const allowedSucs = await this.resolveAuthorizedSucsForMerma(ctx);
-    if (allowedSucs.includes(this.normalizeText(docSuc).toUpperCase())) return;
-    throw new ForbiddenException(
-      'Documento fuera de las sucursales autorizadas.',
-    );
-  }
-
-  private async resolveAuthorizedSucsForMerma(ctx: UserContext) {
-    if (ctx.isAdmin) return [] as string[];
-    const username = this.normalizeText(ctx.username);
-    if (!username) {
-      throw new ForbiddenException('Usuario sin username.');
+  private assertDocAccess(docSuc: string, ctx: UserContext) {
+    const suc = this.normalizeText(docSuc).toUpperCase();
+    if (!suc || suc === '000' || (ctx.branches && !ctx.branches.includes(suc))) {
+      throw new ForbiddenException('Documento fuera de las sucursales autorizadas.');
     }
-
-    const moduleParams = MermasService.MERMA_MODULE_CODES.map(
-      (_, i) => `@${i + 1}`,
-    ).join(', ');
-    const rows = await this.dataSource.query(
-      `
-      SELECT DISTINCT UPPER(LTRIM(RTRIM(ISNULL(ums.SUC, '')))) AS SUC
-      FROM dbo.USR_MOD_SUC ums
-      WHERE UPPER(LTRIM(RTRIM(ISNULL(ums.USUARIO, '')))) = @0
-        AND UPPER(LTRIM(RTRIM(ISNULL(ums.MODULO, '')))) IN (${moduleParams})
-        AND ISNULL(ums.ACTIVO, 1) = 1
-        AND LTRIM(RTRIM(ISNULL(ums.SUC, ''))) <> ''
-      ORDER BY UPPER(LTRIM(RTRIM(ISNULL(ums.SUC, '')))) ASC
-      `,
-      [username.toUpperCase(), ...MermasService.MERMA_MODULE_CODES],
-    );
-    const allowed = Array.from(
-      new Set(
-        (rows ?? [])
-          .map((row: Record<string, unknown>) =>
-            this.normalizeText(row.SUC).toUpperCase(),
-          )
-          .filter((x) => x.length > 0),
-      ),
-    );
-    if (allowed.length > 0) return allowed;
-
-    this.ensureSuc(ctx);
-    return [this.normalizeText(ctx.suc).toUpperCase()];
-  }
-
-  private canViewAllSucursalesInGestion(ctx: UserContext) {
-    if (ctx.isAdmin) return true;
-    const roleName = this.normalizeText(ctx.roleName).toUpperCase();
-    return (
-      roleName.includes('JEFE DE INVENTARIOS') ||
-      roleName.includes('JEFE DE INENTARIOS') ||
-      roleName.includes('ANALISTA DE INVENTARIOS')
-    );
   }
 
   private isInventoryRole(roleCode: string) {

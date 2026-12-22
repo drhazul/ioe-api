@@ -28,4 +28,11 @@ describe('MeController', () => {
   it('should be defined', () => {
     expect(controller).toBeDefined();
   });
+
+  it.each([null, '', '  '])('rechaza rol inválido %p en endpoints de permisos', (roleId) => {
+    const user = { sub: 4, roleId };
+    expect(() => controller.getFrontMenu(user)).toThrow('Rol de usuario inválido');
+    expect(() => controller.getDatmodulos(user)).toThrow('Rol de usuario inválido');
+    expect(() => controller.getBackendPerms(user)).toThrow('Rol de usuario inválido');
+  });
 });

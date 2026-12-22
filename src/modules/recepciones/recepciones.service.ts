@@ -1,3 +1,5 @@
+import { AccessService } from '../access/access.service';
+import { parseIdentityNumber } from '../../common/security/admin-identity';
 import {
   BadRequestException,
   ForbiddenException,
@@ -24,7 +26,8 @@ type UserContext = {
   roleId: number;
   roleCode: string;
   roleName: string;
-  isAdmin: boolean;
+  accesoTotal: boolean;
+  sucursales: string[];
   canViewFinancial: boolean;
   canAuthorize: boolean;
   isBranchManager: boolean;
@@ -42,7 +45,10 @@ export class RecepcionesService {
     'ANALISTA DE INVENTARIOS',
   ]);
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly access: AccessService,
+  ) {}
 
   async findAll(query: RecepcionesQueryDto, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
@@ -660,14 +666,13 @@ export class RecepcionesService {
 
   async catalogSucursales(user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
-    if (ctx.isAdmin || ctx.canAuthorize) {
+    if (ctx.accesoTotal) {
       const rows = await this.dataSource.query(
         `SELECT SUC,[DESC] NOMBRE FROM dbo.DAT_SUC WHERE LTRIM(RTRIM(SUC)) NOT IN ('', '000') ORDER BY SUC`,
       );
       return rows ?? [];
     }
-    const sucs = await this.authorizedSucs(ctx);
-    return sucs.map((suc) => ({ SUC: suc, NOMBRE: suc }));
+    return ctx.sucursales.map((suc) => ({ SUC: suc, NOMBRE: suc }));
   }
 
   async catalogProveedores() {
@@ -754,9 +759,26 @@ export class RecepcionesService {
           )
         : [];
     const row = rows?.[0] ?? {};
-    const roleId = this.toInt(
-      (user as any).roleId ?? (user as any).IDROL ?? row.IDROL,
+    const rawRoleId = (user as any).roleId ?? (user as any).IDROL ?? row.IDROL;
+    const roleId = parseIdentityNumber(rawRoleId);
+    if (!(roleId >= 0)) {
+      throw new ForbiddenException('Usuario sin rol válido.');
+    }
+    const userId = parseIdentityNumber(row.IDUSUARIO);
+    const username = this.text(row.USERNAME);
+    if (!(userId > 0) || !username ||
+        (userIdClaim && userId !== userIdClaim) ||
+        parseIdentityNumber(row.IDROL) !== roleId) {
+      throw new ForbiddenException('Identidad de usuario no vigente.');
+    }
+    const scope = await this.access.getUserBranchScope(
+      { sub: userId, roleId, username },
+      RecepcionesService.MODULE_CODE,
     );
+    const suc = this.text(row.SUC).toUpperCase();
+    const sucursales = (scope.sucursales.length ? scope.sucursales : [suc])
+      .map(value => value.trim().toUpperCase())
+      .filter(value => value && value !== '000');
     const roleCode = this.text(
       (user as any).roleCode ?? row.ROLE_CODE,
     ).toUpperCase();
@@ -777,39 +799,23 @@ export class RecepcionesService {
       normalized.has('ENCARGADO DE SUCURSAL') ||
       normalized.has('ENCARGADO_SUCURSAL');
     return {
-      userId: this.toInt(row.IDUSUARIO) || userIdClaim,
-      username: this.text(row.USERNAME || usernameClaim),
-      suc: this.text((user as any).suc || row.SUC).toUpperCase(),
+      userId,
+      username,
+      suc,
       roleId,
       roleCode,
       roleName,
-      isAdmin,
+      accesoTotal: scope.accesoTotal,
+      sucursales,
       canViewFinancial: isAdmin || administrative,
       canAuthorize: isAdmin || administrative,
       isBranchManager,
     };
   }
 
-  private async authorizedSucs(ctx: UserContext) {
-    if (ctx.isAdmin) return [] as string[];
-    if (ctx.isBranchManager) {
-      return ctx.suc ? [ctx.suc] : [];
-    }
-    const rows = await this.dataSource.query(
-      `SELECT DISTINCT UPPER(LTRIM(RTRIM(SUC))) SUC FROM dbo.USR_MOD_SUC WHERE UPPER(LTRIM(RTRIM(USUARIO)))=UPPER(@0) AND ACTIVO=1 AND MODULO=@1`,
-      [ctx.username, RecepcionesService.MODULE_CODE],
-    );
-    const values = (rows ?? [])
-      .map((row: Record<string, unknown>) => this.text(row.SUC))
-      .filter(Boolean);
-    if (!values.length && ctx.suc) values.push(ctx.suc);
-    return [...new Set(values)];
-  }
-
   private async assertSucAllowed(sucRaw: string, ctx: UserContext) {
-    if (ctx.isAdmin || ctx.canAuthorize) return;
     const suc = this.required(sucRaw, 'SUC').toUpperCase();
-    if ((await this.authorizedSucs(ctx)).includes(suc)) return;
+    if (suc !== '000' && (ctx.accesoTotal || ctx.sucursales.includes(suc))) return;
     throw new ForbiddenException(`No autorizado para la sucursal ${suc}.`);
   }
 
@@ -821,23 +827,15 @@ export class RecepcionesService {
     column: string,
   ) {
     const selected = this.text(requested).toUpperCase();
-    if (ctx.isAdmin || ctx.canAuthorize) {
-      if (selected) {
-        where.push(`${column}=@${params.length}`);
-        params.push(selected);
-      }
-      return;
-    }
-    const allowed = await this.authorizedSucs(ctx);
+    where.push(`LTRIM(RTRIM(${column})) NOT IN ('', '000')`);
     if (selected) {
-      if (!allowed.includes(selected))
-        throw new ForbiddenException(
-          `No autorizado para la sucursal ${selected}.`,
-        );
+      await this.assertSucAllowed(selected, ctx);
       where.push(`${column}=@${params.length}`);
       params.push(selected);
       return;
     }
+    if (ctx.accesoTotal) return;
+    const allowed = ctx.sucursales;
     if (!allowed.length)
       throw new ForbiddenException(
         'Usuario sin sucursal autorizada para DAT_REC.',

@@ -12,13 +12,16 @@ import { memoryStorage } from 'multer';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { AltaMasivaService } from './alta-masiva.service';
 import { AltaMasivaBatchDto } from './dto/alta-masiva-batch.dto';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import type { JwtPayload } from '../../auth/jwt.strategy';
+import { DatArtAccess } from '../../datart/datart-access';
 
 @ApiTags('articulos-alta-masiva')
 @ApiBearerAuth('jwt-auth')
 @UseGuards(JwtAuthGuard)
 @Controller('articulos/alta-masiva')
 export class AltaMasivaController {
-  constructor(private readonly service: AltaMasivaService) {}
+  constructor(private readonly service: AltaMasivaService, private readonly access: DatArtAccess) {}
 
   @Post('upload')
   @ApiConsumes('multipart/form-data')
@@ -37,8 +40,9 @@ export class AltaMasivaController {
       limits: { fileSize: 20 * 1024 * 1024 },
     }),
   )
-  upload(@UploadedFile() file: any) {
-    return this.service.upload(file);
+  async upload(@UploadedFile() file: any, @CurrentUser() user: JwtPayload) {
+    const scope = await this.access.resolve(user, 'canCreate');
+    return this.service.upload(file, scope);
   }
 
   @Post('preview')
@@ -58,17 +62,20 @@ export class AltaMasivaController {
       limits: { fileSize: 20 * 1024 * 1024 },
     }),
   )
-  preview(@UploadedFile() file: any) {
+  async preview(@UploadedFile() file: any, @CurrentUser() user: JwtPayload) {
+    await this.access.resolve(user, 'canRead');
     return this.service.preview(file);
   }
 
   @Post('validate')
-  validate(@Body() dto: AltaMasivaBatchDto) {
-    return this.service.validate(dto.batchId);
+  async validate(@Body() dto: AltaMasivaBatchDto, @CurrentUser() user: JwtPayload) {
+    const scope = await this.access.resolve(user, 'canCreate');
+    return this.service.validate(dto.batchId, scope);
   }
 
   @Post('commit')
-  commit(@Body() dto: AltaMasivaBatchDto) {
-    return this.service.commit(dto.batchId);
+  async commit(@Body() dto: AltaMasivaBatchDto, @CurrentUser() user: JwtPayload) {
+    const scope = await this.access.resolve(user, 'canCreate');
+    return this.service.commit(dto.batchId, scope);
   }
 }

@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -9,6 +10,8 @@ import { DatDetSvrEntity } from './datdetsvr.entity';
 import { DatContCtrlEntity } from '../datcontctrl/datcontctrl.entity';
 import { CreateDatDetSvrDto } from './dto/create-datdetsvr.dto';
 import { UpdateDatDetSvrDto } from './dto/update-datdetsvr.dto';
+import { AccessService } from '../access/access.service';
+import type { JwtPayload } from '../auth/jwt.strategy';
 
 @Injectable()
 export class DatDetSvrService {
@@ -17,19 +20,29 @@ export class DatDetSvrService {
     private readonly repo: Repository<DatDetSvrEntity>,
     @InjectRepository(DatContCtrlEntity)
     private readonly ctrlRepo: Repository<DatContCtrlEntity>,
+    private readonly access: AccessService,
   ) {}
 
-  findAll() {
-    return this.repo.find({ order: { ID: 'ASC' } });
+  async findAll(user: JwtPayload) {
+    const scope = await this.access.getUserBranchScope(user, 'DAT_JAA_ALM');
+    if (scope.accesoTotal) return this.repo.find({ order: { ID: 'ASC' } });
+    if (!scope.sucursales.length) return [];
+    return this.repo
+      .createQueryBuilder('det')
+      .where('det.SUC IN (:...sucursales)', { sucursales: scope.sucursales })
+      .orderBy('det.ID', 'ASC')
+      .getMany();
   }
 
-  async findOne(id: number) {
+  async findOne(id: number, user: JwtPayload) {
     const row = await this.repo.findOne({ where: { ID: id } });
     if (!row) throw new NotFoundException(`DAT_DET_SVR ${id} no existe`);
+    await this.assertSucursalAccess(user, row.SUC);
     return row;
   }
 
-  async create(dto: CreateDatDetSvrDto) {
+  async create(dto: CreateDatDetSvrDto, user: JwtPayload) {
+    await this.assertSucursalAccess(user, dto.SUC);
     const entity = this.repo.create({
       ART: dto.ART ?? null,
       UPC: dto.UPC ?? null,
@@ -62,8 +75,9 @@ export class DatDetSvrService {
     return this.repo.save(entity);
   }
 
-  async update(id: number, dto: UpdateDatDetSvrDto) {
-    const row = await this.findOne(id);
+  async update(id: number, dto: UpdateDatDetSvrDto, user: JwtPayload) {
+    const row = await this.findOne(id, user);
+    if (dto.SUC !== undefined) await this.assertSucursalAccess(user, dto.SUC);
     const partial: Partial<DatDetSvrEntity> = {};
 
     if (dto.EXT !== undefined) {
@@ -111,8 +125,8 @@ export class DatDetSvrService {
     return this.repo.save(updated);
   }
 
-  async remove(id: number) {
-    const row = await this.findOne(id);
+  async remove(id: number, user: JwtPayload) {
+    const row = await this.findOne(id, user);
     try {
       await this.repo.remove(row);
     } catch (err) {
@@ -124,5 +138,14 @@ export class DatDetSvrService {
       throw err;
     }
     return { deleted: true, ID: id };
+  }
+
+  private async assertSucursalAccess(user: JwtPayload, sucursal?: string | null) {
+    const suc = sucursal?.trim().toUpperCase() ?? '';
+    if (!suc) throw new ForbiddenException('Detalle sin sucursal autorizable');
+    const scope = await this.access.getUserBranchScope(user, 'DAT_JAA_ALM');
+    if (!scope.accesoTotal && !scope.sucursales.some((item) => item.toUpperCase() === suc)) {
+      throw new ForbiddenException(`Sin acceso a sucursal ${suc}`);
+    }
   }
 }

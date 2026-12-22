@@ -1,0 +1,26 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:17:59.749Z",
+  "sha256": "4020c023c79d55339fa94d9d0ac654055b4b6f45037de3f6527e3240136bbd74",
+  "results": [
+    {
+      "case": "sin_sucursales",
+      "error": 58345,
+      "objectAbsent": true
+    },
+    {
+      "case": "sucursal_ajena",
+      "error": 58342,
+      "objectAbsent": true
+    },
+    {
+      "case": "total_sin_lista",
+      "error": 58342,
+      "objectAbsent": true
+    }
+  ],
+  "limitations": "DDL temporal por transacción, órdenes inexistentes y rollback; no ejecuta UPDATE ni prueba trigger, alcance para registros reales, concurrencia o UAT."
+}

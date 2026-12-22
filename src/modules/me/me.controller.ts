@@ -1,5 +1,5 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Controller, ForbiddenException, Get, Logger, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { MeService } from './me.service';
@@ -9,6 +9,7 @@ import { MeService } from './me.service';
 @UseGuards(JwtAuthGuard)
 @Controller('me')
 export class MeController {
+  private readonly legacyReaderLogger = new Logger('LegacyPermissionsReader');
   constructor(private readonly service: MeService) {}
 
   @Get('profile')
@@ -18,19 +19,34 @@ export class MeController {
 
   @Get('front-menu')
   getFrontMenu(@CurrentUser() user: any) {
-    return this.service.getFrontMenu(Number(user.sub), Number(user.roleId));
+    return this.service.getFrontMenu(Number(user.sub), this.roleId(user));
   }
 
   @Get('datmodulos')
   getDatmodulos(@CurrentUser() user: any) {
     return this.service.getRoleDatmodulos(
       Number(user.sub),
-      Number(user.roleId),
+      this.roleId(user),
     );
   }
 
+  @ApiOperation({
+    deprecated: true,
+    summary: 'Permisos históricos por rol para conciliación',
+    description: 'Para autorizar operaciones usar GET /access/me/permisos-crud con front y backend. Esta consulta omite las asignaciones personales de grupos Front.',
+  })
   @Get('backend-perms')
   getBackendPerms(@CurrentUser() user: any) {
-    return this.service.getBackendPerms(Number(user.roleId));
+    this.legacyReaderLogger.log('GET /me/backend-perms');
+    return this.service.getBackendPerms(this.roleId(user));
+  }
+
+  private roleId(user: any): number {
+    const raw = user?.roleId;
+    const value = Number(raw);
+    if (raw == null || String(raw).trim() === '' || !Number.isInteger(value)) {
+      throw new ForbiddenException('Rol de usuario inválido');
+    }
+    return value;
   }
 }

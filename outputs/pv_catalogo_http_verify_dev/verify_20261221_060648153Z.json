@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "startedAtUtc": "2026-12-21T06:06:48.153Z",
+  "mode": "standalone read-only DEV HTTP harness",
+  "route": "GET /ps/operadores-alta",
+  "appModuleLoaded": false,
+  "jwtMode": "HS256 signed with process-random test secret; never persisted",
+  "databaseWritePolicy": "SELECT-only query guard",
+  "database": {
+    "configuredTarget": {
+      "host": "172.16.100.40",
+      "port": 1434,
+      "database": "IOEDESARROLLO"
+    },
+    "identityMatched": true,
+    "serverName": "dd7842d7ba7e",
+    "state": "ONLINE",
+    "updateability": "READ_WRITE"
+  },
+  "status": "PASS"
+}

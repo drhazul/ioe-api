@@ -6,6 +6,7 @@ import { ConfigService } from '@nestjs/config';
 import * as jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { JwtStrategy } from '../auth/jwt.strategy';
+import { SessionTimeoutService } from '../auth/session-timeout.service';
 import { UsersService } from '../users/users.service';
 import { AuditService } from '../audit/audit.service';
 import { CajonEstadoSupervisorGuard } from '../cajon-estado/guards/cajon-estado-supervisor.guard';
@@ -27,6 +28,7 @@ describe('HTTP de rifa con autenticación y supervisor',()=>{
    {provide:ConfigService,useValue:{getOrThrow:()=>secret}},
    {provide:UsersService,useValue:{findAuthById:async()=>({IDUSUARIO:1,ESTATUS:'ACTIVO',FORZAR_CAMBIO_PASS:false})}},
    {provide:AuditService,useValue:{log:async()=>{}}},
+   {provide:SessionTimeoutService,useValue:{assertActiveSession:async()=>{}}},
    {provide:PvCotizacionesCierreService,useValue:service},
    {provide:PromocionesService,useValue:promos},
   ]}).compile();

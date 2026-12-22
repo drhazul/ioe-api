@@ -1,3 +1,4 @@
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import {
   Body,
   Controller,
@@ -20,7 +21,8 @@ import { HorariosService } from './horarios.service';
 
 @ApiTags('horarios')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard)
+
+@UseGuards(JwtAuthGuard, ExplicitFrontTotalGuard)
 @Controller('horarios')
 export class HorariosController {
   constructor(private readonly service: HorariosService) {}

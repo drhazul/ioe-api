@@ -106,12 +106,6 @@ export class CreateColaboradorDto {
   })
   sucursal_id: string;
 
-  @ApiPropertyOptional({ example: 0, description: '0 = Normal, 14 = Admin' })
-  @IsOptional()
-  @IsInt()
-  @IsIn([0, 14])
-  privilegio?: number;
-
   @ApiPropertyOptional({
     example: 'TRABAJADOR',
     description: 'Rol lógico de usuario para sincronización',
@@ -128,21 +122,6 @@ export class CreateColaboradorDto {
   @IsOptional()
   @IsBoolean()
   estado?: boolean;
-
-  @ApiPropertyOptional({ example: true, default: true })
-  @IsOptional()
-  @IsBoolean()
-  app_access?: boolean;
-
-  @ApiPropertyOptional({ example: false, default: false })
-  @IsOptional()
-  @IsBoolean()
-  gps_allowed?: boolean;
-
-  @ApiPropertyOptional({ example: false, default: false })
-  @IsOptional()
-  @IsBoolean()
-  qr_allowed?: boolean;
 
   @ApiPropertyOptional({
     example: 'ABCD8601011A2',
@@ -207,11 +186,6 @@ export class CreateColaboradorDto {
   @IsOptional()
   @IsDateString()
   vencimiento_contrato?: string;
-
-  @ApiPropertyOptional({ example: false, default: false })
-  @IsOptional()
-  @IsBoolean()
-  es_admin_dispositivo?: boolean;
 
   @ApiPropertyOptional({
     example: [1, 3, 5],

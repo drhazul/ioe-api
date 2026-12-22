@@ -10,12 +10,31 @@ import {
 } from './dto/creditos-config.dto';
 
 describe('Configuración persistente de créditos', () => {
-  const admin = { sub: 7, username: 'QA', roleId: 1 } as JwtPayload;
+  const admin = { sub: 7, username: 'QA', roleId: 0 } as JwtPayload;
+  const originalAdminRoleIds = process.env.ADMIN_ROLE_IDS;
+  const originalAdminRoleId = process.env.ADMIN_ROLE_ID;
+  const originalAdminNiveles = process.env.ADMIN_NIVELES;
+  const originalAdminNivel = process.env.ADMIN_NIVEL;
   let query: jest.Mock;
   let service: CreditosConfigService;
   beforeEach(() => {
+    process.env.ADMIN_ROLE_IDS = '0';
+    delete process.env.ADMIN_ROLE_ID;
+    delete process.env.ADMIN_NIVELES;
+    delete process.env.ADMIN_NIVEL;
     query = jest.fn().mockResolvedValue([]);
     service = new CreditosConfigService({ query } as unknown as DataSource);
+  });
+
+  afterAll(() => {
+    if (originalAdminRoleIds === undefined) delete process.env.ADMIN_ROLE_IDS;
+    else process.env.ADMIN_ROLE_IDS = originalAdminRoleIds;
+    if (originalAdminRoleId === undefined) delete process.env.ADMIN_ROLE_ID;
+    else process.env.ADMIN_ROLE_ID = originalAdminRoleId;
+    if (originalAdminNiveles === undefined) delete process.env.ADMIN_NIVELES;
+    else process.env.ADMIN_NIVELES = originalAdminNiveles;
+    if (originalAdminNivel === undefined) delete process.env.ADMIN_NIVEL;
+    else process.env.ADMIN_NIVEL = originalAdminNivel;
   });
 
   it('niega lectura y escritura a operador antes de consultar SQL', async () => {
@@ -30,6 +49,25 @@ describe('Configuración persistente de créditos', () => {
       service.setSucursal(1, 'DF01', {} as CreditosSucursalConfigDto, operator),
     ).rejects.toBeInstanceOf(ForbiddenException);
     expect(query).not.toHaveBeenCalled();
+  });
+
+  it('usa el mismo allowlist configurable de AdminOnlyGuard', async () => {
+    process.env.ADMIN_ROLE_IDS = '1';
+    const configuredAdmin = { ...admin, roleId: 1 } as JwtPayload;
+    await expect(
+      service.set(
+        1,
+        {
+          modo: 'EMPRESA',
+          permitir: false,
+          version: '0000000000000102',
+        },
+        configuredAdmin,
+      ),
+    ).resolves.toEqual({ ok: true });
+    expect(query).toHaveBeenCalledTimes(1);
+    await expect(service.get(1, admin)).rejects.toBeInstanceOf(ForbiddenException);
+    expect(query).toHaveBeenCalledTimes(1);
   });
 
   it('envía versión binaria y actor autenticado, preservando null para heredar', async () => {

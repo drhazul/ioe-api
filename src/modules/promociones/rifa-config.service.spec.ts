@@ -5,6 +5,14 @@ import { PromocionesService } from './promociones.service';
 describe('configuración de rifa: acceso y transacción', () => {
   const user = { sub: 1 } as any;
   const payload = { MONTO_MINIMO: 2000, IMPORTE_POR_FOLIO: 500 };
+  const allowCrud = () => ({
+    getEffectiveCrudPermissions: jest.fn().mockResolvedValue({
+      canRead: true,
+      canCreate: true,
+      canUpdate: true,
+      canDelete: true,
+    }),
+  });
   let runner: any;
   let dataSource: any;
   let service: PromocionesService;
@@ -35,10 +43,7 @@ describe('configuración de rifa: acceso y transacción', () => {
       release: jest.fn().mockResolvedValue(undefined),
     };
     dataSource = { createQueryRunner: jest.fn().mockReturnValue(runner) };
-    service = new PromocionesService(dataSource);
-    jest
-      .spyOn(service as any, 'assertGestionAccess')
-      .mockResolvedValue(undefined);
+    service = new PromocionesService(dataSource, undefined, allowCrud() as any);
     jest
       .spyOn(service as any, 'assertPromoScopeAccess')
       .mockResolvedValue(undefined);
@@ -96,55 +101,130 @@ describe('configuración de rifa: acceso y transacción', () => {
   });
 
   it('rechaza selección vacía si no participan todas', async () => {
-    await expect(service.saveRifaConfig('7', {...payload,TODAS_FORMAS:false,FORMAS:[]}, user)).rejects.toThrow('seleccione');
+    await expect(
+      service.saveRifaConfig(
+        '7',
+        { ...payload, TODAS_FORMAS: false, FORMAS: [] },
+        user,
+      ),
+    ).rejects.toThrow('seleccione');
     expect(dataSource.createQueryRunner).not.toHaveBeenCalled();
   });
   it('guarda selección validando cada identificador activo', async () => {
-    runner.query.mockReset().mockResolvedValueOnce([{T_PROM:'RIFA'}]).mockResolvedValueOnce([])
-      .mockResolvedValueOnce([]).mockResolvedValueOnce([{IDFORM:4}]).mockResolvedValue([]);
-    await service.saveRifaConfig('7', {...payload,TODAS_FORMAS:false,FORMAS:[4]}, user);
-    const calls=runner.query.mock.calls.map(([statement])=>String(statement));
-    expect(calls.some(statement=>statement.includes('DAT_FORM WITH (UPDLOCK,HOLDLOCK)'))).toBe(true);
-    expect(calls.some(statement=>statement.includes('INSERT dbo.PROMO_RIFA_FORMA'))).toBe(true);
+    runner.query
+      .mockReset()
+      .mockResolvedValueOnce([{ T_PROM: 'RIFA' }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ IDFORM: 4 }])
+      .mockResolvedValue([]);
+    await service.saveRifaConfig(
+      '7',
+      { ...payload, TODAS_FORMAS: false, FORMAS: [4] },
+      user,
+    );
+    const calls = runner.query.mock.calls.map(([statement]) =>
+      String(statement),
+    );
+    expect(
+      calls.some((statement) =>
+        statement.includes('DAT_FORM WITH (UPDLOCK,HOLDLOCK)'),
+      ),
+    ).toBe(true);
+    expect(
+      calls.some((statement) =>
+        statement.includes('INSERT dbo.PROMO_RIFA_FORMA'),
+      ),
+    ).toBe(true);
   });
   it('no habilita rifa sin los tres flujos de desarrollo', async () => {
-    await expect(service.saveRifaConfig('7',{...payload,TODAS_FORMAS:true,FORMAS:[],HABILITADA:true},user)).rejects.toThrow('flujos habilitados');
+    await expect(
+      service.saveRifaConfig(
+        '7',
+        { ...payload, TODAS_FORMAS: true, FORMAS: [], HABILITADA: true },
+        user,
+      ),
+    ).rejects.toThrow('flujos habilitados');
     expect(dataSource.createQueryRunner).not.toHaveBeenCalled();
   });
   it('habilita solo en desarrollo cuando existe criterio activo', async () => {
-    service = new PromocionesService(dataSource,devConfig() as any);
-    jest.spyOn(service as any,'assertGestionAccess').mockResolvedValue(undefined);
-    jest.spyOn(service as any,'assertPromoScopeAccess').mockResolvedValue(undefined);
-    jest.spyOn(service as any,'ensurePromoExists').mockResolvedValue(undefined);
-    jest.spyOn(service as any,'ensureTableExists').mockResolvedValue(undefined);
-    jest.spyOn(service,'getRifaConfig').mockResolvedValue({ID_PROM:7,HABILITADA:true} as any);
-    runner.query.mockReset().mockImplementation(async(sql:string)=>{
-      if(sql.includes('SELECT T_PROM'))return [{T_PROM:'RIFA'}];
-      if(sql.includes('DB_NAME()'))return [{BASE_DATOS:'IOEDESARROLLO'}];
-      if(sql.includes('SELECT TOP 1 ID_CRITERIO'))return [{ID_CRITERIO:1}];
+    service = new PromocionesService(
+      dataSource,
+      devConfig() as any,
+      allowCrud() as any,
+    );
+    jest
+      .spyOn(service as any, 'assertPromoScopeAccess')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(service as any, 'ensurePromoExists')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(service as any, 'ensureTableExists')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(service, 'getRifaConfig')
+      .mockResolvedValue({ ID_PROM: 7, HABILITADA: true } as any);
+    runner.query.mockReset().mockImplementation(async (sql: string) => {
+      if (sql.includes('SELECT T_PROM')) return [{ T_PROM: 'RIFA' }];
+      if (sql.includes('DB_NAME()')) return [{ BASE_DATOS: 'IOEDESARROLLO' }];
+      if (sql.includes('SELECT TOP 1 ID_CRITERIO')) return [{ ID_CRITERIO: 1 }];
       return [];
     });
-    await service.saveRifaConfig('7',{...payload,TODAS_FORMAS:true,FORMAS:[],HABILITADA:true},user);
-    expect(runner.query.mock.calls.some(([sql]:[string])=>sql.includes('SET HABILITADA=@1'))).toBe(true);
+    await service.saveRifaConfig(
+      '7',
+      { ...payload, TODAS_FORMAS: true, FORMAS: [], HABILITADA: true },
+      user,
+    );
+    expect(
+      runner.query.mock.calls.some(([sql]: [string]) =>
+        sql.includes('SET HABILITADA=@1'),
+      ),
+    ).toBe(true);
     expect(runner.commitTransaction).toHaveBeenCalled();
   });
-  it.each([{db:'IOELOCAL',criterio:true,mensaje:'no disponible en este destino'},{db:'IOEDESARROLLO',criterio:false,mensaje:'criterios'}])
-    ('rechaza activación fuera de condiciones: %p',async({db,criterio,mensaje})=>{
-      service=new PromocionesService(dataSource,devConfig() as any);
-      jest.spyOn(service as any,'assertGestionAccess').mockResolvedValue(undefined);
-      jest.spyOn(service as any,'assertPromoScopeAccess').mockResolvedValue(undefined);
-      jest.spyOn(service as any,'ensurePromoExists').mockResolvedValue(undefined);
-      jest.spyOn(service as any,'ensureTableExists').mockResolvedValue(undefined);
-      runner.query.mockReset().mockImplementation(async(sql:string)=>{
-        if(sql.includes('SELECT T_PROM'))return [{T_PROM:'RIFA'}];
-        if(sql.includes('DB_NAME()'))return [{BASE_DATOS:db}];
-        if(sql.includes('SELECT TOP 1 ID_CRITERIO'))return criterio?[{ID_CRITERIO:1}]:[];
+  it.each([
+    {
+      db: 'IOELOCAL',
+      criterio: true,
+      mensaje: 'no disponible en este destino',
+    },
+    { db: 'IOEDESARROLLO', criterio: false, mensaje: 'criterios' },
+  ])(
+    'rechaza activación fuera de condiciones: %p',
+    async ({ db, criterio, mensaje }) => {
+      service = new PromocionesService(
+        dataSource,
+        devConfig() as any,
+        allowCrud() as any,
+      );
+      jest
+        .spyOn(service as any, 'assertPromoScopeAccess')
+        .mockResolvedValue(undefined);
+      jest
+        .spyOn(service as any, 'ensurePromoExists')
+        .mockResolvedValue(undefined);
+      jest
+        .spyOn(service as any, 'ensureTableExists')
+        .mockResolvedValue(undefined);
+      runner.query.mockReset().mockImplementation(async (sql: string) => {
+        if (sql.includes('SELECT T_PROM')) return [{ T_PROM: 'RIFA' }];
+        if (sql.includes('DB_NAME()')) return [{ BASE_DATOS: db }];
+        if (sql.includes('SELECT TOP 1 ID_CRITERIO'))
+          return criterio ? [{ ID_CRITERIO: 1 }] : [];
         return [];
       });
-      await expect(service.saveRifaConfig('7',{...payload,TODAS_FORMAS:true,FORMAS:[],HABILITADA:true},user)).rejects.toThrow(mensaje);
+      await expect(
+        service.saveRifaConfig(
+          '7',
+          { ...payload, TODAS_FORMAS: true, FORMAS: [], HABILITADA: true },
+          user,
+        ),
+      ).rejects.toThrow(mensaje);
       expect(runner.rollbackTransaction).toHaveBeenCalled();
       expect(runner.commitTransaction).not.toHaveBeenCalled();
-    });
+    },
+  );
 
   it.each([
     { label: 'destino desarrollo', config: devConfig(), enabled: true },

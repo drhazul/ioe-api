@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   Param,
   Patch,
   Post,
@@ -31,9 +32,18 @@ import { UpdateFactClientShpDto } from '../factclientshp/dto/update-factclientsh
 export class FacturacionController {
   constructor(private readonly service: FacturacionService) {}
 
+  @Get('sucursales')
+  sucursales(
+    @CurrentUser() user: JwtPayload,
+    @Headers('x-ioe-vista') vista?: string,
+  ) {
+    return this.service.sucursales(user, vista);
+  }
+
   @Get('pendientes')
   pendientes(
     @Query() query: ListFacturacionPendientesQueryDto,
+    @Headers('x-ioe-vista') vista: string | undefined,
     @CurrentUser() user: JwtPayload,
   ) {
     return this.service.listarPendientes(
@@ -49,23 +59,31 @@ export class FacturacionController {
         tipoFact: query.tipoFact,
       },
       user,
+      vista,
     );
   }
 
   @Post('pendientes/validar-idfols')
   validarPendientesPorListado(
     @Body() dto: FacturacionIdFolValidateDto,
+    @Headers('x-ioe-vista') vista: string | undefined,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.validarIdFolsPendientes(dto.idFols, user);
+    return this.service.validarIdFolsPendientes(dto.idFols, user, vista);
   }
 
   @Post('pendientes/idfols')
   pendientesPorListado(
     @Body() dto: FacturacionIdFolValidateDto,
+    @Headers('x-ioe-vista') vista: string | undefined,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.listarPendientesPorIdFols(dto.idFols, user);
+    return this.service.listarPendientesPorIdFols(dto.idFols, user, vista);
+  }
+
+  @Get('reqf/sucursales')
+  sucursalesReqf(@CurrentUser() user: JwtPayload) {
+    return this.service.sucursalesReqf(user);
   }
 
   @Get('reqf/folios')
@@ -128,14 +146,19 @@ export class FacturacionController {
   @Get('unificaciones/:grupoId')
   detalleUnificacion(
     @Param('grupoId') grupoId: string,
+    @Headers('x-ioe-vista') vista: string | undefined,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.detalleUnificacion(grupoId, user);
+    return this.service.detalleUnificacion(grupoId, user, vista);
   }
 
   @Get(':idFol/validar')
-  validar(@Param('idFol') idFol: string, @CurrentUser() user: JwtPayload) {
-    return this.service.validarFolio(idFol, user);
+  validar(
+    @Param('idFol') idFol: string,
+    @Headers('x-ioe-vista') vista: string | undefined,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.validarFolio(idFol, user, vista);
   }
 
   @Patch(':idFol/cliente-fiscal')
@@ -183,7 +206,11 @@ export class FacturacionController {
   }
 
   @Get(':idFol/artifacts')
-  artifacts(@Param('idFol') idFol: string, @CurrentUser() user: JwtPayload) {
-    return this.service.obtenerArtefactos(idFol, user);
+  artifacts(
+    @Param('idFol') idFol: string,
+    @Headers('x-ioe-vista') vista: string | undefined,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.obtenerArtefactos(idFol, user, vista);
   }
 }

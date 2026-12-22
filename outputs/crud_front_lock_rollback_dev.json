@@ -1,0 +1,12 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T17:56:24.001Z",
+  "group": 8003,
+  "front": 20008,
+  "blockedUpdateError": 1222,
+  "beforeEqualsAfter": true,
+  "note": "Bloqueo SQL entre dos sesiones; no prueba HTTP ni lógica completa de aplicación."
+}

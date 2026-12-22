@@ -1,3 +1,5 @@
+import { AccessModule } from '../access/access.module';
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EmpresaEntity } from './empresa.entity';
@@ -12,13 +14,13 @@ import { DevelopmentBusinessGuard } from '../../common/guards/development-busine
 import { CreditosBusinessGuard } from '../../common/guards/creditos-business.guard';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([EmpresaEntity])],
+  imports: [AccessModule, TypeOrmModule.forFeature([EmpresaEntity])],
   controllers: [
     EmpresasController,
     CreditosConfigController,
     EntidadesFiscalesController,
   ],
-  providers: [
+  providers: [ExplicitFrontTotalGuard,
     EmpresasService,
     CreditosConfigService,
     EntidadesFiscalesService,

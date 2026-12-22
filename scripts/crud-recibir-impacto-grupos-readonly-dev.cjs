@@ -1,0 +1,14 @@
+const fs=require('node:fs'),path=require('node:path'),sql=require('mssql');
+const root=path.resolve(__dirname,'..'),env=require('dotenv').parse(fs.readFileSync(path.join(root,'.env')));
+if(env.DB_HOST?.trim()!=='172.16.100.40'||Number(env.DB_PORT)!==1434||env.DB_NAME?.trim()!=='IOEDESARROLLO')throw Error('Destino DEV incorrecto');
+const pool=new sql.ConnectionPool({server:'172.16.100.40',port:1434,database:'IOEDESARROLLO',user:env.DB_USER,password:env.DB_PASS,options:{encrypt:false,trustServerCertificate:true},requestTimeout:30000});
+async function read(q){if(!/^\s*SELECT\b/i.test(q))throw Error('Solo SELECT');return(await pool.request().query(q)).recordset;}
+async function main(){await pool.connect();const identity=(await read('SELECT DB_NAME() db, @@SERVERNAME servidor'))[0];if(identity.db!=='IOEDESARROLLO'||identity.servidor!=='dd7842d7ba7e')throw Error('Identidad DEV incorrecta');
+ const users=await read("SELECT u.IDUSUARIO,u.USERNAME,u.IDROL,u.SUC,r.CODIGO FROM dbo.USUARIO u LEFT JOIN dbo.ROL r ON r.IDROL=u.IDROL WHERE u.ESTATUS='ACTIVO' ORDER BY u.IDUSUARIO");
+ const direct=await read('SELECT IDUSUARIO,IDGRUPMOD_FRONT FROM dbo.USR_GRUPMOD_FRONT WHERE ACTIVO=1'),roles=await read('SELECT IDROL,IDGRUPMOD_FRONT FROM dbo.ROL_GRUPMOD_FRONT WHERE ACTIVO=1');
+ const target=new Set([7003,9003,9004,9005,10006]);
+ const audience=users.flatMap(u=>{const own=direct.filter(x=>x.IDUSUARIO===u.IDUSUARIO),effective=own.length?own:roles.filter(x=>x.IDROL===u.IDROL),groups=effective.map(x=>x.IDGRUPMOD_FRONT),affected=groups.filter(x=>target.has(x));return affected.length?[{id:u.IDUSUARIO,username:u.USERNAME,role:u.IDROL,roleCode:u.CODIGO,suc:u.SUC,source:own.length?'usuario':'rol',groups,affected}]:[]});
+ const groupLinks=await read("SELECT g.IDGRUPMOD_FRONT,f.CODIGO FROM dbo.GRUPMOD_FRONT g JOIN dbo.GRUPMOD_FRONT_MOD gm ON gm.IDGRUPMOD_FRONT=g.IDGRUPMOD_FRONT JOIN dbo.MOD_FRONT f ON f.IDMOD_FRONT=gm.IDMOD_FRONT WHERE g.IDGRUPMOD_FRONT IN (7003,9003,9004,9005,10006) ORDER BY g.IDGRUPMOD_FRONT,f.CODIGO");
+ const result={identity,utc:new Date().toISOString(),audience,groupLinks,limitations:'Usuarios activos con grupos efectivos; no demuestra uso histórico, usuarios futuros o consumidores externos. Solo SELECT.'};fs.writeFileSync(path.join(root,'outputs','crud_recibir_impacto_grupos_readonly_dev.json'),JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+ process.stdout.write(JSON.stringify({identity,total:audience.length,group9003:audience.filter(x=>x.affected.includes(9003)).map(({id,roleCode,source})=>({id,roleCode,source})),otherRoles:audience.filter(x=>!['ADMIN','JEF_TALLER','ANALISTA_ORD','ENC_MAQUILA','ENC_BISEL'].includes(String(x.roleCode||'').trim().toUpperCase())).map(({id,roleCode,affected})=>({id,roleCode,affected}))})+'\n');}
+main().catch(e=>{process.stderr.write(e.message+'\n');process.exitCode=1}).finally(()=>pool.close());

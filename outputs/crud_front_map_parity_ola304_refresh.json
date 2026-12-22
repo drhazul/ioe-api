@@ -1,0 +1,61 @@
+{
+  "generatedUtc": "2026-12-22T17:06:39.958Z",
+  "sourceSnapshot": "crud_front_preflight_readonly_ola304_refresh.json",
+  "sourceSnapshotSha256": "6F9AD8823C8820616F456B0073CF278CFE5BEE16416B87CC4E5011A5EBEA484C",
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "counts": {
+    "activeFronts": 55,
+    "activeMappedFronts": 44,
+    "activeGroups": 22,
+    "activeGroupFrontLinks": 107,
+    "mappedPairs": 103,
+    "completePairs": 101,
+    "missingPairs": 2,
+    "missingBackendRows": 3,
+    "uniformMaximumPairs": 101,
+    "divergentPairs": 0,
+    "unmappedLinks": 4,
+    "invalidMappings": 0
+  },
+  "missing": [
+    {
+      "groupId": 1,
+      "front": "USUARIOS",
+      "missingBackends": [
+        "users"
+      ]
+    },
+    {
+      "groupId": 1,
+      "front": "SUCURSALES",
+      "missingBackends": [
+        "dat-suc",
+        "sucursales"
+      ]
+    }
+  ],
+  "divergent": [],
+  "unmapped": [
+    {
+      "groupId": 1,
+      "front": "CATALOGOS"
+    },
+    {
+      "groupId": 7003,
+      "front": "DAT_JAO_INSUMO"
+    },
+    {
+      "groupId": 9004,
+      "front": "DAT_JAO_INSUMO_MAQUILADO"
+    },
+    {
+      "groupId": 9005,
+      "front": "DAT_JAO_INSUMO_BISELADO"
+    }
+  ],
+  "invalid": [],
+  "limitations": "Snapshot is read-only; only configured active Front/Backend mappings are evaluated. Does not prove external HTTP callers or physical UAT."
+}

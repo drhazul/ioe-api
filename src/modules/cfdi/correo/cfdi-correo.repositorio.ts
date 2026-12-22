@@ -196,23 +196,34 @@ export class CfdiCorreoRepositorio {
     );
   }
 
-  async listar(limit: number): Promise<TrabajoCorreo[]> {
+  private filtroEnvios(sucursales: string[] | null, offset: number) {
+    if (sucursales === null) return '1 = 1';
+    if (!sucursales.length) return '1 = 0';
+    const ids = sucursales.map((_, i) => `@${offset + i}`).join(', ');
+    return `EXISTS (
+      SELECT 1 FROM dbo.FAC_SVR_SHAP v
+      WHERE v.IDFOL = o.IDFOL AND v.CFDI_UUID = o.CFDI_UUID
+        AND UPPER(LTRIM(RTRIM(v.SUC))) IN (${ids})
+    )`;
+  }
+
+  async listar(limit: number, sucursales: string[] | null): Promise<TrabajoCorreo[]> {
     const seguro = Math.max(1, Math.min(100, Math.trunc(limit)));
     return this.dataSource.query(
-        'SELECT TOP (' +
-        seguro +
-        ') ID, IDFOL, CFDI_UUID, DESTINATARIO_CIFRADO, ESTADO, INTENTOS, ' +
-        'ULTIMO_CODIGO, ULTIMO_MENSAJE, CREADO_EN, ACTUALIZADO_EN, ENVIADO_EN ' +
-        'FROM dbo.FACT_CFDI_EMAIL_OUTBOX ORDER BY CREADO_EN DESC, ID DESC',
+      `SELECT TOP (@0) ID, IDFOL, CFDI_UUID, DESTINATARIO_CIFRADO, ESTADO, INTENTOS,
+        ULTIMO_CODIGO, ULTIMO_MENSAJE, CREADO_EN, ACTUALIZADO_EN, ENVIADO_EN
+       FROM dbo.FACT_CFDI_EMAIL_OUTBOX o WHERE ${this.filtroEnvios(sucursales, 1)}
+       ORDER BY CREADO_EN DESC, ID DESC`,
+      [seguro, ...(sucursales ?? [])],
     );
   }
 
-  async porId(id: number): Promise<TrabajoCorreo | null> {
+  async porId(id: number, sucursales: string[] | null): Promise<TrabajoCorreo | null> {
     const rows: TrabajoCorreo[] = await this.dataSource.query(
-      'SELECT TOP (1) ID, IDFOL, CFDI_UUID, DESTINATARIO_CIFRADO, ESTADO, INTENTOS, ' +
-        'ULTIMO_CODIGO, ULTIMO_MENSAJE, CREADO_EN, ACTUALIZADO_EN, ENVIADO_EN ' +
-        'FROM dbo.FACT_CFDI_EMAIL_OUTBOX WHERE ID = @0',
-      [id],
+      `SELECT TOP (1) ID, IDFOL, CFDI_UUID, DESTINATARIO_CIFRADO, ESTADO, INTENTOS,
+        ULTIMO_CODIGO, ULTIMO_MENSAJE, CREADO_EN, ACTUALIZADO_EN, ENVIADO_EN
+       FROM dbo.FACT_CFDI_EMAIL_OUTBOX o WHERE ID = @0 AND ${this.filtroEnvios(sucursales, 1)}`,
+      [id, ...(sucursales ?? [])],
     );
     return rows?.[0] ?? null;
   }
@@ -220,15 +231,20 @@ export class CfdiCorreoRepositorio {
   async reintentar(input: {
     id: number;
     destinatarioCifrado: string;
+    sucursales: string[] | null;
+    folio: string;
+    uuid: string;
   }): Promise<boolean> {
     const rows: Array<{ ID: number }> = await this.dataSource.query(
-      'UPDATE dbo.FACT_CFDI_EMAIL_OUTBOX SET ESTADO = \'PENDIENTE\', ' +
-        'DESTINATARIO_CIFRADO = @1, INTENTOS = 0, SIGUIENTE_INTENTO_EN = NULL, ' +
-        'ULTIMO_CODIGO = NULL, ULTIMO_MENSAJE = NULL, ' +
-        'ACTUALIZADO_EN = SYSDATETIME() ' +
-        'OUTPUT INSERTED.ID WHERE ID = @0 ' +
-        'AND ESTADO IN (\'REINTENTABLE\', \'ERROR_FINAL\', \'OMITIDO_SIN_DESTINATARIO\')',
-      [input.id, input.destinatarioCifrado],
+      `UPDATE o SET ESTADO = 'PENDIENTE',
+        DESTINATARIO_CIFRADO = @1, INTENTOS = 0, SIGUIENTE_INTENTO_EN = NULL,
+        ULTIMO_CODIGO = NULL, ULTIMO_MENSAJE = NULL,
+        ACTUALIZADO_EN = SYSDATETIME()
+       OUTPUT INSERTED.ID FROM dbo.FACT_CFDI_EMAIL_OUTBOX o
+       WHERE o.ID = @0 AND o.IDFOL = @2 AND o.CFDI_UUID = @3
+        AND o.ESTADO IN ('REINTENTABLE', 'ERROR_FINAL', 'OMITIDO_SIN_DESTINATARIO')
+        AND ${this.filtroEnvios(input.sucursales, 4)}`,
+      [input.id, input.destinatarioCifrado, input.folio, input.uuid, ...(input.sucursales ?? [])],
     );
     return rows.length > 0;
   }

@@ -1,10 +1,12 @@
+import type { JwtPayload } from '../auth/jwt.strategy';
+import { MbBranchAccess } from '../access/mb-branch-access';
 import {
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Like, Repository } from 'typeorm';
+import { DataSource, In, IsNull, Like, Repository } from 'typeorm';
 import { Datmb51Entity } from './datmb51.entity';
 import { CreateDatmb51Dto } from './dto/create-datmb51.dto';
 import { UpdateDatmb51Dto } from './dto/update-datmb51.dto';
@@ -19,6 +21,7 @@ import {
 export class Datmb51Service {
   constructor(
     private readonly dataSource: DataSource,
+    private readonly access: MbBranchAccess,
     @InjectRepository(Datmb51Entity)
     private readonly repo: Repository<Datmb51Entity>,
   ) {}
@@ -83,7 +86,7 @@ export class Datmb51Service {
     });
   }
 
-  async findAll(q?: {
+  async findAll(actor: JwtPayload, q?: {
     idpd?: string;
     user?: string;
     art?: string;
@@ -95,7 +98,9 @@ export class Datmb51Service {
     if (q?.user) where.USER = Like(`%${q.user}%`);
     if (q?.art) where.ART = Like(`%${q.art}%`);
     if (q?.almacen) where.ALMACEN = Like(`%${q.almacen}%`);
-    if (q?.suc) where.SUC = Like(`%${q.suc}%`);
+    const scope = await this.access.resolve(actor, 'datmb51');
+    const selected = this.access.select(scope, [q?.suc ?? '']);
+    if (selected.length) where.SUC = In(selected);
 
     const rows = await this.repo.find({
       where: Object.keys(where).length ? where : undefined,
@@ -104,8 +109,11 @@ export class Datmb51Service {
     return rows.map((row) => businessFields(row, ['FCND', 'FCNC']));
   }
 
-  async findOne(idpd: string) {
-    return businessFields(await this.findEntity(idpd), ['FCND', 'FCNC']);
+  async findOne(idpd: string, actor: JwtPayload) {
+    const scope = await this.access.resolve(actor, 'datmb51');
+    const row = await this.findEntity(idpd);
+    this.access.check(scope, row.SUC);
+    return businessFields(row, ['FCND', 'FCNC']);
   }
 
   private async findEntity(idpd: string) {
@@ -114,7 +122,9 @@ export class Datmb51Service {
     return row;
   }
 
-  async create(dto: CreateDatmb51Dto) {
+  async create(dto: CreateDatmb51Dto, actor: JwtPayload) {
+    const scope = await this.access.resolve(actor, 'datmb51', 'canCreate');
+    this.access.check(scope, dto.SUC);
     const exists = await this.repo.exist({ where: { IDPD: dto.IDPD } });
     if (exists) throw new ConflictException(`IDPD ${dto.IDPD} ya existe`);
 
@@ -134,11 +144,15 @@ export class Datmb51Service {
       SUC: dto.SUC ?? null,
     });
 
-    return businessFields(await this.repo.save(entity), ['FCND', 'FCNC']);
+    await this.repo.insert(entity);
+    return businessFields(entity, ['FCND', 'FCNC']);
   }
 
-  async update(idpd: string, dto: UpdateDatmb51Dto) {
+  async update(idpd: string, dto: UpdateDatmb51Dto, actor: JwtPayload) {
+    const scope = await this.access.resolve(actor, 'datmb51', 'canUpdate');
     const row = await this.findEntity(idpd);
+    this.access.check(scope, row.SUC);
+    if (dto.SUC !== undefined) this.access.check(scope, dto.SUC);
 
     const { IDPD, ...rest } = dto as any;
     const partial: Partial<Datmb51Entity> = {
@@ -153,17 +167,26 @@ export class Datmb51Service {
       partial.FCNC = dto.FCNC ? businessSqlDate(dto.FCNC) : null;
     }
 
-    const updated = this.repo.merge(row, partial);
-    return businessFields(await this.repo.save(updated), ['FCND', 'FCNC']);
+    if (Object.values(partial).some(value => value !== undefined)) {
+      const result = await this.repo.update({ IDPD: idpd, SUC: row.SUC ?? IsNull() }, partial);
+      if (result.affected !== 1) throw new ConflictException('Movimiento modificado o eliminado.');
+    }
+    return businessFields(this.repo.merge(row, partial), ['FCND', 'FCNC']);
   }
 
-  async remove(idpd: string) {
+  async remove(idpd: string, actor: JwtPayload) {
+    const scope = await this.access.resolve(actor, 'datmb51', 'canDelete');
     const row = await this.findEntity(idpd);
-    await this.repo.remove(row);
+    this.access.check(scope, row.SUC);
+    const result = await this.repo.delete({ IDPD: idpd, SUC: row.SUC ?? IsNull() });
+    if (result.affected !== 1) throw new ConflictException('Movimiento modificado o eliminado.');
     return { deleted: true, IDPD: idpd };
   }
 
-  async search(dto: SearchDatMb51Dto) {
+  async search(dto: SearchDatMb51Dto, actor: JwtPayload) {
+    const scope = await this.access.resolve(actor, 'datmb51');
+    const selected = this.access.select(scope, [...(dto.sucs ?? []), dto.suc ?? '']);
+    dto = { ...dto, suc: undefined, sucs: selected };
     const fechaDocDesde = businessDayBound(dto.fechaDocDesde);
     const fechaDocHasta = businessDayBound(dto.fechaDocHasta, true);
     const fechaContDesde = businessDayBound(dto.fechaContDesde);
@@ -399,6 +422,7 @@ export class Datmb51Service {
       );
     }
 
+    for (const row of rows) this.access.check(scope, row.SUC ?? row.suc);
     rows = await this.appendDescripcion(rows);
     const totalFromRow =
       rows?.[0]?.TOTAL_COUNT ??

@@ -1,0 +1,64 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:12:15.500Z",
+  "permissions": [
+    {
+      "IDGRUPMOD_FRONT": 12006,
+      "grupo": "JEFE OPERACIONES",
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 12006,
+      "grupo": "JEFE OPERACIONES",
+      "front": "DAT_JAA_CAT",
+      "backend": "jrq",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    }
+  ],
+  "audit": [
+    {
+      "ACTION": "PATCH",
+      "tipo": "individual-or-unknown",
+      "eventos": "1040",
+      "primero": "2026-06-17T14:35:56.000Z",
+      "ultimo": "2026-10-15T17:30:50.000Z"
+    },
+    {
+      "ACTION": "POST",
+      "tipo": "massive-upload",
+      "eventos": "45",
+      "primero": "2026-07-31T10:47:57.000Z",
+      "ultimo": "2026-10-20T15:43:47.000Z"
+    }
+  ],
+  "staging": [
+    {
+      "ESTADO": "NO_EXISTE",
+      "registros": "1731",
+      "lotes": 2,
+      "primero": "2026-10-14T16:43:50.000Z",
+      "ultimo": "2026-10-20T15:43:47.000Z"
+    },
+    {
+      "ESTADO": "PROCESADO",
+      "registros": "26294",
+      "lotes": 44,
+      "primero": "2026-07-31T16:47:55.000Z",
+      "ultimo": "2026-10-20T15:43:47.000Z"
+    }
+  ],
+  "limitations": "Auditoria puede ser incompleta; staging PROCESADO indica resultado historico pero no comprueba necesidad actual ni sucursal autorizada. No se modificaron datos."
+}

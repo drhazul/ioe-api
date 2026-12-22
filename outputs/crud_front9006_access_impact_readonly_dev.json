@@ -1,0 +1,59 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "group": [
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "NOMBRE": "ANALISTA INVENTARIOS",
+      "ACTIVO": true
+    }
+  ],
+  "fronts": [
+    {
+      "IDMOD_FRONT": 10,
+      "CODIGO": "DAT_JAA_MB51",
+      "NOMBRE": "Consultas transaccionales",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 17,
+      "CODIGO": "DAT_JAO_ORD",
+      "NOMBRE": "Gestión de ORD",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 2004,
+      "CODIGO": "DAT_JAA_MB52",
+      "NOMBRE": "Consulta de Existencia por almacen",
+      "ACTIVO": true
+    }
+  ],
+  "roles": [
+    {
+      "IDROL": 9005,
+      "NOMBRE": "ANALISTA DE INVENTARIOS",
+      "ACTIVO": true
+    }
+  ],
+  "direct": [],
+  "grants": [
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "IDMOD_FRONT": 17,
+      "IDMODULO": 6,
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T10:59:34.000Z",
+      "front": "DAT_JAO_ORD",
+      "backend": "access"
+    }
+  ],
+  "roleGroup": [],
+  "legacy": [],
+  "roleUsers": []
+}

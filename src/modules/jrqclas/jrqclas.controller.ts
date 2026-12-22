@@ -1,3 +1,4 @@
+import { JrqWriteGuard } from '../jrq/jrq-write.guard';
 import {
   Body,
   Controller,
@@ -17,7 +18,7 @@ import { UpdateJrqClasDto } from './dto/update-jrqclas.dto';
 
 @ApiTags('jrqclas')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, JrqWriteGuard)
 @Controller('jrqclas')
 export class JrqClasController {
   constructor(private readonly service: JrqClasService) {}

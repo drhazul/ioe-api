@@ -28,13 +28,13 @@ export class PvTicketLogController {
   constructor(private readonly service: PvTicketLogService) {}
 
   @Get()
-  findAll(@Query('idfol') idfol?: string) {
-    return this.service.findAll(idfol);
+  findAll(@CurrentUser() user: JwtPayload, @Query('idfol') idfol?: string) {
+    return this.service.findAll(user, idfol);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.service.findOne(id);
+  findOne(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.service.findOne(id, user);
   }
 
   @Post()
@@ -74,7 +74,7 @@ export class PvTicketLogController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.service.remove(id);
+  remove(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.service.remove(id, user);
   }
 }

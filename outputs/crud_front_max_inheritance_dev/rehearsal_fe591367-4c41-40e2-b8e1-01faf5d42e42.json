@@ -1,0 +1,7283 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "preflight": "C:\\Users\\DAVID\\proyectos\\proyecto_ioe\\Compilacion_preproduccion\\ioe-api\\outputs\\crud_front_max_inheritance_dev\\preflight_cf20c478-1657-4325-8e93-e79f4e36f80f.json",
+  "hash": "64857a7677941f504ff3ebbbd00d05552769be731a184bda37e226d88dc074a5",
+  "during": {
+    "permissions": [
+      {
+        "IDGRUPMOD_FRONT": 2,
+        "IDMOD_FRONT": 13006,
+        "IDMODULO": 2036,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T07:22:09"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 4,
+        "IDMODULO": 9,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-17T23:03:26"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 6,
+        "IDMODULO": 10,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:27:28"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 6,
+        "IDMODULO": 12,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:27:28"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 6,
+        "IDMODULO": 13,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:27:28"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 7,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T12:12:23"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 7,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:32:52"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 14,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2043,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T03:35:50"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 11,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:35:37"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 11,
+        "IDMODULO": 2016,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:59:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 11,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 13,
+        "IDMODULO": 2011,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:47:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 14,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-20T07:47:20"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 14,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-20T07:47:20"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 14,
+        "IDMODULO": 2041,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-20T07:47:20"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 18,
+        "IDMODULO": 2008,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:43:35"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 18,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2018,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 14006,
+        "IDMODULO": 2016,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:59:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 14007,
+        "IDMODULO": 2016,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:59:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 15006,
+        "IDMODULO": 2011,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:47:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 15007,
+        "IDMODULO": 2012,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:47:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 15007,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 16007,
+        "IDMODULO": 2012,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:47:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 16008,
+        "IDMODULO": 2014,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:54:19"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 21012,
+        "IDMODULO": 2032,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T06:04:44"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 22019,
+        "IDMODULO": 1,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-20T00:28:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 1003,
+        "IDMOD_FRONT": 4,
+        "IDMODULO": 9,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-17T23:03:26"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:42:05"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1006,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1007,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1011,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:15:46"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1012,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:09:58"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1013,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:30:59"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1014,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:24:37"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1015,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:28:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1016,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:18:09"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1017,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T01:38:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2040,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T22:02:33"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2042,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2045,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-20T23:57:18"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2047,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:05:29"
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2050,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T01:26:15"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3003,
+        "IDMOD_FRONT": 3004,
+        "IDMODULO": 2034,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T06:19:26"
+      },
+      {
+        "IDGRUPMOD_FRONT": 3003,
+        "IDMOD_FRONT": 4004,
+        "IDMODULO": 2030,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T23:16:42"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:42:05"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1006,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1007,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1011,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:15:46"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1012,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:09:58"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1013,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:30:59"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1014,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:24:37"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1015,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:28:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1016,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:18:09"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1017,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T01:38:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2040,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T22:02:33"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2042,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2045,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-20T23:57:18"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2047,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:05:29"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2050,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T01:26:15"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 4004,
+        "IDMODULO": 2030,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T23:16:42"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 6005,
+        "IDMODULO": 2024,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:44:54"
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 8006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:12:32"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:42:05"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1006,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1007,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1011,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:15:46"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1012,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:09:58"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1013,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:30:59"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1014,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:24:37"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1015,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:28:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1016,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:18:09"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 1017,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T01:38:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2040,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T22:02:33"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2042,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2045,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-20T23:57:18"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2047,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T00:05:29"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004,
+        "IDMODULO": 2050,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T01:26:15"
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 8006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:12:32"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 14,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2043,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T03:35:50"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:02"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2018,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 8006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:12:32"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9005,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9007,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9008,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9009,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:18"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 12005,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T20:38:01"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 12006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T09:36:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 21008,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T10:00:58"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 21009,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:50:36"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 21010,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T08:49:30"
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 21012,
+        "IDMODULO": 2032,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T06:04:44"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 20,
+        "IDMODULO": 1006,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 20,
+        "IDMODULO": 1007,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 20,
+        "IDMODULO": 2024,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:44:54"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 6005,
+        "IDMODULO": 2024,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:44:54"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 7005,
+        "IDMODULO": 2024,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:29:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 10005,
+        "IDMODULO": 1006,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 10005,
+        "IDMODULO": 1007,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 10005,
+        "IDMODULO": 1011,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:13:23"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 20008,
+        "IDMODULO": 1006,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 20008,
+        "IDMODULO": 1007,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 20008,
+        "IDMODULO": 2021,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:21:11"
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 20008,
+        "IDMODULO": 2022,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:21:11"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 9005,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 9007,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 9008,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 9009,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:18"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 12005,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T20:38:01"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 12006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T09:36:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 21008,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T10:00:58"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 21010,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T08:49:30"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 9006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 9007,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 12006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T09:36:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 21010,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T08:49:30"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 9006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 9007,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 12006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T09:36:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 21010,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T08:49:30"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 14,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2043,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T03:35:50"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:08:18"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:08:18"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2018,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 8006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:12:32"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9005,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9007,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9008,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9009,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:18"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 12005,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T20:38:01"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 12006,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T09:36:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "IDMOD_FRONT": 11,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:35:37"
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "IDMOD_FRONT": 11,
+        "IDMODULO": 2016,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:59:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "IDMOD_FRONT": 11,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "IDMOD_FRONT": 13,
+        "IDMODULO": 2011,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:47:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "IDMOD_FRONT": 18,
+        "IDMODULO": 2008,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:43:35"
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "IDMOD_FRONT": 18,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "IDMOD_FRONT": 14007,
+        "IDMODULO": 2016,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:59:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 7,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T12:12:23"
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 7,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:32:52"
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 14,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2043,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T03:35:50"
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2018,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 7,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T12:12:23"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 7,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:32:52"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 14,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:04"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2043,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T03:35:50"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 13,
+        "IDMODULO": 2011,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:47:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2018,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:04"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 15007,
+        "IDMODULO": 2012,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:47:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 15007,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:04"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 16007,
+        "IDMODULO": 2012,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:47:14"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 14,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:04"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 2043,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T03:35:50"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 11,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:35:37"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 11,
+        "IDMODULO": 2016,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:59:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 11,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:04"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:04"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:45:21"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 18,
+        "IDMODULO": 2008,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T20:43:35"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 18,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:04"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:34:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2018,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-18T21:09:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-21T10:31:04"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13008,
+        "IDMOD_FRONT": 22012,
+        "IDMODULO": 2006,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-12T00:49:03"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13009,
+        "IDMOD_FRONT": 14,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-20T07:47:20"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13009,
+        "IDMOD_FRONT": 14,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-20T07:47:20"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13009,
+        "IDMOD_FRONT": 14,
+        "IDMODULO": 2041,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-20T07:47:20"
+      },
+      {
+        "IDGRUPMOD_FRONT": 13010,
+        "IDMOD_FRONT": 22012,
+        "IDMODULO": 2006,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true,
+        "FCNR": "2026-12-20T10:16:36"
+      }
+    ],
+    "links": [
+      {
+        "IDGRUPMOD_FRONT": 1,
+        "IDMOD_FRONT": 1
+      },
+      {
+        "IDGRUPMOD_FRONT": 1,
+        "IDMOD_FRONT": 2
+      },
+      {
+        "IDGRUPMOD_FRONT": 1,
+        "IDMOD_FRONT": 3
+      },
+      {
+        "IDGRUPMOD_FRONT": 2,
+        "IDMOD_FRONT": 13006
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 4
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 6
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 7
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 10
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 11
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 13
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 14
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 17
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 18
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 2004
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 14006
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 14007
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 15006
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 15007
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 16007
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 16008
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 21012
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "IDMOD_FRONT": 22019
+      },
+      {
+        "IDGRUPMOD_FRONT": 1003,
+        "IDMOD_FRONT": 4
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "IDMOD_FRONT": 1004
+      },
+      {
+        "IDGRUPMOD_FRONT": 3003,
+        "IDMOD_FRONT": 3004
+      },
+      {
+        "IDGRUPMOD_FRONT": 3003,
+        "IDMOD_FRONT": 4004
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 1004
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 4004
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 6005
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "IDMOD_FRONT": 8006
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 1004
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "IDMOD_FRONT": 8006
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 10
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 17
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 2004
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 8005
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 8006
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9005
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9006
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9007
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9008
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9009
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 12005
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 12006
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 21008
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 21009
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 21010
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 21011
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 21012
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 20
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 6005
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 7005
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 10005
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 17008
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "IDMOD_FRONT": 20008
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 17
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 9005
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 9007
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 9008
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 9009
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 12005
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 12006
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 21008
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 21010
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 17
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 9006
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 9007
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 12006
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 21010
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 22014
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 17
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 9006
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 9007
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 12006
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 21010
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 22015
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 10
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 17
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "IDMOD_FRONT": 2004
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 17
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 8005
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 8006
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9005
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9006
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9007
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9008
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9009
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 12005
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 12006
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "IDMOD_FRONT": 11
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "IDMOD_FRONT": 13
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "IDMOD_FRONT": 18
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "IDMOD_FRONT": 14007
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 7
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 10
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "IDMOD_FRONT": 2004
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 7
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 10
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 13
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 2004
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 15007
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "IDMOD_FRONT": 16007
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 10
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 11
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 17
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 18
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "IDMOD_FRONT": 2004
+      },
+      {
+        "IDGRUPMOD_FRONT": 13008,
+        "IDMOD_FRONT": 22012
+      },
+      {
+        "IDGRUPMOD_FRONT": 13009,
+        "IDMOD_FRONT": 14
+      },
+      {
+        "IDGRUPMOD_FRONT": 13010,
+        "IDMOD_FRONT": 22012
+      }
+    ],
+    "groups": [
+      {
+        "IDGRUPMOD_FRONT": 1,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 2,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 1003,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 2003,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 3003,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 4003,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 6003,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 8003,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 9006,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 11006,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 13007,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 13008,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 13009,
+        "ACTIVO": true
+      },
+      {
+        "IDGRUPMOD_FRONT": 13010,
+        "ACTIVO": true
+      }
+    ],
+    "fronts": [
+      {
+        "IDMOD_FRONT": 1,
+        "CODIGO": "CATALOGOS",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 2,
+        "CODIGO": "USUARIOS",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 3,
+        "CODIGO": "SUCURSALES",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 4,
+        "CODIGO": "DAT_CONT_CAPTURA",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 6,
+        "CODIGO": "DAT_JAA_ALM",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 7,
+        "CODIGO": "DAT_JAA_CAT",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 8,
+        "CODIGO": "DAT_JAA_DESC",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 9,
+        "CODIGO": "DAT_JAA_ETB",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 10,
+        "CODIGO": "DAT_JAA_MB51",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 11,
+        "CODIGO": "DAT_JAA_MERM",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 12,
+        "CODIGO": "DAT_JAA_PROV",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 13,
+        "CODIGO": "DAT_JAA_TRAN",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 14,
+        "CODIGO": "DAT_JAA_TRAS",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 15,
+        "CODIGO": "DAT_JAA_VTAS",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 16,
+        "CODIGO": "DAT_JAO_CON",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 17,
+        "CODIGO": "DAT_JAO_ORD",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 18,
+        "CODIGO": "DAT_REC",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 19,
+        "CODIGO": "DAT_SEG_FAC",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 20,
+        "CODIGO": "FACTURA",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 21,
+        "CODIGO": "SYS_DAT_MAE",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 1004,
+        "CODIGO": "PV_CAJAS",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 2004,
+        "CODIGO": "DAT_JAA_MB52",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 3004,
+        "CODIGO": "DAT_CONS_CTAS",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 4004,
+        "CODIGO": "PV_ENTREGA_CG",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 6005,
+        "CODIGO": "FACTURA_VIEW",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 7005,
+        "CODIGO": "REG_SINREQF",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 8005,
+        "CODIGO": "DAT_JAO_ORD_ANULADAS",
+        "ACTIVO": false
+      },
+      {
+        "IDMOD_FRONT": 8006,
+        "CODIGO": "DAT_JAO_ORD_ENTREGADAS",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 9005,
+        "CODIGO": "DAT_JAO_ORD_ENVIAR",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 9006,
+        "CODIGO": "DAT_JAO_ORD_ASIGNAR",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 9007,
+        "CODIGO": "DAT_JAO_ORD_RECIBIR",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 9008,
+        "CODIGO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 9009,
+        "CODIGO": "DAT_JAO_ORD_ENTREGAR",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 10005,
+        "CODIGO": "FACTURA_MTTOCLIENTE",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 12005,
+        "CODIGO": "DAT_JAO_ORD_ESTADO",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 12006,
+        "CODIGO": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 13006,
+        "CODIGO": "PV_PROMO_GES",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 14006,
+        "CODIGO": "DAT_AUDIT_MERMA",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 14007,
+        "CODIGO": "DAT_CONSU_MERMA",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 15006,
+        "CODIGO": "DAT_REP_TRAN",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 15007,
+        "CODIGO": "DAT_JAA_SUG",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 16007,
+        "CODIGO": "DAT_ORD_COMP",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 16008,
+        "CODIGO": "DEV_PROVD",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 17008,
+        "CODIGO": "FACTURACION_PRUEBASQUADRUM",
+        "ACTIVO": false
+      },
+      {
+        "IDMOD_FRONT": 18008,
+        "CODIGO": "FACTURA_CSD",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 19008,
+        "CODIGO": "FACTURA_PRUEBAS_QUADRUM",
+        "ACTIVO": false
+      },
+      {
+        "IDMOD_FRONT": 20008,
+        "CODIGO": "FACTURA_QUADRUM",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 21008,
+        "CODIGO": "DAT_JAO_REP",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 21009,
+        "CODIGO": "DAT_JAO_COLABORADOR",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 21010,
+        "CODIGO": "DAT_JAO_ORDENES_VENCER",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 21011,
+        "CODIGO": "DAT_JAO_INSUMO",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 21012,
+        "CODIGO": "DAT_JAO_MERMA_AUTORIZADAS",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 22012,
+        "CODIGO": "MOD_VENTAS",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 22013,
+        "CODIGO": "GES_CRED",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 22014,
+        "CODIGO": "DAT_JAO_INSUMO_MAQUILADO",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 22015,
+        "CODIGO": "DAT_JAO_INSUMO_BISELADO",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 22019,
+        "CODIGO": "DEPARTAMENTOS",
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 22020,
+        "CODIGO": "ADMIN_DAT_FORM",
+        "ACTIVO": true
+      }
+    ],
+    "backends": [
+      {
+        "IDMODULO": 1,
+        "CODIGO": "deptos",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2,
+        "CODIGO": "puestos",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 3,
+        "CODIGO": "roles",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 4,
+        "CODIGO": "users",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 5,
+        "CODIGO": "dat-suc",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 6,
+        "CODIGO": "access",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 7,
+        "CODIGO": "admin",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 8,
+        "CODIGO": "auth",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 9,
+        "CODIGO": "capturas",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 10,
+        "CODIGO": "conteos",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 11,
+        "CODIGO": "datart",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 12,
+        "CODIGO": "datcontctrl",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 13,
+        "CODIGO": "datdetsvr",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 14,
+        "CODIGO": "datmb51",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 15,
+        "CODIGO": "datmodulos",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 16,
+        "CODIGO": "health",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 17,
+        "CODIGO": "me",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1006,
+        "CODIGO": "datcatuso",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1007,
+        "CODIGO": "datcatreg",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1008,
+        "CODIGO": "datretctrsvr",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1009,
+        "CODIGO": "datretdetsvr",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1010,
+        "CODIGO": "datretdetefecsvr",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1011,
+        "CODIGO": "factclientshp",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1012,
+        "CODIGO": "pvctrfolasvr",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1013,
+        "CODIGO": "pvctrfolform",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1014,
+        "CODIGO": "pvctrords",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1015,
+        "CODIGO": "pvctrordsdet",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1016,
+        "CODIGO": "pvticketlog",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 1017,
+        "CODIGO": "refdetalle",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2006,
+        "CODIGO": "MOD_VENTAS",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2008,
+        "CODIGO": "recepciones",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2011,
+        "CODIGO": "transferencias",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2012,
+        "CODIGO": "sugeridos",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2014,
+        "CODIGO": "devoluciones-proveedor",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2016,
+        "CODIGO": "mermas",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2018,
+        "CODIGO": "datmb52",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2021,
+        "CODIGO": "cfdi",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2022,
+        "CODIGO": "cfdi_correo",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2024,
+        "CODIGO": "facturacion",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2026,
+        "CODIGO": "jrq",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2028,
+        "CODIGO": "ordenes-trabajo",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2030,
+        "CODIGO": "caja-general",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2032,
+        "CODIGO": "mermas-autorizadas",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2034,
+        "CODIGO": "ctrl-ctas",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2036,
+        "CODIGO": "promociones",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2038,
+        "CODIGO": "sucursales",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2040,
+        "CODIGO": "pagos-servicios",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2041,
+        "CODIGO": "traspasos-almacenes",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2042,
+        "CODIGO": "dat-form",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2043,
+        "CODIGO": "dat-cmov",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2045,
+        "CODIGO": "pv-devoluciones",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2047,
+        "CODIGO": "formas-pago-cambios",
+        "ACTIVO": true
+      },
+      {
+        "IDMODULO": 2050,
+        "CODIGO": "retiros",
+        "ACTIVO": true
+      }
+    ],
+    "memberships": [
+      {
+        "IDUSUARIO": 2,
+        "grupo": 0
+      },
+      {
+        "IDUSUARIO": 3,
+        "grupo": 3
+      },
+      {
+        "IDUSUARIO": 1002,
+        "grupo": 0
+      },
+      {
+        "IDUSUARIO": 1002,
+        "grupo": 3
+      },
+      {
+        "IDUSUARIO": 1002,
+        "grupo": 1003
+      },
+      {
+        "IDUSUARIO": 1002,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 1003,
+        "grupo": 3
+      },
+      {
+        "IDUSUARIO": 2003,
+        "grupo": 1003
+      },
+      {
+        "IDUSUARIO": 3003,
+        "grupo": 1003
+      },
+      {
+        "IDUSUARIO": 3004,
+        "grupo": 1003
+      },
+      {
+        "IDUSUARIO": 3005,
+        "grupo": 1003
+      },
+      {
+        "IDUSUARIO": 4003,
+        "grupo": 4003
+      },
+      {
+        "IDUSUARIO": 5003,
+        "grupo": 2
+      },
+      {
+        "IDUSUARIO": 5003,
+        "grupo": 4003
+      },
+      {
+        "IDUSUARIO": 5003,
+        "grupo": 12006
+      },
+      {
+        "IDUSUARIO": 5003,
+        "grupo": 13008
+      },
+      {
+        "IDUSUARIO": 6003,
+        "grupo": 3003
+      },
+      {
+        "IDUSUARIO": 7003,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 7004,
+        "grupo": 4003
+      },
+      {
+        "IDUSUARIO": 8003,
+        "grupo": 4003
+      },
+      {
+        "IDUSUARIO": 9003,
+        "grupo": 7003
+      },
+      {
+        "IDUSUARIO": 10003,
+        "grupo": 4003
+      },
+      {
+        "IDUSUARIO": 10004,
+        "grupo": 4003
+      },
+      {
+        "IDUSUARIO": 10005,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 10006,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 10007,
+        "grupo": 4003
+      },
+      {
+        "IDUSUARIO": 10009,
+        "grupo": 4003
+      },
+      {
+        "IDUSUARIO": 10010,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 10011,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 10012,
+        "grupo": 4003
+      },
+      {
+        "IDUSUARIO": 10015,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 10016,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 10018,
+        "grupo": 8003
+      },
+      {
+        "IDUSUARIO": 11018,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 12018,
+        "grupo": 7003
+      },
+      {
+        "IDUSUARIO": 12019,
+        "grupo": 9003
+      },
+      {
+        "IDUSUARIO": 12020,
+        "grupo": 9005
+      },
+      {
+        "IDUSUARIO": 12021,
+        "grupo": 9004
+      },
+      {
+        "IDUSUARIO": 12022,
+        "grupo": 9003
+      },
+      {
+        "IDUSUARIO": 12024,
+        "grupo": 9005
+      },
+      {
+        "IDUSUARIO": 12025,
+        "grupo": 9003
+      },
+      {
+        "IDUSUARIO": 12026,
+        "grupo": 9005
+      },
+      {
+        "IDUSUARIO": 13022,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 14022,
+        "grupo": 9003
+      },
+      {
+        "IDUSUARIO": 15024,
+        "grupo": 7003
+      },
+      {
+        "IDUSUARIO": 16024,
+        "grupo": 10006
+      },
+      {
+        "IDUSUARIO": 17027,
+        "grupo": 0
+      },
+      {
+        "IDUSUARIO": 17027,
+        "grupo": 3
+      },
+      {
+        "IDUSUARIO": 17027,
+        "grupo": 1003
+      },
+      {
+        "IDUSUARIO": 17027,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 17029,
+        "grupo": 0
+      },
+      {
+        "IDUSUARIO": 17029,
+        "grupo": 3
+      },
+      {
+        "IDUSUARIO": 17029,
+        "grupo": 1003
+      },
+      {
+        "IDUSUARIO": 17029,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 17030,
+        "grupo": 0
+      },
+      {
+        "IDUSUARIO": 17030,
+        "grupo": 3
+      },
+      {
+        "IDUSUARIO": 17030,
+        "grupo": 1003
+      },
+      {
+        "IDUSUARIO": 17030,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 17031,
+        "grupo": 7003
+      },
+      {
+        "IDUSUARIO": 17032,
+        "grupo": 9005
+      },
+      {
+        "IDUSUARIO": 17033,
+        "grupo": 9004
+      },
+      {
+        "IDUSUARIO": 18034,
+        "grupo": 2
+      },
+      {
+        "IDUSUARIO": 18034,
+        "grupo": 4003
+      },
+      {
+        "IDUSUARIO": 19034,
+        "grupo": 13008
+      },
+      {
+        "IDUSUARIO": 20034,
+        "grupo": 13008
+      },
+      {
+        "IDUSUARIO": 21034,
+        "grupo": 13008
+      },
+      {
+        "IDUSUARIO": 21035,
+        "grupo": 13008
+      },
+      {
+        "IDUSUARIO": 21037,
+        "grupo": 13008
+      },
+      {
+        "IDUSUARIO": 22034,
+        "grupo": 11006
+      },
+      {
+        "IDUSUARIO": 23034,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 23035,
+        "grupo": 7003
+      },
+      {
+        "IDUSUARIO": 24035,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 24036,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 24037,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 25035,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 25036,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 26035,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 26036,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 26037,
+        "grupo": 8003
+      },
+      {
+        "IDUSUARIO": 27037,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 28037,
+        "grupo": 2003
+      },
+      {
+        "IDUSUARIO": 28038,
+        "grupo": 8003
+      },
+      {
+        "IDUSUARIO": 29037,
+        "grupo": 9003
+      },
+      {
+        "IDUSUARIO": 29038,
+        "grupo": 3
+      },
+      {
+        "IDUSUARIO": 29045,
+        "grupo": 4003
+      },
+      {
+        "IDUSUARIO": 29046,
+        "grupo": 13008
+      },
+      {
+        "IDUSUARIO": 29063,
+        "grupo": 13006
+      },
+      {
+        "IDUSUARIO": 29064,
+        "grupo": 13007
+      },
+      {
+        "IDUSUARIO": 29065,
+        "grupo": 13008
+      },
+      {
+        "IDUSUARIO": 29065,
+        "grupo": 13010
+      },
+      {
+        "IDUSUARIO": 29066,
+        "grupo": 0
+      }
+    ],
+    "branches": [
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "000",
+        "ACTIVO": true,
+        "FCNR": "2026-03-09T13:48:54.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-03-09T13:48:54.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-03-09T13:48:54.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-03-09T13:48:54.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-03-09T13:48:54.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-03-09T13:48:54.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-03-09T13:48:55.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-03-09T13:48:55.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-03-09T13:48:55.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-03-09T13:48:55.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "admin",
+        "SUC": "OM01",
+        "ACTIVO": true,
+        "FCNR": "2026-03-09T13:48:55.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "udf01conta",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-02-15T00:06:33.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "udf01conta",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-02-15T00:06:34.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "udf01conta",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-02-15T00:06:35.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "udf01conta",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-02-15T00:06:36.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "udf01conta",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-02-15T00:06:37.000Z"
+      },
+      {
+        "MODULO": "DAT_CONS_CTAS",
+        "USUARIO": "udf01conta",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_CONT_CAPTURA",
+        "USUARIO": "pruebasinv",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-17T23:03:26.000Z"
+      },
+      {
+        "MODULO": "DAT_CONT_CAPTURA",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-17T23:03:26.000Z"
+      },
+      {
+        "MODULO": "DAT_CONT_CAPTURA",
+        "USUARIO": "udf01te01",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-17T23:03:26.000Z"
+      },
+      {
+        "MODULO": "DAT_CONT_CAPTURA",
+        "USUARIO": "udf02ja04",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-12-17T23:03:26.000Z"
+      },
+      {
+        "MODULO": "DAT_CONT_CAPTURA",
+        "USUARIO": "udf04te01",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-17T23:03:26.000Z"
+      },
+      {
+        "MODULO": "DAT_CONT_CAPTURA",
+        "USUARIO": "udf05te01",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-17T23:03:26.000Z"
+      },
+      {
+        "MODULO": "DAT_CONT_CAPTURA",
+        "USUARIO": "udf06te01",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-17T23:03:26.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_ALM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-02-06T16:56:46.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_ALM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-02-06T16:56:46.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_ALM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-02-06T16:56:46.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_ALM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-02-06T16:56:46.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_ALM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-02-06T16:56:46.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_ALM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-02-06T16:56:46.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_ALM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-02-06T16:56:46.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_ALM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-02-06T16:56:46.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_ALM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-02-06T16:56:46.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_ALM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "5001",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:18:25.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "5001",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:18:25.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "5001",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:18:25.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "5001",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:18:25.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "5001",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:18:25.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "udf01ja04",
+        "SUC": "000",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:30:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:30:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:30:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:30:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:30:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:30:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_CAT",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T13:30:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:30:39.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:30:40.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:30:40.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:30:40.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:30:40.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:30:40.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:29:43.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:29:44.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:29:44.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:29:44.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:29:44.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-05-26T16:29:44.000Z"
+      },
+      {
+        "MODULO": "DAT_JAA_MERM",
+        "USUARIO": "udf01ja04",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf04Encargadobisel",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf04Encargadobisel",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf04Encargadobisel",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ASIGNAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:41:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGADAS",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:18:28.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENTREGAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T15:21:19.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf04Encargadobisel",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf04Encargadobisel",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf04Encargadobisel",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_RECIBIR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:34:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:46:21.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:18:55.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:18:56.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:18:56.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:18:57.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:18:58.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:18:59.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:19:00.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:18:59.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:51:30.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:51:29.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:51:31.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:51:30.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-04-22T11:46:17.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-04-22T11:46:17.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-04-22T11:46:17.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-04-22T11:46:17.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-04-22T11:46:17.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-04-22T11:46:17.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01CALIDAD",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-10-20T23:18:42.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01CALIDAD",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-10-20T23:18:42.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01CALIDAD",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-10-20T23:18:42.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01CALIDAD",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-10-20T23:18:42.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01CALIDAD",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:54:23.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:54:24.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF10",
+        "ACTIVO": false,
+        "FCNR": "2026-03-26T10:54:25.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:54:25.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01Encargadobisel",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:56:36.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:56:37.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF10",
+        "ACTIVO": false,
+        "FCNR": "2026-03-26T10:56:38.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:56:39.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01Encargadomaquila",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:52:43.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:52:42.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:52:45.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-03-26T10:52:44.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:52:11.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:49:47.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf04Encargadobisel",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:51:51.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf04Encargadobisel",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-04-21T10:51:52.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf04Encargadobisel",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:00:49.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:00:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:00:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:00:51.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:00:52.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:00:53.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:00:53.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:02:11.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:02:12.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:02:12.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:02:13.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:02:14.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:02:16.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:02:15.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-05-04T12:02:15.000Z"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:49:59.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:49:59.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:50:00.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:50:00.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:50:00.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:50:00.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:50:00.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:50:00.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-03-30T15:18:30.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-03-30T15:18:30.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-03-30T15:18:30.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-03-30T15:18:30.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-03-30T15:18:31.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-03-30T15:18:31.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-03-30T15:18:31.000Z"
+      },
+      {
+        "MODULO": "FACTURA_MTTOCLIENTE",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:49:10.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:49:10.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:49:10.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:49:10.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:49:10.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:49:11.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:49:11.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-08-19T15:49:11.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01auxfacturacion",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-03-15T22:30:40.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-03-15T22:30:41.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-03-15T22:30:42.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-03-15T22:30:43.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-03-15T22:30:44.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-03-15T22:30:44.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-03-15T22:30:45.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-03-15T22:30:46.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-03-15T22:30:47.000Z"
+      },
+      {
+        "MODULO": "FACTURA",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "5001",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "5001",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "5001",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "5001",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "5001",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "5001",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "5001",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "5001",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "5001",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "5001",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "5001",
+        "SUC": "OM01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "freddymh06",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "freddymh06",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "freddymh06",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "freddymh06",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "freddymh06",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "freddymh06",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "freddymh06",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "freddymh06",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "freddymh06",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "freddymh06",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "MOD_VENTAS",
+        "USUARIO": "freddymh06",
+        "SUC": "OM01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-11T12:25:17.000Z"
+      },
+      {
+        "MODULO": "PV_ENTREGA_CG",
+        "USUARIO": "udf01conta",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-03-13T13:54:27.000Z"
+      },
+      {
+        "MODULO": "PV_ENTREGA_CG",
+        "USUARIO": "udf01conta",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-03-13T13:54:28.000Z"
+      },
+      {
+        "MODULO": "PV_ENTREGA_CG",
+        "USUARIO": "udf01conta",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-03-13T13:54:28.000Z"
+      },
+      {
+        "MODULO": "PV_ENTREGA_CG",
+        "USUARIO": "udf01conta",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-03-13T13:54:28.000Z"
+      },
+      {
+        "MODULO": "PV_ENTREGA_CG",
+        "USUARIO": "udf01conta",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-03-13T13:54:28.000Z"
+      },
+      {
+        "MODULO": "PV_ENTREGA_CG",
+        "USUARIO": "udf01conta",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-03-13T13:54:28.000Z"
+      },
+      {
+        "MODULO": "PV_ENTREGA_CG",
+        "USUARIO": "udf01conta",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-03-13T13:54:28.000Z"
+      },
+      {
+        "MODULO": "PV_ENTREGA_CG",
+        "USUARIO": "udf01conta",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-03-13T13:54:28.000Z"
+      },
+      {
+        "MODULO": "PV_ENTREGA_CG",
+        "USUARIO": "udf01conta",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-03-13T13:54:28.000Z"
+      },
+      {
+        "MODULO": "PV_ENTREGA_CG",
+        "USUARIO": "udf01conta",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "PV_ENTREGA_CG",
+        "USUARIO": "udf01conta",
+        "SUC": "OM01",
+        "ACTIVO": true,
+        "FCNR": "2026-03-13T13:54:28.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "5001",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:58:43.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "5001",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:58:44.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "5001",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:58:45.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "5001",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:58:46.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "5001",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:58:46.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "5001",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:58:47.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "5001",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "superpdf01",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:59:31.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "superpdf01",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:59:32.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "superpdf01",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:59:33.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "superpdf01",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:59:34.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "superpdf01",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:59:34.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "superpdf01",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-05-11T23:59:35.000Z"
+      },
+      {
+        "MODULO": "PV_PROMO_GES",
+        "USUARIO": "superpdf01",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "REG_SINREQF",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-03-16T19:24:41.000Z"
+      },
+      {
+        "MODULO": "REG_SINREQF",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-03-16T19:24:42.000Z"
+      },
+      {
+        "MODULO": "REG_SINREQF",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-03-16T19:24:43.000Z"
+      },
+      {
+        "MODULO": "REG_SINREQF",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-03-16T19:24:44.000Z"
+      },
+      {
+        "MODULO": "REG_SINREQF",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-03-16T19:24:44.000Z"
+      },
+      {
+        "MODULO": "REG_SINREQF",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-03-16T19:24:45.000Z"
+      },
+      {
+        "MODULO": "REG_SINREQF",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-03-16T19:24:46.000Z"
+      },
+      {
+        "MODULO": "REG_SINREQF",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-03-16T19:24:47.000Z"
+      },
+      {
+        "MODULO": "REG_SINREQF",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-03-16T19:24:47.000Z"
+      },
+      {
+        "MODULO": "REG_SINREQF",
+        "USUARIO": "udf01facturacion",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-11-10T15:13:50.000Z"
+      },
+      {
+        "MODULO": "REG_SINREQF",
+        "USUARIO": "udf01facturacion",
+        "SUC": "OM01",
+        "ACTIVO": true,
+        "FCNR": "2026-03-16T19:24:48.000Z"
+      }
+    ]
+  },
+  "afterHash": "9453518ca54c5ab056c72e824099b01168fa26fcae02dff62665d4d74d82db3a"
+}

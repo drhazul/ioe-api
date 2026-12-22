@@ -24,22 +24,23 @@ export class FactClientShpController {
 
   @Get()
   findAll(@Req() req: any, @Query('suc') suc?: string) {
-    return this.service.findAll({ suc }, req.user);
+    return this.service.findAll({ suc }, req.user, req.query?.vista);
   }
 
   @Get('sucursales-autorizadas')
   findAuthorizedSucs(@Req() req: any) {
-    return this.service.findAuthorizedSucs(req.user);
+    if (req.query?.detalle === '1') return this.service.branchCatalog(req.user, req.query?.vista);
+    return this.service.findAuthorizedSucs(req.user, req.query?.vista);
   }
 
   @Get(':id')
   findOne(@Param('id') id: string, @Req() req: any) {
-    return this.service.findOne(Number(id), req.user);
+    return this.service.findOne(Number(id), req.user, req.query?.vista);
   }
 
   @Post()
   create(@Body() dto: CreateFactClientShpDto, @Req() req: any) {
-    return this.service.create(dto, req.user);
+    return this.service.create(dto, req.user, req.query?.vista);
   }
 
   @Patch(':id')
@@ -48,6 +49,6 @@ export class FactClientShpController {
     @Body() dto: UpdateFactClientShpDto,
     @Req() req: any,
   ) {
-    return this.service.update(Number(id), dto, req.user);
+    return this.service.update(Number(id), dto, req.user, req.query?.vista);
   }
 }

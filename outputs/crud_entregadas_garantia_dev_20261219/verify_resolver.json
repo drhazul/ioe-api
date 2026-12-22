@@ -1,0 +1,20 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:16:28.004Z",
+  "userId": 12018,
+  "flags": {
+    "canRead": true,
+    "canCreate": false,
+    "canUpdate": true,
+    "canDelete": false
+  },
+  "scope": [
+    "DF01"
+  ],
+  "otherBranchDenied": true,
+  "warrantySimulated": true,
+  "limitations": "Permiso, resolver y scope reales DEV; detalle, rol, flujo y escritura de garantía simulados. No prueba JWT ni UAT."
+}

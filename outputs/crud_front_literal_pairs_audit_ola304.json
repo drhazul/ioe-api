@@ -1,0 +1,419 @@
+{
+  "generatedUtc": "2026-12-22T17:18:01.748Z",
+  "scope": "static TypeScript source scan; no DB access",
+  "sourceFilesScanned": 638,
+  "methods": {
+    "getEffectiveCrudPermissions": 52,
+    "getEffectiveCrudAuthorization": 9
+  },
+  "literal": [
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "FACTURA_QUADRUM",
+      "backend": "cfdi",
+      "location": "src/modules/cfdi/cfdi-access.guard.ts:73",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudAuthorization",
+      "front": "FACTURA_CSD",
+      "backend": "cfdi",
+      "location": "src/modules/cfdi/cfdi-access.guard.ts:85",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudAuthorization",
+      "front": "FACTURA_CSD",
+      "backend": "cfdi",
+      "location": "src/modules/cfdi/cfdi.controller.ts:285",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAA_ALM",
+      "backend": "conteos",
+      "location": "src/modules/conteos/conteos-access.guard.ts:15",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_CONT_CAPTURA",
+      "backend": "capturas",
+      "location": "src/modules/conteos/conteos-access.guard.ts:41",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudAuthorization",
+      "front": "ADMIN_DAT_FORM",
+      "backend": "dat-form",
+      "location": "src/modules/dat-form/dat-form-admin.guard.ts:14",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_CONT_CAPTURA",
+      "backend": "capturas",
+      "location": "src/modules/datcontcap/capturas-access.guard.ts:10",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAA_ALM",
+      "backend": "datcontctrl",
+      "location": "src/modules/datcontctrl/datcontctrl-access.guard.ts:10",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAA_ALM",
+      "backend": "datdetsvr",
+      "location": "src/modules/datdetsvr/datdetsvr-access.guard.ts:10",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DEPARTAMENTOS",
+      "backend": "deptos",
+      "location": "src/modules/deptos/deptos-crud.guard.ts:27",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DEV_PROVD",
+      "backend": "devoluciones-proveedor",
+      "location": "src/modules/devoluciones-proveedor/devoluciones-proveedor-access.guard.ts:17",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "REG_SINREQF",
+      "backend": "facturacion",
+      "location": "src/modules/facturacion/facturacion.service.ts:1513",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_MERMA_AUTORIZADAS",
+      "backend": "mermas-autorizadas",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.controller.ts:119",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_ORDENES_VENCER",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2654",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2668",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2685",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_REP",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2699",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_ORD_ESTADO",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2713",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_ORD_ENTREGADAS",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2734",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2756",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_ORD_ENVIAR",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2778",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_ORD_RECIBIR",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2800",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_ORD_ASIGNAR",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2822",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2844",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAO_ORD_ENTREGAR",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2866",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "location": "src/modules/pagos-servicios/pagos-servicios.controller.ts:53",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "location": "src/modules/pagos-servicios/pagos-servicios.service.ts:993",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "location": "src/modules/pagos-servicios/pagos-servicios.service.ts:1003",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "location": "src/modules/pagos-servicios/pagos-servicios.service.ts:1102",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "PV_CAJAS",
+      "backend": "pvticketlog",
+      "location": "src/modules/promociones/promociones.service.ts:2458",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_REC",
+      "backend": "recepciones",
+      "location": "src/modules/recepciones/recepciones-access.guard.ts:17",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "DAT_JAA_TRAS",
+      "backend": "traspasos-almacenes",
+      "location": "src/modules/traspasos-almacenes/traspasos-almacenes-crud.guard.ts:29",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudAuthorization",
+      "front": "USUARIOS",
+      "backend": "users",
+      "location": "src/modules/users/users-crud.guard.ts:10",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudAuthorization",
+      "front": "USUARIOS",
+      "backend": "users",
+      "location": "src/modules/users/users.controller.ts:53",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "MOD_VENTAS",
+      "backend": "MOD_VENTAS",
+      "location": "src/modules/ventas/ventas-access.guard.ts:25",
+      "mapped": true
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "front": "MOD_VENTAS",
+      "backend": "MOD_VENTAS",
+      "location": "src/modules/ventas/ventas.service.ts:758",
+      "mapped": true
+    }
+  ],
+  "dynamic": [
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/access/access.controller.ts:415",
+      "frontExpression": "frontModuleCode",
+      "backendExpression": "backendModuleCode"
+    },
+    {
+      "method": "getEffectiveCrudAuthorization",
+      "location": "src/modules/access/access.service.ts:1117",
+      "frontExpression": "frontModuleCode",
+      "backendExpression": "backendModuleCode"
+    },
+    {
+      "method": "getEffectiveCrudAuthorization",
+      "location": "src/modules/access/fiscal-catalog.guard.ts:52",
+      "frontExpression": "route.front",
+      "backendExpression": "route.backend"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/access/mb-branch-access.ts:15",
+      "frontExpression": "front",
+      "backendExpression": "backend"
+    },
+    {
+      "method": "getEffectiveCrudAuthorization",
+      "location": "src/modules/access/total-crud-authorization.ts:27",
+      "frontExpression": "front",
+      "backendExpression": "backend"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/caja-general/caja-general.service.ts:807",
+      "frontExpression": "CajaGeneralService.FRONT_MODULE_CODE",
+      "backendExpression": "CajaGeneralService.BACKEND_MODULE_CODE"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/cfdi/cfdi-access.guard.ts:55",
+      "frontExpression": "'FACTURA_QUADRUM'",
+      "backendExpression": "resource"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/ctrl-ctas/ctrl-ctas.service.ts:23",
+      "frontExpression": "CtrlCtasService.FRONT_MODULE_CODE",
+      "backendExpression": "CtrlCtasService.BACKEND_MODULE_CODE"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/dat-cmov/dat-cmov.controller.ts:44",
+      "frontExpression": "frontCode",
+      "backendExpression": "'dat-cmov'"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/dat-form/dat-form.controller.ts:61",
+      "frontExpression": "front",
+      "backendExpression": "'dat-form'"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/dat-suc/dat-suc.controller.ts:44",
+      "frontExpression": "frontCode",
+      "backendExpression": "backends[0]"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/datart/datart-access.ts:22",
+      "frontExpression": "frontCode",
+      "backendExpression": "'datart'"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/devoluciones-proveedor/devoluciones-proveedor.service.ts:262",
+      "frontExpression": "code",
+      "backendExpression": "docRec ? 'recepciones' : 'sugeridos'"
+    },
+    {
+      "method": "getEffectiveCrudAuthorization",
+      "location": "src/modules/factclientshp/factclientshp.service.ts:145",
+      "frontExpression": "code",
+      "backendExpression": "'factclientshp'"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/facturacion/facturacion.service.ts:1538",
+      "frontExpression": "code",
+      "backendExpression": "code==='FACTURA_QUADRUM'?'cfdi':'facturacion'"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/jrq/jrq-front.ts:28",
+      "frontExpression": "front",
+      "backendExpression": "'jrq'"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/mermas/mermas-access.guard.ts:31",
+      "frontExpression": "code",
+      "backendExpression": "'mermas'"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2204",
+      "frontExpression": "moduleCode",
+      "backendExpression": "'ordenes-trabajo'"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:4161",
+      "frontExpression": "frontModuleCode",
+      "backendExpression": "'ordenes-trabajo'"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/promociones/promociones.service.ts:2625",
+      "frontExpression": "PromocionesService.FRONT_MODULE_CODE",
+      "backendExpression": "PromocionesService.BACKEND_MODULE_CODE"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/promociones/promociones.service.ts:3357",
+      "frontExpression": "front",
+      "backendExpression": "backend"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/promociones/promociones.service.ts:3421",
+      "frontExpression": "PromocionesService.FRONT_MODULE_CODE",
+      "backendExpression": "PromocionesService.BACKEND_MODULE_CODE"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/pvctrfolasvr/alcance-pv.ts:18",
+      "frontExpression": "'PV_CAJAS'",
+      "backendExpression": "backend"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/sugeridos/sugeridos-access.guard.ts:48",
+      "frontExpression": "frontModule",
+      "backendExpression": "'sugeridos'"
+    },
+    {
+      "method": "getEffectiveCrudPermissions",
+      "location": "src/modules/transferencias/transferencias-access.guard.ts:18",
+      "frontExpression": "report ? 'DAT_REP_TRAN' : 'DAT_JAA_TRAN'",
+      "backendExpression": "'transferencias'"
+    }
+  ],
+  "unmappedLiteral": [],
+  "sourceSnapshot": "crud_front_preflight_readonly_ola304_refresh.json",
+  "sourceSnapshotSha256": "6F9AD8823C8820616F456B0073CF278CFE5BEE16416B87CC4E5011A5EBEA484C",
+  "limitations": "Dynamic expressions require caller/context review; clients externos, rutas sin resolver y autorización efectiva no se prueban con este censo."
+}

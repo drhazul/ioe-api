@@ -1,3 +1,5 @@
+import { JrqWriteGuard } from '../jrq/jrq-write.guard';
+import { AccessModule } from '../access/access.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JrqClasController } from './jrqclas.controller';
@@ -5,8 +7,8 @@ import { JrqClasService } from './jrqclas.service';
 import { JrqClasEntity } from './jrqclas.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([JrqClasEntity])],
+  imports: [AccessModule, TypeOrmModule.forFeature([JrqClasEntity])],
   controllers: [JrqClasController],
-  providers: [JrqClasService],
+  providers: [JrqWriteGuard, JrqClasService],
 })
 export class JrqClasModule {}

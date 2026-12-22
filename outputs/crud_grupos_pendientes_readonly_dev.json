@@ -1,0 +1,58 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:27:54.989Z",
+  "rows": [
+    {
+      "grupo": 1,
+      "grupo_nombre": "CONFIGURACION",
+      "front": "CATALOGOS",
+      "permisos": 0
+    },
+    {
+      "grupo": 3,
+      "grupo_nombre": "JEFE INV",
+      "front": "DAT_JAA_TRAS",
+      "permisos": 0
+    },
+    {
+      "grupo": 13009,
+      "grupo_nombre": "TRASPASOS ENCARGADO DE SUCURSAL",
+      "front": "DAT_JAA_TRAS",
+      "permisos": 0
+    },
+    {
+      "grupo": 7003,
+      "grupo_nombre": "JEFE TALLER",
+      "front": "DAT_JAO_INSUMO",
+      "permisos": 0
+    },
+    {
+      "grupo": 9005,
+      "grupo_nombre": "ENC BISEL",
+      "front": "DAT_JAO_INSUMO_BISELADO",
+      "permisos": 0
+    },
+    {
+      "grupo": 9004,
+      "grupo_nombre": "ENC MAQUILA",
+      "front": "DAT_JAO_INSUMO_MAQUILADO",
+      "permisos": 0
+    },
+    {
+      "grupo": 1,
+      "grupo_nombre": "CONFIGURACION",
+      "front": "SUCURSALES",
+      "permisos": 0
+    },
+    {
+      "grupo": 1,
+      "grupo_nombre": "CONFIGURACION",
+      "front": "USUARIOS",
+      "permisos": 0
+    }
+  ],
+  "limitations": "Pares activos sin filas CRUD activas con Backend activo; no demuestra uso, autorización de negocio ni consumidores externos."
+}

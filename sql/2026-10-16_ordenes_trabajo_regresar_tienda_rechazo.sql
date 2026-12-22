@@ -39,6 +39,9 @@ BEGIN
   FROM STRING_SPLIT(ISNULL(@ALLOWED_SUCS, N''), N',')
   WHERE LTRIM(RTRIM(ISNULL(value, N''))) <> N'';
 
+  IF ISNULL(@IS_ADMIN, 0) <> 1 AND NOT EXISTS (SELECT 1 FROM @allowed)
+    THROW 58345, 'El usuario no tiene sucursales autorizadas.', 1;
+
   DECLARE @target TABLE (
     IORD NVARCHAR(255) NOT NULL PRIMARY KEY,
     IDFOL NVARCHAR(255) NULL,
@@ -70,7 +73,6 @@ BEGIN
       )
       AND (
         @IS_ADMIN = 1
-        OR NOT EXISTS (SELECT 1 FROM @allowed)
         OR UPPER(LTRIM(RTRIM(ISNULL(o.SUC, N'')))) IN (SELECT SUC FROM @allowed)
         OR UPPER(LTRIM(RTRIM(ISNULL(lab.SUC, N'')))) IN (SELECT SUC FROM @allowed)
       );

@@ -26,8 +26,15 @@ export function isRifaDevelopmentTarget(
   );
 }
 
-/** Destinos verificados para habilitación explícita; otros quedan bloqueados. */
+/** RIFA solo admite el destino de desarrollo autorizado. */
 export function isRifaAllowedTarget(environment: RifaTargetEnvironment): boolean {
+  return isRifaDevelopmentTarget(environment);
+}
+
+/** Créditos conserva compuerta propia y requiere habilitación SQL en IOELOCAL. */
+export function isCreditBusinessAllowedTarget(
+  environment: RifaTargetEnvironment,
+): boolean {
   if (isRifaDevelopmentTarget(environment)) return true;
   return String(environment.NODE_ENV ?? '').trim().toLowerCase() === 'production' &&
     String(environment.DB_HOST ?? '').trim().toLowerCase() === 'ioe-sql-standby' &&

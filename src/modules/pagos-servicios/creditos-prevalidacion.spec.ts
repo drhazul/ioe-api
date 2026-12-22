@@ -38,6 +38,7 @@ describe('PS validación anticipada de créditos', () => {
         DB_NAME: 'IOEDESARROLLO',
         NODE_ENV: 'development',
       }),
+      {} as any,
     );
     jest.spyOn(service as any, 'loadFolio').mockResolvedValue(folio);
   });

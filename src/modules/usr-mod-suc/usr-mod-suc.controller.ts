@@ -1,3 +1,4 @@
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import {
   Body,
   Controller,
@@ -11,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { AdminOnlyGuard } from '../../common/guards/admin-only.guard';
 import { UsrModSucService } from './usr-mod-suc.service';
 import { CreateUsrModSucDto } from './dto/create-usr-mod-suc.dto';
 import { UpdateUsrModSucDto } from './dto/update-usr-mod-suc.dto';
@@ -23,6 +25,7 @@ export class UsrModSucController {
   constructor(private readonly service: UsrModSucService) {}
 
   @Get()
+  @UseGuards(ExplicitFrontTotalGuard)
   findAll(
     @Query('modulo') modulo?: string,
     @Query('usuario') usuario?: string,
@@ -42,6 +45,7 @@ export class UsrModSucController {
   }
 
   @Get(':modulo/:usuario/:suc')
+  @UseGuards(ExplicitFrontTotalGuard)
   findOne(
     @Param('modulo') modulo: string,
     @Param('usuario') usuario: string,
@@ -51,11 +55,13 @@ export class UsrModSucController {
   }
 
   @Post()
+  @UseGuards(AdminOnlyGuard)
   create(@Body() dto: CreateUsrModSucDto) {
     return this.service.create(dto);
   }
 
   @Patch(':modulo/:usuario/:suc')
+  @UseGuards(AdminOnlyGuard)
   update(
     @Param('modulo') modulo: string,
     @Param('usuario') usuario: string,
@@ -66,6 +72,7 @@ export class UsrModSucController {
   }
 
   @Delete(':modulo/:usuario/:suc')
+  @UseGuards(AdminOnlyGuard)
   remove(
     @Param('modulo') modulo: string,
     @Param('usuario') usuario: string,

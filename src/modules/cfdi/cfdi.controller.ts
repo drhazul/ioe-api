@@ -1,4 +1,10 @@
 import {
+  CfdiAccessGuard,
+  CfdiPermission,
+  resolveCertificateCapabilities,
+} from './cfdi-access.guard';
+import { AccessService } from '../access/access.service';
+import {
   BadRequestException,
   Body,
   Controller,
@@ -15,6 +21,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AdminOnlyGuard } from '../../common/guards/admin-only.guard';
+import { isAdminIdentity } from '../../common/security/admin-identity';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { CancelacionService } from './cancelacion.service';
@@ -44,7 +51,7 @@ import { TimbradoService } from './timbrado.service';
 
 @ApiTags('cfdi')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard, CfdiSucursalGuard)
+@UseGuards(JwtAuthGuard, CfdiAccessGuard, CfdiSucursalGuard)
 @Controller('cfdi')
 export class CfdiController {
   constructor(
@@ -55,6 +62,7 @@ export class CfdiController {
     private readonly documentos: DocumentosService,
     private readonly notaCredito: NotaCreditoService,
     private readonly pagos: ComplementoPagoService,
+    private readonly access: AccessService,
   ) {}
 
   /**
@@ -68,11 +76,13 @@ export class CfdiController {
    * sin llamar al PAC y sin escribir en la base. Sirve para ver si timbraria.
    */
   @Post('probar/:idFol')
+  @CfdiPermission('read')
   probar(@Param('idFol') idFol: string) {
     return this.emision.probar(idFol);
   }
 
   @Post('emitir/:idFol')
+  @CfdiPermission('create')
   emitir(
     @Param('idFol') idFol: string,
     @Body() dto: EmitirVentaDto,
@@ -92,6 +102,7 @@ export class CfdiController {
    * XML timbrado del folio: el documento fiscal tal como se sello.
    */
   @Get('xml/:idFol')
+  @CfdiPermission('read')
   async descargarXml(
     @Param('idFol') idFol: string,
     @Res() res: Response,
@@ -104,6 +115,7 @@ export class CfdiController {
    * disco y de ahi en adelante se sirve ese archivo.
    */
   @Get('pdf/:idFol')
+  @CfdiPermission('read')
   async descargarPdf(
     @Param('idFol') idFol: string,
     @Res() res: Response,
@@ -113,6 +125,7 @@ export class CfdiController {
 
   /** Acuse de cancelacion del SAT, si el folio se cancelo. */
   @Get('acuse-cancelacion/:idFol')
+  @CfdiPermission('read')
   async descargarAcuse(
     @Param('idFol') idFol: string,
     @Res() res: Response,
@@ -125,12 +138,14 @@ export class CfdiController {
    * que ya cubrieron notas anteriores. Solo lectura.
    */
   @Get('nota-credito/:idFol/conceptos')
+  @CfdiPermission('read')
   conceptosParaNota(@Param('idFol') idFol: string) {
     return this.notaCredito.conceptos(idFol);
   }
 
   /** XML timbrado de una nota de credito ya emitida. */
   @Get('nota-credito/:idFol/xml/:uuid')
+  @CfdiPermission('read')
   async descargarXmlNota(
     @Param('idFol') idFol: string,
     @Param('uuid') uuid: string,
@@ -141,6 +156,7 @@ export class CfdiController {
 
   /** Representacion impresa de una nota de credito. */
   @Get('nota-credito/:idFol/pdf/:uuid')
+  @CfdiPermission('read')
   async descargarPdfNota(
     @Param('idFol') idFol: string,
     @Param('uuid') uuid: string,
@@ -151,6 +167,7 @@ export class CfdiController {
 
   /** Simula la nota: la arma y la sella, sin PAC y sin tocar la base. */
   @Post('nota-credito/:idFol/probar')
+  @CfdiPermission('read')
   probarNotaCredito(
     @Param('idFol') idFol: string,
     @Body() dto: EmitirNotaCreditoDto,
@@ -160,6 +177,7 @@ export class CfdiController {
 
   /** Emite la nota de credito de los conceptos elegidos. Gasta un timbre. */
   @Post('nota-credito/:idFol')
+  @CfdiPermission('create')
   emitirNotaCredito(
     @Param('idFol') idFol: string,
     @Body() dto: EmitirNotaCreditoDto,
@@ -180,12 +198,14 @@ export class CfdiController {
    * falta y que parcialidad toca. Solo lectura.
    */
   @Get('complemento-pago/:idFol')
+  @CfdiPermission('read')
   estadoDePagos(@Param('idFol') idFol: string) {
     return this.pagos.estado(idFol);
   }
 
   /** Simula el complemento: lo arma y lo sella, sin PAC y sin tocar la base. */
   @Post('complemento-pago/:idFol/probar')
+  @CfdiPermission('read')
   probarComplementoPago(
     @Param('idFol') idFol: string,
     @Body() dto: EmitirComplementoPagoDto,
@@ -199,6 +219,7 @@ export class CfdiController {
 
   /** Emite el complemento de pago del abono. Gasta un timbre. */
   @Post('complemento-pago/:idFol')
+  @CfdiPermission('create')
   emitirComplementoPago(
     @Param('idFol') idFol: string,
     @Body() dto: EmitirComplementoPagoDto,
@@ -220,6 +241,13 @@ export class CfdiController {
     );
   }
 
+  /** Estado mínimo de CSD para folios visibles en FACTURA_QUADRUM. */
+  @Post('csd/folios/estado')
+  @CfdiPermission('certificateFolioStatus')
+  consultarEstadoCsdFolios(@Body() body: { idFols?: unknown }) {
+    return this.csd.estadosPorFolios(body?.idFols);
+  }
+
   /**
    * Da de alta (o renueva) el CSD de una razon social. El RFC NO se captura:
    * se lee del propio certificado, asi no se puede subir el equivocado.
@@ -228,6 +256,7 @@ export class CfdiController {
    * a nombre de esa razon social.
    */
   @Post('csd')
+  @CfdiPermission('certificate')
   @UseGuards(AdminOnlyGuard)
   guardarCsd(@Body() dto: GuardarCsdDto, @CurrentUser() user: JwtPayload) {
     return this.csd.guardar({
@@ -244,11 +273,28 @@ export class CfdiController {
 
   /** Certificados cargados. Nunca devuelve los archivos ni la contrasena. */
   @Get('csd')
+  @CfdiPermission('certificateList')
   listarCsd() {
     return this.csd.listar();
   }
 
+  /** Permisos efectivos de pantalla CSD; no expone contenido de certificados. */
+  @Get('csd/capacidades')
+  @CfdiPermission('certificateCapabilities')
+  async capacidadesCsd(@CurrentUser() user: JwtPayload) {
+    const authorization = await this.access.getEffectiveCrudAuthorization(
+      user,
+      'FACTURA_CSD',
+      'cfdi',
+    );
+    const permissions = authorization.accesoTotal
+      ? authorization.permissions
+      : { canRead: false, canCreate: false, canUpdate: false, canDelete: false };
+    return resolveCertificateCapabilities(permissions, isAdminIdentity(user));
+  }
+
   @Patch('csd/:rfc/quadrum')
+  @CfdiPermission('certificate')
   @UseGuards(AdminOnlyGuard)
   actualizarCuentaQuadrum(
     @Param('rfc') rfc: string,
@@ -258,6 +304,7 @@ export class CfdiController {
   }
 
   @Patch('csd/:rfc/quadrum/permisos')
+  @CfdiPermission('certificate')
   @UseGuards(AdminOnlyGuard)
   actualizarPermisosQuadrum(
     @Param('rfc') rfc: string,
@@ -273,18 +320,21 @@ export class CfdiController {
 
   /** CSD, ambiente y conexion con Quadrum. No gasta timbre. */
   @Get('estado')
+  @CfdiPermission('read')
   estado() {
     return this.service.estado();
   }
 
   /** Sella y verifica el comprobante de prueba. No gasta timbre. */
   @Post('prueba/sellar')
+  @CfdiPermission('read')
   sellarPrueba() {
     return this.service.sellarPrueba();
   }
 
   /** Timbra el comprobante de prueba en el ambiente de pruebas de Quadrum. */
   @Post('prueba/timbrar')
+  @CfdiPermission('create')
   timbrarPrueba(@Body() dto: TimbrarPruebaDto) {
     if (dto.confirmar !== true) {
       throw new BadRequestException(
@@ -299,6 +349,7 @@ export class CfdiController {
    * `uuidRelacionado`: devolucion parcial de `cantidadDevuelta` piezas.
    */
   @Post('prueba/nota-credito')
+  @CfdiPermission('create')
   timbrarNotaCreditoPrueba(@Body() dto: TimbrarNotaCreditoPruebaDto) {
     if (dto.confirmar !== true) {
       throw new BadRequestException(
@@ -313,6 +364,7 @@ export class CfdiController {
 
   /** Timbra en pruebas una factura a credito (PPD, forma de pago 99). */
   @Post('prueba/factura-ppd')
+  @CfdiPermission('create')
   timbrarFacturaPpdPrueba(@Body() dto: TimbrarPruebaDto) {
     if (dto.confirmar !== true) {
       throw new BadRequestException(
@@ -327,6 +379,7 @@ export class CfdiController {
    * 2.0) por un abono a la factura PPD `uuidFactura`.
    */
   @Post('prueba/pago')
+  @CfdiPermission('create')
   timbrarReciboPagoPrueba(@Body() dto: TimbrarReciboPagoPruebaDto) {
     if (dto.confirmar !== true) {
       throw new BadRequestException(
@@ -344,12 +397,14 @@ export class CfdiController {
   }
 
   @Get('consultar/:uuid')
+  @CfdiPermission('read')
   consultar(@Param('uuid', new ParseUUIDPipe()) uuid: string) {
     return this.service.consultar(uuid);
   }
 
   /** Catalogo c_MotivoCancelacion y cual exige folio de sustitucion. */
   @Get('cancelacion/motivos')
+  @CfdiPermission('read')
   motivos() {
     return Object.entries(MOTIVOS_CANCELACION).map(([clave, descripcion]) => ({
       clave,
@@ -360,6 +415,7 @@ export class CfdiController {
 
   /** Dice si el CFDI se puede cancelar, y si necesita que el receptor acepte. */
   @Get('cancelacion/estatus/:uuid')
+  @CfdiPermission('read')
   estatusCancelacion(
     @Param('uuid', new ParseUUIDPipe()) uuid: string,
     @Query() query: EstatusCancelacionQueryDto,
@@ -373,6 +429,7 @@ export class CfdiController {
 
   /** Solicita la cancelacion ante el SAT. No se deshace. */
   @Post('cancelacion')
+  @CfdiPermission('update')
   cancelar(@Body() dto: CancelarCfdiDto) {
     if (dto.confirmar !== true) {
       throw new BadRequestException(
@@ -390,6 +447,7 @@ export class CfdiController {
 
   /** Acuse del SAT de una cancelacion ya solicitada. */
   @Get('cancelacion/acuse/:uuid')
+  @CfdiPermission('read')
   acuseCancelacion(@Param('uuid', new ParseUUIDPipe()) uuid: string) {
     return this.cancelacion.acuse(uuid);
   }

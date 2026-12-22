@@ -1,3 +1,4 @@
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import {
   Body,
   Controller,
@@ -16,7 +17,7 @@ import { UpdateDatRetCtrSvrDto } from './dto/update-datretctrsvr.dto';
 
 @ApiTags('datretctrsvr')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, ExplicitFrontTotalGuard)
 @Controller('datretctrsvr')
 export class DatRetCtrSvrController {
   constructor(private readonly service: DatRetCtrSvrService) {}

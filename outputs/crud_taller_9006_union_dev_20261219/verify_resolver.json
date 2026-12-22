@@ -1,0 +1,32 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:08:46.918Z",
+  "datart": {
+    "canRead": true,
+    "canCreate": true,
+    "canUpdate": true,
+    "canDelete": true
+  },
+  "orders": {
+    "canRead": true,
+    "canCreate": true,
+    "canUpdate": true,
+    "canDelete": true
+  },
+  "legacy": {
+    "canRead": true,
+    "canCreate": true,
+    "canUpdate": true,
+    "canDelete": true
+  },
+  "catalog": {
+    "canRead": false,
+    "canCreate": false,
+    "canUpdate": false,
+    "canDelete": false
+  },
+  "limitations": "Membresía de grupo simulada; permisos reales DEV. No prueba usuario real, endpoints de órdenes ni UAT."
+}

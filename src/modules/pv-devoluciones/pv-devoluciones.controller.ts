@@ -27,6 +27,16 @@ import { PvDevolucionesService } from './pv-devoluciones.service';
 export class PvDevolucionesController {
   constructor(private readonly service: PvDevolucionesService) {}
 
+  @Get('alcance')
+  alcance(@CurrentUser() user: JwtPayload) {
+    return this.service.alcance(user);
+  }
+
+  @Get('operadores')
+  operadores(@CurrentUser() user: JwtPayload) {
+    return this.service.operadores(user);
+  }
+
   @Get()
   list(
     @Query() query: ListDevolucionesQueryDto,

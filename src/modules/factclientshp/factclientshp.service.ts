@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { AccessService } from '../access/access.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   DataSource,
@@ -16,8 +16,8 @@ import {
 import { FactClientShpEntity } from './factclientshp.entity';
 import { CreateFactClientShpDto } from './dto/create-factclientshp.dto';
 import { UpdateFactClientShpDto } from './dto/update-factclientshp.dto';
-import { UsrModSucEntity } from '../usr-mod-suc/usr-mod-suc.entity';
-import { MeService } from '../me/me.service';
+
+
 
 type FactClientUser = {
   sub?: number | string;
@@ -30,22 +30,11 @@ type FactClientUser = {
 @Injectable()
 export class FactClientShpService {
   private facSvrShapColumnsCache: Set<string> | null = null;
-  private static readonly FACTURA_MODULE_CODES = [
-    'FACTURA',
-    'FACTURACION',
-    'PV_FACTURACION',
-    'FACT_IOE',
-    'FACTURA_MTTOCLIENTE',
-  ] as const;
-
   constructor(
     @InjectRepository(FactClientShpEntity)
     private readonly repo: Repository<FactClientShpEntity>,
-    @InjectRepository(UsrModSucEntity)
-    private readonly usrModSucRepo: Repository<UsrModSucEntity>,
+    private readonly access: AccessService,
     private readonly dataSource: DataSource,
-    private readonly config: ConfigService,
-    private readonly meService: MeService,
   ) {}
 
   private normalizeUsoCfdi(value: string) {
@@ -68,47 +57,6 @@ export class FactClientShpService {
 
   private normalizeUpper(value: unknown) {
     return this.normalize(value).toUpperCase();
-  }
-
-  private parseIds(...values: Array<string | undefined>) {
-    const out: number[] = [];
-    for (const value of values) {
-      if (!value) continue;
-      for (const part of value.split(',')) {
-        const n = Number(part.trim());
-        if (Number.isFinite(n)) out.push(n);
-      }
-    }
-    return out;
-  }
-
-  private isAdmin(user?: FactClientUser | null) {
-    const username = this.normalizeUpper(user?.username ?? '');
-    if (username === 'ADMIN') return true;
-
-    const roleId = Number(user?.roleId ?? 0);
-    const nivel = Number(user?.nivel ?? 0);
-
-    const adminRoleIds = this.parseIds(
-      this.config.get<string>('ADMIN_ROLE_IDS'),
-      this.config.get<string>('ADMIN_ROLE_ID'),
-      process.env.ADMIN_ROLE_IDS,
-      process.env.ADMIN_ROLE_ID,
-    );
-    const adminNiveles = this.parseIds(
-      this.config.get<string>('ADMIN_NIVELES'),
-      this.config.get<string>('ADMIN_NIVEL'),
-      process.env.ADMIN_NIVELES,
-      process.env.ADMIN_NIVEL,
-    );
-
-    const roleAllowed = (adminRoleIds.length ? adminRoleIds : [1]).includes(
-      roleId,
-    );
-    const nivelAllowed =
-      adminNiveles.length > 0 && adminNiveles.includes(nivel);
-
-    return roleAllowed || nivelAllowed;
   }
 
   private async getFacSvrShapColumns(manager: EntityManager) {
@@ -144,6 +92,7 @@ export class FactClientShpService {
   private async syncPendingFacSvrShapByCliente(
     manager: EntityManager,
     cliente: FactClientShpEntity,
+    scope: string[] | null,
   ) {
     const columns = await this.getFacSvrShapColumns(manager);
     if (!columns.size) return;
@@ -177,71 +126,94 @@ export class FactClientShpService {
 
     if (!setClauses.length) return;
 
+    if (scope && (!scope.length || !columns.has('SUC'))) throw new ForbiddenException('Sin alcance de facturas');
+    const sucFilter = scope ? ' AND SUC IN (' + scope.map(addParam).join(',') + ')' : '';
     const estatusParam = addParam('PENDIENTE');
     await manager.query(
       `UPDATE FAC_SVR_SHAP
          SET ${setClauses.join(', ')}
        WHERE ${clienColumn}=@0
-         AND UPPER(LTRIM(RTRIM(ISNULL(CAST(ESTATUS AS NVARCHAR(255)), ''))))=${estatusParam}`,
+         AND UPPER(LTRIM(RTRIM(ISNULL(CAST(ESTATUS AS NVARCHAR(255)), ''))))=${estatusParam}${sucFilter}`,
       params,
     );
   }
 
-  private normalizeUniqueSucs(values: string[]) {
-    const seen = new Set<string>();
-    const output: string[] = [];
-    for (const raw of values) {
-      const cleaned = (raw ?? '').trim();
-      if (!cleaned) continue;
-      const upper = cleaned.toUpperCase();
-      if (seen.has(upper)) continue;
-      seen.add(upper);
-      output.push(upper);
-    }
-    return output;
+  private async scope(user?: FactClientUser | null, vista?: string, write?: 'canUpdate' | 'canCreate') {
+    this.requireIdentity(user);
+    const code = this.resolveVista(vista);
+    this.requireAllowedWrite(vista, write);
+    const authorization = await this.access.getEffectiveCrudAuthorization(
+      user,
+      code,
+      'factclientshp',
+    );
+    this.requireCrudAuthorization(code, authorization, write);
+    return this.resolveBranchScope(user, code);
   }
 
-  private async resolveAuthorizedSucsList(user?: FactClientUser | null) {
-    if (this.isAdmin(user)) return [];
-
-    const username = this.normalizeUpper(user?.username ?? '');
-    if (username) {
-      const rows = await this.usrModSucRepo
-        .createQueryBuilder('ums')
-        .select("UPPER(LTRIM(RTRIM(ISNULL(ums.SUC, ''))))", 'SUC')
-        .where("UPPER(LTRIM(RTRIM(ISNULL(ums.USUARIO, '')))) = :username", {
-          username,
-        })
-        .andWhere('ums.ACTIVO = :activo', { activo: true })
-        .andWhere(
-          "UPPER(LTRIM(RTRIM(ISNULL(ums.MODULO, '')))) IN (:...modulos)",
-          { modulos: FactClientShpService.FACTURA_MODULE_CODES },
-        )
-        .orderBy('SUC', 'ASC')
-        .getRawMany<{ SUC?: string }>();
-      const sucs = this.normalizeUniqueSucs(
-        (rows ?? []).map((row) => row.SUC ?? ''),
-      );
-      if (sucs.length) return sucs;
+  private requireIdentity(user?: FactClientUser | null): asserts user is FactClientUser {
+    if (!user?.sub || !user.username?.trim() || !String(user.roleId ?? '').trim()) {
+      throw new ForbiddenException('Identidad requerida');
     }
-
-    const fallback = this.normalizeUpper(user?.suc ?? '');
-    if (fallback) {
-      return [fallback];
-    }
-
-    return [];
   }
 
-  async findAuthorizedSucs(user?: FactClientUser | null) {
-    return this.resolveAuthorizedSucsList(user);
+  private resolveVista(vista?: string): string {
+    if (vista === undefined) return 'PV_CAJAS';
+    if (vista === 'mtto') return 'FACTURA_MTTOCLIENTE';
+    if (vista === 'credito') return 'GES_CRED';
+    throw new BadRequestException('Vista desconocida');
   }
 
-  async findAll(query?: { suc?: string }, user?: FactClientUser | null) {
+  private requireAllowedWrite(vista?: string, write?: 'canUpdate' | 'canCreate') {
+    if (write === 'canCreate' && vista !== undefined) {
+      throw new ForbiddenException('Sin permiso de alta fuera de punto de venta');
+    }
+  }
+
+  private requireCrudAuthorization(
+    code: string,
+    authorization: Awaited<ReturnType<AccessService['getEffectiveCrudAuthorization']>>,
+    write?: 'canUpdate' | 'canCreate',
+  ) {
+    if (code === 'GES_CRED' && !authorization.accesoTotal) {
+      throw new ForbiddenException('Acceso total requerido para gestión de crédito');
+    }
+    if (!authorization.permissions.canRead || (write && !authorization.permissions[write])) {
+      throw new ForbiddenException('Sin permiso para operar clientes');
+    }
+  }
+
+  private async resolveBranchScope(user: FactClientUser, code: string) {
+    const scope = await this.access.getUserBranchScope(user, code);
+    if (scope.accesoTotal) return null;
+    if (scope.sucursales.length) return scope.sucursales;
+    const suc = this.normalizeUpper(user.suc);
+    if (!suc || suc === '000') throw new ForbiddenException('Usuario sin sucursal autorizada');
+    return [suc];
+  }
+
+  async branchCatalog(user: FactClientUser, vista?: string) {
+    const scope = await this.scope(user, vista);
+    const filter = scope ? ' AND SUC IN (' + scope.map((_, i) => '@' + i).join(',') + ')' : '';
+    return this.repo.query(
+      `SELECT LTRIM(RTRIM(SUC)) SUC, [DESC], ENCAR, RFC FROM dbo.DAT_SUC
+       WHERE LTRIM(RTRIM(SUC)) <> ''${filter} ORDER BY SUC`, scope ?? [],
+    );
+  }
+
+  async findAuthorizedSucs(user?: FactClientUser | null, vista?: string) {
+    const scope = await this.scope(user, vista);
+    if (scope) return scope;
+    const rows = await this.repo.query("SELECT DISTINCT LTRIM(RTRIM(SUC)) SUC FROM dbo.DAT_SUC WHERE LTRIM(RTRIM(SUC)) <> '' ORDER BY SUC");
+    return rows.map((r: { SUC: string }) => r.SUC);
+  }
+
+  async findAll(query?: { suc?: string }, user?: FactClientUser | null, vista?: string) {
     const sucFilter = this.normalizeUpper(query?.suc);
     const table = this.repo.metadata.tablePath;
 
-    if (this.isAdmin(user)) {
+    const allowedSucs = await this.scope(user, vista);
+    if (!allowedSucs) {
       if (sucFilter) {
         return this.repo.query(
           `SELECT * FROM ${table} WHERE UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) = @0 ORDER BY IDC ASC`,
@@ -251,7 +223,6 @@ export class FactClientShpService {
       return this.repo.query(`SELECT * FROM ${table} ORDER BY IDC ASC`);
     }
 
-    const allowedSucs = await this.resolveAuthorizedSucsList(user);
     if (!allowedSucs.length) {
       throw new ForbiddenException(
         'Usuario sin sucursal autorizada para acceder a clientes',
@@ -282,9 +253,14 @@ export class FactClientShpService {
   async findOne(
     id: number,
     user?: FactClientUser | null,
+    vista?: string,
   ): Promise<FactClientShpEntity> {
+    return this.findScoped(id, await this.scope(user, vista));
+  }
+
+  private async findScoped(id: number, allowedSucs: string[] | null) {
     const table = this.repo.metadata.tablePath;
-    if (this.isAdmin(user)) {
+    if (!allowedSucs) {
       const rows = (await this.repo.query(
         `SELECT TOP 1 * FROM ${table} WHERE IDC = @0`,
         [id],
@@ -294,7 +270,6 @@ export class FactClientShpService {
       return rows[0];
     }
 
-    const allowedSucs = await this.resolveAuthorizedSucsList(user);
     if (!allowedSucs.length) {
       throw new NotFoundException(`FACT_CLIENT_SHP ${id} no existe`);
     }
@@ -312,14 +287,10 @@ export class FactClientShpService {
     return rows[0];
   }
 
-  async create(dto: CreateFactClientShpDto, user?: FactClientUser | null) {
-    const isAdmin = this.isAdmin(user);
-    const suc = (user?.suc ?? '').trim();
-    if (!isAdmin && !suc) {
-      throw new ForbiddenException('Usuario sin sucursal');
-    }
-
-    const sucFinal = isAdmin ? (dto.SUC ?? '').trim() : suc;
+  async create(dto: CreateFactClientShpDto, user?: FactClientUser | null, vista?: string) {
+    const scope = await this.scope(user, vista, 'canCreate');
+    const sucFinal = this.normalizeUpper(dto.SUC || user?.suc);
+    if (scope && !scope.includes(sucFinal)) throw new ForbiddenException('Sucursal no autorizada');
     if (!sucFinal) throw new BadRequestException('SUC requerida');
 
     const usoCfdi = this.normalizeUsoCfdi(dto.USOCFDI ?? '');
@@ -413,30 +384,20 @@ export class FactClientShpService {
     id: number,
     dto: UpdateFactClientShpDto,
     user?: FactClientUser | null,
+    vista?: string,
   ): Promise<FactClientShpEntity> {
-    if (dto.L_CRED !== undefined && !this.isAdmin(user)) {
-      const userId = Number(user?.sub);
-      const roleId = Number(user?.roleId);
-      if (!Number.isFinite(userId) || userId <= 0 || !Number.isFinite(roleId)) {
-        throw new ForbiddenException('Acceso a gestión de crédito requerido');
-      }
-      const access = await this.meService.getRoleDatmodulos(userId, roleId);
-      if (!access.modulos.some((module) => module.codigo.trim().toUpperCase() === 'GES_CRED')) {
-        throw new ForbiddenException('Acceso a gestión de crédito requerido');
-      }
+    const scope = await this.scope(user, vista, 'canUpdate');
+    if (dto.L_CRED !== undefined && vista !== 'credito') {
+      throw new ForbiddenException('Acceso a gestion de credito requerido');
     }
-    const isAdmin = this.isAdmin(user);
-    const suc = (user?.suc ?? '').trim();
-    if (!isAdmin && !suc) {
-      throw new ForbiddenException('Usuario sin sucursal');
-    }
-    const row = await this.findOne(id, user);
-    return this.updateResolvedRow(row, dto);
+    const row = await this.findScoped(id, scope);
+    return this.updateResolvedRow(row, dto, scope);
   }
 
   async updateFromFacturacion(
     id: number,
     dto: UpdateFactClientShpDto,
+    scope: string[] | null,
   ): Promise<FactClientShpEntity> {
     if (dto.L_CRED !== undefined) {
       throw new ForbiddenException('Acceso a gestión de crédito requerido');
@@ -448,12 +409,14 @@ export class FactClientShpService {
     if (!rows?.length) {
       throw new NotFoundException(`FACT_CLIENT_SHP ${id} no existe`);
     }
-    return this.updateResolvedRow(rows[0], dto);
+    return this.updateResolvedRow(rows[0], dto, null, scope);
   }
 
   private async updateResolvedRow(
     row: FactClientShpEntity,
     dto: UpdateFactClientShpDto,
+    scope: string[] | null,
+    pendingScope: string[] | null = scope,
   ): Promise<FactClientShpEntity> {
     const partial: Partial<FactClientShpEntity> = {};
     if (dto.CLIEN_UNI !== undefined) partial.CLIEN_UNI = dto.CLIEN_UNI ?? null;
@@ -497,6 +460,13 @@ export class FactClientShpService {
     const updated = this.repo.merge(row, partial);
 
     return this.dataSource.transaction(async (manager) => {
+      const locked = await manager.query(
+        `SELECT SUC FROM ${this.repo.metadata.tablePath} WITH (UPDLOCK,HOLDLOCK) WHERE IDC=@0`, [row.IDC],
+      );
+      if (locked.length !== 1 || (scope && !scope.includes(this.normalizeUpper(locked[0].SUC))) ||
+          this.normalizeUpper(locked[0].SUC) !== this.normalizeUpper(row.SUC)) {
+        throw new ConflictException('Sucursal del cliente modificada');
+      }
       const trxRepo = manager.getRepository(FactClientShpEntity);
       const saved = await trxRepo.save(updated);
       if (dto.L_CRED !== undefined) {
@@ -505,7 +475,7 @@ export class FactClientShpService {
           [dto.L_CRED, saved.IDC],
         );
       }
-      await this.syncPendingFacSvrShapByCliente(manager, saved);
+      await this.syncPendingFacSvrShapByCliente(manager, saved, pendingScope);
       const rows = (await manager.query(
         `SELECT TOP 1 * FROM ${this.repo.metadata.tablePath} WHERE IDC = @0`,
         [saved.IDC],

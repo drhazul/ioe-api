@@ -5,6 +5,7 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 import { Observable, tap } from 'rxjs';
+import { redactAuditSucursalTokens } from '../redact-audit-sucursal-token';
 import { AuditService } from '../../modules/audit/audit.service';
 
 @Injectable()
@@ -30,25 +31,39 @@ export class AuditInterceptor implements NestInterceptor {
       null;
 
     // Sanitizar body (evitar passwords/tokens)
-    const body = { ...(req.body ?? {}) };
-    for (const k of [
-      'cerBase64',
-      'keyBase64',
-      'quadrumPassword',
-      'quadrumUsuario',
-      'password',
-      'PASSWORD',
-      'PASSWORD_HASH',
-      'AUTH_PASSWORD',
-      'authPassword',
-      'refreshToken',
-      'accessToken',
-      'destinatario',
-      'recipient',
-      'email',
-      'to',
-    ]) {
-      if (k in body) body[k] = '[REDACTED]';
+    const body = redactAuditSucursalTokens({ ...(req.body ?? {}) }) as Record<
+      string,
+      unknown
+    >;
+    const sensitiveBodyKeys = new Set(
+      [
+        'cerBase64',
+        'keyBase64',
+        'quadrumPassword',
+        'quadrumUsuario',
+        'password',
+        'currentPassword',
+        'newPassword',
+        'confirmPassword',
+        'passwordConfirmation',
+        'current_password',
+        'new_password',
+        'PASSWORD',
+        'PASSWORD_HASH',
+        'AUTH_PASSWORD',
+        'authPassword',
+        'refreshToken',
+        'accessToken',
+        'destinatario',
+        'recipient',
+        'email',
+        'to',
+      ].map((key) => key.toLowerCase()),
+    );
+    for (const key of Object.keys(body)) {
+      if (sensitiveBodyKeys.has(key.toLowerCase())) {
+        body[key] = '[REDACTED]';
+      }
     }
     if (this.moduleFromUrl(req.originalUrl || req.url || '') === 'entidades-fiscales') {
       for (const k of [
@@ -89,12 +104,14 @@ export class AuditInterceptor implements NestInterceptor {
           ENTIDAD_ID: entidadId ? String(entidadId) : null,
           SUC: user?.suc ?? null,
           IP: ip ? String(ip) : null,
-          METADATA_JSON: JSON.stringify({
-            url,
-            method,
-            body,
-            // puedes agregar query/params si quieres
-          }),
+          METADATA_JSON: JSON.stringify(
+            redactAuditSucursalTokens({
+              url,
+              method,
+              body,
+              // puedes agregar query/params si quieres
+            }),
+          ),
         });
       }),
     );

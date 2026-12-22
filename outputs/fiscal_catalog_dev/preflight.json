@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "at": "2026-12-21T00:36:18.440Z",
+  "fronts": [],
+  "backends": [
+    {
+      "CODIGO": "datcatreg",
+      "ACTIVO": true
+    },
+    {
+      "CODIGO": "datcatuso",
+      "ACTIVO": true
+    }
+  ],
+  "triggers": []
+}

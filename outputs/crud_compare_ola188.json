@@ -1,0 +1,818 @@
+{
+  "baseline": "2026-12-19T17:42:46.363Z",
+  "utc": "2026-12-21T06:34:23.274Z",
+  "active": 167,
+  "pairs": 101,
+  "gaps": [],
+  "losses": [
+    {
+      "key": "9006/DAT_JAO_ORD/access",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    }
+  ],
+  "increases": [
+    {
+      "key": "3/DAT_CONT_CAPTURA/capturas",
+      "changed": [
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DAT_JAA_CAT/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DAT_JAA_CAT/jrq",
+      "changed": [
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DAT_JAA_MB51/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DAT_JAA_MB51/dat-cmov",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DAT_JAA_MB52/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "3/DAT_JAA_MERM/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DAT_JAA_TRAS/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DAT_JAA_TRAS/jrq",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DAT_JAA_TRAS/traspasos-almacenes",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "3/DEPARTAMENTOS/deptos",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "1003/DAT_CONT_CAPTURA/capturas",
+      "changed": [
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "2003/PV_CAJAS/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "2003/PV_CAJAS/formas-pago-cambios",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "2003/PV_CAJAS/pagos-servicios",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "2003/PV_CAJAS/pvctrfolasvr",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "2003/PV_CAJAS/pvctrfolform",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "2003/PV_CAJAS/pvctrords",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "2003/PV_CAJAS/pvctrordsdet",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "2003/PV_CAJAS/pv-devoluciones",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "2003/PV_CAJAS/pvticketlog",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "4003/DAT_JAO_ORD_ENTREGADAS/ordenes-trabajo",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "4003/PV_CAJAS/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "4003/PV_CAJAS/formas-pago-cambios",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "4003/PV_CAJAS/pagos-servicios",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "4003/PV_CAJAS/pvctrfolasvr",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "4003/PV_CAJAS/pvctrfolform",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "4003/PV_CAJAS/pvctrords",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "4003/PV_CAJAS/pvctrordsdet",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "4003/PV_CAJAS/pv-devoluciones",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "4003/PV_CAJAS/pvticketlog",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "6003/DAT_JAO_ORD_ENTREGADAS/ordenes-trabajo",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "6003/PV_CAJAS/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "6003/PV_CAJAS/formas-pago-cambios",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "6003/PV_CAJAS/pagos-servicios",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "6003/PV_CAJAS/pvctrfolasvr",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "6003/PV_CAJAS/pvctrfolform",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "6003/PV_CAJAS/pvctrords",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "6003/PV_CAJAS/pvctrordsdet",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "6003/PV_CAJAS/pv-devoluciones",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "6003/PV_CAJAS/pvticketlog",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAA_MB51/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAA_MB51/dat-cmov",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAA_MB52/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAO_ORD_ASIGNAR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAO_ORD_ENTREGADAS/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAO_ORD_ENTREGAR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAO_ORD_ENVIAR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAO_ORD_ESTADO/ordenes-trabajo",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAO_ORD_RECIBIR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "7003/DAT_JAO_ORD_REGRESAR_TIENDA/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "8003/FACTURA_QUADRUM/cfdi_correo",
+      "changed": [
+        "CAN_CREATE"
+      ]
+    },
+    {
+      "key": "9003/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9003/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9003/DAT_JAO_ORD_ENTREGAR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "9003/DAT_JAO_ORD_ENVIAR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "9003/DAT_JAO_ORD_ESTADO/ordenes-trabajo",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "9003/DAT_JAO_ORD_RECIBIR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "9003/DAT_JAO_ORD_REGRESAR_TIENDA/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "9004/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9004/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9004/DAT_JAO_ORD_ASIGNAR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "9004/DAT_JAO_ORD_RECIBIR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "9005/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9005/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9005/DAT_JAO_ORD_ASIGNAR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "9005/DAT_JAO_ORD_RECIBIR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "9006/DAT_JAA_MB51/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "9006/DAT_JAA_MB51/dat-cmov",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "9006/DAT_JAA_MB52/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "9006/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "9006/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "10006/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "10006/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "10006/DAT_JAO_ORD_ASIGNAR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "10006/DAT_JAO_ORD_ENTREGADAS/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "10006/DAT_JAO_ORD_ENTREGAR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "10006/DAT_JAO_ORD_ENVIAR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "10006/DAT_JAO_ORD_ESTADO/ordenes-trabajo",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "10006/DAT_JAO_ORD_RECIBIR/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "10006/DAT_JAO_ORD_REGRESAR_TIENDA/ordenes-trabajo",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "11006/DAT_JAA_MERM/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "12006/DAT_JAA_CAT/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "12006/DAT_JAA_CAT/jrq",
+      "changed": [
+        "CAN_UPDATE"
+      ]
+    },
+    {
+      "key": "12006/DAT_JAA_MB51/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "12006/DAT_JAA_MB51/dat-cmov",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "12006/DAT_JAA_MB52/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "13006/DAT_JAA_CAT/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "13006/DAT_JAA_MB51/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "13006/DAT_JAA_MB51/dat-cmov",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "13006/DAT_JAA_MB52/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "13007/DAT_JAA_MB51/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "13007/DAT_JAA_MB51/dat-cmov",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "13007/DAT_JAA_MB52/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "13007/DAT_JAA_MERM/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "13007/DAT_JAO_ORD/datart",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "13007/DAT_JAO_ORD/ordenes-trabajo",
+      "changed": [
+        "CAN_READ"
+      ]
+    },
+    {
+      "key": "13009/DAT_JAA_TRAS/datart",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "13009/DAT_JAA_TRAS/jrq",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "13009/DAT_JAA_TRAS/traspasos-almacenes",
+      "changed": [
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE"
+      ]
+    },
+    {
+      "key": "13010/MOD_VENTAS/MOD_VENTAS",
+      "changed": [
+        "CAN_DELETE"
+      ]
+    }
+  ],
+  "unconfigured": [
+    "1/CATALOGOS",
+    "1/USUARIOS",
+    "1/SUCURSALES",
+    "7003/DAT_JAO_INSUMO",
+    "9004/DAT_JAO_INSUMO_MAQUILADO",
+    "9005/DAT_JAO_INSUMO_BISELADO"
+  ]
+}

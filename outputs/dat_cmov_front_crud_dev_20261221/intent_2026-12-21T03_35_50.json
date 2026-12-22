@@ -1,0 +1,64 @@
+{
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "stamp": "2026-12-21T03:35:50",
+  "preflightFile": "preflight_2026-12-21T03_35_45_766Z.json",
+  "preflightHash": "395bd99b3dcef7c1a7499b46c0bc675ef24f1d90e02a56a689f83ac476c81aaf",
+  "frontCode": "DAT_JAA_MB51",
+  "backendCode": "dat-cmov",
+  "backendName": "Clases de movimiento",
+  "sourceBackendCodes": [
+    "datmb51",
+    "datart"
+  ],
+  "flags": [
+    {
+      "groupId": 3,
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true
+    },
+    {
+      "groupId": 7003,
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false
+    },
+    {
+      "groupId": 9006,
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false
+    },
+    {
+      "groupId": 12006,
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false
+    },
+    {
+      "groupId": 13006,
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false
+    },
+    {
+      "groupId": 13007,
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false
+    }
+  ],
+  "createdModule": true,
+  "status": "PREPARED; if commit outcome is uncertain, use exact-stamp verify/rollback only"
+}

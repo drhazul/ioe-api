@@ -1,0 +1,285 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-20T01:36:03.035Z",
+  "front": "DAT_JAO_ORD",
+  "backendRows": [
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    }
+  ],
+  "groups": [
+    {
+      "id": 3,
+      "name": "JEFE INV",
+      "active": true,
+      "audience": {
+        "activeUsers": 7,
+        "byRole": {
+          "INVJEF": 3,
+          "ADMIN": 4
+        },
+        "byAssignmentSource": {
+          "usuario": 0,
+          "rol": 7
+        },
+        "usersWithoutOwnBranch": 4
+      }
+    },
+    {
+      "id": 7003,
+      "name": "JEFE TALLER",
+      "active": true,
+      "audience": {
+        "activeUsers": 5,
+        "byRole": {
+          "JEF_TALLER": 5
+        },
+        "byAssignmentSource": {
+          "usuario": 0,
+          "rol": 5
+        },
+        "usersWithoutOwnBranch": 0
+      }
+    },
+    {
+      "id": 9003,
+      "name": "ANALISTA TALLER",
+      "active": true,
+      "audience": {
+        "activeUsers": 5,
+        "byRole": {
+          "ANALISTA_ORD": 4,
+          "CONDECAL": 1
+        },
+        "byAssignmentSource": {
+          "usuario": 1,
+          "rol": 4
+        },
+        "usersWithoutOwnBranch": 0
+      }
+    },
+    {
+      "id": 9004,
+      "name": "ENC MAQUILA",
+      "active": true,
+      "audience": {
+        "activeUsers": 2,
+        "byRole": {
+          "ENC_MAQUILA": 2
+        },
+        "byAssignmentSource": {
+          "usuario": 0,
+          "rol": 2
+        },
+        "usersWithoutOwnBranch": 0
+      }
+    },
+    {
+      "id": 9005,
+      "name": "ENC BISEL",
+      "active": true,
+      "audience": {
+        "activeUsers": 4,
+        "byRole": {
+          "ENC_BISEL": 4
+        },
+        "byAssignmentSource": {
+          "usuario": 0,
+          "rol": 4
+        },
+        "usersWithoutOwnBranch": 0
+      }
+    },
+    {
+      "id": 9006,
+      "name": "ANALISTA INVENTARIOS",
+      "active": true,
+      "audience": {
+        "activeUsers": 0,
+        "byRole": {},
+        "byAssignmentSource": {
+          "usuario": 0,
+          "rol": 0
+        },
+        "usersWithoutOwnBranch": 0
+      }
+    },
+    {
+      "id": 10006,
+      "name": "JEFE TALLER AUX",
+      "active": true,
+      "audience": {
+        "activeUsers": 1,
+        "byRole": {
+          "JEF_TALLER": 1
+        },
+        "byAssignmentSource": {
+          "usuario": 1,
+          "rol": 0
+        },
+        "usersWithoutOwnBranch": 0
+      }
+    },
+    {
+      "id": 13007,
+      "name": "SUPERVISOR DE INVENTARIOS",
+      "active": true,
+      "audience": {
+        "activeUsers": 1,
+        "byRole": {
+          "SUPDEINV": 1
+        },
+        "byAssignmentSource": {
+          "usuario": 1,
+          "rol": 0
+        },
+        "usersWithoutOwnBranch": 0
+      }
+    }
+  ],
+  "limitations": "Effective membership uses direct user groups when present; otherwise role groups. Aggregate only, no username output. SELECT-only; no changes."
+}

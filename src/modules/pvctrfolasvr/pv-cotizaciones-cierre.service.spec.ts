@@ -44,7 +44,7 @@ describe('PvCotizacionesCierreService preview', () => {
 
     const service = new PvCotizacionesCierreService({
       query,
-    } as unknown as DataSource);
+    } as unknown as DataSource, {} as never, {getEffectiveCrudPermissions: async () => ({canRead:true, canUpdate:true}), getUserBranchScope: async () => ({accesoTotal:false,sucursales:[]})} as never);
 
     const response = await service.preview(
       'DF01-20260622-CP-0066',

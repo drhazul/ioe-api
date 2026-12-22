@@ -17,6 +17,16 @@ const root = path.resolve(__dirname, '../sql/2026-11-04_horario_cdmx');
 const plan = JSON.parse(
   fs.readFileSync(path.join(root, 'patches.json'), 'utf8'),
 );
+const mutexWriterNames = new Set(
+  require('./ps-mutex-writer-names.cjs'),
+);
+const staleMutexOverlay = plan.modules.filter(
+  (module) =>
+    mutexWriterNames.has(module.name) &&
+    (!module.definition.includes('sp_ps_folio_mutex_acquire') ||
+      (module.development &&
+        !module.development.definition.includes('sp_ps_folio_mutex_acquire'))),
+);
 const hash = (text) =>
   crypto
     .createHash('sha256')
@@ -27,6 +37,48 @@ const normalizedDefault = (text) =>
   String(text ?? '')
     .replace(/[\s\[\]]/g, '')
     .toLowerCase();
+const normalizedDefinition = (text) =>
+  String(text ?? '')
+    .replace(/\r\n?/g, '\n')
+    .replace(
+      /^\s*(?:CREATE\s+(?:OR\s+ALTER\s+)?|ALTER\s+)PROC(?:EDURE)?\b/i,
+      'CREATE OR ALTER PROCEDURE',
+    )
+    .trim();
+const isPsWriter = (module) => mutexWriterNames.has(module.name);
+const beforeHashes = (module) =>
+  [
+    module.beforeHash,
+    ...(module.beforeHashes ?? []),
+    ...(module.legacyAfterHashes ?? []),
+  ].filter(Boolean);
+const matchesBefore = (module, current) =>
+  Boolean(current) &&
+  (beforeHashes(module).includes(current.hash) ||
+    (module.beforeDefinitions ?? []).some(
+      (definition) =>
+        normalizedDefinition(definition) ===
+        normalizedDefinition(current.definition),
+    ));
+const matchesAfter = (module, current) =>
+  Boolean(current) &&
+  (isPsWriter(module)
+    ? normalizedDefinition(module.definition) ===
+      normalizedDefinition(current.definition)
+    : current.hash === module.afterHash);
+const modulesForDatabase = plan.modules.map((module) => {
+  if (database === 'IOEDESARROLLO' && module.development) {
+    return {
+      ...module,
+      ...module.development,
+      name: module.name,
+      beforeHash: module.development.beforeHashes?.[0] ?? null,
+      beforeHashes: module.development.beforeHashes ?? [],
+      legacyAfterHashes: [],
+    };
+  }
+  return module;
+});
 const quote = (text) => `[${String(text).replaceAll(']', ']]')}]`;
 const env = dotenv.parse(fs.readFileSync(path.resolve(__dirname, '../.env')));
 const write = (name, value) =>
@@ -44,6 +96,10 @@ async function main() {
   }
   if (mode === 'validate-schema' && database !== 'IOEDESARROLLO')
     throw new Error('Ensayo con rollback solo en IOEDESARROLLO');
+  if (['apply', 'validate-schema'].includes(mode) && staleMutexOverlay.length)
+    throw new Error(
+      `El manifiesto horario contiene definiciones PS anteriores al mutex (${staleMutexOverlay.map((module) => module.name).join(', ')}); refrescar antes de ejecutar`,
+    );
   fs.mkdirSync(output, { recursive: true });
   const pool = await sql.connect({
     server: env.DB_HOST.trim(),
@@ -74,16 +130,39 @@ async function main() {
       JOIN sys.columns c ON c.object_id=d.parent_object_id AND c.column_id=d.parent_column_id
       WHERE SCHEMA_NAME(t.schema_id)='dbo'`)
     ).recordset;
+    const mutexSupport = (
+      await pool.request().query(`SELECT CASE WHEN
+        OBJECT_ID('dbo.sp_ps_folio_mutex_acquire_set', 'P') IS NOT NULL
+        AND OBJECT_ID('dbo.sp_ps_folio_mutex_acquire', 'P') IS NOT NULL
+        AND OBJECT_ID('dbo.TR_PV_CTR_FOL_ASVR_PS_MUTEX_GUARD', 'TR') IS NOT NULL
+        AND TYPE_ID('dbo.PS_FOLIO_MUTEX_INPUT') IS NOT NULL
+        AND COL_LENGTH('dbo.PV_CTR_FOL_ASVR', 'IDFOL_MUTEX_KEY') IS NOT NULL
+        AND COL_LENGTH('dbo.PV_CTR_FOL_ASVR', 'IDFOLINICIAL_MUTEX_KEY') IS NOT NULL
+        AND EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID('dbo.PV_CTR_FOL_ASVR') AND name='UX_PV_CTR_FOL_ASVR_IDFOL_MUTEX_KEY' AND is_unique=1 AND is_disabled=0)
+        AND EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID('dbo.PV_CTR_FOL_ASVR') AND name='UX_PV_CTR_FOL_ASVR_IDFOLINICIAL_MUTEX_KEY' AND is_unique=1 AND is_disabled=0)
+        THEN 1 ELSE 0 END available`)
+    ).recordset[0].available === 1;
+    if (
+      ['apply', 'validate-schema'].includes(mode) &&
+      modulesForDatabase.some(isPsWriter) &&
+      !mutexSupport
+    )
+      throw new Error(
+        'Instalar y verificar sql/2026-12-21_ps_folio_mutex_helpers.sql antes de redefinir escritores PS',
+      );
     const current = new Map(modules.map((m) => [m.name, m]));
-    const states = plan.modules.map((m) => ({
+    const states = modulesForDatabase.map((m) => ({
       name: m.name,
       state:
-        current.get(m.name)?.hash === m.afterHash
+        matchesAfter(m, current.get(m.name))
           ? 'AFTER'
-          : current.get(m.name)?.hash === m.beforeHash
+          : matchesBefore(m, current.get(m.name))
             ? 'BEFORE'
             : 'DRIFT',
     }));
+    const psWriterChanges = states.filter(
+      (item) => mutexWriterNames.has(item.name) && item.state !== 'AFTER',
+    );
     const defaults = plan.defaults.map((d) => {
       const now = defs.find(
         (x) => x.tabla === d.tabla && x.columna === d.columna,
@@ -104,6 +183,7 @@ async function main() {
     write('preflight.json', {
       capturedAtUtc: new Date().toISOString(),
       target,
+      mutexSupport,
       states,
       defaults,
       drift,
@@ -118,6 +198,13 @@ async function main() {
       }),
     );
     if (mode === 'preflight') return;
+    if (
+      ['apply', 'validate-schema', 'rollback'].includes(mode) &&
+      psWriterChanges.length
+    )
+      throw new Error(
+        `Escritores PS requieren el migrador dedicado; no se ejecutará DDL horario mientras cambien: ${psWriterChanges.map((item) => `${item.name}=${item.state}`).join(', ')}. Usar sql/2026-12-21_ps_mutex_writers_dev.cjs.`,
+      );
     if (mode !== 'validate-schema' && drift.length)
       throw new Error(
         'Deriva de definiciones; refrescar plan, no sobrescribir',
@@ -130,6 +217,19 @@ async function main() {
     let backup;
     if (mode === 'rollback') {
       backup = JSON.parse(fs.readFileSync(backupFile, 'utf8'));
+      if (
+        backup.modules.some(
+          (module) =>
+            module &&
+            mutexWriterNames.has(module.name) &&
+            !String(module.definition ?? '').includes(
+              'sp_ps_folio_mutex_acquire',
+            ),
+        )
+      )
+        throw new Error(
+          'Reversa detenida: la preimagen restauraría escritores PS sin mutex',
+        );
       if (
         backup.planVersion !== plan.version ||
         backup.target.base !== database ||
@@ -149,7 +249,7 @@ async function main() {
         planVersion: plan.version,
         capturedAtUtc: new Date().toISOString(),
         target,
-        modules: plan.modules.map((m) => current.get(m.name)),
+        modules: modulesForDatabase.map((m) => current.get(m.name)),
         clock: current.get('fn_ioe_business_datetime') ?? null,
         defaults: plan.defaults.map((d) =>
           defs.find((x) => x.tabla === d.tabla && x.columna === d.columna),
@@ -171,15 +271,19 @@ async function main() {
     await run('SET XACT_ABORT ON; SET LOCK_TIMEOUT 5000;');
     // Revalidar dentro de la misma transacción que aplica DDL.
     if (mode === 'apply' || mode === 'rollback') {
-      for (const m of plan.modules) {
+      for (const m of modulesForDatabase) {
         const got = (
           await new sql.Request(tx)
             .input('name', sql.NVarChar, `dbo.${m.name}`)
             .query(
-              "SELECT CONVERT(varchar(64),HASHBYTES('SHA2_256',OBJECT_DEFINITION(OBJECT_ID(@name))),2) hash",
+              "SELECT CONVERT(varchar(64),HASHBYTES('SHA2_256',OBJECT_DEFINITION(OBJECT_ID(@name))),2) hash, OBJECT_DEFINITION(OBJECT_ID(@name)) definition",
             )
-        ).recordset[0].hash;
-        if (got !== (mode === 'apply' ? m.beforeHash : m.afterHash))
+        ).recordset[0];
+        if (
+          mode === 'apply'
+            ? !matchesBefore(m, got)
+            : !matchesAfter(m, got)
+        )
           throw new Error(`Cambio concurrente en ${m.name}`);
       }
     }
@@ -189,13 +293,16 @@ async function main() {
           'Función ya existe; revisar versión antes de reemplazar',
         );
       await run(fs.readFileSync(path.join(root, 'clock.sql'), 'utf8'));
-      for (const m of plan.modules) {
+      for (const m of modulesForDatabase) {
         if (hash(m.definition) !== m.artifactHash)
           throw new Error(`Artefacto alterado: ${m.name}`);
+        if (isPsWriter(m)) continue;
         await run(m.definition);
       }
     } else {
-      for (const m of backup.modules)
+      for (const m of backup.modules.filter(
+        (item) => !mutexWriterNames.has(item.name),
+      ))
         await run(
           m.definition.replace(
             /^([ \t]*)(?:CREATE\s+(?:OR\s+ALTER\s+)?|ALTER\s+)(PROC(?:EDURE)?|FUNCTION)\b/im,
@@ -245,15 +352,15 @@ async function main() {
         !checks.yearEnd.startsWith('2026-12-31T23:59:59.999')
       )
         throw new Error('Contrato SQL CDMX no pasó');
-      for (const m of plan.modules) {
+      for (const m of modulesForDatabase) {
         const got = (
           await new sql.Request(tx)
             .input('name', sql.NVarChar, `dbo.${m.name}`)
             .query(
-              "SELECT CONVERT(varchar(64),HASHBYTES('SHA2_256',OBJECT_DEFINITION(OBJECT_ID(@name))),2) hash",
+              "SELECT CONVERT(varchar(64),HASHBYTES('SHA2_256',OBJECT_DEFINITION(OBJECT_ID(@name))),2) hash, OBJECT_DEFINITION(OBJECT_ID(@name)) definition",
             )
-        ).recordset[0].hash;
-        if (got !== m.afterHash)
+        ).recordset[0];
+        if (!matchesAfter(m, got))
           throw new Error(`Postimagen incorrecta: ${m.name}`);
       }
       write('sql-contract-check.json', checks);

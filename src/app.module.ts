@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { FaltantesSobrantesModule } from './modules/faltantes-sobrantes/faltantes-sobrantes.module';
 import { ConfigModule } from '@nestjs/config';
 import { resolve } from 'node:path';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -59,7 +58,6 @@ import { UsrModSucModule } from './modules/usr-mod-suc/usr-mod-suc.module';
 import { AltaMasivaModule } from './modules/articulos/alta-masiva/alta-masiva.module';
 import { CatCtasModule } from './modules/cat-ctas/cat-ctas.module';
 import { CtrlCtasModule } from './modules/ctrl-ctas/ctrl-ctas.module';
-import { RelojChecadorModule } from './modules/reloj-checador/reloj-checador.module';
 import { PvDevolucionesModule } from './modules/pv-devoluciones/pv-devoluciones.module';
 import { PagosServiciosModule } from './modules/pagos-servicios/pagos-servicios.module';
 import { RetirosModule } from './modules/retiros/retiros.module';
@@ -80,14 +78,15 @@ import { PromocionesModule } from './modules/promociones/promociones.module';
 import { MermasModule } from './modules/mermas/mermas.module';
 import { EmpresasModule } from './modules/empresas/empresas.module';
 import { TransferenciasModule } from './modules/transferencias/transferencias.module';
+import { TraspasosAlmacenesModule } from './modules/traspasos-almacenes/traspasos-almacenes.module';
 import { SugeridosModule } from './modules/sugeridos/sugeridos.module';
 import { RecepcionesModule } from './modules/recepciones/recepciones.module';
 import { DevolucionesProveedorModule } from './modules/devoluciones-proveedor/devoluciones-proveedor.module';
 import { OdooAccountingModule } from './modules/odoo-accounting/odoo-accounting.module';
+import { VentasModule } from './modules/ventas/ventas.module';
 
 @Module({
   imports: [
-    FaltantesSobrantesModule,
     ConfigModule.forRoot({
       isGlobal: true,
       validationSchema: envValidationSchema,
@@ -163,10 +162,12 @@ import { OdooAccountingModule } from './modules/odoo-accounting/odoo-accounting.
     PromocionesModule,
     MermasModule,
     TransferenciasModule,
+    TraspasosAlmacenesModule,
     SugeridosModule,
     RecepcionesModule,
     DevolucionesProveedorModule,
     OdooAccountingModule,
+    VentasModule,
   ],
   providers: [
     BusinessClockService,

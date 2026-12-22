@@ -1,0 +1,44 @@
+{
+  "capturedAtUtc": "2026-12-19T06:24:33.924Z",
+  "action": "--ensayo",
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "identity": {
+    "server_name": "dd7842d7ba7e",
+    "database_name": "IOEDESARROLLO",
+    "state_desc": "ONLINE",
+    "is_read_only": false
+  },
+  "before": {
+    "front_rows": 1,
+    "active_group": 1,
+    "linked_group": 1,
+    "role_link": 1,
+    "module_rows": 0,
+    "front_crud_rows": 0,
+    "ums_rows": 18,
+    "module_identity_current": "2032",
+    "module_max_id": 2032
+  },
+  "after": {
+    "front_rows": 1,
+    "active_group": 1,
+    "linked_group": 1,
+    "role_link": 1,
+    "module_rows": 0,
+    "front_crud_rows": 0,
+    "ums_rows": 18,
+    "module_identity_current": "2033",
+    "module_max_id": 2032
+  },
+  "coverage": {
+    "front_active": 53,
+    "front_with_active_group": 44,
+    "front_with_active_crud": 24
+  },
+  "details": []
+}

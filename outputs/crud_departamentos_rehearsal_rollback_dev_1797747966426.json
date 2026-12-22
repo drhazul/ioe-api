@@ -1,0 +1,33 @@
+{
+  "kind": "crud-departamentos-rollback-rehearsal",
+  "utc": "2026-12-20T06:26:06.426Z",
+  "target": {
+    "server": "172.16.100.40",
+    "port": 1434,
+    "db": "IOEDESARROLLO",
+    "sqlServerName": "dd7842d7ba7e"
+  },
+  "baseline": "crud_departamentos_preflight_dev_1797747960751.json",
+  "baselineHash": "2e4c97b5bc680029721b61a5d206d6faea4c67ca5cc55148a2f5630339e3839e",
+  "transactionRolledBack": true,
+  "rollbackExact": true,
+  "persistentRowsChanged": 0,
+  "identityGapPossible": true,
+  "mutation": {
+    "frontId": 22016,
+    "backendId": 1,
+    "frontCreated": true,
+    "linkCreated": true,
+    "grantCreated": true,
+    "previousGrant": null,
+    "expectedGrant": {
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true,
+      "activo": true
+    }
+  },
+  "postRollbackHash": "2e4c97b5bc680029721b61a5d206d6faea4c67ca5cc55148a2f5630339e3839e",
+  "limitations": "Rollback restauró filas; SQL Server puede consumir IDENTITY al insertar MOD_FRONT dentro de la transacción. Sin datos persistentes, salvo posible hueco de identidad."
+}

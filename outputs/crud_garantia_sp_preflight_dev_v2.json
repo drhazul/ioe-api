@@ -1,0 +1,129 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:20:18.795Z",
+  "procedures": [
+    {
+      "nombre": "sp_ordenes_trabajo_garantia",
+      "sha256": "066599216937a45add83f9f90d5e42b5384ec19484f8b3c31b22c4d1a29e045b",
+      "execs": [
+        "sp_ordenes_trabajo_set_estado"
+      ],
+      "writes": [],
+      "sequence": false,
+      "dynamicSql": false,
+      "external": false
+    },
+    {
+      "nombre": "sp_ordenes_trabajo_set_estado",
+      "sha256": "6772866e8e52587ceca170c1edb7b49db2fc4db202e89e93f9e00193b1f0090e",
+      "execs": [],
+      "writes": [
+        {
+          "operation": "UPDATE",
+          "target": "PV_CTR_ORDS"
+        }
+      ],
+      "sequence": false,
+      "dynamicSql": false,
+      "external": false
+    }
+  ],
+  "dependencies": [
+    {
+      "origen": "sp_ordenes_trabajo_garantia",
+      "esquema": "dbo",
+      "objeto": "sp_ordenes_trabajo_set_estado",
+      "servidor": null
+    },
+    {
+      "origen": "sp_ordenes_trabajo_set_estado",
+      "esquema": "dbo",
+      "objeto": "DAT_LAB",
+      "servidor": null
+    },
+    {
+      "origen": "sp_ordenes_trabajo_set_estado",
+      "esquema": "dbo",
+      "objeto": "PV_CTR_ORDS",
+      "servidor": null
+    }
+  ],
+  "triggers": [
+    {
+      "tabla": "PV_CTR_ORDS",
+      "name": "tr_PV_CTR_ORDS_flujo_hist",
+      "is_disabled": false
+    }
+  ],
+  "triggerDetails": [
+    {
+      "nombre": "tr_PV_CTR_ORDS_flujo_hist",
+      "sha256": "d98f15c1653e6a80bbc8dafd2b2c47c797963e3dbbb56a69ea729d0f7af9c195",
+      "execs": [],
+      "writes": [
+        {
+          "operation": "UPDATE",
+          "target": "AS"
+        }
+      ],
+      "sequence": false,
+      "dynamicSql": false
+    }
+  ],
+  "triggerDependencies": [
+    {
+      "origen": "tr_PV_CTR_ORDS_flujo_hist",
+      "esquema": null,
+      "objeto": "deleted",
+      "servidor": null
+    },
+    {
+      "origen": "tr_PV_CTR_ORDS_flujo_hist",
+      "esquema": null,
+      "objeto": "inserted",
+      "servidor": null
+    },
+    {
+      "origen": "tr_PV_CTR_ORDS_flujo_hist",
+      "esquema": "dbo",
+      "objeto": "PV_CTR_ORDS_FLUJO_HIST",
+      "servidor": null
+    }
+  ],
+  "historyColumns": [
+    {
+      "name": "ID",
+      "is_identity": true,
+      "is_nullable": false,
+      "valor_default": null
+    },
+    {
+      "name": "IORD",
+      "is_identity": false,
+      "is_nullable": false,
+      "valor_default": null
+    },
+    {
+      "name": "ESTSEGU",
+      "is_identity": false,
+      "is_nullable": true,
+      "valor_default": null
+    },
+    {
+      "name": "FCNR",
+      "is_identity": false,
+      "is_nullable": false,
+      "valor_default": "(CONVERT([datetime2](3),((sysutcdatetime() AT TIME ZONE 'UTC') AT TIME ZONE 'Central Standard Time (Mexico)')))"
+    },
+    {
+      "name": "ORIGEN",
+      "is_identity": false,
+      "is_nullable": false,
+      "valor_default": "(N'PV_CTR_ORDS')"
+    }
+  ],
+  "limitations": "Metadatos y extracción textual; SQL dinámico y dependencias indirectas pueden ocultar efectos. IDENTITY y secuencias no revierten su contador. No se ejecutó SP."
+}

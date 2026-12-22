@@ -307,6 +307,14 @@ describe('OrdenesTrabajoService cambio material/merma', () => {
       (service as any).dataSource = {
         createQueryRunner: jest.fn(() => queryRunner),
       };
+      (service as any).access = {
+        getEffectiveCrudPermissions: jest.fn().mockResolvedValue({
+          canRead: true,
+          canCreate: true,
+          canUpdate: true,
+          canDelete: true,
+        }),
+      };
       (service as any).isAdmin = jest.fn(() => true);
       (service as any).assertCambioMermaStagingTable = jest
         .fn()
@@ -400,5 +408,190 @@ describe('OrdenesTrabajoService cambio material/merma', () => {
       expect(queryRunner.release).toHaveBeenCalledTimes(1);
       expect((service as any).auditMutation).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('Ordenes a Vencer CRUD y sucursal', () => {
+  const getEffectiveCrudPermissions = jest.fn();
+  const getUserBranchScope = jest.fn();
+  const query = jest.fn();
+  const service = Object.create(
+    OrdenesTrabajoService.prototype,
+  ) as OrdenesTrabajoService;
+  const user = {
+    sub: 100,
+    roleId: 9003,
+    username: 'reporte_taller',
+    suc: 'DF01',
+  } as any;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (service as any).dataSource = { query };
+    (service as any).access = {
+      getEffectiveCrudPermissions,
+      getUserBranchScope,
+    };
+  });
+
+  it('denies listing before SQL when R is absent', async () => {
+    getEffectiveCrudPermissions.mockResolvedValue({ canRead: false });
+
+    await expect(
+      service.list(
+        { panelMode: 'estado', ordenesVencerMode: true } as any,
+        user,
+      ),
+    ).rejects.toThrow('Sin permiso de lectura para órdenes a vencer');
+
+    expect(getEffectiveCrudPermissions).toHaveBeenCalledWith(
+      user,
+      'DAT_JAO_ORDENES_VENCER',
+      'ordenes-trabajo',
+      true,
+    );
+    expect(query).not.toHaveBeenCalled();
+    expect(getUserBranchScope).not.toHaveBeenCalled();
+  });
+
+  it('denies direct detail before SQL when R is absent', async () => {
+    getEffectiveCrudPermissions.mockResolvedValue({ canRead: false });
+
+    await expect(
+      service.getOrdenesVencerDetail('DF04001', user),
+    ).rejects.toThrow('Sin permiso de lectura para órdenes a vencer');
+
+    expect(query).not.toHaveBeenCalled();
+    expect(getUserBranchScope).not.toHaveBeenCalled();
+  });
+
+  it('loads direct detail with the exact module branch scope when R is present', async () => {
+    getEffectiveCrudPermissions.mockResolvedValue({ canRead: true });
+    getUserBranchScope.mockResolvedValue({
+      accesoTotal: false,
+      sucursales: ['DF04'],
+    });
+    query
+      .mockResolvedValueOnce([{ CODIGO: '' }])
+      .mockResolvedValueOnce([
+        { HEADER_JSON: '{"IORD":"DF04001"}', DETAILS_JSON: '[]' },
+      ]);
+
+    await expect(
+      service.getOrdenesVencerDetail('DF04001', user),
+    ).resolves.toMatchObject({ ok: true, header: { IORD: 'DF04001' } });
+
+    expect(getUserBranchScope).toHaveBeenCalledWith(
+      user,
+      'DAT_JAO_ORDENES_VENCER',
+    );
+    expect(query.mock.calls[1][1]).toEqual(['DF04001', 0, 'DF04', null]);
+  });
+});
+
+describe('Trabajo terminado CRUD y sucursal', () => {
+  const getEffectiveCrudPermissions = jest.fn();
+  const service = Object.create(
+    OrdenesTrabajoService.prototype,
+  ) as OrdenesTrabajoService;
+  const user = { sub: 100, roleId: 7003, username: 'jefe_taller' } as any;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (service as any).access = { getEffectiveCrudPermissions };
+    (service as any).assertActionPermission = jest
+      .fn()
+      .mockResolvedValue(undefined);
+    (service as any).validateOrdByRequiredFlow = jest
+      .fn()
+      .mockResolvedValue({ ok: true });
+    (service as any).executeLoteAction = jest
+      .fn()
+      .mockResolvedValue({ ok: true });
+  });
+
+  it('denies validation before role or data checks when R is absent', async () => {
+    getEffectiveCrudPermissions.mockResolvedValue({
+      canRead: false,
+      canUpdate: true,
+    });
+
+    await expect(
+      service.validarTrabajoTerminadoOrd({ code: 'DF01001' } as any, user),
+    ).rejects.toThrow('Sin permiso de lectura para trabajo terminado');
+
+    expect((service as any).assertActionPermission).not.toHaveBeenCalled();
+    expect((service as any).validateOrdByRequiredFlow).not.toHaveBeenCalled();
+  });
+
+  it('requires both R and U before updating a batch', async () => {
+    getEffectiveCrudPermissions.mockResolvedValue({
+      canRead: true,
+      canUpdate: false,
+    });
+
+    await expect(
+      service.trabajoTerminadoLote({ iords: ['DF01001'] } as any, user, null),
+    ).rejects.toThrow('Sin permiso para actualizar órdenes por trabajo terminado');
+
+    expect((service as any).assertActionPermission).not.toHaveBeenCalled();
+    expect((service as any).executeLoteAction).not.toHaveBeenCalled();
+  });
+
+  it('preserves role guard and resolves validation against exact Front scope', async () => {
+    getEffectiveCrudPermissions.mockResolvedValue({
+      canRead: true,
+      canUpdate: false,
+    });
+
+    await expect(
+      service.validarTrabajoTerminadoOrd(
+        { code: 'DF01001', suc: 'DF01' } as any,
+        user,
+      ),
+    ).resolves.toEqual({ ok: true });
+
+    expect((service as any).assertActionPermission).toHaveBeenCalledWith(
+      'TRABAJO_TERMINADO',
+      user,
+    );
+    expect((service as any).validateOrdByRequiredFlow).toHaveBeenCalledWith(
+      'DF01001',
+      user,
+      expect.objectContaining({
+        requiredFlow: 8,
+        scopeFrontCode: 'DAT_JAO_ORD_TRABAJO_TERMINADO',
+      }),
+      'DF01',
+    );
+  });
+
+  it('preserves role guard and resolves batch against exact Front scope', async () => {
+    getEffectiveCrudPermissions.mockResolvedValue({
+      canRead: true,
+      canUpdate: true,
+    });
+
+    await expect(
+      service.trabajoTerminadoLote(
+        { iords: ['DF01001'] } as any,
+        user,
+        '127.0.0.1',
+      ),
+    ).resolves.toEqual({ ok: true });
+
+    expect((service as any).assertActionPermission).toHaveBeenCalledWith(
+      'TRABAJO_TERMINADO',
+      user,
+    );
+    expect((service as any).executeLoteAction).toHaveBeenCalledWith(
+      { iords: ['DF01001'] },
+      user,
+      '127.0.0.1',
+      expect.objectContaining({
+        spName: 'sp_ordenes_trabajo_trabajo_terminado_lote',
+        scopeFrontCode: 'DAT_JAO_ORD_TRABAJO_TERMINADO',
+      }),
+    );
   });
 });

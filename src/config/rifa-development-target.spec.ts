@@ -7,7 +7,7 @@ describe('destinos permitidos para rifa', () => {
   it('acepta únicamente los destinos conocidos en el entorno correspondiente', () => {
     expect(isRifaDevelopmentTarget(dev)).toBe(true);
     expect(isRifaAllowedTarget(dev)).toBe(true);
-    expect(isRifaAllowedTarget(prod)).toBe(true);
+    expect(isRifaAllowedTarget(prod)).toBe(false);
     expect(isRifaAllowedTarget({ ...prod, DB_NAME: 'FEDERADA' })).toBe(false);
     expect(isRifaAllowedTarget({ ...prod, DB_HOST: '172.16.100.40' })).toBe(false);
     expect(isRifaAllowedTarget({ ...prod, NODE_ENV: 'development' })).toBe(false);

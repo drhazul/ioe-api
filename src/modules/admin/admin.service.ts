@@ -5,12 +5,12 @@ import { RolGrupmodFrontEntity } from '../me/entities/rol-grupmod-front.entity';
 import { RolGrupModuloPermEntity } from '../me/entities/rol-grup-modulo-perm.entity';
 import { GrupModuloEntity } from './entities/grup-modulo.entity';
 import { SetFrontGroupsDto } from './dto/set-front-groups.dto';
-import { SetBackendPermsDto } from './dto/set-backend-perms.dto';
 import { ModuloEntity } from './entities/modulo.entity';
 import { GrupmodModuloEntity } from './entities/grupmod-modulo.entity';
 import { GrupmodFrontEntity } from '../me/entities/grupmod-front.entity';
 import { ModFrontEntity } from '../me/entities/mod-front.entity';
 import { GrupmodFrontModEntity } from '../me/entities/grupmod-front-mod.entity';
+import { RolEntity } from '../roles/rol.entity';
 
 @Injectable()
 export class AdminService {
@@ -39,20 +39,30 @@ export class AdminService {
   async setFrontGroups(roleId: number, dto: SetFrontGroupsDto) {
     const groupIds = Array.from(new Set(dto.groupIds.map(Number)));
 
-    // Limpia asignaciones actuales del rol
-    await this.rgfRepo.delete({ IDROL: roleId });
-
-    // Inserta nuevas
-    const rows = groupIds.map((gid) =>
-      this.rgfRepo.create({
-        IDROL: roleId,
-        IDGRUPMOD_FRONT: gid,
-        ACTIVO: true,
-        FCNR: new Date(),
-      }),
-    );
-
-    await this.rgfRepo.save(rows);
+    await this.rgfRepo.manager.transaction(async (manager) => {
+      const role = await manager.findOne(RolEntity, { where: { IDROL: roleId } });
+      if (!role) throw new NotFoundException(`ROL ${roleId} no existe`);
+      const ids = groupIds.filter((id) => id !== 0);
+      if (ids.length) {
+        const groups = await manager.find(GrupmodFrontEntity, {
+          where: { IDGRUPMOD_FRONT: In(ids) },
+        });
+        const found = new Set(groups.map((group) => group.IDGRUPMOD_FRONT));
+        const missing = ids.filter((id) => !found.has(id));
+        if (missing.length) throw new NotFoundException(`Grupos front no existen: ${missing.join(', ')}`);
+      }
+      const repo = manager.getRepository(RolGrupmodFrontEntity);
+      await repo.delete({ IDROL: roleId });
+      const rows = groupIds.map((gid) =>
+        repo.create({
+          IDROL: roleId,
+          IDGRUPMOD_FRONT: gid,
+          ACTIVO: true,
+          FCNR: new Date(),
+        }),
+      );
+      await repo.save(rows);
+    });
 
     return {
       roleId,
@@ -70,56 +80,6 @@ export class AdminService {
   }
 
   // ---------- BACKEND PERMS ----------
-  async setBackendPerms(roleId: number, dto: SetBackendPermsDto) {
-    const perms = dto.perms.map((p) => ({
-      idGrupModulo: Number(p.idGrupModulo),
-      canRead: !!p.canRead,
-      canCreate: !!p.canCreate,
-      canUpdate: !!p.canUpdate,
-      canDelete: !!p.canDelete,
-    }));
-
-    // Validación ligera: si no es 0, verificar que existe el grupo
-    const idsNoCero = perms.map((p) => p.idGrupModulo).filter((x) => x !== 0);
-    if (idsNoCero.length > 0) {
-      const found = await this.grupRepo.find({
-        where: { IDGRUP_MODULO: In(idsNoCero) },
-      });
-      const foundSet = new Set(found.map((g) => g.IDGRUP_MODULO));
-      const missing = idsNoCero.filter((id) => !foundSet.has(id));
-      if (missing.length) {
-        throw new NotFoundException(
-          `No existen grupos backend: ${missing.join(', ')}`,
-        );
-      }
-    }
-
-    // Limpia permisos actuales del rol
-    await this.rgmpRepo.delete({ IDROL: roleId });
-
-    // Inserta permisos nuevos
-    const rows = perms.map((p) =>
-      this.rgmpRepo.create({
-        IDROL: roleId,
-        IDGRUP_MODULO: p.idGrupModulo,
-        CAN_READ: p.canRead,
-        CAN_CREATE: p.canCreate,
-        CAN_UPDATE: p.canUpdate,
-        CAN_DELETE: p.canDelete,
-        ACTIVO: true,
-        FCNR: new Date(),
-      }),
-    );
-
-    await this.rgmpRepo.save(rows);
-
-    return {
-      roleId,
-      accesoTotal: perms.some((p) => p.idGrupModulo === 0),
-      perms,
-    };
-  }
-
   async getBackendPerms(roleId: number) {
     const rows = await this.rgmpRepo.find({
       where: { IDROL: roleId, ACTIVO: true },

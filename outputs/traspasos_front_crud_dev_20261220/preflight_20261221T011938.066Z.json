@@ -1,0 +1,307 @@
+{
+  "capturedAtUtc": "2026-12-21T01:19:38.066Z",
+  "action": "--preflight",
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "stamp": null,
+  "before": {
+    "identity": {
+      "serverName": "dd7842d7ba7e",
+      "databaseName": "IOEDESARROLLO",
+      "state": "ONLINE",
+      "isReadOnly": false
+    },
+    "front": {
+      "id": 14,
+      "code": "DAT_JAA_TRAS",
+      "active": true
+    },
+    "modules": [
+      {
+        "id": 11,
+        "code": "datart",
+        "active": true
+      },
+      {
+        "id": 2026,
+        "code": "jrq",
+        "active": true
+      },
+      {
+        "id": 2041,
+        "code": "traspasos-almacenes",
+        "active": true
+      }
+    ],
+    "groups": [
+      {
+        "id": 3,
+        "name": "JEFE INV",
+        "active": true
+      },
+      {
+        "id": 13009,
+        "name": "TRASPASOS ENCARGADO DE SUCURSAL",
+        "active": true
+      }
+    ],
+    "links": [
+      {
+        "groupId": 3,
+        "frontId": 14
+      },
+      {
+        "groupId": 13009,
+        "frontId": 14
+      }
+    ],
+    "permissions": [
+      {
+        "groupId": 3,
+        "frontId": 14,
+        "moduleId": 11,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      },
+      {
+        "groupId": 3,
+        "frontId": 14,
+        "moduleId": 2026,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      },
+      {
+        "groupId": 3,
+        "frontId": 14,
+        "moduleId": 2041,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      },
+      {
+        "groupId": 13009,
+        "frontId": 14,
+        "moduleId": 11,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      },
+      {
+        "groupId": 13009,
+        "frontId": 14,
+        "moduleId": 2026,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      },
+      {
+        "groupId": 13009,
+        "frontId": 14,
+        "moduleId": 2041,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      }
+    ],
+    "umsRows": 0,
+    "membership": [
+      {
+        "groupId": 3,
+        "roleLinks": "2",
+        "directUserLinks": "0"
+      },
+      {
+        "groupId": 13009,
+        "roleLinks": "1",
+        "directUserLinks": "0"
+      }
+    ],
+    "schema": {
+      "requiredColumns": [
+        "IDGRUPMOD_FRONT",
+        "IDMOD_FRONT",
+        "IDMODULO",
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE",
+        "ACTIVO",
+        "FCNR"
+      ],
+      "hasExpectedKey": true,
+      "triggers": []
+    }
+  },
+  "after": {
+    "identity": {
+      "serverName": "dd7842d7ba7e",
+      "databaseName": "IOEDESARROLLO",
+      "state": "ONLINE",
+      "isReadOnly": false
+    },
+    "front": {
+      "id": 14,
+      "code": "DAT_JAA_TRAS",
+      "active": true
+    },
+    "modules": [
+      {
+        "id": 11,
+        "code": "datart",
+        "active": true
+      },
+      {
+        "id": 2026,
+        "code": "jrq",
+        "active": true
+      },
+      {
+        "id": 2041,
+        "code": "traspasos-almacenes",
+        "active": true
+      }
+    ],
+    "groups": [
+      {
+        "id": 3,
+        "name": "JEFE INV",
+        "active": true
+      },
+      {
+        "id": 13009,
+        "name": "TRASPASOS ENCARGADO DE SUCURSAL",
+        "active": true
+      }
+    ],
+    "links": [
+      {
+        "groupId": 3,
+        "frontId": 14
+      },
+      {
+        "groupId": 13009,
+        "frontId": 14
+      }
+    ],
+    "permissions": [
+      {
+        "groupId": 3,
+        "frontId": 14,
+        "moduleId": 11,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      },
+      {
+        "groupId": 3,
+        "frontId": 14,
+        "moduleId": 2026,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      },
+      {
+        "groupId": 3,
+        "frontId": 14,
+        "moduleId": 2041,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      },
+      {
+        "groupId": 13009,
+        "frontId": 14,
+        "moduleId": 11,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      },
+      {
+        "groupId": 13009,
+        "frontId": 14,
+        "moduleId": 2026,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      },
+      {
+        "groupId": 13009,
+        "frontId": 14,
+        "moduleId": 2041,
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "stamp": "2026-12-20T07:47:20.000Z"
+      }
+    ],
+    "umsRows": 0,
+    "membership": [
+      {
+        "groupId": 3,
+        "roleLinks": "2",
+        "directUserLinks": "0"
+      },
+      {
+        "groupId": 13009,
+        "roleLinks": "1",
+        "directUserLinks": "0"
+      }
+    ],
+    "schema": {
+      "requiredColumns": [
+        "IDGRUPMOD_FRONT",
+        "IDMOD_FRONT",
+        "IDMODULO",
+        "CAN_READ",
+        "CAN_CREATE",
+        "CAN_UPDATE",
+        "CAN_DELETE",
+        "ACTIVO",
+        "FCNR"
+      ],
+      "hasExpectedKey": true,
+      "triggers": []
+    }
+  }
+}

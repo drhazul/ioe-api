@@ -1,0 +1,59 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:30:19.902Z",
+  "action": "--apply",
+  "after": [
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "udf01ja04",
+      "SUC": "000",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:30:19"
+    },
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "udf01ja04",
+      "SUC": "DF01",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:30:19"
+    },
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "udf01ja04",
+      "SUC": "DF04",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:30:19"
+    },
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "udf01ja04",
+      "SUC": "DF05",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:30:19"
+    },
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "udf01ja04",
+      "SUC": "DF06",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:30:19"
+    },
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "udf01ja04",
+      "SUC": "DF14",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:30:19"
+    },
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "udf01ja04",
+      "SUC": "DF16",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:30:19"
+    }
+  ]
+}

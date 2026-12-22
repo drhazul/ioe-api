@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "startedAtUtc": "2026-12-21T23:24:57.071Z",
+  "mode": "DEV service verification with SELECT-only guard",
+  "route": null,
+  "appModuleLoaded": false,
+  "sessionMode": "simulated by harness provider",
+  "jwtMode": "HS256 signed with process-random test secret; never persisted",
+  "databaseWritePolicy": "SELECT-only query guard",
+  "database": {
+    "configuredTarget": {
+      "host": "172.16.100.40",
+      "port": 1434,
+      "database": "IOEDESARROLLO"
+    },
+    "identityMatched": true,
+    "serverName": "dd7842d7ba7e",
+    "state": "ONLINE",
+    "updateability": "READ_WRITE"
+  },
+  "completedAtUtc": "2026-12-21T23:24:59.732Z",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "real-service-context-with-read-and-scope",
+      "pass": true
+    },
+    {
+      "name": "real-permission-resolver-without-read",
+      "pass": true
+    }
+  ],
+  "httpStatuses": [
+    401,
+    200,
+    403
+  ],
+  "harness": {
+    "usersInspected": 2,
+    "httpExercised": true,
+    "jwtExercised": true,
+    "simulatedSession": true
+  },
+  "databaseReadGuard": {
+    "selectStatementsObserved": 20,
+    "blockedNonSelectStatements": 0,
+    "persistentDatabaseWrites": 0
+  },
+  "limitations": [
+    "In-process Nest test module; JWT secret and session are simulated.",
+    "Scope and role data are read from DEV."
+  ]
+}

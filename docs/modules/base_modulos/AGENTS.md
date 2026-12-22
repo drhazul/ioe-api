@@ -5,7 +5,7 @@ Navega a otros README/AGENTS solo cuando sea necesario.
 Enlaces relacionados:
 - AGENTS principal de la API: `AGENTS.md`
 - README de este módulo: `docs/modules/base_modulos/README.md`
-- Otros AGENTS: `docs/modules/core_seguridad/AGENTS.md`, `docs/modules/punto_venta/AGENTS.md`, `docs/modules/ordenes_trabajo/AGENTS.md`, `docs/modules/reloj_checador/AGENTS.md`
+- Otros AGENTS: `docs/modules/core_seguridad/AGENTS.md`, `docs/modules/punto_venta/AGENTS.md`, `docs/modules/ordenes_trabajo/AGENTS.md`
 
 ## Inventario funcional (modulos -> tablas/campos clave)
 
@@ -16,6 +16,8 @@ Enlaces relacionados:
 - validacion `users`: `USERNAME` requiere minimo 3 caracteres.
 - alta usuarios (2026-03): backend acepta `PASSWORD` opcional; cuando no llega, genera contraseña temporal aleatoria de 6 dígitos y responde `PASSWORD_TEMPORAL`.
 - primer acceso (2026-03): al crear usuario se marca `FORZAR_CAMBIO_PASS=1`; login JWT incluye claim `mustChangePassword`; `POST /auth/change-password` actualiza contraseña y limpia la marca.
+- auditoría de cambio de contraseña (2026-12-13): `AuditInterceptor` debe redactar claves `currentPassword/newPassword` case-insensitive antes de guardar body en `AUDIT_LOG.METADATA_JSON`; mantener prueba unitaria y verificar DB antes de UAT.
+- usuarios CAJAS (2026-12-13): conservar sincronización de `PV_OPV`; no volver a encolar comandos `SYNC_BIOMETRIA` de `ATT_TIME_LOG` desde alta/edición de `USUARIO`.
 - `roles`: `ROL` (`IDROL`, `CODIGO`, `NOMBRE`, `DESCRIPCION`, `ACTIVO`).
 - `deptos`: `DEPARTAMENTO` (`IDDEPTO`, `NOMBRE`, `ACTIVO`).
 - `puestos` (compat legacy): `ROL` (`IDROL` expuesto como `IDPUESTO`, `IDDEPTO`, `NOMBRE`, `ACTIVO`).
@@ -44,7 +46,7 @@ Enlaces relacionados:
 - `datcatuso`: `DAT_CAT_USO` (`USOCFDI`, `DESCRIPCION`).
 - `dat-almacen`: `DAT_ALMACEN` (`ALMACEN`, `DESCRIPCION`, `ACTIVO`, `FCNR`).
 - `dat-cmov`: fuente `DAT_CMOV` (descubrimiento dinamico de columnas).
-- `dat-form`: fuente `DAT_FORM` para catalogo de formas de pago (`IDFORM`, `ASPEL`, `FORM`, `NOM`, `ESTADO`); `ASPEL` alimenta `FormaPagoSAT` y `TARJETA CREDITO` debe resolverse como `04`.
+- `dat-form`: fuente `DAT_FORM` para catalogo de formas de pago (`IDFORM`, `ASPEL`, `FORM`, `NOM`, `ESTADO`); `ASPEL` alimenta `FormaPagoSAT` y `TARJETA CREDITO` debe resolverse como `04`. PS y cotizaciones usan `GET /dat-form/consulta/PV_CAJAS`, que exige R del contrato efectivo `PV_CAJAS`; conservar `GET /dat-form` para compatibilidad y mantenimiento maestro.
 - `ord-flujo-vis`: fuente `DAT_JAO_ORD_FLUJO_VIS` para visibilidad de flujos ORD por rol/panel (`ID`, `MODULO`, `PANEL_MODE`, `ROLE_CODE`, `ESTA`, `SOLO_EXTERNO`, `ACTIVO`, `ORDEN`), con catálogo auxiliar `ROL` + `DAT_EST_ORD`; `ORDEN` automático por `ESTA`.
 - `roles`: `ROL` con `IDDEPTO` opcional relacionado a `DEPARTAMENTO.IDDEPTO`; `DAT_JAO_ORD_FLUJO_VIS.ROLE_CODE` ahora tiene FK a `ROL.CODIGO`.
 
@@ -66,7 +68,6 @@ Enlaces relacionados:
 ### Punto de venta / referencias
 
 - `factclientshp`: `FACT_CLIENT_SHP` (`IDC`, `CLIEN_UNI`, `RazonSocialReceptor`, `RfcReceptor`, `UsoCfdi`, `SUC`, ...).
-- compat admin `factclientshp` (2026-03-21): `FactClientShpService.isAdmin` se alinea con reglas transversales (`username='ADMIN'` y/o `ADMIN_ROLE_IDS`/`ADMIN_NIVELES`) para no forzar `user.suc` cuando admin opera multi-sucursal en cotizaciones/PS.
 - Integración UI clientes PV (2026-03): la app puede enviar defaults de alta `RFCEMISOR='SELECCIONAR'`, `USOCFDI='SELECCIONAR'`, `REGIMENFISCALRECEPTOR=0` (sentinela numérico de selección) y `EMAILRECEPTOR='COLOCAR'`; el backend mantiene aceptación con validación de no-vacío/numérica vigente.
 - `pvctrfolasvr`: `PV_CTR_FOL_ASVR` (`IDFOL`, `CLIEN`, `SUC`, `OPV`, `ESTA`, `IMPT`, ...).
 - `facturacion`: endpoints `/facturacion/*` para pendientes/validación/emisión/seguimiento/cancelación sobre `FAC_SVR_SHAP` + `FACT_TICKET_SHP`.
@@ -95,7 +96,6 @@ Enlaces relacionados:
 - trazabilidad UI facturación columnas (2026-03-15): `ioe_app` habilita ajuste persistente de ancho por columna/separación entre campos (`SharedPreferences`) y separadores arrastrables en encabezado de grilla, sin cambios backend.
 - facturación pendientes seguridad funcional (2026-03-13): el endpoint no fuerza `SUC` por token; la sucursal se controla mediante el filtro explícito `suc` cuando el usuario la captura.
 - unificación facturación sucursal JWT (2026-03-16): `POST /facturacion/unificaciones/preview` y `POST /facturacion/unificaciones` no deben forzar `@SUC` desde `user.suc` para usuarios con permiso de gestión (`FACTURA`/compat), evitando bloqueos falsos por "folios fuera de la sucursal autorizada".
-- REQF sin facturar (2026-03-16): `GET /facturacion/reqf/folios` exige módulo `REG_SINREQF` (o gestión `FACTURA`/compat) y aplica alcance de sucursales para no-admin mediante `USR_MOD_SUC` (`MODULO IN ('REG_SINREQF','FACTURA','FACTURACION','PV_FACTURACION','FACT_IOE')`), con fallback legado a `user.suc`.
 - `GET /pvctrfolasvr` (optimizacion 2026-03): soporta query params `suc`, `opv`, `search` para panel de cotizaciones, con filtro SQL por `ESTA IN ('PENDIENTE','EDITANDO','PAGADO')` y busqueda por `IDFOL`/`IDFOLINICIAL`/cliente.
 - Compatibilidad query cotizaciones (2026-03): `ListPvCtrFolAsvrQueryDto` tolera parametro opcional `_` para clientes legacy que usen cache-buster, evitando `400 property _ should not exist`.
 - `GET /pvctrfolasvr` (2026-03): incluye `RazonSocialReceptor` en la respuesta (join a `FACT_CLIENT_SHP`) para visualizacion de panel en app.
@@ -158,6 +158,12 @@ Enlaces relacionados:
   - mutaciones registran auditoría en `AUDIT_LOG` con `MODULO='retiros'`.
 - `jrqdepa`, `jrqsubd`, `jrqclas`, `jrqscla`, `jrqscla2`, `jrqguia`: catalogos de clasificacion.
 
+### Editor de jerarquías JRQ
+- Usar `src/modules/jrq`; conservar las rutas de lectura históricas `/jrq*`.
+- Todas las rutas nuevas requieren R `DAT_JAA_CAT`/`jrq`; aplicar exige además C o U según cada clave. Sin D ni CRUD manual por fila.
+- Validar contra claves y restricciones SQL reales; aplicar cada hoja independientemente, sin cascada obligatoria entre hojas, sin borrar por omisión y con auditoría en la transacción.
+- No agregar filtros o permisos de sucursal: estas tablas globales no tienen `SUC`.
+
 ## Inventarios: autorizacion por sucursal
 
 - Para Inventarios (`DAT_JAA_ALM`), la autorizacion por sucursal se rige por `USR_MOD_SUC` (`MODULO`, `USUARIO`, `SUC`, `ACTIVO`).
@@ -177,3 +183,9 @@ Enlaces relacionados:
 - Trazabilidad UI (frontend): en exportacion sin CLIENT (CTA unica), la app consulta `resumen-transaccion` y `detalle` para todos los CLIENT aplicables, enviando `idfols` por cliente en bloques; tampoco cambia contrato API.
 - Trazabilidad UI (frontend): el progreso de exportacion se muestra en modal de app; no introduce endpoints nuevos ni cambios de payload.
 - Trazabilidad UI (frontend): el filtro visual `!= 0` inicia desactivado por defecto en los tres niveles de la pantalla de resumen para mostrar todos los registros; el usuario puede activarlo manualmente (sin cambios de contrato API).
+
+## Desarrollo 2026-12-18 - Permisos fiscales
+
+El acceso a FACTURA, FACTURA_VIEW y REG_SINREQF se evalua por separado contra el backend facturacion. La lectura usa R del modulo correspondiente. Los cambios requieren R y U en FACTURA, con C adicional al emitir o unificar. La consulta de folios sin requisito requiere REG_SINREQF y marcarlos exige U. El alcance usa USR_MOD_SUC del modulo, en su ausencia la propia distinta de 000, o todas por grupo 0 efectivo. La identidad administrativa no sustituye el grupo. GET /facturacion/sucursales devuelve el catalogo de gestion y con x-ioe-vista consulta devuelve el de FACTURA_VIEW. Para los tres listados de pendientes x-ioe-vista quadrum requiere FACTURA_QUADRUM / cfdi y conserva la excepcion fiscal por RFC. No concede gestion en Facturify.
+
+Los clientes de punto de venta usan PV_CAJAS / factclientshp. La vista mtto usa FACTURA_MTTOCLIENTE y credito usa GES_CRED. Datos fiscales desde un folio pendiente mantienen la sucursal original del cliente. El alcance de la sincronizacion de facturas pendientes proviene de la operacion autorizada.

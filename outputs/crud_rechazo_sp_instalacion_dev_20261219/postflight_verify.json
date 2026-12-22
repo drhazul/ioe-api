@@ -1,0 +1,12 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:19:44.996Z",
+  "action": "--verify",
+  "objectExists": true,
+  "definitionHash": "2dfab5efd9b6d40766cfea7f444ac9850aadc1fc665066ca61bd732f1d30484a",
+  "sourceHash": "4020c023c79d55339fa94d9d0ac654055b4b6f45037de3f6527e3240136bbd74",
+  "limitations": "Reversa comprueba definición y dependencias SQL registradas; no detecta SQL dinámico ni clientes externos."
+}

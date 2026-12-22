@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-21T08:20:39.241Z",
+  "group": 8003,
+  "front": 20008,
+  "pairCount": 2,
+  "groupRows": 6,
+  "httpStatus": 200,
+  "get": 200,
+  "noTotal": 403,
+  "totalWithoutAdminWrite": 403,
+  "unauthenticated": 401,
+  "stale": 409,
+  "rollbackEqual": true,
+  "note": "HTTP in-process y JWT de prueba; servicio real con adaptador SQL en transacción revertida; membresías DEV para lectura, ADMIN y sesiones simulados."
+}

@@ -1,0 +1,242 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:24:06.282Z",
+  "columns": [
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "columna": "ID_ENTREGA",
+      "tipo": "bigint",
+      "max_length": 8,
+      "is_nullable": false,
+      "is_identity": true,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "columna": "FOLIO_ENTREGA",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "columna": "SUC",
+      "tipo": "nvarchar",
+      "max_length": 20,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "columna": "OBS",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "columna": "FIRMA_CLIENTE",
+      "tipo": "nvarchar",
+      "max_length": -1,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "columna": "TOTAL_ORDS",
+      "tipo": "int",
+      "max_length": 4,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_value": "((0))"
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "columna": "USER_ALTA",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "columna": "FCN_ALTA",
+      "tipo": "datetime",
+      "max_length": 8,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_value": "(CONVERT([datetime],((sysutcdatetime() AT TIME ZONE 'UTC') AT TIME ZONE 'Central Standard Time (Mexico)')))"
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "columna": "IP_ALTA",
+      "tipo": "nvarchar",
+      "max_length": 200,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "columna": "USER_MOD",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "columna": "FCNMOD",
+      "tipo": "datetime",
+      "max_length": 8,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "columna": "IORD",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "columna": "ID_ENTREGA",
+      "tipo": "bigint",
+      "max_length": 8,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "columna": "FCN_ALTA",
+      "tipo": "datetime",
+      "max_length": 8,
+      "is_nullable": false,
+      "is_identity": false,
+      "default_value": "(CONVERT([datetime],((sysutcdatetime() AT TIME ZONE 'UTC') AT TIME ZONE 'Central Standard Time (Mexico)')))"
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "columna": "USER_ALTA",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "columna": "IP_ALTA",
+      "tipo": "nvarchar",
+      "max_length": 200,
+      "is_nullable": true,
+      "is_identity": false,
+      "default_value": null
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "columna": "ID_ENTREGA_DET",
+      "tipo": "bigint",
+      "max_length": 8,
+      "is_nullable": false,
+      "is_identity": true,
+      "default_value": null
+    }
+  ],
+  "keys": [
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA",
+      "indice": "PK_PV_CTR_ORDS_ENTREGA",
+      "is_primary_key": true,
+      "is_unique": true,
+      "key_ordinal": 1,
+      "columna": "ID_ENTREGA"
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "indice": "IX_PV_CTR_ORDS_ENTREGA_DET_IORD",
+      "is_primary_key": false,
+      "is_unique": false,
+      "key_ordinal": 1,
+      "columna": "IORD"
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "indice": "PK_PV_CTR_ORDS_ENTREGA_DET",
+      "is_primary_key": true,
+      "is_unique": true,
+      "key_ordinal": 1,
+      "columna": "ID_ENTREGA_DET"
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "indice": "UQ_PV_CTR_ORDS_ENTREGA_DET_ENTREGA_ORD",
+      "is_primary_key": false,
+      "is_unique": true,
+      "key_ordinal": 1,
+      "columna": "ID_ENTREGA"
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "indice": "UQ_PV_CTR_ORDS_ENTREGA_DET_ENTREGA_ORD",
+      "is_primary_key": false,
+      "is_unique": true,
+      "key_ordinal": 2,
+      "columna": "IORD"
+    }
+  ],
+  "foreign": [
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "fk": "FK_PV_CTR_ORDS_ENTREGA_DET_ENTREGA",
+      "columna": "ID_ENTREGA",
+      "destino": "PV_CTR_ORDS_ENTREGA",
+      "columna_destino": "ID_ENTREGA",
+      "is_disabled": false,
+      "is_not_trusted": false
+    },
+    {
+      "tabla": "PV_CTR_ORDS_ENTREGA_DET",
+      "fk": "FK_PV_CTR_ORDS_ENTREGA_DET_ORD",
+      "columna": "IORD",
+      "destino": "PV_CTR_ORDS",
+      "columna_destino": "IORD",
+      "is_disabled": false,
+      "is_not_trusted": false
+    }
+  ],
+  "triggers": [
+    {
+      "tabla": "PV_CTR_ORDS",
+      "name": "tr_PV_CTR_ORDS_flujo_hist",
+      "is_disabled": false
+    }
+  ],
+  "definitions": [
+    {
+      "objeto": "sp_ordenes_trabajo_entregar_lote",
+      "definition": "CREATE   PROCEDURE dbo.sp_ordenes_trabajo_entregar_lote\n  @IORDS NVARCHAR(MAX),\n  @OBS NVARCHAR(255) = NULL,\n  @FIRMA_CLIENTE NVARCHAR(MAX) = NULL,\n  @USER NVARCHAR(255) = NULL,\n  @IP NVARCHAR(100) = NULL,\n  @IS_ADMIN BIT = 0,\n  @ALLOWED_SUCS NVARCHAR(MAX) = NULL,\n  @SUC NVARCHAR(10) = NULL\nAS\nBEGIN\n  SET NOCOUNT ON;\n  SET XACT_ABORT ON;\n\n  DECLARE @processNow DATETIME = CONVERT(\n    DATETIME,\n    ((SYSUTCDATETIME() AT TIME ZONE 'UTC') AT TIME ZONE 'Central Standard Time (Mexico)')\n  );\n\n  DECLARE @firmaNorm NVARCHAR(MAX) = LTRIM(RTRIM(ISNULL(@FIRMA_CLIENTE, '')));\n  IF ISNULL(@firmaNorm, '') = ''\n    THROW 58218, 'Debe capturar firma digital para registrar la entrega', 1;\n\n  DECLARE @ords TABLE (\n    IORD NVARCHAR(255) NOT NULL PRIMARY KEY\n  );\n\n  INSERT INTO @ords (IORD)\n  SELECT DISTINCT UPPER(LTRIM(RTRIM(ISNULL(value, ''))))\n  FROM STRING_SPLIT(ISNULL(@IORDS, ''), ',')\n  WHERE LTRIM(RTRIM(ISNULL(value, ''))) <> '';\n\n  IF NOT EXISTS (SELECT 1 FROM @ords)\n    THROW 58220, 'Debe enviar al menos una ORD en @IORDS', 1;\n\n  DECLARE @allowed TABLE (SUC NVARCHAR(10) PRIMARY KEY);\n  INSERT INTO @allowed (SUC)\n  SELECT DISTINCT UPPER(LTRIM(RTRIM(value)))\n  FROM STRING_SPLIT(ISNULL(@ALLOWED_SUCS, ''), ',')\n  WHERE LTRIM(RTRIM(ISNULL(value, ''))) <> '';\n\n  DECLARE @target TABLE (\n    IORD NVARCHAR(255) NOT NULL PRIMARY KEY,\n    IDFOL NVARCHAR(255) NULL,\n    SUC NVARCHAR(10) NULL,\n    ESTSEGU FLOAT NULL\n  );\n\n  INSERT INTO @target (IORD, IDFOL, SUC, ESTSEGU)\n  SELECT\n    UPPER(LTRIM(RTRIM(ISNULL(o.IORD, '')))) AS IORD,\n    o.IDFOL,\n    o.SUC,\n    TRY_CONVERT(FLOAT, o.ESTSEGU) AS ESTSEGU\n  FROM dbo.PV_CTR_ORDS o\n  LEFT JOIN dbo.DAT_LAB lab\n    ON TRY_CONVERT(INT, lab.ID) = TRY_CONVERT(INT, o.LABOR)\n  INNER JOIN @ords i\n    ON UPPER(LTRIM(RTRIM(ISNULL(o.IORD, '')))) = i.IORD\n  WHERE\n    (\n      @SUC IS NULL\n      OR UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) = UPPER(@SUC)\n      OR UPPER(LTRIM(RTRIM(ISNULL(lab.SUC, '')))) = UPPER(@SUC)\n    )\n    AND (\n      @IS_ADMIN = 1\n      OR NOT EXISTS (SELECT 1 FROM @allowed)\n      OR UPPER(LTRIM(RTRIM(ISNULL(o.SUC, '')))) IN (SELECT SUC FROM @allowed)\n      OR UPPER(LTRIM(RTRIM(ISNULL(lab.SUC, '')))) IN (SELECT SUC FROM @allowed)\n    );\n\n  IF EXISTS (\n    SELECT 1\n    FROM @ords i\n    LEFT JOIN @target t ON t.IORD = i.IORD\n    WHERE t.IORD IS NULL\n  )\n  BEGIN\n    DECLARE @missingIords NVARCHAR(2000) = (\n      SELECT STRING_AGG(i.IORD, ', ')\n      FROM @ords i\n      LEFT JOIN @target t ON t.IORD = i.IORD\n      WHERE t.IORD IS NULL\n    );\n    DECLARE @missingMsg NVARCHAR(2048) = LEFT(\n      CONCAT('ORD no encontrada o sin acceso por sucursal: ', ISNULL(@missingIords, '')),\n      2048\n    );\n    THROW 58221, @missingMsg, 1;\n  END;\n\n  IF EXISTS (\n    SELECT 1\n    FROM @target t\n    WHERE ISNULL(t.ESTSEGU, -1) <> 10\n  )\n  BEGIN\n    DECLARE @invalidIords NVARCHAR(2000) = (\n      SELECT STRING_AGG(t.IORD, ', ')\n      FROM @target t\n      WHERE ISNULL(t.ESTSEGU, -1) <> 10\n    );\n    DECLARE @invalidMsg NVARCHAR(2048) = LEFT(\n      CONCAT('Solo se pueden entregar ORDs en estatus 10 (REGRESADO A TIENDA): ', ISNULL(@invalidIords, '')),\n      2048\n    );\n    THROW 58222, @invalidMsg, 1;\n  END;\n\n  DECLARE @batchSuc NVARCHAR(10) = NULL;\n  DECLARE @batchCount INT = 0;\n  DECLARE @idEntrega BIGINT = NULL;\n  DECLARE @folioEntrega NVARCHAR(255) = NULL;\n\n  SELECT TOP 1\n    @batchSuc = NULLIF(UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))), '')\n  FROM @target\n  ORDER BY IORD;\n\n  SELECT @batchCount = COUNT(1)\n  FROM @target;\n\n  BEGIN TRY\n    BEGIN TRANSACTION;\n\n    DECLARE @created TABLE (ID_ENTREGA BIGINT);\n    INSERT INTO dbo.PV_CTR_ORDS_ENTREGA (\n      FOLIO_ENTREGA,\n      SUC,\n      OBS,\n      FIRMA_CLIENTE,\n      TOTAL_ORDS,\n      USER_ALTA,\n      FCN_ALTA,\n      IP_ALTA\n    )\n    OUTPUT inserted.ID_ENTREGA INTO @created (ID_ENTREGA)\n    VALUES (\n      NULL,\n      @batchSuc,\n      NULLIF(LEFT(LTRIM(RTRIM(ISNULL(@OBS, ''))), 255), ''),\n      @firmaNorm,\n      @batchCount,\n      @USER,\n      @processNow,\n      @IP\n    );\n\n    SELECT TOP 1 @idEntrega = ID_ENTREGA FROM @created;\n    IF @idEntrega IS NULL\n      THROW 58223, 'No se pudo crear folio de entrega', 1;\n\n    SET @folioEntrega = CONCAT(\n      'ENT-',\n      COALESCE(NULLIF(@batchSuc, ''), 'GEN'),\n      '-',\n      CONVERT(VARCHAR(8), @processNow, 112),\n      '-',\n      RIGHT(REPLICATE('0', 6) + CAST(@idEntrega AS VARCHAR(20)), 6)\n    );\n\n    UPDATE dbo.PV_CTR_ORDS_ENTREGA\n    SET FOLIO_ENTREGA = @folioEntrega\n    WHERE ID_ENTREGA = @idEntrega;\n\n    INSERT INTO dbo.PV_CTR_ORDS_ENTREGA_DET (\n      IORD,\n      ID_ENTREGA,\n      USER_ALTA,\n      IP_ALTA\n    )\n    SELECT\n      t.IORD,\n      @idEntrega,\n      @USER,\n      @IP\n    FROM @target t;\n\n    UPDATE o\n    SET\n      o.ESTSEGU = 11,\n      o.ESTATUS = 2,\n      o.FCNMOD = @processNow,\n      o.FCNEN = @processNow,\n      o.HR_ENT = @processNow,\n      o.ID_ENTREGA = @idEntrega,\n      o.FIRMA_CLIENTE = NULL,\n      o.COMAD = CASE\n        WHEN NULLIF(LEFT(LTRIM(RTRIM(ISNULL(@OBS, ''))), 255), '') IS NULL THEN o.COMAD\n        ELSE LEFT(\n          CONCAT(\n            ISNULL(CAST(o.COMAD AS NVARCHAR(MAX)), ''),\n            CASE\n              WHEN LTRIM(RTRIM(ISNULL(CAST(o.COMAD AS NVARCHAR(MAX)), ''))) = ''\n                THEN ''\n              ELSE ' | '\n            END,\n            LEFT(LTRIM(RTRIM(ISNULL(@OBS, ''))), 255)\n          ),\n          2000\n        )\n      END\n    FROM dbo.PV_CTR_ORDS o\n    INNER JOIN @target t\n      ON UPPER(LTRIM(RTRIM(ISNULL(o.IORD, '')))) = t.IORD;\n\n    COMMIT TRANSACTION;\n  END TRY\n  BEGIN CATCH\n    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;\n    THROW;\n  END CATCH;\n\n  SELECT\n    o.IORD,\n    o.IDFOL,\n    o.ID_ENTREGA,\n    ent.FOLIO_ENTREGA,\n    ent.TOTAL_ORDS,\n    o.SUC,\n    o.ESTATUS,\n    o.ESTSEGU,\n    o.FCNMOD,\n    @USER AS USER_ACTOR,\n    @IP AS IP_ACTOR\n  FROM dbo.PV_CTR_ORDS o\n  INNER JOIN @target t\n    ON UPPER(LTRIM(RTRIM(ISNULL(o.IORD, '')))) = t.IORD\n  LEFT JOIN dbo.PV_CTR_ORDS_ENTREGA ent\n    ON ent.ID_ENTREGA = o.ID_ENTREGA\n  ORDER BY o.IORD;\nEND;"
+    },
+    {
+      "objeto": "tr_PV_CTR_ORDS_flujo_hist",
+      "definition": "CREATE   TRIGGER dbo.tr_PV_CTR_ORDS_flujo_hist\nON dbo.PV_CTR_ORDS\nAFTER INSERT, UPDATE\nAS\nBEGIN\n  SET NOCOUNT ON;\n\n  INSERT dbo.PV_CTR_ORDS_FLUJO_HIST (IORD, ESTSEGU, FCNR, ORIGEN)\n  SELECT\n    LTRIM(RTRIM(i.IORD)),\n    TRY_CONVERT(float, i.ESTSEGU),\n    CONVERT(\n      DATETIME2(3),\n      ((SYSUTCDATETIME() AT TIME ZONE 'UTC') AT TIME ZONE 'Central Standard Time (Mexico)')\n    ),\n    N'TRIGGER'\n  FROM inserted i\n  LEFT JOIN deleted d\n    ON d.IORD = i.IORD\n  WHERE NULLIF(LTRIM(RTRIM(ISNULL(i.IORD, N''))), N'') IS NOT NULL\n    AND (\n      d.IORD IS NULL\n      OR TRY_CONVERT(float, d.ESTSEGU) <> TRY_CONVERT(float, i.ESTSEGU)\n      OR (d.ESTSEGU IS NULL AND i.ESTSEGU IS NOT NULL)\n      OR (d.ESTSEGU IS NOT NULL AND i.ESTSEGU IS NULL)\n    );\nEND;"
+    }
+  ],
+  "limitations": "Metadatos DEV y definiciones observadas; SQL dinámico y efectos externos requieren revisión. Solo SELECT."
+}

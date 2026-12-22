@@ -1,3 +1,4 @@
+import { AccessModule } from '../access/access.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuditModule } from '../audit/audit.module';
@@ -7,7 +8,7 @@ import { PvCtrOrdsService } from './pvctrords.service';
 import { PvCtrOrdsEntity } from './pvctrords.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([PvCtrOrdsEntity]), AuditModule],
+  imports: [AccessModule, TypeOrmModule.forFeature([PvCtrOrdsEntity]), AuditModule],
   controllers: [PvCtrOrdsController],
   providers: [PvCtrOrdsService, PvCtrOrdsRelationAuthStore],
 })

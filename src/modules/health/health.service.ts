@@ -62,10 +62,8 @@ export class HealthService {
       const row = await this.dataSource.query(`
         SELECT
           CASE WHEN OBJECT_ID('dbo.COMANDOS_ADMS', 'U') IS NULL THEN 0 ELSE 1 END AS has_comandos_adms,
-          CASE WHEN OBJECT_ID('dbo.ATT_ASISTENCIA_FOTO', 'U') IS NULL THEN 0 ELSE 1 END AS has_att_asistencia_foto,
           CASE WHEN OBJECT_ID('dbo.SUCURSALES', 'U') IS NULL THEN 0 ELSE 1 END AS has_sucursales,
           CASE WHEN OBJECT_ID('dbo.COLABORADORES', 'U') IS NULL THEN 0 ELSE 1 END AS has_colaboradores,
-          CASE WHEN OBJECT_ID('dbo.BIO_TEMPLATES', 'U') IS NULL THEN 0 ELSE 1 END AS has_bio_templates,
           CASE WHEN OBJECT_ID('dbo.ATT_RULES_HORARIOS', 'U') IS NULL THEN 0 ELSE 1 END AS has_horarios,
           CASE WHEN OBJECT_ID('dbo.COLABORADORES_SUCURSALES', 'U') IS NULL THEN 0 ELSE 1 END AS has_colaboradores_sucursales,
           CASE WHEN OBJECT_ID('dbo.COLABORADORES_HORARIOS', 'U') IS NULL THEN 0 ELSE 1 END AS has_colaboradores_horarios,
@@ -112,10 +110,8 @@ export class HealthService {
       const first = (row?.[0] ?? null) as Record<string, unknown> | null;
       const checks = {
         COMANDOS_ADMS: this.readBool(first, 'has_comandos_adms'),
-        ATT_ASISTENCIA_FOTO: this.readBool(first, 'has_att_asistencia_foto'),
         SUCURSALES: this.readBool(first, 'has_sucursales'),
         COLABORADORES: this.readBool(first, 'has_colaboradores'),
-        BIO_TEMPLATES: this.readBool(first, 'has_bio_templates'),
         HORARIOS: this.readBool(first, 'has_horarios'),
         COLABORADORES_SUCURSALES: this.readBool(
           first,

@@ -1,3 +1,4 @@
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import {
   Body,
   Controller,
@@ -22,7 +23,8 @@ import { ExportService } from './export.service';
 
 @ApiTags('asistencia')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard)
+
+@UseGuards(JwtAuthGuard, ExplicitFrontTotalGuard)
 @Controller('asistencia')
 export class AsistenciaController {
   constructor(

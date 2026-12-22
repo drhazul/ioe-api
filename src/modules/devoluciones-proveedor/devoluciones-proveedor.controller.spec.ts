@@ -1,3 +1,4 @@
+import { AccessService } from '../access/access.service';
 import { Test } from '@nestjs/testing';
 import { DevolucionesProveedorController } from './devoluciones-proveedor.controller';
 import { DevolucionesProveedorService } from './devoluciones-proveedor.service';
@@ -9,7 +10,7 @@ describe('DevolucionesProveedorController', () => {
     };
     const module = await Test.createTestingModule({
       controllers: [DevolucionesProveedorController],
-      providers: [{ provide: DevolucionesProveedorService, useValue: service }],
+      providers: [{ provide: AccessService, useValue: {} }, { provide: DevolucionesProveedorService, useValue: service }],
     }).compile();
     const controller = module.get(DevolucionesProveedorController);
     const query = { page: 1, limit: 30 };
@@ -27,7 +28,7 @@ describe('DevolucionesProveedorController', () => {
     };
     const module = await Test.createTestingModule({
       controllers: [DevolucionesProveedorController],
-      providers: [{ provide: DevolucionesProveedorService, useValue: service }],
+      providers: [{ provide: AccessService, useValue: {} }, { provide: DevolucionesProveedorService, useValue: service }],
     }).compile();
     const controller = module.get(DevolucionesProveedorController);
     const dto = {
@@ -56,7 +57,7 @@ describe('DevolucionesProveedorController', () => {
     };
     const module = await Test.createTestingModule({
       controllers: [DevolucionesProveedorController],
-      providers: [{ provide: DevolucionesProveedorService, useValue: service }],
+      providers: [{ provide: AccessService, useValue: {} }, { provide: DevolucionesProveedorService, useValue: service }],
     }).compile();
     const controller = module.get(DevolucionesProveedorController);
     const user = { sub: 1003, username: 'udf01ja04', roleId: 2 } as any;

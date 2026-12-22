@@ -28,13 +28,13 @@ export class PvCtrOrdsController {
   constructor(private readonly service: PvCtrOrdsService) {}
 
   @Get()
-  findAll() {
-    return this.service.findAll();
+  findAll(@CurrentUser() user: JwtPayload) {
+    return this.service.findAll(user);
   }
 
   @Get(':iord')
-  findOne(@Param('iord') iord: string) {
-    return this.service.findOne(iord);
+  findOne(@Param('iord') iord: string, @CurrentUser() user: JwtPayload) {
+    return this.service.findOne(iord, user);
   }
 
   @Post()
@@ -61,18 +61,18 @@ export class PvCtrOrdsController {
   }
 
   @Post('delete-from-quote-line')
-  deleteFromQuoteLine(@Body() dto: DeleteOrdFromQuoteLineDto) {
-    return this.service.deleteFromQuoteLine(dto);
+  deleteFromQuoteLine(@Body() dto: DeleteOrdFromQuoteLineDto, @CurrentUser() user: JwtPayload) {
+    return this.service.deleteFromQuoteLine(dto, user);
   }
 
   @Patch(':iord')
-  update(@Param('iord') iord: string, @Body() dto: UpdatePvCtrOrdsDto) {
-    return this.service.update(iord, dto);
+  update(@Param('iord') iord: string, @Body() dto: UpdatePvCtrOrdsDto, @CurrentUser() user: JwtPayload) {
+    return this.service.update(iord, dto, user);
   }
 
   @Delete(':iord')
-  remove(@Param('iord') iord: string) {
-    return this.service.remove(iord);
+  remove(@Param('iord') iord: string, @CurrentUser() user: JwtPayload) {
+    return this.service.remove(iord, user);
   }
 
   private requestIp(req: any) {

@@ -1,0 +1,11 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:26:54.502Z",
+  "action": "--verify",
+  "definitionHash": "984e29242d9af6e21c7d896bb9b4e8c8f50e316ae983e2fc072e571f474a7705",
+  "sourceHash": "284581e1893e44382a80473f5e223b807d6e237e5089487fd2dfc0fee3d44766",
+  "limitations": "Reversa basada en preimagen y definición intacta; no detecta cambios de dependencias o consumidores externos."
+}

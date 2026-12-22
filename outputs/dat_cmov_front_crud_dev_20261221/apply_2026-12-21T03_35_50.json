@@ -1,0 +1,143 @@
+{
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "stamp": "2026-12-21T03:35:50",
+  "frontCode": "DAT_JAA_MB51",
+  "backendCode": "dat-cmov",
+  "module": {
+    "id": 2043,
+    "code": "dat-cmov",
+    "name": "Clases de movimiento",
+    "active": true,
+    "createdAt": "2026-12-21T03:35:50"
+  },
+  "createdModule": true,
+  "flags": [
+    {
+      "groupId": 3,
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true
+    },
+    {
+      "groupId": 7003,
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false
+    },
+    {
+      "groupId": 9006,
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false
+    },
+    {
+      "groupId": 12006,
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false
+    },
+    {
+      "groupId": 13006,
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false
+    },
+    {
+      "groupId": 13007,
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false
+    }
+  ],
+  "insertedRows": 6,
+  "grants": [
+    {
+      "groupId": 3,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    },
+    {
+      "groupId": 7003,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    },
+    {
+      "groupId": 9006,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    },
+    {
+      "groupId": 12006,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    },
+    {
+      "groupId": 13006,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    },
+    {
+      "groupId": 13007,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    }
+  ],
+  "preflightFile": "preflight_2026-12-21T03_35_45_766Z.json",
+  "preflightHash": "395bd99b3dcef7c1a7499b46c0bc675ef24f1d90e02a56a689f83ac476c81aaf",
+  "committedAtUtc": "2026-12-21T03:35:51.729Z",
+  "membershipsChanged": 0,
+  "umsChanged": 0
+}

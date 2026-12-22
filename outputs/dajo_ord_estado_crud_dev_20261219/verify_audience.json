@@ -1,0 +1,76 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:40:08.555Z",
+  "users": [
+    {
+      "id": 9003,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 12018,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 12019,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 12022,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 12025,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 14022,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 15024,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 16024,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 17031,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 23035,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 29037,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    }
+  ],
+  "limitations": "Audiencia activa de tres grupos, CRUD y sucursales reales; no incluye acceso total, identidad de sesión simulada ni prueba real de ORD/UAT."
+}

@@ -4,17 +4,18 @@ import { ConteosService } from './conteos.service';
 import { ConteosController } from './conteos.controller';
 import { DatDetSvrEntity } from '../datdetsvr/datdetsvr.entity';
 import { DatContCtrlEntity } from '../datcontctrl/datcontctrl.entity';
-import { UsrModSucEntity } from '../usr-mod-suc/usr-mod-suc.entity';
+import { AccessModule } from '../access/access.module';
+import { ConteosAccessGuard } from './conteos-access.guard';
 
 @Module({
   imports: [
+    AccessModule,
     TypeOrmModule.forFeature([
       DatDetSvrEntity,
       DatContCtrlEntity,
-      UsrModSucEntity,
     ]),
   ],
   controllers: [ConteosController],
-  providers: [ConteosService],
+  providers: [ConteosService, ConteosAccessGuard],
 })
 export class ConteosModule {}

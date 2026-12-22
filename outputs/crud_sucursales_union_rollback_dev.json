@@ -1,0 +1,16 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:42:09.011Z",
+  "group": 1,
+  "front": "SUCURSALES",
+  "backendIds": [
+    5,
+    2038
+  ],
+  "flagsAfter": "R+C+U+D",
+  "rollbackEqual": true,
+  "limitations": "Filas divergentes artificiales dentro de transacción; no hubo miembros ni permisos persistentes. No prueba HTTP, concurrencia ni UAT."
+}

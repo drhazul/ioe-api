@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -8,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
-import { DataSource, QueryFailedError, QueryRunner, Repository } from 'typeorm';
+import { DataSource, In, QueryFailedError, QueryRunner, Repository } from 'typeorm';
 import { DatContCapEntity } from './datcontcap.entity';
 import { CreateDatContCapDto } from './dto/create-datcontcap.dto';
 import type { JwtPayload } from '../auth/jwt.strategy';
@@ -16,6 +17,9 @@ import { DatContCtrlEntity } from '../datcontctrl/datcontctrl.entity';
 import { DatArtEntity } from '../datart/datart.entity';
 import { DatDetSvrEntity } from '../datdetsvr/datdetsvr.entity';
 import type { ListDatContCapDto } from './dto/list-datcontcap.dto';
+import { UsrModSucEntity } from '../usr-mod-suc/usr-mod-suc.entity';
+import { AccessService } from '../access/access.service';
+import { parseIdentityNumber } from '../../common/security/admin-identity';
 
 type NormalizedConteo = { cont: string; suc: string; ctrl: DatContCtrlEntity };
 
@@ -33,22 +37,20 @@ export class DatContCapService {
     private readonly artRepo: Repository<DatArtEntity>,
     @InjectRepository(DatDetSvrEntity)
     private readonly detRepo: Repository<DatDetSvrEntity>,
+    @InjectRepository(UsrModSucEntity)
+    private readonly usrModSucRepo: Repository<UsrModSucEntity>,
+    private readonly accessService: AccessService,
   ) {}
 
   async conteosDisponibles(user: JwtPayload) {
-    const isAdmin = this.isAdmin(user);
-    const userSuc = (user.suc ?? '').trim();
-    const allowAll = isAdmin || userSuc.toUpperCase() === '000';
-
-    if (!allowAll && !userSuc) {
-      throw new UnauthorizedException('El token no tiene SUC asignada.');
-    }
+    const { total, sucursales } = await this.resolveScope(user);
 
     const params: any[] = [];
     const where: string[] = [`ESTA IN ('CAPTURA','LISTO')`];
-    if (!allowAll) {
-      where.push('SUC = @0');
-      params.push(userSuc);
+    if (!total) {
+      if (!sucursales.length) return [];
+      where.push(`SUC IN (${sucursales.map((_, index) => `@${index}`).join(',')})`);
+      params.push(...sucursales);
     }
 
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
@@ -90,6 +92,8 @@ export class DatContCapService {
       upc: dto.upc,
     });
     await this.validateArticuloEnConteo({ suc, cont, upc });
+    const tipoMov = dto.tipoMov ? dto.tipoMov.toUpperCase() : cantidad >= 0 ? 'ADD' : 'SUB';
+    const expected = { suc, cont, art, upc, almacen, cantidad, tipoMov, userId: Number(user.sub) };
 
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -101,8 +105,9 @@ export class DatContCapService {
         where: { CAPTURA_UUID: captureUuid },
       });
       if (existing) {
+        const response = this.idempotentResponse(existing, expected, ctrl);
         await queryRunner.rollbackTransaction();
-        return this.buildCaptureResponse(existing, true);
+        return response;
       }
 
       const entity = scopedRepo.create({
@@ -112,11 +117,7 @@ export class DatContCapService {
         UPC: upc ?? null,
         ALMACEN: almacen,
         CANT: cantidad,
-        TIPO_MOV: dto.tipoMov
-          ? dto.tipoMov.toUpperCase()
-          : cantidad >= 0
-            ? 'ADD'
-            : 'SUB',
+        TIPO_MOV: tipoMov,
         IDUSUARIO: Number(user.sub),
         CAPTURA_UUID: captureUuid,
       });
@@ -143,7 +144,7 @@ export class DatContCapService {
             where: { CAPTURA_UUID: captureUuid },
           });
           if (existing) {
-            return this.buildCaptureResponse(existing, true, ctrl);
+            return this.idempotentResponse(existing, expected, ctrl);
           }
         }
       }
@@ -278,27 +279,26 @@ export class DatContCapService {
     const contCode = (cont ?? '').trim().toUpperCase();
     if (!contCode) throw new BadRequestException('cont es requerido');
 
-    const isAdmin = this.isAdmin(user);
-    const userSuc = (user.suc ?? '').trim();
-    const explicitSuc = (suc ?? '').trim();
-    const allowAll = isAdmin || userSuc.toUpperCase() === '000';
-
-    let sucToUse = explicitSuc || userSuc;
-    let ctrl: DatContCtrlEntity | null = null;
-
-    if (sucToUse) {
-      ctrl = await this.ctrlRepo.findOne({
-        where: { CONT: contCode, SUC: sucToUse },
-      });
+    const { total, sucursales } = await this.resolveScope(user);
+    const explicitSuc = (suc ?? '').trim().toUpperCase();
+    if (explicitSuc && !total && !sucursales.includes(explicitSuc)) {
+      throw new ForbiddenException('Sucursal no autorizada');
     }
-
-    if (!ctrl && allowAll && !explicitSuc) {
-      const matches = await this.ctrlRepo.find({ where: { CONT: contCode } });
-      if (matches.length === 1) {
-        ctrl = matches[0];
-        sucToUse = matches[0].SUC ?? sucToUse;
-      }
+    if (!total && !sucursales.length) {
+      throw new NotFoundException(`Conteo ${contCode} no existe para la sucursal solicitada`);
     }
+    const matches = await this.ctrlRepo.find({
+      where: {
+        CONT: contCode,
+        ...(explicitSuc ? { SUC: explicitSuc } : !total ? { SUC: In(sucursales) } : {}),
+      },
+    });
+    const allowed = matches.filter((item) => {
+      const branch = (item.SUC ?? '').trim().toUpperCase();
+      return branch && (!explicitSuc || branch === explicitSuc) && (total || sucursales.includes(branch));
+    });
+    if (allowed.length > 1) throw new ConflictException('Conteo ambiguo; especifica sucursal');
+    const ctrl = allowed[0];
 
     if (!ctrl) {
       throw new NotFoundException(
@@ -306,15 +306,10 @@ export class DatContCapService {
       );
     }
 
-    const normalizedSuc = (ctrl.SUC ?? sucToUse ?? '').trim();
+    const normalizedSuc = (ctrl.SUC ?? '').trim().toUpperCase();
     if (!normalizedSuc)
       throw new BadRequestException('SUC no disponible para este conteo');
 
-    if (!allowAll && normalizedSuc !== userSuc) {
-      throw new UnauthorizedException(
-        'No puedes capturar conteos de otra sucursal',
-      );
-    }
 
     if (requireCaptureState) {
       const estado = (ctrl.ESTA ?? '').trim().toUpperCase();
@@ -420,8 +415,17 @@ export class DatContCapService {
     return alm;
   }
 
-  private isAdmin(user: JwtPayload) {
-    return Number(user?.roleId ?? 0) === 1;
+  private async resolveScope(user: JwtPayload) {
+    const userId = parseIdentityNumber(user?.sub);
+    const roleId = parseIdentityNumber(user?.roleId);
+    const username = typeof user?.username === 'string' ? user.username.trim() : '';
+    if (!Number.isSafeInteger(userId) || userId <= 0 || !Number.isSafeInteger(roleId) || roleId < 0 || !username) {
+      throw new UnauthorizedException('Identidad de usuario incompleta');
+    }
+    const total = await this.accessService.hasExplicitFrontTotal(userId, roleId);
+    if (total) return { total, sucursales: [] as string[] };
+    const rows = await this.usrModSucRepo.find({ where: { MODULO: 'DAT_CONT_CAPTURA', USUARIO: username, ACTIVO: true } });
+    return { total, sucursales: [...new Set(rows.map((row) => (row.SUC ?? '').trim().toUpperCase()).filter(Boolean))] };
   }
 
   private async runSyncProcedure(
@@ -532,6 +536,27 @@ export class DatContCapService {
       idempotent,
       estadoConteo: ctrl?.ESTA ?? null,
     };
+  }
+
+  private idempotentResponse(
+    entity: DatContCapEntity,
+    expected: { suc: string; cont: string; art: string; upc: string | null; almacen: string; cantidad: number; tipoMov: string; userId: number },
+    ctrl: DatContCtrlEntity,
+  ) {
+    const normalize = (value: unknown) => String(value ?? '').trim().toUpperCase();
+    if (
+      normalize(entity.SUC) !== normalize(expected.suc) ||
+      normalize(entity.CONT) !== normalize(expected.cont) ||
+      normalize(entity.ART) !== normalize(expected.art) ||
+      normalize(entity.UPC) !== normalize(expected.upc) ||
+      normalize(entity.ALMACEN) !== normalize(expected.almacen) ||
+      Number(entity.CANT) !== expected.cantidad ||
+      normalize(entity.TIPO_MOV) !== expected.tipoMov ||
+      Number(entity.IDUSUARIO) !== expected.userId
+    ) {
+      throw new ConflictException('El UUID de captura corresponde a otra operación.');
+    }
+    return this.buildCaptureResponse(entity, true, ctrl);
   }
 
   private toNullableNumber(value: unknown) {

@@ -1,31 +1,25 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { DatmodulosController } from './datmodulos.controller';
 import { DatmodulosService } from './datmodulos.service';
+import { GUARDS_METADATA } from '@nestjs/common/constants';
+import { AdminOnlyGuard } from '../../common/guards/admin-only.guard';
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 
 describe('DatmodulosController', () => {
-  let controller: DatmodulosController;
-
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [DatmodulosController],
-      providers: [
-        {
-          provide: DatmodulosService,
-          useValue: {
-            findAll: jest.fn(),
-            findOne: jest.fn(),
-            create: jest.fn(),
-            update: jest.fn(),
-            remove: jest.fn(),
-          },
-        },
-      ],
-    }).compile();
-
-    controller = module.get<DatmodulosController>(DatmodulosController);
+  it('should be defined', () => {
+    expect(new DatmodulosController({} as DatmodulosService)).toBeDefined();
   });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
+  it.each(['create', 'update', 'remove'] as const)('protege %s con guard administrativo', (method) => {
+    expect(
+      Reflect.getMetadata(GUARDS_METADATA, DatmodulosController.prototype[method]),
+    ).toContain(AdminOnlyGuard);
+  });
+
+  it.each(['findAll', 'findOne'] as const)('protege %s con acceso total explícito', (method) => {
+    expect(
+      Reflect.getMetadata(GUARDS_METADATA, DatmodulosController.prototype[method]),
+    ).toContain(
+      ExplicitFrontTotalGuard,
+    );
   });
 });

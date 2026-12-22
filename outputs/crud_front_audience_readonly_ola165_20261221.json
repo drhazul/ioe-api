@@ -1,0 +1,16 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-21T02:45:18.291Z",
+  "groups": [
+    { "id": 1, "effectiveUsers": 0, "usersWithGroup0": 0 },
+    { "id": 3, "effectiveUsers": 7, "usersWithGroup0": 4 },
+    { "id": 7003, "effectiveUsers": 5, "usersWithGroup0": 0 },
+    { "id": 9004, "effectiveUsers": 2, "usersWithGroup0": 0 },
+    { "id": 9005, "effectiveUsers": 4, "usersWithGroup0": 0 },
+    { "id": 13009, "effectiveUsers": 0, "usersWithGroup0": 0 }
+  ],
+  "limitations": "Read-only query counting active users by effective direct or role assignment; no usernames or sensitive fields stored. Group 0 overlap shown separately. Does not prove external callers or historical use."
+}

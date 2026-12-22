@@ -1,0 +1,83 @@
+SET XACT_ABORT ON;
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+DECLARE @modo nvarchar(10) = N'ensayo';
+DECLARE @fecha nvarchar(30) = N'2026-12-19T00:00:00';
+
+BEGIN TRY
+  BEGIN TRAN;
+
+  IF DB_NAME() <> N'IOEDESARROLLO' OR @@SERVERNAME <> N'dd7842d7ba7e'
+    THROW 51101, 'Destino distinto de IOEDESARROLLO DEV.', 1;
+  IF @modo NOT IN (N'ensayo', N'aplicar', N'revertir')
+    THROW 51102, 'Modo no permitido.', 1;
+  IF NOT EXISTS (
+      SELECT 1 FROM dbo.MOD_FRONT
+      WHERE IDMOD_FRONT = 21010 AND CODIGO = N'DAT_JAO_ORDENES_VENCER' AND ACTIVO = 1
+  ) OR NOT EXISTS (
+      SELECT 1 FROM dbo.MODULO
+      WHERE IDMODULO = 2028 AND CODIGO = N'ordenes-trabajo' AND ACTIVO = 1
+  )
+    THROW 51103, 'El par Front/Backend cambió.', 1;
+
+  DECLARE @grupos TABLE (IDGRUPMOD_FRONT int PRIMARY KEY, NOMBRE nvarchar(100));
+  INSERT @grupos (IDGRUPMOD_FRONT, NOMBRE)
+  VALUES (7003, N'JEFE TALLER'), (9003, N'ANALISTA TALLER'),
+         (9004, N'ENC MAQUILA'), (9005, N'ENC BISEL');
+
+  IF (SELECT COUNT(*) FROM dbo.GRUPMOD_FRONT g
+      JOIN @grupos x ON x.IDGRUPMOD_FRONT = g.IDGRUPMOD_FRONT AND x.NOMBRE = g.NOMBRE
+      WHERE g.ACTIVO = 1) <> 4
+    THROW 51104, 'Los grupos Front no coinciden con el preflight.', 1;
+  IF (SELECT COUNT(*) FROM dbo.GRUPMOD_FRONT_MOD gm
+      JOIN @grupos x ON x.IDGRUPMOD_FRONT = gm.IDGRUPMOD_FRONT
+      WHERE gm.IDMOD_FRONT = 21010) <> 4
+    THROW 51105, 'Vínculos Front de los grupos cambiaron.', 1;
+
+  IF @modo = N'revertir'
+  BEGIN
+    DELETE p
+    FROM dbo.GRUPMOD_FRONT_PERM p
+    JOIN @grupos x ON x.IDGRUPMOD_FRONT = p.IDGRUPMOD_FRONT
+    WHERE p.IDMOD_FRONT = 21010 AND p.IDMODULO = 2028
+      AND p.CAN_READ = 1 AND p.CAN_CREATE = 0 AND p.CAN_UPDATE = 0
+      AND p.CAN_DELETE = 0 AND p.ACTIVO = 1
+      AND p.FCNR = TRY_CONVERT(datetime2, @fecha);
+    IF @@ROWCOUNT <> 4 THROW 51106, 'Reversa selectiva no encontró el lote exacto.', 1;
+  END
+  ELSE
+  BEGIN
+    IF EXISTS (
+      SELECT 1 FROM dbo.GRUPMOD_FRONT_PERM WITH (UPDLOCK, HOLDLOCK)
+      WHERE IDMOD_FRONT = 21010 AND IDMODULO = 2028
+        AND IDGRUPMOD_FRONT IN (7003, 9003, 9004, 9005)
+    )
+      THROW 51107, 'Permisos existentes detectados; no sobrescribir.', 1;
+
+    INSERT dbo.GRUPMOD_FRONT_PERM
+      (IDGRUPMOD_FRONT, IDMOD_FRONT, IDMODULO,
+       CAN_READ, CAN_CREATE, CAN_UPDATE, CAN_DELETE, ACTIVO, FCNR)
+    SELECT x.IDGRUPMOD_FRONT, 21010, 2028, 1, 0, 0, 0, 1,
+           TRY_CONVERT(datetime2, @fecha)
+    FROM @grupos x
+    JOIN dbo.GRUPMOD_FRONT g ON g.IDGRUPMOD_FRONT = x.IDGRUPMOD_FRONT
+      AND g.NOMBRE = x.NOMBRE AND g.ACTIVO = 1
+    JOIN dbo.GRUPMOD_FRONT_MOD gm ON gm.IDGRUPMOD_FRONT = x.IDGRUPMOD_FRONT
+      AND gm.IDMOD_FRONT = 21010
+    JOIN dbo.MOD_FRONT f ON f.IDMOD_FRONT = gm.IDMOD_FRONT
+      AND f.CODIGO = N'DAT_JAO_ORDENES_VENCER' AND f.ACTIVO = 1
+    JOIN dbo.MODULO m ON m.IDMODULO = 2028
+      AND m.CODIGO = N'ordenes-trabajo' AND m.ACTIVO = 1;
+    IF @@ROWCOUNT <> 4 THROW 51108, 'No se insertaron los cuatro permisos esperados.', 1;
+  END;
+
+  IF @modo = N'ensayo'
+    ROLLBACK TRAN;
+  ELSE
+    COMMIT TRAN;
+
+  SELECT @modo AS modo, @fecha AS FCNR;
+END TRY
+BEGIN CATCH
+  IF @@TRANCOUNT > 0 ROLLBACK TRAN;
+  THROW;
+END CATCH;

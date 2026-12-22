@@ -1,3 +1,5 @@
+import { AccessService } from '../access/access.service';
+import { parseIdentityNumber } from '../../common/security/admin-identity';
 import { businessDateTime } from '../../common/time/fecha-negocio';
 import {
   BadRequestException,
@@ -27,16 +29,18 @@ type UserContext = {
   roleCode: string;
   roleName: string;
   isAdmin: boolean;
+  suc: string;
+  branches: string[] | null;
 };
 
 @Injectable()
 export class DevolucionesProveedorService {
   private static readonly MODULE_CODE = 'DEV_PROVD';
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(private readonly dataSource: DataSource, private readonly access: AccessService) {}
 
   async findAll(query: DevolucionesProveedorQueryDto, user: JwtPayload) {
-    await this.authorizedContext(user);
+    const ctx = await this.authorizedContext(user);
     const page = Math.max(1, Number(query.page || 1));
     const limit = Math.min(200, Math.max(1, Number(query.limit || 30)));
     const params: unknown[] = [];
@@ -46,8 +50,15 @@ export class DevolucionesProveedorService {
       params.push(value);
     };
     if (this.text(query.doc)) add(`h.DOC LIKE ?`, `%${this.text(query.doc)}%`);
-    if (this.text(query.suc))
+    if (this.text(query.suc)) {
+      this.assertBranch(query.suc, ctx.branches);
       add(`h.SUC=?`, this.text(query.suc).toUpperCase());
+    } else if (ctx.branches) {
+      where.push('h.SUC IN (' + ctx.branches.map((_, i) => '@' + (params.length + i)).join(',') + ')');
+      params.push(...ctx.branches);
+    } else {
+      where.push("LTRIM(RTRIM(h.SUC)) NOT IN ('','000')");
+    }
     if (query.prov) add(`h.PROVD=?`, query.prov);
     if (this.text(query.estatus))
       add(`h.ESTATUS=?`, this.text(query.estatus).toUpperCase());
@@ -98,9 +109,9 @@ export class DevolucionesProveedorService {
   }
 
   async findOne(docRaw: string, user: JwtPayload) {
-    await this.authorizedContext(user);
+    const ctx = await this.authorizedContext(user);
     const doc = this.required(docRaw, 'documento');
-    const header = await this.headerRow(doc);
+    const header = await this.headerRow(doc, ctx);
     const details = await this.dataSource.query(
       `SELECT d.IDPD,d.DOC,d.ART,a.UPC,a.DES,d.CTDA_DEV,d.CTDA_BLOQ,d.CTOP,d.IMPT,d.LOTE,d.CADUCIDAD,
               d.MOV_DEV,m.CODIGO MOTIVO_CODIGO,m.[DESC] MOTIVO_DESC,m.REQUIERE_EVIDENCIA,m.REQUIERE_DOCUMENTO,
@@ -132,8 +143,9 @@ export class DevolucionesProveedorService {
   }
 
   async listEvidencias(docRaw: string, idpdRaw: string, user: JwtPayload) {
-    await this.authorizedContext(user);
+    const ctx = await this.authorizedContext(user);
     const doc = this.required(docRaw, 'documento');
+    await this.assertDocument(doc, ctx);
     const idpd = this.positiveInt(idpdRaw, 'renglon');
     const detail = await this.dataSource.query(
       `SELECT 1 ok FROM dbo.DEV_CTRL_PROVD WHERE DOC=@0 AND IDPD=@1 AND ACTIVO=1`,
@@ -175,15 +187,18 @@ export class DevolucionesProveedorService {
   }
 
   async catalogSucursales(user: JwtPayload) {
-    await this.authorizedContext(user);
+    const ctx = await this.authorizedContext(user);
     return this.dataSource.query(
-      `SELECT LTRIM(RTRIM(SUC)) suc,LTRIM(RTRIM(ISNULL([DESC],''))) nombre FROM dbo.DAT_SUC WHERE LTRIM(RTRIM(SUC)) NOT IN ('', '000') ORDER BY SUC`,
+      `SELECT LTRIM(RTRIM(SUC)) suc,LTRIM(RTRIM(ISNULL([DESC],''))) nombre FROM dbo.DAT_SUC WHERE LTRIM(RTRIM(SUC)) NOT IN ('', '000')
+       ${ctx.branches ? 'AND SUC IN (' + ctx.branches.map((_, i) => '@' + i).join(',') + ')' : ''} ORDER BY SUC`,
+      ctx.branches ?? [],
     );
   }
 
   async catalogArticulos(query: DevolucionArticulosQueryDto, user: JwtPayload) {
-    await this.authorizedContext(user);
+    const ctx = await this.authorizedContext(user);
     const suc = this.required(query.suc, 'sucursal').toUpperCase();
+    this.assertBranch(suc, ctx.branches);
     const page = Math.max(1, Number(query.page || 1));
     const limit = Math.min(100, Math.max(1, Number(query.limit || 30)));
     const params: unknown[] = [suc];
@@ -237,25 +252,28 @@ export class DevolucionesProveedorService {
     };
   }
 
-  async create(dto: CreateDevolucionProveedorDto, user: JwtPayload) {
-    const ctx = await this.authorizedContext(user);
-    const docOc = this.nullable(dto.docOc);
-    const docRec = this.nullable(dto.docRec);
-    if (docOc != null && docRec != null) {
+  private async validateSource(ctx: UserContext, suc: string, provd: number, docOc: string | null, docRec: string | null) {
+    if ((docOc != null) === (docRec != null)) {
       throw new BadRequestException(
         'Indique una orden de compra o una recepción de mercancía, no ambas.',
       );
     }
+    const code = docRec ? 'DAT_REC' : 'DAT_ORD_COMP';
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      { sub: ctx.userId, roleId: ctx.roleId }, code, docRec ? 'recepciones' : 'sugeridos', true,
+    );
+    if (!permissions.canRead) throw new ForbiddenException('Sin lectura del documento origen.');
+    this.assertBranch(suc, await this.branchScope(ctx, code));
     const source =
       docRec != null
         ? await this.dataSource.query(
             `SELECT TOP 1 r.DOCREC,r.ESTATUS_REC FROM dbo.REC_CTRL_DOC_REC r JOIN dbo.REC_CAB_PED h ON h.NPED=r.NPED WHERE r.DOCREC=@0 AND UPPER(LTRIM(RTRIM(h.SUC)))=UPPER(LTRIM(RTRIM(@1))) AND TRY_CONVERT(INT,h.NPROV)=@2`,
-            [docRec, dto.suc, dto.provd],
+            [docRec, suc, provd],
           )
         : docOc != null
           ? await this.dataSource.query(
               `SELECT TOP 1 h.NPED,h.ESTATUS FROM dbo.REC_CAB_PED h WHERE h.NPED=@0 AND UPPER(LTRIM(RTRIM(h.SUC)))=UPPER(LTRIM(RTRIM(@1))) AND TRY_CONVERT(INT,h.NPROV)=@2`,
-              [docOc, dto.suc, dto.provd],
+              [docOc, suc, provd],
             )
           : [];
     if ((docOc != null || docRec != null) && !source?.length) {
@@ -279,6 +297,14 @@ export class DevolucionesProveedorService {
         `La recepción de mercancía debe estar en estatus CONTABILIZADO o RECIBIDO. Estatus actual: ${sourceStatus || 'SIN ESTATUS'}.`,
       );
     }
+  }
+
+  async create(dto: CreateDevolucionProveedorDto, user: JwtPayload) {
+    const ctx = await this.authorizedContext(user);
+    const docOc = this.nullable(dto.docOc);
+    const docRec = this.nullable(dto.docRec);
+    this.assertBranch(dto.suc, ctx.branches);
+    await this.validateSource(ctx, dto.suc, dto.provd, docOc, docRec);
     try {
       const rows = await this.dataSource.query(
         `EXEC dbo.sp_dev_provd_crear @SUC=@0,@ALMACEN=@1,@PROVD=@2,@TIPO_DEV=@3,@DOC_OC=@4,@DOC_REC=@5,@OBS=@6,@USR=@7`,
@@ -307,9 +333,14 @@ export class DevolucionesProveedorService {
     dto: UpdateDevolucionProveedorDto,
     user: JwtPayload,
   ) {
-    await this.authorizedContext(user);
+    const ctx = await this.authorizedContext(user);
     const doc = this.required(docRaw, 'documento');
-    await this.assertDraft(doc);
+    const header = await this.assertDraft(doc, ctx);
+    const docOc = this.nullable(dto.docOc === undefined ? header.DOC_OC : dto.docOc);
+    const docRec = this.nullable(dto.docRec === undefined ? header.DOC_REC : dto.docRec);
+    if (dto.docOc !== undefined || dto.docRec !== undefined) {
+      await this.validateSource(ctx, this.text(header.SUC), this.int(header.PROVD), docOc, docRec);
+    }
     if (dto.tipoDev != null) {
       const valid = await this.dataSource.query(
         `SELECT 1 ok FROM dbo.DEV_TIPO_PROVD WHERE ID=@0 AND ACTIVO=1`,
@@ -318,16 +349,20 @@ export class DevolucionesProveedorService {
       if (!valid?.length)
         throw new BadRequestException('Tipo de devolucion invalido.');
     }
-    await this.dataSource.query(
-      `UPDATE dbo.DEV_DOC_PROVD SET TIPO_DEV=COALESCE(@1,TIPO_DEV),DOC_OC=CASE WHEN @2='__KEEP__' THEN DOC_OC ELSE NULLIF(@2,'') END,DOC_REC=CASE WHEN @3='__KEEP__' THEN DOC_REC ELSE NULLIF(@3,'') END,OBS=CASE WHEN @4='__KEEP__' THEN OBS ELSE NULLIF(@4,'') END,FCNM=SYSDATETIME() WHERE DOC=@0`,
+    const updated = await this.dataSource.query(
+      `UPDATE dbo.DEV_DOC_PROVD SET TIPO_DEV=COALESCE(@1,TIPO_DEV),DOC_OC=@2,DOC_REC=@3,OBS=CASE WHEN @4='__KEEP__' THEN OBS ELSE NULLIF(@4,'') END,FCNM=SYSDATETIME()
+       OUTPUT INSERTED.DOC WHERE DOC=@0 AND ESTATUS='BORRADOR' AND SUC=@5 AND PROVD=@6
+       AND ISNULL(DOC_OC,'')=ISNULL(@7,'') AND ISNULL(DOC_REC,'')=ISNULL(@8,'')`,
       [
         doc,
         dto.tipoDev ?? null,
-        dto.docOc === undefined ? '__KEEP__' : this.text(dto.docOc),
-        dto.docRec === undefined ? '__KEEP__' : this.text(dto.docRec),
+        docOc,
+        docRec,
         dto.obs === undefined ? '__KEEP__' : this.text(dto.obs),
+        header.SUC, header.PROVD, header.DOC_OC, header.DOC_REC,
       ],
     );
+    if (!updated?.length) throw new BadRequestException('La devolucion cambio. Actualiza el documento.');
     return this.findOne(doc, user);
   }
 
@@ -338,6 +373,7 @@ export class DevolucionesProveedorService {
   ) {
     const ctx = await this.authorizedContext(user);
     const doc = this.required(docRaw, 'documento');
+    await this.assertDocument(doc, ctx);
     const bytes = dto.evidencia
       ? this.assertEvidence(dto.evidencia.contenido, dto.evidencia.mimeType)
       : null;
@@ -399,10 +435,10 @@ export class DevolucionesProveedorService {
     dto: UpdateDevolucionProveedorDetalleDto,
     user: JwtPayload,
   ) {
-    await this.authorizedContext(user);
+    const ctx = await this.authorizedContext(user);
     const doc = this.required(docRaw, 'documento');
     const idpd = this.positiveInt(idpdRaw, 'renglon');
-    await this.assertDraft(doc);
+    await this.assertDraft(doc, ctx);
     if (dto.motivo != null) {
       const valid = await this.dataSource.query(
         `SELECT 1 ok FROM dbo.DEV_MOTIVO_PROVD WHERE ID=@0 AND ACTIVO=1`,
@@ -428,10 +464,10 @@ export class DevolucionesProveedorService {
   }
 
   async removeDetalle(docRaw: string, idpdRaw: string, user: JwtPayload) {
-    await this.authorizedContext(user);
+    const ctx = await this.authorizedContext(user);
     const doc = this.required(docRaw, 'documento');
     const idpd = this.positiveInt(idpdRaw, 'renglon');
-    await this.assertDraft(doc);
+    await this.assertDraft(doc, ctx);
     const result = await this.dataSource.query(
       `SET XACT_ABORT ON;
        BEGIN TRANSACTION;
@@ -441,7 +477,7 @@ export class DevolucionesProveedorService {
          SELECT TOP 1 d.IDPD FROM dbo.DEV_CTRL_PROVD d
          WHERE d.DOC=@0 AND d.IDPD<>@1 AND d.ACTIVO=1 ORDER BY d.IDPD
        ) reemplazo
-       WHERE e.IDPD=@1;
+       WHERE e.IDPD=@1 AND EXISTS (SELECT 1 FROM dbo.DEV_CTRL_PROVD original WHERE original.DOC=@0 AND original.IDPD=@1 AND original.ACTIVO=1);
        UPDATE dbo.DEV_CTRL_PROVD
        SET ACTIVO=0,CTDA_BLOQ=0,FCNM=SYSDATETIME()
        OUTPUT INSERTED.IDPD
@@ -462,7 +498,7 @@ export class DevolucionesProveedorService {
     const ctx = await this.authorizedContext(user);
     const doc = this.required(docRaw, 'documento');
     const idpd = this.positiveInt(idpdRaw, 'renglon');
-    await this.assertDraft(doc);
+    await this.assertDraft(doc, ctx);
     const bytes = this.assertEvidence(dto.contenido, dto.mimeType);
     const exists = await this.dataSource.query(
       `SELECT 1 ok FROM dbo.DEV_CTRL_PROVD WHERE DOC=@0 AND IDPD=@1 AND ACTIVO=1`,
@@ -490,7 +526,7 @@ export class DevolucionesProveedorService {
   ) {
     const ctx = await this.authorizedContext(user);
     const doc = this.required(docRaw, 'documento');
-    await this.assertDraft(doc);
+    await this.assertDraft(doc, ctx);
     const bytes = this.assertEvidence(dto.contenido, dto.mimeType);
     const detail = await this.dataSource.query(
       `SELECT TOP 1 IDPD FROM dbo.DEV_CTRL_PROVD WHERE DOC=@0 AND ACTIVO=1 ORDER BY IDPD`,
@@ -521,8 +557,9 @@ export class DevolucionesProveedorService {
   }
 
   async listEvidenciasDocumento(docRaw: string, user: JwtPayload) {
-    await this.authorizedContext(user);
+    const ctx = await this.authorizedContext(user);
     const doc = this.required(docRaw, 'documento');
+    await this.assertDocument(doc, ctx);
     const rows = await this.dataSource.query(
       `SELECT e.ID,e.NOMBRE_ARCHIVO,e.MIME_TYPE,e.CONTENIDO,e.FCNR
        FROM dbo.DEV_EVIDENCIA_PROVD e
@@ -550,7 +587,7 @@ export class DevolucionesProveedorService {
     const doc = this.required(docRaw, 'documento');
     const idpd = this.positiveInt(idpdRaw, 'renglon');
     const evidenceId = this.required(evidenceIdRaw, 'evidencia');
-    await this.assertDraft(doc);
+    await this.assertDraft(doc, ctx);
     const bytes = this.assertEvidence(dto.contenido, dto.mimeType);
     const result = await this.dataSource.query(
       `UPDATE e SET NOMBRE_ARCHIVO=@3,MIME_TYPE=@4,CONTENIDO=@5,PESO_BYTES=@6,USR_CREA=@7,FCNR=SYSDATETIME()
@@ -576,19 +613,6 @@ export class DevolucionesProveedorService {
 
   async solicitar(docRaw: string, user: JwtPayload) {
     const doc = this.required(docRaw, 'documento');
-    const missing = await this.dataSource.query(
-      `SELECT 1 ok WHERE NOT EXISTS (
-         SELECT 1 FROM dbo.DEV_EVIDENCIA_PROVD e
-         JOIN dbo.DEV_CTRL_PROVD d ON d.IDPD=e.IDPD
-         WHERE d.DOC=@0 AND d.ACTIVO=1
-       )`,
-      [doc],
-    );
-    if (missing?.length) {
-      throw new BadRequestException(
-        'La devolución requiere una evidencia antes de enviar a autorización.',
-      );
-    }
     return this.runAction('sp_dev_provd_solicitar', doc, user);
   }
   async autorizar(docRaw: string, user: JwtPayload) {
@@ -624,6 +648,7 @@ export class DevolucionesProveedorService {
   ) {
     const ctx = await this.authorizedContext(user);
     const doc = this.required(docRaw, 'documento');
+    await this.assertDocument(doc, ctx);
     try {
       const rows = await this.dataSource.query(
         `EXEC dbo.sp_dev_provd_enviar_transito @DOC=@0,@TRANSPORTISTA=@1,@GUIA=@2,@CAJAS=@3,@RMA=@4,@OBS=@5,@USR=@6`,
@@ -653,13 +678,14 @@ export class DevolucionesProveedorService {
 
   async consolidar(dto: ConsolidarDevolucionesProveedorDto, user: JwtPayload) {
     const ctx = await this.authorizedContext(user);
+    const docs = dto.documentos.map(doc => this.required(doc, 'documento'));
+    if (!docs.length) throw new BadRequestException('Faltan documentos.');
+    for (const doc of new Set(docs)) await this.assertDocument(doc, ctx);
     try {
       const rows = await this.dataSource.query(
         `EXEC dbo.sp_dev_provd_consolidar_envio @DOCUMENTOS=@0,@TRANSPORTISTA=@1,@GUIA=@2,@CAJAS=@3,@RMA=@4,@OBS=@5,@USR=@6`,
         [
-          JSON.stringify(
-            dto.documentos.map((doc) => this.required(doc, 'documento')),
-          ),
+          JSON.stringify(docs),
           dto.transportista,
           dto.guia,
           dto.cajas,
@@ -675,11 +701,13 @@ export class DevolucionesProveedorService {
   }
 
   async listEnvios(user: JwtPayload) {
-    await this.authorizedContext(user);
+    const ctx = await this.authorizedContext(user);
     const rows = await this.dataSource.query(
       `SELECT e.ENVIO,e.PROVD,COALESCE(NULLIF(p.ALIAS,''),p.RSOC,'') PROVEEDOR,e.ESTATUS,e.TRANSPORTISTA,e.GUIA,e.CAJAS,e.RMA,e.OBS,e.FCNR,e.FCN_SALIDA,e.USR_SALIDA,COUNT(ed.DOC) DOCUMENTOS
        FROM dbo.DEV_ENVIO_PROVD e JOIN dbo.DAT_PROVD p ON p.ID=e.PROVD LEFT JOIN dbo.DEV_ENVIO_DOC ed ON ed.IDENVIO=e.ID
+       WHERE ${this.shipmentFilter(ctx, 0)}
        GROUP BY e.ENVIO,e.PROVD,p.ALIAS,p.RSOC,e.ESTATUS,e.TRANSPORTISTA,e.GUIA,e.CAJAS,e.RMA,e.OBS,e.FCNR,e.FCN_SALIDA,e.USR_SALIDA ORDER BY e.FCNR DESC`,
+      ctx.branches ?? [],
     );
     return (rows ?? []).map((row: Record<string, unknown>) =>
       this.mapShipment(row),
@@ -689,6 +717,11 @@ export class DevolucionesProveedorService {
   async salidaFisica(envioRaw: string, user: JwtPayload) {
     const ctx = await this.authorizedContext(user);
     const envio = this.required(envioRaw, 'envio');
+    const valid = await this.dataSource.query(
+      `SELECT e.ID FROM dbo.DEV_ENVIO_PROVD e WHERE e.ENVIO=@0 AND ${this.shipmentFilter(ctx, 1)}`,
+      [envio, ...(ctx.branches ?? [])],
+    );
+    if (valid?.length !== 1) throw new ForbiddenException('Envio fuera del alcance autorizado.');
     try {
       await this.dataSource.query(
         `EXEC dbo.sp_dev_provd_salida_fisica @ENVIO=@0,@USR=@1`,
@@ -708,6 +741,22 @@ export class DevolucionesProveedorService {
   ) {
     const ctx = await this.authorizedContext(user);
     const doc = this.required(docRaw, 'documento');
+    await this.assertDocument(doc, ctx);
+    if (procedure === 'sp_dev_provd_solicitar') {
+      const missing = await this.dataSource.query(
+        `SELECT 1 ok WHERE NOT EXISTS (
+           SELECT 1 FROM dbo.DEV_EVIDENCIA_PROVD e
+           JOIN dbo.DEV_CTRL_PROVD d ON d.IDPD=e.IDPD
+           WHERE d.DOC=@0 AND d.ACTIVO=1
+         )`,
+        [doc],
+      );
+      if (missing?.length) {
+        throw new BadRequestException(
+          'La devolución requiere una evidencia antes de enviar a autorización.',
+        );
+      }
+    }
     const allowed = new Set([
       'sp_dev_provd_solicitar',
       'sp_dev_provd_autorizar',
@@ -738,7 +787,7 @@ export class DevolucionesProveedorService {
     }
   }
 
-  private async headerRow(doc: string) {
+  private async headerRow(doc: string, ctx: UserContext) {
     const rows = await this.dataSource.query(
       `SELECT h.*,COALESCE(NULLIF(p.ALIAS,''),p.RSOC,'') PROVEEDOR,t.CLAVE TIPO_CLAVE,t.[DESC] TIPO_DESC,
               ISNULL(x.RENGLONES,0) RENGLONES,ISNULL(x.CANTIDAD,0) CANTIDAD,ISNULL(x.IMPORTE,0) IMPORTE
@@ -748,15 +797,53 @@ export class DevolucionesProveedorService {
     );
     if (!rows?.[0])
       throw new NotFoundException(`No existe la devolucion ${doc}.`);
+    this.assertBranch(rows[0].SUC, ctx.branches);
     return rows[0] as Record<string, unknown>;
   }
 
-  private async assertDraft(doc: string) {
-    const row = await this.headerRow(doc);
+  private async assertDraft(doc: string, ctx: UserContext) {
+    const row = await this.headerRow(doc, ctx);
     if (this.text(row.ESTATUS).toUpperCase() !== 'BORRADOR')
       throw new BadRequestException(
         'La devolucion solo es editable en BORRADOR.',
       );
+    return row;
+  }
+
+  private async branchScope(ctx: UserContext, code: string) {
+    const scope = await this.access.getUserBranchScope(
+      { sub: ctx.userId, username: ctx.username, roleId: ctx.roleId }, code,
+    );
+    if (scope.accesoTotal) return null;
+    const branches = (scope.sucursales.length ? scope.sucursales : [ctx.suc])
+      .map(s => s.trim().toUpperCase()).filter(s => s && s !== '000');
+    if (!branches.length) throw new ForbiddenException('Sin sucursal autorizada.');
+    return branches;
+  }
+
+  private assertBranch(value: unknown, branches: string[] | null) {
+    const suc = this.text(value).toUpperCase();
+    if (!suc || suc === '000' || (branches && !branches.includes(suc))) {
+      throw new ForbiddenException('Sucursal no autorizada.');
+    }
+  }
+
+  private async assertDocument(doc: string, ctx: UserContext) {
+    const rows = await this.dataSource.query(
+      'SELECT SUC FROM dbo.DEV_DOC_PROVD WHERE DOC=@0', [doc],
+    );
+    if (rows?.length !== 1) throw new NotFoundException('Devolucion no encontrada.');
+    this.assertBranch(rows[0].SUC, ctx.branches);
+  }
+
+  private shipmentFilter(ctx: UserContext, offset: number) {
+    const extra = ctx.branches
+      ? ' OR UPPER(LTRIM(RTRIM(h.SUC))) NOT IN (' + ctx.branches.map((_, i) => '@' + (offset + i)).join(',') + ')'
+      : '';
+    return `EXISTS (SELECT 1 FROM dbo.DEV_ENVIO_DOC x WHERE x.IDENVIO=e.ID)
+      AND NOT EXISTS (SELECT 1 FROM dbo.DEV_ENVIO_DOC x
+       LEFT JOIN dbo.DEV_DOC_PROVD h ON h.DOC=x.DOC
+       WHERE x.IDENVIO=e.ID AND (LTRIM(RTRIM(ISNULL(h.SUC,''))) IN ('','000')${extra}))`;
   }
 
   private async authorizedContext(user: JwtPayload) {
@@ -768,8 +855,10 @@ export class DevolucionesProveedorService {
       role.has('INVJEF') ||
       role.has('JEFE DE INVENTARIOS') ||
       role.has('JEFE_INVENTARIOS')
-    )
+    ) {
+      ctx.branches = await this.branchScope(ctx, DevolucionesProveedorService.MODULE_CODE);
       return ctx;
+    }
     throw new ForbiddenException(
       'DEV_PROVD esta reservado al Jefe de Inventarios.',
     );
@@ -782,15 +871,20 @@ export class DevolucionesProveedorService {
     const userIdClaim = this.int((user as any).idUsuario ?? (user as any).sub);
     const rows = usernameClaim
       ? await this.dataSource.query(
-          `SELECT TOP 1 u.IDUSUARIO,u.USERNAME,u.IDROL,r.CODIGO ROLE_CODE,r.NOMBRE ROLE_NAME FROM dbo.USUARIO u LEFT JOIN dbo.ROL r ON r.IDROL=u.IDROL WHERE UPPER(u.USERNAME)=UPPER(@0)`,
+          `SELECT TOP 1 u.IDUSUARIO,u.USERNAME,u.SUC,u.IDROL,r.CODIGO ROLE_CODE,r.NOMBRE ROLE_NAME FROM dbo.USUARIO u LEFT JOIN dbo.ROL r ON r.IDROL=u.IDROL WHERE UPPER(u.USERNAME)=UPPER(@0)`,
           [usernameClaim],
         )
       : await this.dataSource.query(
-          `SELECT TOP 1 u.IDUSUARIO,u.USERNAME,u.IDROL,r.CODIGO ROLE_CODE,r.NOMBRE ROLE_NAME FROM dbo.USUARIO u LEFT JOIN dbo.ROL r ON r.IDROL=u.IDROL WHERE u.IDUSUARIO=@0`,
+          `SELECT TOP 1 u.IDUSUARIO,u.USERNAME,u.SUC,u.IDROL,r.CODIGO ROLE_CODE,r.NOMBRE ROLE_NAME FROM dbo.USUARIO u LEFT JOIN dbo.ROL r ON r.IDROL=u.IDROL WHERE u.IDUSUARIO=@0`,
           [userIdClaim],
         );
     const row = rows?.[0] ?? {};
-    const roleId = this.int((user as any).roleId ?? row.IDROL);
+    const roleId = parseIdentityNumber(user.roleId ?? row.IDROL);
+    const userId = parseIdentityNumber(row.IDUSUARIO);
+    if (!(roleId >= 0) || !(userId > 0) || userId !== userIdClaim ||
+        parseIdentityNumber(row.IDROL) !== roleId || !this.text(row.USERNAME)) {
+      throw new ForbiddenException('Identidad de usuario no vigente.');
+    }
     const roleCode = this.text(row.ROLE_CODE).toUpperCase();
     const roleName = this.text(row.ROLE_NAME).toUpperCase();
     const isAdmin =
@@ -798,7 +892,9 @@ export class DevolucionesProveedorService {
       ['ADMIN', 'ADMINISTRADOR', 'ACCESTOTAL'].includes(roleCode) ||
       ['ADMIN', 'ADMINISTRADOR'].includes(roleName);
     return {
-      userId: this.int(row.IDUSUARIO) || userIdClaim,
+      userId,
+      suc: this.text(row.SUC).toUpperCase(),
+      branches: [],
       username: this.text(row.USERNAME || usernameClaim),
       roleId,
       roleCode,

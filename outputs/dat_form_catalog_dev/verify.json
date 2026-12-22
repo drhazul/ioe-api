@@ -1,0 +1,28 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "at": "2026-12-20T23:10:18.642Z",
+  "rows": [
+    {
+      "kind": "backend",
+      "id": 2042,
+      "code": "dat-form",
+      "name": "Administración de formas de pago",
+      "active": true
+    },
+    {
+      "kind": "front",
+      "id": 22020,
+      "code": "ADMIN_DAT_FORM",
+      "name": "Administración de formas de pago",
+      "active": true
+    }
+  ],
+  "counts": {
+    "links": "0",
+    "grants": "0",
+    "legacyLinks": "0"
+  }
+}

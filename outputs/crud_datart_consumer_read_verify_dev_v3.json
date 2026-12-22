@@ -1,0 +1,38 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:42:51.514Z",
+  "modules": [
+    {
+      "front": "DAT_JAA_MB51",
+      "scope": [
+        "DF01"
+      ],
+      "items": 10,
+      "outsideTotal": 0,
+      "outsideExists": true
+    },
+    {
+      "front": "DAT_JAA_MB52",
+      "scope": [
+        "DF01"
+      ],
+      "items": 10,
+      "outsideTotal": 0,
+      "outsideExists": true
+    },
+    {
+      "front": "PV_CAJAS",
+      "scope": [
+        "DF01"
+      ],
+      "items": 10,
+      "outsideTotal": 0,
+      "outsideExists": true
+    }
+  ],
+  "mermaDenied": true,
+  "limitations": "Controlador, consultas y permisos reales DEV con usuario simulado; no JWT/UAT. Ruta compartida histórica permanece sin protección de módulo."
+}

@@ -1,3 +1,5 @@
+import { AccessService } from '../access/access.service';
+import { isAdminIdentity, parseIdentityNumber } from '../../common/security/admin-identity';
 import { businessDateTime } from '../../common/time/fecha-negocio';
 import {
   BadRequestException,
@@ -15,24 +17,22 @@ import { SugeridosQueryDto } from './dto/sugeridos-query.dto';
 import { UpdateSugeridoDetalleDto } from './dto/update-sugerido-detalle.dto';
 
 type UserContext = {
-  userId: number;
   username: string;
-  suc: string;
   roleId: number;
   roleCode: string;
-  roleName: string;
   isAdmin: boolean;
+  accesoTotal: boolean;
+  sucursales: string[];
 };
 
 @Injectable()
 export class SugeridosService {
-  private static readonly MODULE_CODES = ['DAT_JAA_SUG', 'DAT_ORD_COMP'];
   private static readonly INVENTORY_CHIEF_CODES = new Set([
     'INVJEF',
     'JEFE_INVENTARIOS',
   ]);
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(private readonly dataSource: DataSource, private readonly access: AccessService) {}
 
   async findAll(query: SugeridosQueryDto, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
@@ -112,9 +112,10 @@ export class SugeridosService {
     );
 
     return {
-      items: (rows ?? []).map((row: Record<string, unknown>) =>
-        this.mapHeader(row),
-      ),
+      items: (rows ?? []).map((row: Record<string, unknown>) => ({
+        ...this.mapHeader(row),
+        inventoryChief: this.isInventoryChief(ctx),
+      })),
       total: this.toInt(totalRows?.[0]?.total) ?? 0,
       page,
       limit,
@@ -122,15 +123,10 @@ export class SugeridosService {
   }
 
   async calcular(query: SugeridosCalculoQueryDto, user: JwtPayload) {
-    const ctx = await this.resolveUserContext(user);
+    const ctx = await this.resolveUserContext(user, 'DAT_JAA_SUG');
     const suc = this.normalizeText(query.suc).toUpperCase();
-    await this.assertSucAllowed(suc, ctx);
-    const exists = await this.dataSource.query(
-      `SELECT 1 AS ok FROM dbo.DAT_SUC WHERE UPPER(LTRIM(RTRIM(SUC))) = @0 AND LTRIM(RTRIM(SUC)) <> '000'`,
-      [suc],
-    );
-    if (!exists.length)
-      throw new BadRequestException(`Sucursal ${suc} no existe.`);
+    this.assertSucAllowed(suc, ctx);
+    await this.assertSucExists(suc);
     const page = Math.max(1, this.toInt(query.page) ?? 1);
     const limit = Math.min(500, Math.max(1, this.toInt(query.limit) ?? 100));
     const rows = await this.dataSource.query(
@@ -177,7 +173,8 @@ export class SugeridosService {
   async create(dto: CreateSugeridoOrdenDto, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
     const suc = this.normalizeText(dto.suc).toUpperCase();
-    await this.assertSucAllowed(suc, ctx);
+    this.assertSucAllowed(suc, ctx);
+    await this.assertSucExists(suc);
     try {
       const rows = await this.dataSource.query(
         `
@@ -212,6 +209,21 @@ export class SugeridosService {
     }
   }
 
+  async delivery(nped: string, user: JwtPayload) {
+    const ctx = await this.resolveUserContext(user);
+    const header = await this.getHeader(nped);
+    await this.assertDocAccess(header.suc, ctx);
+    const rows = await this.dataSource.query(
+      `SELECT s.SUC, s.[DESC], s.DIRECCION, s.CONTACTO
+       FROM dbo.REC_CAB_PED h
+       INNER JOIN dbo.DAT_SUC s ON s.SUC = h.SUC
+       WHERE h.NPED = @0 AND h.SUC = @1 AND ${this.validOrderHeaderPredicate('h')}`,
+      [header.nped, header.suc],
+    );
+    if (rows.length !== 1) throw new NotFoundException('Entrega de orden no disponible.');
+    return rows[0];
+  }
+
   async findOne(nped: string, user: JwtPayload) {
     const ctx = await this.resolveUserContext(user);
     const header = await this.getHeader(nped);
@@ -232,6 +244,7 @@ export class SugeridosService {
     );
     return {
       ...header,
+      inventoryChief: this.isInventoryChief(ctx),
       detalle: (detailRows ?? []).map((row: Record<string, unknown>) =>
         this.mapDetail(row),
       ),
@@ -532,9 +545,9 @@ export class SugeridosService {
     return this.findOne(header.nped, user);
   }
 
-  async catalogSucursales(user: JwtPayload) {
-    const ctx = await this.resolveUserContext(user);
-    if (ctx.isAdmin) {
+  async catalogSucursales(user: JwtPayload, ordenes = false) {
+    const ctx = await this.resolveUserContext(user, ordenes ? 'DAT_ORD_COMP' : 'DAT_JAA_SUG');
+    if (ctx.accesoTotal) {
       const rows = await this.dataSource.query(
         `SELECT SUC FROM dbo.DAT_SUC WHERE LTRIM(RTRIM(SUC)) NOT IN ('', '000') ORDER BY SUC`,
       );
@@ -542,7 +555,7 @@ export class SugeridosService {
         this.normalizeText(row.SUC),
       );
     }
-    return this.resolveAuthorizedSucs(ctx);
+    return ctx.sucursales;
   }
 
   async catalogProveedores() {
@@ -599,7 +612,7 @@ export class SugeridosService {
     if (!prov || prov <= 0) {
       throw new BadRequestException('Proveedor requerido.');
     }
-    await this.assertSucAllowed(suc, ctx);
+    this.assertSucAllowed(suc, ctx);
     const search = this.normalizeText(filters.search).toUpperCase();
     const searchBy = this.normalizeText(filters.searchBy).toUpperCase();
     const limit = Math.min(100, Math.max(1, this.toInt(filters.limit) ?? 50));
@@ -783,7 +796,7 @@ export class SugeridosService {
     sucRaw?: string,
   ) {
     const suc = this.normalizeText(sucRaw).toUpperCase();
-    if (ctx.isAdmin) {
+    if (ctx.accesoTotal) {
       if (suc) {
         where.push(
           `UPPER(LTRIM(RTRIM(ISNULL(h.SUC, '')))) = @${params.length}`,
@@ -792,7 +805,11 @@ export class SugeridosService {
       }
       return;
     }
-    const allowed = await this.resolveAuthorizedSucs(ctx);
+    const allowed = ctx.sucursales;
+    if (!allowed.length) {
+      where.push('1 = 0');
+      return;
+    }
     if (suc) {
       if (!allowed.includes(suc)) {
         where.push('1 = 0');
@@ -824,108 +841,69 @@ export class SugeridosService {
   }
 
   private async resolveUserContext(
-    user?: JwtPayload | null,
+    user: JwtPayload,
+    modulo: 'DAT_JAA_SUG' | 'DAT_ORD_COMP' = 'DAT_ORD_COMP',
   ): Promise<UserContext> {
     const raw = (user ?? {}) as Record<string, unknown>;
-    const userId = Number(raw.sub ?? raw.idUsuario ?? 0);
-    const roleId = Number(raw.roleId ?? raw.idRol ?? raw.IDROL ?? 0);
-    const username = this.normalizeText(raw.username);
-    const suc = this.normalizeText(raw.suc).toUpperCase();
-    const isAdmin =
-      roleId === 1 || roleId === 0 || username.toUpperCase() === 'ADMIN';
-    if (!userId || !username) {
+    const userId = parseIdentityNumber(raw.sub ?? raw.idUsuario);
+    const roleId = parseIdentityNumber(raw.roleId ?? raw.idRol ?? raw.IDROL);
+    const username = typeof raw.username === 'string' ? raw.username.trim() : '';
+    const suc = typeof raw.suc === 'string' ? raw.suc.trim().toUpperCase() : '';
+    if (!(userId > 0) || !(roleId >= 0) || !username) {
       throw new ForbiddenException('Token de usuario invalido.');
     }
+    const scope = await this.access.getUserBranchScope({ sub: userId, roleId, username }, modulo);
+    const sucursales = scope.sucursales.length
+      ? scope.sucursales.map(value => value.trim().toUpperCase())
+      : suc && suc !== '000' ? [suc] : [];
     const rows = await this.dataSource.query(
       `
       SELECT TOP 1
-        UPPER(LTRIM(RTRIM(ISNULL(CODIGO, '')))) AS CODIGO,
-        UPPER(LTRIM(RTRIM(ISNULL(NOMBRE, '')))) AS NOMBRE
+        UPPER(LTRIM(RTRIM(ISNULL(CODIGO, '')))) AS CODIGO
       FROM dbo.ROL
       WHERE IDROL = @0
       `,
       [roleId],
     );
     return {
-      userId,
       username,
-      suc,
       roleId,
       roleCode: this.normalizeText(rows?.[0]?.CODIGO).toUpperCase(),
-      roleName: this.normalizeText(rows?.[0]?.NOMBRE).toUpperCase(),
-      isAdmin,
+      isAdmin: isAdminIdentity({ roleId }),
+      accesoTotal: scope.accesoTotal,
+      sucursales,
     };
   }
 
-  private async resolveAuthorizedSucs(ctx: UserContext) {
-    if (ctx.isAdmin) return [] as string[];
-    const moduleParams = SugeridosService.MODULE_CODES.map(
-      (_, i) => `@${i + 1}`,
-    ).join(', ');
-    const rows = await this.dataSource.query(
-      `
-      SELECT DISTINCT UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) AS SUC
-      FROM dbo.USR_MOD_SUC
-      WHERE UPPER(LTRIM(RTRIM(ISNULL(USUARIO, '')))) = @0
-        AND UPPER(LTRIM(RTRIM(ISNULL(MODULO, '')))) IN (${moduleParams})
-        AND ISNULL(ACTIVO, 1) = 1
-        AND LTRIM(RTRIM(ISNULL(SUC, ''))) <> ''
-      ORDER BY UPPER(LTRIM(RTRIM(ISNULL(SUC, ''))))
-      `,
-      [ctx.username.toUpperCase(), ...SugeridosService.MODULE_CODES],
-    );
-    const isInventory =
-      ctx.roleId === 2 ||
-      [
-        'INVJEF',
-        'JEFE_INVENTARIOS',
-        'ANALISTA_INV',
-        'ANALISTA_INVENTARIOS',
-      ].includes(ctx.roleCode);
-    const catalog = isInventory
-      ? await this.dataSource.query(
-          `SELECT SUC FROM dbo.DAT_SUC WHERE LTRIM(RTRIM(ISNULL(SUC, ''))) NOT IN ('', '000')`,
-        )
-      : [];
-    const allowed = Array.from(
-      new Set(
-        [
-          ...(catalog ?? []).map((row: Record<string, unknown>) =>
-            this.normalizeText(row.SUC).toUpperCase(),
-          ),
-          ...(rows ?? []).map((row: Record<string, unknown>) =>
-            this.normalizeText(row.SUC).toUpperCase(),
-          ),
-          ctx.suc,
-        ].filter(Boolean),
-      ),
-    );
-    if (allowed.length) return allowed;
-    if (!ctx.suc) throw new ForbiddenException('Usuario sin sucursal.');
-    return [ctx.suc];
-  }
-
-  private async assertSucAllowed(suc: string, ctx: UserContext) {
-    if (ctx.isAdmin) return;
-    const normalized = this.normalizeText(suc).toUpperCase();
-    const allowed = await this.resolveAuthorizedSucs(ctx);
-    if (allowed.includes(normalized)) return;
+  private assertSucAllowed(suc: string, ctx: UserContext) {
+    if (ctx.accesoTotal) return;
+    if (ctx.sucursales.includes(this.normalizeText(suc).toUpperCase())) return;
     throw new ForbiddenException(`No autorizado para la sucursal ${suc}.`);
   }
 
-  private async assertDocAccess(suc: string, ctx: UserContext) {
-    await this.assertSucAllowed(suc, ctx);
+  private async assertSucExists(suc: string) {
+    const rows = await this.dataSource.query(
+      `SELECT 1 AS ok FROM dbo.DAT_SUC WHERE UPPER(LTRIM(RTRIM(SUC))) = @0 AND LTRIM(RTRIM(SUC)) <> '000'`,
+      [suc],
+    );
+    if (!rows.length) throw new BadRequestException(`Sucursal ${suc} no existe.`);
   }
 
-  private assertInventoryChiefRole(ctx: UserContext) {
+  private async assertDocAccess(suc: string, ctx: UserContext) {
+    this.assertSucAllowed(suc, ctx);
+  }
+
+  private isInventoryChief(ctx: UserContext) {
     const roleCode = this.normalizeText(ctx.roleCode).toUpperCase();
-    if (
+    return (
       ctx.isAdmin ||
       ctx.roleId === 2 ||
       SugeridosService.INVENTORY_CHIEF_CODES.has(roleCode)
-    ) {
-      return;
-    }
+    );
+  }
+
+  private assertInventoryChiefRole(ctx: UserContext) {
+    if (this.isInventoryChief(ctx)) return;
     throw new ForbiddenException('Accion reservada a jefe de inventarios.');
   }
 

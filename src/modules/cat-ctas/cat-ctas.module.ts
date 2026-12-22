@@ -3,11 +3,15 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { CatCtasEntity } from './cat-ctas.entity';
 import { CatCtasController } from './cat-ctas.controller';
 import { CatCtasService } from './cat-ctas.service';
-import { UsrModSucEntity } from '../usr-mod-suc/usr-mod-suc.entity';
+import { AccessModule } from '../access/access.module';
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([CatCtasEntity, UsrModSucEntity])],
+  imports: [
+    TypeOrmModule.forFeature([CatCtasEntity]),
+    AccessModule,
+  ],
   controllers: [CatCtasController],
-  providers: [CatCtasService],
+  providers: [CatCtasService, ExplicitFrontTotalGuard],
 })
 export class CatCtasModule {}

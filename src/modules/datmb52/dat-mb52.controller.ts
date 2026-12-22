@@ -1,4 +1,7 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/jwt.strategy';
+import { MbBranchAccess } from '../access/mb-branch-access';
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { Datmb52Service } from './datmb52.service';
@@ -9,10 +12,15 @@ import { SearchDatMb52Dto } from './dto/search-datmb52.dto';
 @UseGuards(JwtAuthGuard)
 @Controller('dat-mb52')
 export class DatMb52ResumenController {
-  constructor(private readonly service: Datmb52Service) {}
+  constructor(private readonly service: Datmb52Service, private readonly access: MbBranchAccess) {}
+
+  @Get('sucursales')
+  catalog(@CurrentUser() actor: JwtPayload) {
+    return this.access.catalog(actor, 'datmb52');
+  }
 
   @Post('resumen')
-  resumen(@Body() dto: SearchDatMb52Dto) {
-    return this.service.resumen(dto);
+  resumen(@CurrentUser() actor: JwtPayload, @Body() dto: SearchDatMb52Dto) {
+    return this.service.resumen(dto, actor);
   }
 }

@@ -1,0 +1,68 @@
+{
+  "generatedUtc": "2026-12-22T17:06:00.444Z",
+  "sourceSnapshot": "crud_front_preflight_readonly_ola304_refresh.json",
+  "sourceSnapshotSha256": "6F9AD8823C8820616F456B0073CF278CFE5BEE16416B87CC4E5011A5EBEA484C",
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "counts": {
+    "activeGroupFrontLinks": 107,
+    "eligibleMappedPairs": 103,
+    "unmappedActiveLinks": 4,
+    "missingMappedGrantRows": 3,
+    "invalidMappings": 0,
+    "activeGrantsOutsideMap": 0
+  },
+  "missing": [
+    {
+      "groupId": 1,
+      "groupName": null,
+      "front": "USUARIOS",
+      "backend": "users",
+      "grantPresent": false,
+      "grantActive": false
+    },
+    {
+      "groupId": 1,
+      "groupName": null,
+      "front": "SUCURSALES",
+      "backend": "dat-suc",
+      "grantPresent": false,
+      "grantActive": false
+    },
+    {
+      "groupId": 1,
+      "groupName": null,
+      "front": "SUCURSALES",
+      "backend": "sucursales",
+      "grantPresent": false,
+      "grantActive": false
+    }
+  ],
+  "unmappedLinks": [
+    {
+      "groupId": 1,
+      "groupName": null,
+      "front": "CATALOGOS"
+    },
+    {
+      "groupId": 7003,
+      "groupName": null,
+      "front": "DAT_JAO_INSUMO"
+    },
+    {
+      "groupId": 9004,
+      "groupName": null,
+      "front": "DAT_JAO_INSUMO_MAQUILADO"
+    },
+    {
+      "groupId": 9005,
+      "groupName": null,
+      "front": "DAT_JAO_INSUMO_BISELADO"
+    }
+  ],
+  "invalidMappings": [],
+  "activeGrantsOutsideMap": [],
+  "limitations": "Read-only comparison of snapshot catalogs, mappings and grants. Does not certify HTTP consumer behavior, all route permissions or UAT."
+}

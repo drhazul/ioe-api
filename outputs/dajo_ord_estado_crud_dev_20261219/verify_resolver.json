@@ -1,0 +1,28 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:38:49.098Z",
+  "users": [
+    {
+      "id": 12018,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 16024,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 29037,
+      "readOnly": true,
+      "ownBranch": true,
+      "outsideDenied": true
+    }
+  ],
+  "limitations": "Resolver CRUD y sucursales reales DEV; identidad de sesión simulada; sin HTTP, consulta de órdenes ni UAT."
+}

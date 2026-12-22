@@ -6,13 +6,10 @@ import {
   NotFoundException,
   OnModuleInit,
 } from '@nestjs/common';
-import { SchedulerRegistry } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
-import { CronJob } from 'cron';
 import { createHash, randomUUID } from 'crypto';
-import { promises as fs } from 'fs';
-import * as path from 'path';
 import { DataSource, Repository } from 'typeorm';
+import { redactAuditSucursalTokens } from '../../common/redact-audit-sucursal-token';
 import {
   buildCanonicalTimelogTimestampIso,
   buildTimelogVerificationHash,
@@ -28,7 +25,6 @@ import {
 } from './dto/sucursal-command.dto';
 import { SucursalEventDto } from './dto/sucursal-event.dto';
 import { UpdateSucursalDto } from './dto/update-sucursal.dto';
-import { UploadAsistenciaFotoDto } from './dto/upload-asistencia-foto.dto';
 import { AuthManagerService } from './auth-manager.service';
 import {
   MarcajesRealtimeGateway,
@@ -71,26 +67,18 @@ type NormalizedEvent = {
 
 @Injectable()
 export class SucursalesService implements OnModuleInit {
-  private readonly uploadsDir = path.resolve(
-    process.cwd(),
-    'uploads',
-    'asistencia',
-  );
   private readonly logger = new Logger(SucursalesService.name);
-  private readonly visitorCleanupCronName = 'sucursales-visitor-photos-30d';
 
   constructor(
     @InjectRepository(SucursalEntity)
     private readonly repo: Repository<SucursalEntity>,
     private readonly dataSource: DataSource,
-    private readonly schedulerRegistry: SchedulerRegistry,
     private readonly authManager: AuthManagerService,
     private readonly realtimeGateway: MarcajesRealtimeGateway,
   ) {}
 
   async onModuleInit() {
     await this.ensureTelemetryColumns();
-    this.ensureVisitorCleanupCronRegistered();
   }
 
   async findAll() {
@@ -260,33 +248,6 @@ export class SucursalesService implements OnModuleInit {
     let latitud = row.latitud ?? null;
     let longitud = row.longitud ?? null;
     let radioMetros = row.radioMetros ?? null;
-
-    // Fallback por policy existente del reloj-checador si sucursal aun no tiene geocerca.
-    if (latitud == null || longitud == null || radioMetros == null) {
-      const policyRows = await this.dataSource.query(
-        `
-        SELECT TOP 1
-          p.GEOFENCE_LAT,
-          p.GEOFENCE_LON,
-          p.GEOFENCE_RADIUS_M
-        FROM dbo.ATT_POLICY p
-        WHERE UPPER(LTRIM(RTRIM(ISNULL(p.SUC, '')))) = @0
-          AND p.ACTIVE = 1
-        ORDER BY p.IDPOLICY DESC
-        `,
-        [codigo],
-      );
-      const policy = policyRows?.[0] as Record<string, unknown> | undefined;
-      if (policy) {
-        latitud =
-          latitud ?? this.toNumber(this.readValue(policy, 'GEOFENCE_LAT'));
-        longitud =
-          longitud ?? this.toNumber(this.readValue(policy, 'GEOFENCE_LON'));
-        radioMetros =
-          radioMetros ??
-          this.toInt(this.readValue(policy, 'GEOFENCE_RADIUS_M'));
-      }
-    }
 
     return {
       codigo,
@@ -745,152 +706,6 @@ export class SucursalesService implements OnModuleInit {
         comandosCreados > 0
           ? 'Sincronizacion proactiva en cola ADMS'
           : 'Sin dispositivos detectados para esa sucursal',
-    };
-  }
-
-  async uploadAsistenciaFoto(
-    dto: UploadAsistenciaFotoDto,
-    file: any,
-    ctx: RequestContext,
-  ) {
-    const idUsuario = Number(dto.idUsuario);
-    if (!Number.isFinite(idUsuario) || idUsuario <= 0) {
-      throw new BadRequestException('idUsuario invalido');
-    }
-
-    const payload = this.resolvePhotoPayload(dto, file);
-    await fs.mkdir(this.uploadsDir, { recursive: true });
-
-    const extension = this.resolvePhotoExtension(
-      payload.mimeType,
-      dto.fileName,
-    );
-    const safeFileName = `${Date.now()}_${idUsuario}_${randomUUID()}.${extension}`;
-    const absolutePath = path.join(this.uploadsDir, safeFileName);
-    const relativePath = path.join('uploads', 'asistencia', safeFileName);
-
-    await fs.writeFile(absolutePath, payload.buffer);
-    const sha256 = createHash('sha256').update(payload.buffer).digest('hex');
-
-    const suc =
-      this.normalizeNullable(dto.suc) ??
-      (await this.resolveUserSuc(idUsuario, new Map<number, string | null>()));
-
-    if (suc == null) {
-      throw new BadRequestException(
-        'No se pudo resolver sucursal para registrar foto',
-      );
-    }
-
-    const insertRows = await this.dataSource.query(
-      `
-      IF OBJECT_ID('dbo.ATT_ASISTENCIA_FOTO', 'U') IS NULL
-      BEGIN
-        THROW 56001, 'No existe dbo.ATT_ASISTENCIA_FOTO. Ejecuta script 119.', 1;
-      END
-
-      INSERT INTO dbo.ATT_ASISTENCIA_FOTO (
-        id_timelog,
-        id_usuario,
-        suc,
-        ruta_archivo,
-        mime_type,
-        sha256,
-        fecha_creacion
-      )
-      VALUES (
-        @0,
-        @1,
-        @2,
-        @3,
-        @4,
-        @5,
-        GETDATE()
-      );
-
-      SELECT SCOPE_IDENTITY() AS ID_FOTO;
-      `,
-      [
-        dto.idTimelog ?? null,
-        idUsuario,
-        suc,
-        relativePath.replaceAll('\\', '/'),
-        payload.mimeType,
-        sha256,
-      ],
-    );
-
-    return {
-      ok: true,
-      idFoto: this.toInt(this.readValue(insertRows?.[0] ?? null, 'ID_FOTO')),
-      idUsuario,
-      suc,
-      rutaArchivo: relativePath.replaceAll('\\', '/'),
-      mimeType: payload.mimeType,
-      sha256,
-      actorId: ctx.actorId,
-      ip: ctx.ip,
-    };
-  }
-
-  async cleanupAsistenciaFotos(days: number, ctx: RequestContext) {
-    const safeDays = Number.isFinite(days) && days > 0 ? Math.trunc(days) : 90;
-
-    const rows = await this.dataSource.query(
-      `
-      IF OBJECT_ID('dbo.ATT_ASISTENCIA_FOTO', 'U') IS NULL
-      BEGIN
-        SELECT CAST(NULL AS INT) AS id, CAST(NULL AS VARCHAR(500)) AS ruta_archivo
-        WHERE 1 = 0;
-        RETURN;
-      END
-
-      SELECT
-        f.id,
-        f.ruta_archivo
-      FROM dbo.ATT_ASISTENCIA_FOTO f
-      WHERE f.fecha_creacion < DATEADD(DAY, -@0, GETDATE());
-      `,
-      [safeDays],
-    );
-
-    const files = (rows as Record<string, unknown>[]) ?? [];
-    for (const row of files) {
-      const relative = String(this.readValue(row, 'ruta_archivo') ?? '').trim();
-      if (!relative.length) continue;
-      const absolute = path.resolve(process.cwd(), relative);
-      try {
-        await fs.unlink(absolute);
-      } catch {
-        // archivo no existe o no se pudo borrar, continuamos
-      }
-    }
-
-    const deleteRows = await this.dataSource.query(
-      `
-      IF OBJECT_ID('dbo.ATT_ASISTENCIA_FOTO', 'U') IS NULL
-      BEGIN
-        SELECT 0 AS DELETED;
-        RETURN;
-      END
-
-      DELETE FROM dbo.ATT_ASISTENCIA_FOTO
-      WHERE fecha_creacion < DATEADD(DAY, -@0, GETDATE());
-
-      SELECT @@ROWCOUNT AS DELETED;
-      `,
-      [safeDays],
-    );
-
-    const deleted =
-      this.toInt(this.readValue(deleteRows?.[0] ?? null, 'DELETED')) ?? 0;
-
-    return {
-      ok: true,
-      deleted,
-      days: safeDays,
-      actorId: ctx.actorId,
-      ip: ctx.ip,
     };
   }
 
@@ -1633,54 +1448,6 @@ export class SucursalesService implements OnModuleInit {
     );
   }
 
-  private ensureVisitorCleanupCronRegistered() {
-    let job: CronJob | null = null;
-    try {
-      job = this.schedulerRegistry.getCronJob(this.visitorCleanupCronName);
-    } catch {
-      job = null;
-    }
-
-    if (job == null) {
-      const newJob = new CronJob(
-        '30 2 * * *',
-        () => {
-          void this.runVisitorPhotoCleanupCron();
-        },
-        null,
-        false,
-        'America/Mexico_City',
-      );
-      this.schedulerRegistry.addCronJob(this.visitorCleanupCronName, newJob);
-      newJob.start();
-      this.logger.log(
-        `Cron registrado: ${this.visitorCleanupCronName} (02:30 America/Mexico_City)`,
-      );
-      return;
-    }
-
-    job.start();
-    this.logger.log(
-      `Cron ya existente y activo: ${this.visitorCleanupCronName} (02:30 America/Mexico_City)`,
-    );
-  }
-
-  private async runVisitorPhotoCleanupCron() {
-    try {
-      const result = await this.cleanupAsistenciaFotos(30, {
-        actorId: null,
-        ip: null,
-      });
-      this.logger.log(
-        `Limpieza auto fotos visitante ejecutada. eliminadas=${result.deleted}`,
-      );
-    } catch (error) {
-      this.logger.error(
-        `Limpieza auto fotos visitante falló: ${this.extractError(error)}`,
-      );
-    }
-  }
-
   private async ensureTelemetryColumns() {
     try {
       await this.dataSource.query(
@@ -1796,7 +1563,7 @@ export class SucursalesService implements OnModuleInit {
         input.adminId,
         input.accion.substring(0, 150),
         input.ip,
-        JSON.stringify(input.detalles ?? {}),
+        JSON.stringify(redactAuditSucursalTokens(input.detalles ?? {})),
       ],
     );
   }
@@ -1885,50 +1652,6 @@ export class SucursalesService implements OnModuleInit {
     );
     const exists = this.toInt(this.readValue(rows?.[0] ?? null, 'EXISTS_FLAG'));
     return exists === 1;
-  }
-
-  private resolvePhotoPayload(dto: UploadAsistenciaFotoDto, file: any) {
-    if (file?.buffer && Buffer.isBuffer(file.buffer)) {
-      return {
-        buffer: file.buffer as Buffer,
-        mimeType: String(file?.mimetype ?? 'image/jpeg').trim() || 'image/jpeg',
-      };
-    }
-
-    const raw = String(dto.fotoBase64 ?? '').trim();
-    if (!raw.length) {
-      throw new BadRequestException('Enviar file multipart o fotoBase64');
-    }
-
-    let base64 = raw;
-    let mimeType = 'image/jpeg';
-    const match = raw.match(/^data:(.+);base64,(.+)$/i);
-    if (match) {
-      mimeType = match[1]?.trim() || mimeType;
-      base64 = match[2]?.trim() || '';
-    }
-
-    const buffer = Buffer.from(base64, 'base64');
-    if (!buffer.length) {
-      throw new BadRequestException('fotoBase64 invalido');
-    }
-
-    return { buffer, mimeType };
-  }
-
-  private resolvePhotoExtension(mimeType: string, fileName?: string) {
-    const mime = String(mimeType ?? '').toLowerCase();
-    if (mime.includes('png')) return 'png';
-    if (mime.includes('webp')) return 'webp';
-    if (mime.includes('bmp')) return 'bmp';
-    if (mime.includes('gif')) return 'gif';
-    if (mime.includes('jpeg') || mime.includes('jpg')) return 'jpg';
-
-    const rawName = String(fileName ?? '').trim();
-    const ext = path.extname(rawName).replace('.', '').toLowerCase();
-    if (ext.length && /^[a-z0-9]{2,5}$/.test(ext)) return ext;
-
-    return 'jpg';
   }
 
   private validateGeofence(

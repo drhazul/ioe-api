@@ -1,3 +1,5 @@
+import { AccessService } from '../access/access.service';
+import { alcancePv } from './alcance-pv';
 import {
   BadRequestException,
   ConflictException,
@@ -187,11 +189,16 @@ export class PvCotizacionesCierreService {
     'TERMIN',
   ];
 
-  constructor(private readonly dataSource: DataSource, private readonly config?: ConfigService) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly config: ConfigService,
+    private readonly access: AccessService,
+  ) {}
 
   async getContext(idfolRaw: string, user: JwtPayload) {
+    const scope = await alcancePv(this.access, user, 'pvctrfolasvr', 'canRead', this.normalizeText(user?.username));
     const idfol = this.normalizeIdfol(idfolRaw);
-    const context = await this.resolveContext(this.dataSource, idfol, user);
+    const context = await this.resolveContext(this.dataSource, idfol, scope);
     return {
       ok: true,
       ...context,
@@ -203,12 +210,13 @@ export class PvCotizacionesCierreService {
     dto: PvCotizacionCierrePreviewDto,
     user: JwtPayload,
   ) {
+    const scope = await alcancePv(this.access, user, 'pvctrfolasvr', 'canRead', this.normalizeText(user?.username));
     const idfol = this.normalizeIdfol(idfolRaw);
     const tipotran = this.normalizeTipoTran(dto.tipotran);
     const context = await this.resolveContext(
       this.dataSource,
       idfol,
-      user,
+      scope,
       dto.suc,
     );
     const rqfac =
@@ -228,13 +236,14 @@ export class PvCotizacionesCierreService {
   }
 
   async getRifaReimpresion(idfolRaw: string, user: JwtPayload) {
+    const scope = await alcancePv(this.access, user, 'pvctrfolasvr', 'canRead', this.normalizeText(user?.username));
     const idfol = this.normalizeIdfol(idfolRaw);
     const header = await this.dataSource.query(`SELECT TOP 1 IDFOL,SUC FROM dbo.PV_CTR_FOL_ASVR
       WHERE IDFOL=@0 OR IDFOLINICIAL=@0 ORDER BY CASE WHEN IDFOL=@0 THEN 0 ELSE 1 END, FCN DESC`, [idfol]);
     if (!header.length) throw new NotFoundException('Folio no encontrado');
     const suc = this.normalizeText(header[0].SUC);
     if (!suc) throw new ConflictException('Folio sin sucursal');
-    this.assertUserSucAccess(user,suc);
+    this.assertUserSucAccess(scope,suc);
     const rows = await this.dataSource.query(`
       SELECT e.ID_EVENTO,e.ID_PROM,e.IDFOL_ORIGEN,CONVERT(char(10),e.FECHA_COMERCIAL,23) FECHA,
         c.DESC_PROMO,c.DETALLE_PROMO,p.SUC,CONVERT(varchar(20),f.CONSECUTIVO) FOLIO
@@ -257,11 +266,12 @@ export class PvCotizacionesCierreService {
   }
 
   async getPrintPreview(idfolRaw: string, user: JwtPayload) {
+    const scope = await alcancePv(this.access, user, 'pvctrfolasvr', 'canRead', this.normalizeText(user?.username));
     const idfol = this.normalizeIdfol(idfolRaw);
     const context = await this.resolveContext(
       this.dataSource,
       idfol,
-      user,
+      scope,
       undefined,
       false,
       false,
@@ -348,6 +358,7 @@ export class PvCotizacionesCierreService {
   }
 
   async close(idfolRaw: string, dto: PvCotizacionCierreDto, user: JwtPayload) {
+    const scope = await alcancePv(this.access, user, 'pvctrfolasvr', 'canUpdate', this.normalizeText(user?.username));
     const idfol = this.normalizeIdfol(idfolRaw);
     const tipotran = this.normalizeTipoTran(dto.tipotran);
     const rqfac = tipotran === 'CA' ? false : Boolean(dto.rqfac);
@@ -365,7 +376,7 @@ export class PvCotizacionesCierreService {
       const context = await this.resolveContext(
         queryRunner,
         idfol,
-        user,
+        scope,
         dto.suc,
         false,
       );
@@ -436,6 +447,7 @@ export class PvCotizacionesCierreService {
   }
 
   async retryMb51(idfolRaw: string, user: JwtPayload) {
+    const scope = await alcancePv(this.access, user, 'pvctrfolasvr', 'canUpdate', this.normalizeText(user?.username));
     const idfol = this.normalizeIdfol(idfolRaw);
     const opv = this.normalizeText(user?.username) || null;
     const queryRunner = this.dataSource.createQueryRunner();
@@ -445,7 +457,7 @@ export class PvCotizacionesCierreService {
       const ctx = await this.resolveContext(
         queryRunner,
         idfol,
-        user,
+        scope,
         undefined,
         false,
         false, // Validamos estado manualmente para permitir PAGADO/MB51PROCES/TRANSMITIR
@@ -818,20 +830,9 @@ export class PvCotizacionesCierreService {
     return Math.round((value + Number.EPSILON) * 100) / 100;
   }
 
-  private isAdmin(user?: JwtPayload | null) {
-    return Number(user?.roleId ?? 0) === 1;
-  }
-
-  private assertUserSucAccess(user: JwtPayload, suc: string) {
-    if (this.isAdmin(user)) return;
-
-    const userSuc = this.normalizeText(user?.suc ?? '');
-    if (!userSuc || userSuc === '000') return;
-
-    if (userSuc !== suc) {
-      throw new ForbiddenException(
-        `No autorizado para operar el folio de la sucursal ${suc}`,
-      );
+  private assertUserSucAccess(scope: Awaited<ReturnType<typeof alcancePv>>, suc: string) {
+    if (!scope.accesoTotal && !scope.sucursales.includes(this.normalizeUpper(suc))) {
+      throw new ForbiddenException('Sucursal no autorizada para el folio');
     }
   }
 
@@ -846,7 +847,7 @@ export class PvCotizacionesCierreService {
   private async resolveContext(
     executor: SqlExecutor,
     idfol: string,
-    user: JwtPayload,
+    scope: Awaited<ReturnType<typeof alcancePv>>,
     sucBody?: string,
     lockHeader = false,
     validateEstado = true,
@@ -888,7 +889,7 @@ export class PvCotizacionesCierreService {
       );
     }
 
-    this.assertUserSucAccess(user, suc);
+    this.assertUserSucAccess(scope, suc);
 
     const esta = this.normalizeText(folio.ESTA) || null;
     if (validateEstado && this.isEstadoBloqueado(esta)) {

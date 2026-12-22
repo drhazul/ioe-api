@@ -1,3 +1,4 @@
+import { AccessModule } from '../access/access.module';
 import { Module } from '@nestjs/common';
 import { CfdiSucursalGuard } from './cfdi-sucursal.guard';
 import { CancelacionService } from './cancelacion.service';
@@ -16,7 +17,7 @@ import { RepresentacionImpresaService } from './representacion-impresa.service';
 import { TimbradoService } from './timbrado.service';
 import { VentaRepositorio } from './venta.repositorio';
 import { CfdiCorreoController } from './correo/cfdi-correo.controller';
-import { CfdiCorreoAccessGuard } from './correo/cfdi-correo-access.guard';
+import { CfdiAccessGuard } from './cfdi-access.guard';
 import { GoogleOAuthCallbackController } from './correo/google-oauth-callback.controller';
 import { CfdiCorreoRepositorio } from './correo/cfdi-correo.repositorio';
 import { CfdiCorreoService } from './correo/cfdi-correo.service';
@@ -27,6 +28,7 @@ import { CFDI_CORREO_PROVIDER } from './correo/proveedor-correo';
 import { AdminOnlyGuard } from '../../common/guards/admin-only.guard';
 
 @Module({
+  imports: [AccessModule],
   controllers: [
     CfdiController,
     CfdiCorreoController,
@@ -35,7 +37,7 @@ import { AdminOnlyGuard } from '../../common/guards/admin-only.guard';
   providers: [
     CfdiSucursalGuard,
     AdminOnlyGuard,
-    CfdiCorreoAccessGuard,
+    CfdiAccessGuard,
     QuadrumClient,
     QuadrumCancelacionClient,
     CsdStore,

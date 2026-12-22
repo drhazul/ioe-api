@@ -1,0 +1,17 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-20T07:17:28.259Z",
+  "created": true,
+  "module": {
+    "IDMODULO": 2041,
+    "CODIGO": "traspasos-almacenes",
+    "NOMBRE": "Traspasos de almacenes",
+    "ACTIVO": true
+  },
+  "grantsAdded": 0,
+  "membershipsChanged": 0,
+  "branchAssignmentsChanged": 0
+}

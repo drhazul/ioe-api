@@ -1,0 +1,521 @@
+{
+  "observedAtUtc": "2026-12-22T16:50:09.254Z",
+  "scope": "read-only",
+  "identity": {
+    "databaseName": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "user": {
+    "IDUSUARIO": 15024,
+    "USERNAME": "udf01ad02TALLER",
+    "IDROL": 7002,
+    "ESTATUS": "ACTIVO",
+    "SUC": "DF01"
+  },
+  "userAssignments": [],
+  "roleAssignments": [
+    {
+      "IDROL": 7002,
+      "IDGRUPMOD_FRONT": 7003,
+      "ACTIVO": true,
+      "FCNR": "2026-03-02T11:57:23.000Z"
+    }
+  ],
+  "groups": [
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "NOMBRE": "JEFE TALLER",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "NOMBRE": "ANALISTA TALLER",
+      "ACTIVO": true
+    }
+  ],
+  "frontLinks": [
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAA_MB51",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAA_MB52",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_COLABORADOR",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_INSUMO",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_MERMA_AUTORIZADAS",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ANULADAS",
+      "frontActive": false
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ASIGNAR",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ENTREGADAS",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ENTREGAR",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ENVIAR",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ESTADO",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_RECIBIR",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORDENES_VENCER",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_REP",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD_ENTREGAR",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD_ENVIAR",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD_ESTADO",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD_RECIBIR",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORDENES_VENCER",
+      "frontActive": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_REP",
+      "frontActive": true
+    }
+  ],
+  "grants": [
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAA_MB51",
+      "backendCode": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAA_MB51",
+      "backendCode": "dat-cmov",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAA_MB51",
+      "backendCode": "datmb51",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAA_MB51",
+      "backendCode": "jrq",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAA_MB52",
+      "backendCode": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAA_MB52",
+      "backendCode": "datmb52",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAA_MB52",
+      "backendCode": "jrq",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_COLABORADOR",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_MERMA_AUTORIZADAS",
+      "backendCode": "mermas-autorizadas",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORD",
+      "backendCode": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORD",
+      "backendCode": "jrq",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORD",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORD_ASIGNAR",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORD_ENTREGADAS",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORD_ENTREGAR",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORD_ENVIAR",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORD_ESTADO",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORD_RECIBIR",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_ORDENES_VENCER",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "frontCode": "DAT_JAO_REP",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "frontCode": "DAT_JAO_ORD",
+      "backendCode": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "frontCode": "DAT_JAO_ORD",
+      "backendCode": "jrq",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "frontCode": "DAT_JAO_ORD",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "frontCode": "DAT_JAO_ORD_ENTREGAR",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "frontCode": "DAT_JAO_ORD_ENVIAR",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "frontCode": "DAT_JAO_ORD_ESTADO",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "frontCode": "DAT_JAO_ORD_RECIBIR",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "frontCode": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "frontCode": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "frontCode": "DAT_JAO_ORDENES_VENCER",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "frontCode": "DAT_JAO_REP",
+      "backendCode": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    }
+  ],
+  "assignmentTable": {
+    "indexes": [
+      {
+        "indexName": "PK_USR_GRUPMOD_FRONT",
+        "isPrimaryKey": true,
+        "isUnique": true
+      },
+      {
+        "indexName": "IX_USR_GRUPMOD_FRONT_USUARIO_ACTIVO",
+        "isPrimaryKey": false,
+        "isUnique": false
+      }
+    ],
+    "foreignKeys": [
+      {
+        "fkName": "FK_USR_GRUPMOD_FRONT_USUARIO",
+        "referencedTable": "USUARIO"
+      }
+    ],
+    "triggers": []
+  }
+}

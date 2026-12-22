@@ -1,0 +1,21 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:45:17.867Z",
+  "action": "--ensayo",
+  "after": [
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "IDMOD_FRONT": 17,
+      "IDMODULO": 6,
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T10:59:34"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-21T07:13:59.525Z",
+  "session": "simulada",
+  "checks": {
+    "5001": {
+      "flags": {
+        "canRead": true,
+        "canCreate": false,
+        "canUpdate": false,
+        "canDelete": false
+      },
+      "assigned": 11,
+      "listed": 7,
+      "outsideReal": false,
+      "simulatedReducedScope": {
+        "hidden": true,
+        "get": 403,
+        "put": 403
+      },
+      "get": 200,
+      "head": 200,
+      "putAssigned": 403,
+      "putOutside": 403,
+      "putGlobal": 403
+    },
+    "freddymh06": {
+      "flags": {
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true
+      },
+      "assigned": 11,
+      "listed": 7,
+      "outsideReal": false,
+      "simulatedReducedScope": {
+        "hidden": true,
+        "get": 403,
+        "put": 403
+      },
+      "get": 200,
+      "head": 200,
+      "putAssigned": 200,
+      "putOutside": 403,
+      "putGlobal": 403
+    }
+  },
+  "rollbackEqual": true
+}

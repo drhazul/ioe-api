@@ -60,9 +60,9 @@ export class PvCtrFolAsvrEntity {
     name: 'IDFOLINICIAL',
     type: 'varchar',
     length: 255,
-    nullable: true,
+    nullable: false,
   })
-  IDFOLINICIAL: string | null;
+  IDFOLINICIAL: string;
 
   @Column({ name: 'ORIGEN_AUT', type: 'varchar', length: 2, nullable: true })
   ORIGEN_AUT: string | null;

@@ -1,0 +1,627 @@
+{
+  "captured_at_utc": "2026-12-22T03:29:38.570Z",
+  "guard": {
+    "expected_database": "IOEDESARROLLO",
+    "expected_server_name": "dd7842d7ba7e"
+  },
+  "target": {
+    "database_name": "IOEDESARROLLO",
+    "server_name": "dd7842d7ba7e",
+    "product_version": "16.0.4255.1",
+    "compatibility_level": 160
+  },
+  "columns": [
+    {
+      "name": "IDFOL",
+      "type_name": "nvarchar",
+      "max_length": 510,
+      "is_nullable": false,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "CLIEN",
+      "type_name": "float",
+      "max_length": 8,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "DOC",
+      "type_name": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "FCN",
+      "type_name": "datetime",
+      "max_length": 8,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "SUC",
+      "type_name": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "TER",
+      "type_name": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "TRA",
+      "type_name": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "OPV",
+      "type_name": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "ESTA",
+      "type_name": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "IMPT",
+      "type_name": "money",
+      "max_length": 8,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "FPGO",
+      "type_name": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "IMPP",
+      "type_name": "money",
+      "max_length": 8,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "AUT",
+      "type_name": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "REQF",
+      "type_name": "int",
+      "max_length": 4,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "FCNM",
+      "type_name": "datetime",
+      "max_length": 8,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "OPVM",
+      "type_name": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "MOD",
+      "type_name": "int",
+      "max_length": 4,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "IDFOLORIG",
+      "type_name": "varchar",
+      "max_length": 50,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "IDFOLINICIAL",
+      "type_name": "varchar",
+      "max_length": 255,
+      "is_nullable": false,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "ORIGEN_AUT",
+      "type_name": "varchar",
+      "max_length": 2,
+      "is_nullable": false,
+      "computed_definition": null,
+      "is_persisted": null
+    },
+    {
+      "name": "FCNPGOCRED",
+      "type_name": "datetime2",
+      "max_length": 7,
+      "is_nullable": true,
+      "computed_definition": null,
+      "is_persisted": null
+    }
+  ],
+  "indexes": [
+    {
+      "name": "IX_CG_PV_CTR_FOL_ASVR_FCNM",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "column_name": "IDFOL"
+    },
+    {
+      "name": "IX_CG_PV_CTR_FOL_ASVR_FCNM",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "column_name": "SUC"
+    },
+    {
+      "name": "IX_CG_PV_CTR_FOL_ASVR_FCNM",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "column_name": "OPV"
+    },
+    {
+      "name": "IX_CG_PV_CTR_FOL_ASVR_FCNM",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "column_name": "OPVM"
+    },
+    {
+      "name": "IX_CG_PV_CTR_FOL_ASVR_FCNM",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "column_name": "AUT"
+    },
+    {
+      "name": "IX_CG_PV_CTR_FOL_ASVR_FCNM",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "column_name": "ESTA"
+    },
+    {
+      "name": "IX_CG_PV_CTR_FOL_ASVR_FCNM",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "column_name": "IMPT"
+    },
+    {
+      "name": "IX_CG_PV_CTR_FOL_ASVR_FCNM",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 1,
+      "is_included_column": false,
+      "column_name": "FCNM"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_AUT_ESTA_ORIGEN",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 1,
+      "is_included_column": false,
+      "column_name": "AUT"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_AUT_ESTA_ORIGEN",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 2,
+      "is_included_column": false,
+      "column_name": "ESTA"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_AUT_ESTA_ORIGEN",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 3,
+      "is_included_column": false,
+      "column_name": "ORIGEN_AUT"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_FCN_AUT_OPVM_IDFOL",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 1,
+      "is_included_column": false,
+      "column_name": "FCN"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_FCN_AUT_OPVM_IDFOL",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 2,
+      "is_included_column": false,
+      "column_name": "AUT"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_FCN_AUT_OPVM_IDFOL",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 3,
+      "is_included_column": false,
+      "column_name": "OPVM"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_FCN_AUT_OPVM_IDFOL",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 4,
+      "is_included_column": false,
+      "column_name": "IDFOL"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_IDFOLINICIAL",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 1,
+      "is_included_column": false,
+      "column_name": "IDFOLINICIAL"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_IDFOLORIG",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 1,
+      "is_included_column": false,
+      "column_name": "IDFOLORIG"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_OPVM_FCNM",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 0,
+      "is_included_column": true,
+      "column_name": "IDFOL"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_OPVM_FCNM",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 1,
+      "is_included_column": false,
+      "column_name": "OPVM"
+    },
+    {
+      "name": "IX_PV_CTR_FOL_ASVR_OPVM_FCNM",
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 2,
+      "is_included_column": false,
+      "column_name": "FCNM"
+    },
+    {
+      "name": "PK_CTR_FOL",
+      "is_unique": true,
+      "has_filter": false,
+      "filter_definition": null,
+      "is_disabled": false,
+      "key_ordinal": 1,
+      "is_included_column": false,
+      "column_name": "IDFOL"
+    }
+  ],
+  "triggers": [
+    {
+      "name": "trg_pv_ctr_fol_asvr_homologacion",
+      "is_disabled": false,
+      "is_instead_of_trigger": false,
+      "definition": "\nCREATE     TRIGGER dbo.trg_pv_ctr_fol_asvr_homologacion\nON dbo.PV_CTR_FOL_ASVR\nAFTER INSERT, UPDATE\nAS\nBEGIN\n  SET NOCOUNT ON;\n\n  IF UPDATE(FCNPGOCRED)\n    AND EXISTS(SELECT 1 FROM deleted)\n    AND NOT UPDATE(AUT)\n    AND NOT UPDATE(ESTA)\n    AND NOT UPDATE(IDFOLINICIAL)\n    AND NOT UPDATE(ORIGEN_AUT)\n    RETURN;\n\n  UPDATE t\n  SET\n    t.AUT = CASE\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.AUT, '')))) = 'PCR' THEN 'CR'\n      ELSE UPPER(LTRIM(RTRIM(ISNULL(t.AUT, 'CP'))))\n    END,\n    t.ESTA = CASE\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.ESTA, '')))) IN ('EDITANDO', 'DEV PEND', 'PAGADO2', '') THEN 'PENDIENTE'\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.ESTA, '')))) LIKE 'PAGADO%' THEN 'PAGADO'\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.ESTA, '')))) IN ('CERRADOPS', 'CERRADO PS') THEN 'CERRADO_PS'\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.ESTA, '')))) LIKE 'CERRADO_PS%' THEN 'CERRADO_PS'\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.ESTA, '')))) LIKE 'TRANSMIT%' THEN 'TRANSMITIR'\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.ESTA, '')))) = 'MB51PROCES' THEN 'MB51PROCES'\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.ESTA, '')))) LIKE 'ANULA%' THEN 'ANULADO'\n      ELSE UPPER(LTRIM(RTRIM(ISNULL(t.ESTA, ''))))\n    END,\n    t.IDFOLINICIAL = ISNULL(NULLIF(LTRIM(RTRIM(t.IDFOLINICIAL)), ''), t.IDFOL),\n    t.ORIGEN_AUT = CASE\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.AUT, '')))) IN ('DCA', 'CA', 'DC', 'DG') THEN 'CA'\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.AUT, '')))) IN ('DVF', 'VF') THEN 'VF'\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.AUT, '')))) IN ('PS', 'CP') THEN ISNULL(NULLIF(UPPER(LTRIM(RTRIM(ISNULL(t.ORIGEN_AUT, '')))), ''), 'CA')\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.AUT, '')))) IN ('AD', 'AP', 'CR', 'PCR') THEN ISNULL(NULLIF(UPPER(LTRIM(RTRIM(ISNULL(t.ORIGEN_AUT, '')))), ''), 'CA')\n      WHEN UPPER(LTRIM(RTRIM(ISNULL(t.ORIGEN_AUT, '')))) IN ('CA', 'VF') THEN UPPER(LTRIM(RTRIM(t.ORIGEN_AUT)))\n      ELSE 'CA'\n    END\n  FROM dbo.PV_CTR_FOL_ASVR t\n  INNER JOIN inserted i ON i.IDFOL = t.IDFOL;\nEND;\n\n",
+      "definition_sha256": "4F45B2E1A42AA238C5D69019E6D4E9B07075A39D20F3AFF4CEF61D0CCF828031"
+    }
+  ],
+  "consumers": [
+    {
+      "name": "fn_cg_opv_entrega_asignacion",
+      "type_desc": "SQL_INLINE_TABLE_VALUED_FUNCTION",
+      "definition_sha256": "AA6E7AB035D0E8D2E510CC82DDE6DE4ECB0420632149725EF4556C444637A1ED"
+    },
+    {
+      "name": "sp_cajon_estado_resumen",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "A0FBCF9CC51F0FB7CEA885F7A7A8CE28CDE1A0063AF83F6D53620A9589567A8E"
+    },
+    {
+      "name": "sp_cg_cerrar_entrega_opv",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "EA5843F30C896D5D3845C6010DD94664897F4F1C1C40E41F1A4B0FB6039E6E4F"
+    },
+    {
+      "name": "sp_cg_opv_pendiente_transacciones",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "9688A73264CD37902EEEC0831291AF707DD542DD54F6E62826FDDD70FC91D99E"
+    },
+    {
+      "name": "sp_cg_opv_pendientes",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "89B4DDCB3C4EAFC7D281237E1B418DF24B326EAA38044F5DC2771DBFAE3DC4CA"
+    },
+    {
+      "name": "sp_cg_resumen_global_dia",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "D0C15BD73C75FFA35183F01E449F209DABF6252914CE212B1F54C8F07CDD0C2C"
+    },
+    {
+      "name": "sp_cg_resumen_opv",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "5D8F7B7371A1C204FD6AB303E81049C87A48A9271299081C3C9FE781A53DE8F3"
+    },
+    {
+      "name": "sp_cg_resumen_transacciones_opv",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "337280EC2CF7BD294D5BB05B6844E4D5379FFA5AC4CA6EE6A050BC6D944FC5D8"
+    },
+    {
+      "name": "sp_cg_resumen_ventas_departamento_opv",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "1F93EF1DC55D318AE147B993860294AAEF49BEE828049CDD146BBF9FAB6771A5"
+    },
+    {
+      "name": "sp_cg_sync_entrega_opv_abierta",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "48C34449AA378689194C9BE35DCC2B868BCFBE61E9FCAA562E803330A9AE1590"
+    },
+    {
+      "name": "sp_cg_validar_opv_para_entrega",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "A8A9340E0DC152611DDCFA959E35FA8265B0756DFFF9E3DA7FA495F74DA11803"
+    },
+    {
+      "name": "sp_fact_reg_sinreqf_list",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "B47C94B524068CC4EA6B622085EB3725A6FECA5EF39E4228483612957FC93A02"
+    },
+    {
+      "name": "sp_fact_sync_folio_vf",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "48BDA8E11D657DDA58FB127C837B0AE42E8B643872910D5655A97DF210506C90"
+    },
+    {
+      "name": "sp_formmod_list_today",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "AAF65EBFFFC68E76E0F850DABE43129AF2A58D1B059BA94877676985D46EF9F7"
+    },
+    {
+      "name": "sp_formmod_update",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "286CC456FF8677A34E868DB71C4DEC9305A77402F644E4285403C86F1E8BB14A"
+    },
+    {
+      "name": "sp_ioe_odoocontab_capture_vf_credit_settled",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "974DD284C036D3A01E241FD605B82A5CFCD75651889348F65BF0DFE2A9C2D7E9"
+    },
+    {
+      "name": "sp_ioe_odoocontab_capture_vf_delivery_allocated",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "AA24AA59FF8221B73C3861AED5AC3197C4309E5D1BF8A0DF7F936770F24C8929"
+    },
+    {
+      "name": "sp_ioe_odoocontab_capture_vf_return_finalized",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "2442400C17A03C2F2008B1B97899FDB4AB97ACD0AFA3D01AF694B7B46A0DAC4E"
+    },
+    {
+      "name": "sp_mb51_transmitir_folio",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "7CB0B40B8FDC193D1B2B8754C0F9454BBC4F47405FAB7F9E760B049E60A678ED"
+    },
+    {
+      "name": "sp_ordenes_trabajo_cambio_material",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "40BE36499349981F20C28235187F85F94570ACF67D52F03B3E54F477BDBB1547"
+    },
+    {
+      "name": "sp_ordenes_trabajo_merma",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "379F3011FC69688A758D0BF9991411C5AB44602E38CBD4507EDAB3319A6A2521"
+    },
+    {
+      "name": "sp_promo_evaluar_folio",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "266AE7211189B6EA2689D98FDF6B17335A9B2BBC36FBF6E5D0FE01001C4541FC"
+    },
+    {
+      "name": "sp_ps_adeudos_cliente",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "E3191617DD6B12F697D9B15470E7FC422A19BBA89D857975656F40F2B7E2AFC0"
+    },
+    {
+      "name": "sp_ps_creditos_confirmar",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "B526B67CEB19DC320C6F8B21DC2337109D86AE395D2D7A52AF5AC4F2D95CB5AA"
+    },
+    {
+      "name": "sp_ps_creditos_preparar",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "9F8B71363D1E9E87462EAFED53112A09D4441B1B5BDD801732A1539A7640BD5B"
+    },
+    {
+      "name": "sp_ps_folio_create",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "363427C3F3E5F7D449D941C552CD75D64B57164DC1750A32ED88A20F96E515FA"
+    },
+    {
+      "name": "sp_ps_folio_set_cliente",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "761BABA9ABD98493F904E7DF5CC230F55830F04C67326746B7A17D19FE05A44A"
+    },
+    {
+      "name": "sp_ps_folios_list",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "70D89D7F4FC6508A7B636CD5A1D09A3B76115A165FDFAACE6053432719BAA5B2"
+    },
+    {
+      "name": "sp_ps_form_add",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "62A2D9B7AE022EB4A18D3D8F5908FBE963C08DA6DE68BDD4F73476DB03F10238"
+    },
+    {
+      "name": "sp_ps_form_delete",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "3C1A957111E5937EE05421010F25CB70C50ED8BAC637FDEE1A09B30A34D02CD6"
+    },
+    {
+      "name": "sp_ps_form_summary",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "8B1DF05125DDCB98C8DF0E8BC7432A9D9AD041C3627218AB80D0BBAE954300BD"
+    },
+    {
+      "name": "sp_ps_pago_finalize",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "DFE57D2492834DEE5418B5DDB356B4E41278BA9F554D0A61A4BD0C9886579C71"
+    },
+    {
+      "name": "sp_ps_panel_get",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "2861E3F5ACC624D38FF1C426C0D9F74D0A51BF49613DD5E8A18AD2473848D2B7"
+    },
+    {
+      "name": "sp_ps_procesar",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "82844CF889D67E4B93CBD5E28479F18D68B69EF1CE9BBC342BE833E59DB37D2A"
+    },
+    {
+      "name": "sp_ps_terminar",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "1DFA98268ED8011A042EE1461C0B3790E7A95A40E6EC04A325B6C9CF2AC5E1AE"
+    },
+    {
+      "name": "sp_ps_ticket_add_service",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "E7A1DA035EE0EF2334FF36D3DF1261E411EF464F05C3134643F4190E8CCE2593"
+    },
+    {
+      "name": "sp_ps_ticket_set_reference_folio",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "9264F577DA91BDC3F6AAD6DC3FD166B00A3EAA5DE1002F8CAD5E5893DBB56BA6"
+    },
+    {
+      "name": "sp_ps_ticket_update_pvta",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "B262193282DF35297D04B73505FED852A89995C25060B53A50D23110E4A19FC1"
+    },
+    {
+      "name": "sp_pv_cotizacion_cerrar",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "45BE604A94B52C2B77B847B01090C68216B6E9A62F27BB454D226B6D6730176C"
+    },
+    {
+      "name": "sp_pvctrfolasvr_create",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "8864D3F0AF9E816B0BAEE323F712D28CF89E80F399AC310831A49E5B1444DDD8"
+    },
+    {
+      "name": "sp_ret_finalize",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "D860B82A037F1DC1EF2DC0CBFE9C15371A78020ED0623FB082114CDC90E2F755"
+    },
+    {
+      "name": "sp_ret_puntos_voucher_add",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "93ABCA7F120B2254AE86B469D2A3567EA777EC45AA8ED625E1314584A706A0C2"
+    },
+    {
+      "name": "sp_ret_puntos_vouchers_available",
+      "type_desc": "SQL_STORED_PROCEDURE",
+      "definition_sha256": "74F0BF79A7D50CA44F3A16D2488B3AF1F0BA3F43E127D8AD2E67A40D835D7799"
+    },
+    {
+      "name": "trg_pv_ctr_fol_asvr_homologacion",
+      "type_desc": "SQL_TRIGGER",
+      "definition_sha256": "4F45B2E1A42AA238C5D69019E6D4E9B07075A39D20F3AFF4CEF61D0CCF828031"
+    }
+  ],
+  "scope": "SELECT-only catalog inventory; no DDL, DML, procedure execution, or production connection"
+}

@@ -1,0 +1,21 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:07:42.173Z",
+  "activeUsers": 74,
+  "count": {
+    "read": 11,
+    "create": 9,
+    "update": 9,
+    "delete": 9,
+    "scopeTotal": 6,
+    "scopeAssigned": 0,
+    "scopeOwnFallback": 68,
+    "scopeNone": 0
+  },
+  "flagsDefinition": "Conteos por bandera exigen R y la operacion; no cruzan sucursal",
+  "scopeDefinition": "Simulacion de DatArtAccess: total explicito, asignaciones activas o sucursal propia distinta de 000 y sin comas",
+  "limitations": "Corte agregado de usuarios activos; no comprueba sesiones JWT, uso real, consumidores, ni autorizacion efectiva de una operacion especifica. Las rutas actuales datart no aplican estas banderas."
+}

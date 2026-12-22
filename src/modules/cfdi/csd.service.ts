@@ -14,7 +14,12 @@ import {
 } from './quadrum-config';
 import { cargarCsd, Csd, CsdInvalidoError } from './cfdi-sellador';
 import { cifrar, CifradoInvalidoError, descifrar } from './cripto';
-import { CsdRepositorio, FilaCsd, ResumenFilaCsd } from './csd.repositorio';
+import {
+  CsdRepositorio,
+  EstadoCsdFolio,
+  FilaCsd,
+  ResumenFilaCsd,
+} from './csd.repositorio';
 
 export interface AltaCsdInput {
   /** Contenido del `.cer` en Base64. */
@@ -181,6 +186,28 @@ export class CsdService {
   /** Certificados cargados. Nunca incluye archivos ni contrasenas. */
   listar(): Promise<ResumenFilaCsd[]> {
     return this.repo.listar();
+  }
+
+  /** Consulta estado de CSD solo para folios que una pantalla QUADRUM muestra. */
+  estadosPorFolios(idFols: unknown): Promise<EstadoCsdFolio[]> {
+    if (!Array.isArray(idFols)) {
+      throw new BadRequestException('Captura una lista de folios.');
+    }
+    if (idFols.length > 500) {
+      throw new BadRequestException('Consulta hasta 500 folios por solicitud.');
+    }
+    const normalizados = idFols.map((value) => {
+      if (typeof value !== 'string') {
+        throw new BadRequestException('Cada folio debe ser texto.');
+      }
+      const idFol = value.trim();
+      if (!idFol || idFol.length > 100) {
+        throw new BadRequestException('Folio vacio o demasiado largo.');
+      }
+      return idFol;
+    });
+    const unicos = [...new Set(normalizados)];
+    return this.repo.estadosPorFolios(unicos);
   }
 
   /** Modifica sólo cuenta PAC; no requiere archivos ni contraseña del CSD. */

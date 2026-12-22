@@ -1,0 +1,18 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-21T06:41:46.292Z",
+  "checks": {
+    "unauthenticated": 401,
+    "withoutCrud": 403,
+    "legacyAndSuggestionDenied": 403,
+    "legacyAndSuggestionAllowed": 200,
+    "adminRead": 200,
+    "adminCreate": 201,
+    "adminUpdate": 200,
+    "adminDelete": 200
+  },
+  "limitations": "JWT/estrategia y permisos reales DEV; sesión, listado y escrituras simuladas. Variables de proceso ADMIN pueden diferir de .env; no UAT."
+}

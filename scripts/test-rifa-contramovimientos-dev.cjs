@@ -181,17 +181,11 @@ async function main() {
           query: (...args) => runner.query(...args),
           createQueryRunner: () => serviceRunner,
         };
-        let service = new PvCotizacionesCierreService(serviceDataSource, config);
-        if (service.config !== config) {
-          service = new PvCotizacionesCierreService(
-            serviceDataSource,
-            undefined,
-            config,
-          );
-        }
-        if (service.config !== config) {
-          throw new Error('No se pudo fijar configuración de prueba en servicio de cierre.');
-        }
+        // Fixture aislado para probar el SP de RIFA en la sucursal del ensayo.
+        const service = new PvCotizacionesCierreService(serviceDataSource, config, {
+          getEffectiveCrudPermissions: async () => ({canRead:true, canUpdate:true}),
+          getUserBranchScope: async () => ({accesoTotal:false, sucursales:['DF01']}),
+        });
         let result;
         if (test.expectError) {
           let closeError;
@@ -199,7 +193,7 @@ async function main() {
             await service.close(
               test.folio,
               { suc: 'DF01', tipotran: 'CA', rqfac: false, formas: test.formas },
-              { username: tag, suc: 'DF01', roleId: 1 },
+              { sub: 1, username: tag, suc: 'DF01', roleId: 1 },
             );
           } catch (error) {
             closeError = error;
@@ -219,7 +213,7 @@ async function main() {
           result = await service.close(
             test.folio,
             { suc: 'DF01', tipotran: 'CA', rqfac: false, formas: test.formas },
-            { username: tag, suc: 'DF01', roleId: 1 },
+            { sub: 1, username: tag, suc: 'DF01', roleId: 1 },
           );
         }
         if (!result.idfol) {

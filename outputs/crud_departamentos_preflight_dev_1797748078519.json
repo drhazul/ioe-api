@@ -1,0 +1,1406 @@
+{
+  "kind": "crud-departamentos-preflight",
+  "utc": "2026-12-20T06:27:58.519Z",
+  "target": {
+    "server": "172.16.100.40",
+    "port": 1434,
+    "db": "IOEDESARROLLO",
+    "sqlServerName": "dd7842d7ba7e"
+  },
+  "spec": {
+    "groupId": 3,
+    "frontCode": "DEPARTAMENTOS",
+    "frontName": "Departamentos",
+    "backendCode": "deptos",
+    "flags": {
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    }
+  },
+  "baselineHash": "2e4c97b5bc680029721b61a5d206d6faea4c67ca5cc55148a2f5630339e3839e",
+  "ready": true,
+  "checks": {
+    "databaseIdentity": true,
+    "activeGroup3": true,
+    "frontCodeUniqueOrAbsent": true,
+    "backendDeptosUniqueActive": true,
+    "group3AudienceNoOverrideAndOtherUsersTotal": true,
+    "frontLinkUniqueOrAbsent": true,
+    "targetGrantUniqueOrAbsent": true
+  },
+  "role2Audience": [
+    {
+      "idUsuario": 3,
+      "idRol": 2,
+      "hasUserOverride": false,
+      "explicitFrontTotal": false
+    },
+    {
+      "idUsuario": 1003,
+      "idRol": 2,
+      "hasUserOverride": false,
+      "explicitFrontTotal": false
+    },
+    {
+      "idUsuario": 29038,
+      "idRol": 2,
+      "hasUserOverride": false,
+      "explicitFrontTotal": false
+    }
+  ],
+  "otherAudience": [
+    {
+      "idUsuario": 1002,
+      "idRol": 1,
+      "hasUserOverride": false,
+      "explicitFrontTotal": true
+    },
+    {
+      "idUsuario": 17027,
+      "idRol": 1,
+      "hasUserOverride": false,
+      "explicitFrontTotal": true
+    },
+    {
+      "idUsuario": 17029,
+      "idRol": 1,
+      "hasUserOverride": false,
+      "explicitFrontTotal": true
+    },
+    {
+      "idUsuario": 17030,
+      "idRol": 1,
+      "hasUserOverride": false,
+      "explicitFrontTotal": true
+    }
+  ],
+  "state": {
+    "identity": {
+      "db": "IOEDESARROLLO",
+      "servidor": "dd7842d7ba7e"
+    },
+    "schema": {
+      "columns": [
+        {
+          "tableName": "GRUPMOD_FRONT",
+          "ordinal": 1,
+          "columnName": "IDGRUPMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": true,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "GRUPMOD_FRONT",
+          "ordinal": 2,
+          "columnName": "NOMBRE",
+          "typeName": "nvarchar",
+          "maxLength": 200,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "GRUPMOD_FRONT",
+          "ordinal": 3,
+          "columnName": "ACTIVO",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((1))"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT",
+          "ordinal": 4,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_MOD",
+          "ordinal": 1,
+          "columnName": "IDGRUPMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_MOD",
+          "ordinal": 2,
+          "columnName": "IDMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 1,
+          "columnName": "IDGRUPMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 2,
+          "columnName": "IDMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 3,
+          "columnName": "IDMODULO",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 4,
+          "columnName": "CAN_READ",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 5,
+          "columnName": "CAN_CREATE",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 6,
+          "columnName": "CAN_UPDATE",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 7,
+          "columnName": "CAN_DELETE",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 8,
+          "columnName": "ACTIVO",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((1))"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 9,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        },
+        {
+          "tableName": "GRUPMOD_MODULO",
+          "ordinal": 1,
+          "columnName": "IDGRUP_MODULO",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "GRUPMOD_MODULO",
+          "ordinal": 2,
+          "columnName": "IDMODULO",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "MOD_FRONT",
+          "ordinal": 1,
+          "columnName": "IDMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": true,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "MOD_FRONT",
+          "ordinal": 2,
+          "columnName": "CODIGO",
+          "typeName": "nvarchar",
+          "maxLength": 100,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "MOD_FRONT",
+          "ordinal": 3,
+          "columnName": "NOMBRE",
+          "typeName": "nvarchar",
+          "maxLength": 200,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "MOD_FRONT",
+          "ordinal": 4,
+          "columnName": "ACTIVO",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((1))"
+        },
+        {
+          "tableName": "MOD_FRONT",
+          "ordinal": 5,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        },
+        {
+          "tableName": "MOD_FRONT",
+          "ordinal": 6,
+          "columnName": "DEPTO",
+          "typeName": "nvarchar",
+          "maxLength": 200,
+          "isNullable": true,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "MODULO",
+          "ordinal": 1,
+          "columnName": "IDMODULO",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": true,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "MODULO",
+          "ordinal": 2,
+          "columnName": "CODIGO",
+          "typeName": "nvarchar",
+          "maxLength": 100,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "MODULO",
+          "ordinal": 3,
+          "columnName": "NOMBRE",
+          "typeName": "nvarchar",
+          "maxLength": 200,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "MODULO",
+          "ordinal": 4,
+          "columnName": "ACTIVO",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((1))"
+        },
+        {
+          "tableName": "MODULO",
+          "ordinal": 5,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        },
+        {
+          "tableName": "ROL_GRUP_MODULO_PERM",
+          "ordinal": 1,
+          "columnName": "IDROL",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "ROL_GRUP_MODULO_PERM",
+          "ordinal": 2,
+          "columnName": "IDGRUP_MODULO",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "ROL_GRUP_MODULO_PERM",
+          "ordinal": 3,
+          "columnName": "CAN_READ",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "tableName": "ROL_GRUP_MODULO_PERM",
+          "ordinal": 4,
+          "columnName": "CAN_CREATE",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "tableName": "ROL_GRUP_MODULO_PERM",
+          "ordinal": 5,
+          "columnName": "CAN_UPDATE",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "tableName": "ROL_GRUP_MODULO_PERM",
+          "ordinal": 6,
+          "columnName": "CAN_DELETE",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "tableName": "ROL_GRUP_MODULO_PERM",
+          "ordinal": 7,
+          "columnName": "ACTIVO",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((1))"
+        },
+        {
+          "tableName": "ROL_GRUP_MODULO_PERM",
+          "ordinal": 8,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        },
+        {
+          "tableName": "ROL_GRUPMOD_FRONT",
+          "ordinal": 1,
+          "columnName": "IDROL",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "ROL_GRUPMOD_FRONT",
+          "ordinal": 2,
+          "columnName": "IDGRUPMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "ROL_GRUPMOD_FRONT",
+          "ordinal": 3,
+          "columnName": "ACTIVO",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((1))"
+        },
+        {
+          "tableName": "ROL_GRUPMOD_FRONT",
+          "ordinal": 4,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        },
+        {
+          "tableName": "USR_GRUPMOD_FRONT",
+          "ordinal": 1,
+          "columnName": "IDUSUARIO",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USR_GRUPMOD_FRONT",
+          "ordinal": 2,
+          "columnName": "IDGRUPMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USR_GRUPMOD_FRONT",
+          "ordinal": 3,
+          "columnName": "ACTIVO",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((1))"
+        },
+        {
+          "tableName": "USR_GRUPMOD_FRONT",
+          "ordinal": 4,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 1,
+          "columnName": "IDUSUARIO",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": true,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 2,
+          "columnName": "USERNAME",
+          "typeName": "nvarchar",
+          "maxLength": 120,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 3,
+          "columnName": "PASSWORD_HASH",
+          "typeName": "nvarchar",
+          "maxLength": 510,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 4,
+          "columnName": "NOMBRE",
+          "typeName": "nvarchar",
+          "maxLength": 240,
+          "isNullable": true,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 5,
+          "columnName": "APELLIDOS",
+          "typeName": "nvarchar",
+          "maxLength": 240,
+          "isNullable": true,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 6,
+          "columnName": "MAIL",
+          "typeName": "nvarchar",
+          "maxLength": 300,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 7,
+          "columnName": "ESTATUS",
+          "typeName": "nvarchar",
+          "maxLength": 20,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 8,
+          "columnName": "NIVEL",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 9,
+          "columnName": "IDROL",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 10,
+          "columnName": "IDDEPTO",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": true,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 12,
+          "columnName": "SUC",
+          "typeName": "nvarchar",
+          "maxLength": 20,
+          "isNullable": true,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 13,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 14,
+          "columnName": "FORZAR_CAMBIO_PASS",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "tableName": "USUARIO",
+          "ordinal": 15,
+          "columnName": "IDPUESTO",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": true,
+          "isIdentity": false,
+          "defaultDefinition": null
+        }
+      ],
+      "keyAndForeignKeys": [
+        {
+          "tableName": "GRUPMOD_FRONT",
+          "constraintName": "PK_dbo_GRUPMOD_FRONT",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": null,
+          "isDisabled": null,
+          "isNotTrusted": null
+        },
+        {
+          "tableName": "GRUPMOD_FRONT",
+          "constraintName": "UQ_GRUPMOD_FRONT_NOMBRE",
+          "constraintType": "UNIQUE_CONSTRAINT",
+          "referencedTable": null,
+          "isDisabled": null,
+          "isNotTrusted": null
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_MOD",
+          "constraintName": "PK_dbo_GRUPMOD_FRONT_MOD",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "GRUPMOD_FRONT",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_MOD",
+          "constraintName": "PK_dbo_GRUPMOD_FRONT_MOD",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "MOD_FRONT",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "constraintName": "PK_GRUPMOD_FRONT_PERM",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "GRUPMOD_FRONT_MOD",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "constraintName": "PK_GRUPMOD_FRONT_PERM",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "MODULO",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "GRUPMOD_MODULO",
+          "constraintName": "PK_dbo_GRUPMOD_MODULO",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "GRUP_MODULO",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "GRUPMOD_MODULO",
+          "constraintName": "PK_dbo_GRUPMOD_MODULO",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "MODULO",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "MOD_FRONT",
+          "constraintName": "PK_dbo_MOD_FRONT",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": null,
+          "isDisabled": null,
+          "isNotTrusted": null
+        },
+        {
+          "tableName": "MOD_FRONT",
+          "constraintName": "UQ_MOD_FRONT_CODIGO",
+          "constraintType": "UNIQUE_CONSTRAINT",
+          "referencedTable": null,
+          "isDisabled": null,
+          "isNotTrusted": null
+        },
+        {
+          "tableName": "MODULO",
+          "constraintName": "PK_dbo_MODULO",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": null,
+          "isDisabled": null,
+          "isNotTrusted": null
+        },
+        {
+          "tableName": "MODULO",
+          "constraintName": "UQ_MODULO_CODIGO",
+          "constraintType": "UNIQUE_CONSTRAINT",
+          "referencedTable": null,
+          "isDisabled": null,
+          "isNotTrusted": null
+        },
+        {
+          "tableName": "ROL_GRUP_MODULO_PERM",
+          "constraintName": "PK_dbo_ROL_GRUP_MODULO_PERM",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "ROL",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "ROL_GRUPMOD_FRONT",
+          "constraintName": "PK_dbo_ROL_GRUPMOD_FRONT",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "ROL",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "USR_GRUPMOD_FRONT",
+          "constraintName": "PK_USR_GRUPMOD_FRONT",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "USUARIO",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "PK__USUARIO__98242AA9845149FC",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "DEPARTAMENTO",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "PK__USUARIO__98242AA9845149FC",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "PUESTO",
+          "isDisabled": false,
+          "isNotTrusted": true
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "PK__USUARIO__98242AA9845149FC",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "ROL",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "PK__USUARIO__98242AA9845149FC",
+          "constraintType": "PRIMARY_KEY_CONSTRAINT",
+          "referencedTable": "DAT_SUC",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "UQ__USUARIO__603F496B87BE0A95",
+          "constraintType": "UNIQUE_CONSTRAINT",
+          "referencedTable": "DEPARTAMENTO",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "UQ__USUARIO__603F496B87BE0A95",
+          "constraintType": "UNIQUE_CONSTRAINT",
+          "referencedTable": "PUESTO",
+          "isDisabled": false,
+          "isNotTrusted": true
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "UQ__USUARIO__603F496B87BE0A95",
+          "constraintType": "UNIQUE_CONSTRAINT",
+          "referencedTable": "ROL",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "UQ__USUARIO__603F496B87BE0A95",
+          "constraintType": "UNIQUE_CONSTRAINT",
+          "referencedTable": "DAT_SUC",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "UQ__USUARIO__B15BE12E06D641A2",
+          "constraintType": "UNIQUE_CONSTRAINT",
+          "referencedTable": "DEPARTAMENTO",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "UQ__USUARIO__B15BE12E06D641A2",
+          "constraintType": "UNIQUE_CONSTRAINT",
+          "referencedTable": "PUESTO",
+          "isDisabled": false,
+          "isNotTrusted": true
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "UQ__USUARIO__B15BE12E06D641A2",
+          "constraintType": "UNIQUE_CONSTRAINT",
+          "referencedTable": "ROL",
+          "isDisabled": false,
+          "isNotTrusted": false
+        },
+        {
+          "tableName": "USUARIO",
+          "constraintName": "UQ__USUARIO__B15BE12E06D641A2",
+          "constraintType": "UNIQUE_CONSTRAINT",
+          "referencedTable": "DAT_SUC",
+          "isDisabled": false,
+          "isNotTrusted": false
+        }
+      ],
+      "indexes": [
+        {
+          "tableName": "GRUPMOD_FRONT",
+          "indexName": "PK_dbo_GRUPMOD_FRONT",
+          "isPrimaryKey": true,
+          "isUnique": true,
+          "typeDesc": "CLUSTERED",
+          "keyColumns": "IDGRUPMOD_FRONT"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT",
+          "indexName": "UQ_GRUPMOD_FRONT_NOMBRE",
+          "isPrimaryKey": false,
+          "isUnique": true,
+          "typeDesc": "NONCLUSTERED",
+          "keyColumns": "NOMBRE"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_MOD",
+          "indexName": "IX_GFM_MOD",
+          "isPrimaryKey": false,
+          "isUnique": false,
+          "typeDesc": "NONCLUSTERED",
+          "keyColumns": "IDMOD_FRONT"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_MOD",
+          "indexName": "PK_dbo_GRUPMOD_FRONT_MOD",
+          "isPrimaryKey": true,
+          "isUnique": true,
+          "typeDesc": "CLUSTERED",
+          "keyColumns": "IDGRUPMOD_FRONT,IDMOD_FRONT"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "IX_GMFP_GROUP_BACKEND",
+          "isPrimaryKey": false,
+          "isUnique": false,
+          "typeDesc": "NONCLUSTERED",
+          "keyColumns": "IDGRUPMOD_FRONT,IDMODULO"
+        },
+        {
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "PK_GRUPMOD_FRONT_PERM",
+          "isPrimaryKey": true,
+          "isUnique": true,
+          "typeDesc": "CLUSTERED",
+          "keyColumns": "IDGRUPMOD_FRONT,IDMOD_FRONT,IDMODULO"
+        },
+        {
+          "tableName": "GRUPMOD_MODULO",
+          "indexName": "IX_GMM_MOD",
+          "isPrimaryKey": false,
+          "isUnique": false,
+          "typeDesc": "NONCLUSTERED",
+          "keyColumns": "IDMODULO"
+        },
+        {
+          "tableName": "GRUPMOD_MODULO",
+          "indexName": "PK_dbo_GRUPMOD_MODULO",
+          "isPrimaryKey": true,
+          "isUnique": true,
+          "typeDesc": "CLUSTERED",
+          "keyColumns": "IDGRUP_MODULO,IDMODULO"
+        },
+        {
+          "tableName": "MOD_FRONT",
+          "indexName": "PK_dbo_MOD_FRONT",
+          "isPrimaryKey": true,
+          "isUnique": true,
+          "typeDesc": "CLUSTERED",
+          "keyColumns": "IDMOD_FRONT"
+        },
+        {
+          "tableName": "MOD_FRONT",
+          "indexName": "UQ_MOD_FRONT_CODIGO",
+          "isPrimaryKey": false,
+          "isUnique": true,
+          "typeDesc": "NONCLUSTERED",
+          "keyColumns": "CODIGO"
+        },
+        {
+          "tableName": "MODULO",
+          "indexName": "PK_dbo_MODULO",
+          "isPrimaryKey": true,
+          "isUnique": true,
+          "typeDesc": "CLUSTERED",
+          "keyColumns": "IDMODULO"
+        },
+        {
+          "tableName": "MODULO",
+          "indexName": "UQ_MODULO_CODIGO",
+          "isPrimaryKey": false,
+          "isUnique": true,
+          "typeDesc": "NONCLUSTERED",
+          "keyColumns": "CODIGO"
+        },
+        {
+          "tableName": "ROL_GRUP_MODULO_PERM",
+          "indexName": "IX_RGMP_ROL",
+          "isPrimaryKey": false,
+          "isUnique": false,
+          "typeDesc": "NONCLUSTERED",
+          "keyColumns": "IDROL"
+        },
+        {
+          "tableName": "ROL_GRUP_MODULO_PERM",
+          "indexName": "PK_dbo_ROL_GRUP_MODULO_PERM",
+          "isPrimaryKey": true,
+          "isUnique": true,
+          "typeDesc": "CLUSTERED",
+          "keyColumns": "IDROL,IDGRUP_MODULO"
+        },
+        {
+          "tableName": "ROL_GRUPMOD_FRONT",
+          "indexName": "IX_RGF_ROL",
+          "isPrimaryKey": false,
+          "isUnique": false,
+          "typeDesc": "NONCLUSTERED",
+          "keyColumns": "IDROL"
+        },
+        {
+          "tableName": "ROL_GRUPMOD_FRONT",
+          "indexName": "PK_dbo_ROL_GRUPMOD_FRONT",
+          "isPrimaryKey": true,
+          "isUnique": true,
+          "typeDesc": "CLUSTERED",
+          "keyColumns": "IDROL,IDGRUPMOD_FRONT"
+        },
+        {
+          "tableName": "USR_GRUPMOD_FRONT",
+          "indexName": "IX_USR_GRUPMOD_FRONT_USUARIO_ACTIVO",
+          "isPrimaryKey": false,
+          "isUnique": false,
+          "typeDesc": "NONCLUSTERED",
+          "keyColumns": "IDUSUARIO,ACTIVO"
+        },
+        {
+          "tableName": "USR_GRUPMOD_FRONT",
+          "indexName": "PK_USR_GRUPMOD_FRONT",
+          "isPrimaryKey": true,
+          "isUnique": true,
+          "typeDesc": "CLUSTERED",
+          "keyColumns": "IDUSUARIO,IDGRUPMOD_FRONT"
+        },
+        {
+          "tableName": "USUARIO",
+          "indexName": "PK__USUARIO__98242AA9845149FC",
+          "isPrimaryKey": true,
+          "isUnique": true,
+          "typeDesc": "CLUSTERED",
+          "keyColumns": "IDUSUARIO"
+        },
+        {
+          "tableName": "USUARIO",
+          "indexName": "UQ__USUARIO__603F496B87BE0A95",
+          "isPrimaryKey": false,
+          "isUnique": true,
+          "typeDesc": "NONCLUSTERED",
+          "keyColumns": "MAIL"
+        },
+        {
+          "tableName": "USUARIO",
+          "indexName": "UQ__USUARIO__B15BE12E06D641A2",
+          "isPrimaryKey": false,
+          "isUnique": true,
+          "typeDesc": "NONCLUSTERED",
+          "keyColumns": "USERNAME"
+        }
+      ],
+      "triggers": [],
+      "foreignKeyColumns": [
+        {
+          "parentSchema": "dbo",
+          "parentTable": "GRUPMOD_FRONT_MOD",
+          "parentColumn": "IDMOD_FRONT",
+          "referencedSchema": "dbo",
+          "referencedTable": "MOD_FRONT",
+          "referencedColumn": "IDMOD_FRONT",
+          "constraintName": "FK_GFM_MOD",
+          "ordinal": 1
+        }
+      ]
+    },
+    "group": [
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "NOMBRE": "JEFE INV",
+        "ACTIVO": true
+      }
+    ],
+    "fronts": [],
+    "backends": [
+      {
+        "IDMODULO": 1,
+        "CODIGO": "deptos",
+        "NOMBRE": "Departamentos",
+        "ACTIVO": true
+      }
+    ],
+    "group3Audience": [
+      {
+        "idUsuario": 3,
+        "idRol": 2,
+        "hasUserOverride": false,
+        "explicitFrontTotal": false
+      },
+      {
+        "idUsuario": 1002,
+        "idRol": 1,
+        "hasUserOverride": false,
+        "explicitFrontTotal": true
+      },
+      {
+        "idUsuario": 1003,
+        "idRol": 2,
+        "hasUserOverride": false,
+        "explicitFrontTotal": false
+      },
+      {
+        "idUsuario": 17027,
+        "idRol": 1,
+        "hasUserOverride": false,
+        "explicitFrontTotal": true
+      },
+      {
+        "idUsuario": 17029,
+        "idRol": 1,
+        "hasUserOverride": false,
+        "explicitFrontTotal": true
+      },
+      {
+        "idUsuario": 17030,
+        "idRol": 1,
+        "hasUserOverride": false,
+        "explicitFrontTotal": true
+      },
+      {
+        "idUsuario": 29038,
+        "idRol": 2,
+        "hasUserOverride": false,
+        "explicitFrontTotal": false
+      }
+    ],
+    "group3FrontLinks": [
+      {
+        "IDMOD_FRONT": 4
+      },
+      {
+        "IDMOD_FRONT": 6
+      },
+      {
+        "IDMOD_FRONT": 7
+      },
+      {
+        "IDMOD_FRONT": 10
+      },
+      {
+        "IDMOD_FRONT": 11
+      },
+      {
+        "IDMOD_FRONT": 13
+      },
+      {
+        "IDMOD_FRONT": 14
+      },
+      {
+        "IDMOD_FRONT": 17
+      },
+      {
+        "IDMOD_FRONT": 18
+      },
+      {
+        "IDMOD_FRONT": 2004
+      },
+      {
+        "IDMOD_FRONT": 14006
+      },
+      {
+        "IDMOD_FRONT": 14007
+      },
+      {
+        "IDMOD_FRONT": 15006
+      },
+      {
+        "IDMOD_FRONT": 15007
+      },
+      {
+        "IDMOD_FRONT": 16007
+      },
+      {
+        "IDMOD_FRONT": 16008
+      },
+      {
+        "IDMOD_FRONT": 21012
+      }
+    ],
+    "targetFrontLink": [],
+    "targetGrant": [],
+    "otherGroup3Permissions": [
+      {
+        "IDMOD_FRONT": 4,
+        "IDMODULO": 9,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 6,
+        "IDMODULO": 10,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 6,
+        "IDMODULO": 12,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 6,
+        "IDMODULO": 13,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 7,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 7,
+        "IDMODULO": 2026,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 10,
+        "IDMODULO": 14,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 11,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 11,
+        "IDMODULO": 2016,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 13,
+        "IDMODULO": 2011,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 17,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 18,
+        "IDMODULO": 2008,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 11,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 2004,
+        "IDMODULO": 2018,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 14006,
+        "IDMODULO": 2016,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 14007,
+        "IDMODULO": 2016,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 15006,
+        "IDMODULO": 2011,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 15007,
+        "IDMODULO": 2012,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 16007,
+        "IDMODULO": 2012,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 16008,
+        "IDMODULO": 2014,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      },
+      {
+        "IDMOD_FRONT": 21012,
+        "IDMODULO": 2032,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false,
+        "ACTIVO": true
+      }
+    ],
+    "legacyRole2Deptos": [
+      {
+        "IDROL": 2,
+        "IDGRUP_MODULO": 3,
+        "CAN_READ": true,
+        "CAN_CREATE": true,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": true,
+        "ACTIVO": true
+      }
+    ]
+  }
+}

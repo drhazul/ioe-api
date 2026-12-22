@@ -18,7 +18,10 @@ export class RolesGuard implements CanActivate {
     const user = req.user;
 
     // viene del JWT payload: { roleId: number, ... }
-    const roleId = Number(user?.roleId ?? 0);
+    const rawRoleId = user?.roleId;
+    if (rawRoleId == null || String(rawRoleId).trim() === '') return false;
+    const roleId = Number(rawRoleId);
+    if (!Number.isInteger(roleId)) return false;
 
     return required.includes(roleId);
   }

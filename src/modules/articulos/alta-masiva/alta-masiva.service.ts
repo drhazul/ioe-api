@@ -6,6 +6,7 @@ import {
   assertTrustedExcelUpload,
   assertTrustedWorkbookBounds,
 } from '../../../common/security/trusted-excel-upload';
+import { DatArtAccess } from '../../datart/datart-access';
 
 type StagingRow = {
   BatchId: string;
@@ -89,9 +90,9 @@ type AltaMasivaPreviewResult = {
 
 @Injectable()
 export class AltaMasivaService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(private readonly dataSource: DataSource, private readonly access: DatArtAccess) {}
 
-  async upload(file: any): Promise<AltaMasivaUploadResult> {
+  async upload(file: any, scope: string[] | null): Promise<AltaMasivaUploadResult> {
     const { buffer } = assertTrustedExcelUpload(file);
     const rows = this.parseExcelRows(buffer);
     if (!rows.length) {
@@ -99,6 +100,7 @@ export class AltaMasivaService {
         'El archivo no contiene renglones con datos',
       );
     }
+    this.access.assertBatchBranches(scope, rows);
 
     const batchId = randomUUID();
     const stagedRows = rows.map((row) => ({
@@ -180,15 +182,38 @@ export class AltaMasivaService {
     return { headers, rows: dataRows };
   }
 
-  async validate(batchId: string): Promise<AltaMasivaValidationResult> {
+  private async withAuthorizedBatch<T>(batchId: string, scope: string[] | null, fn: (query: (sql: string, params?: any[]) => Promise<any>) => Promise<T>): Promise<T> {
+    const runner = this.dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction('SERIALIZABLE');
+    try {
+      const query = (sql: string, params?: any[]) => runner.query(sql, params);
+      const rows = await query('SELECT SUC FROM dbo.JA_NVO_ART_CON WITH (UPDLOCK,HOLDLOCK) WHERE BatchId=@0', [batchId]);
+      if (!rows.length) throw new BadRequestException('Batch no existe');
+      this.access.assertBatchBranches(scope, rows);
+      const result = await fn(query);
+      await runner.commitTransaction();
+      return result;
+    } catch (error) {
+      if (runner.isTransactionActive) {
+        try { await runner.rollbackTransaction(); } catch { /* El SP pudo revertir la transacción externa. */ }
+      }
+      throw error;
+    } finally {
+      await runner.release();
+    }
+  }
+
+  async validate(batchId: string, scope: string[] | null): Promise<AltaMasivaValidationResult> {
     if (!batchId) throw new BadRequestException('BatchId requerido');
 
-    await this.dataSource.query(
+    return this.withAuthorizedBatch(batchId, scope, async (query) => {
+    await query(
       'EXEC dbo.sp_art_masiva_validate_batch @BatchId = @0',
       [batchId],
     );
 
-    const summary = await this.dataSource.query(
+    const summary = await query(
       `
       SELECT
         COUNT(1) AS total,
@@ -201,7 +226,7 @@ export class AltaMasivaService {
     );
     const totals = summary?.[0] ?? {};
 
-    const errors = await this.dataSource.query(
+    const errors = await query(
       `
       SELECT TOP (200)
         RowNum,
@@ -230,14 +255,16 @@ export class AltaMasivaService {
         errorMsg: this.toNullableString(row.ErrorMsg),
       })),
     };
+    });
   }
 
-  async commit(batchId: string): Promise<AltaMasivaCommitResult> {
+  async commit(batchId: string, scope: string[] | null): Promise<AltaMasivaCommitResult> {
     if (!batchId) throw new BadRequestException('BatchId requerido');
 
+    return this.withAuthorizedBatch(batchId, scope, async (query) => {
     let rows: any[];
     try {
-      rows = await this.dataSource.query(
+      rows = await query(
         'EXEC dbo.sp_art_masiva_commit_batch @BatchId = @0',
         [batchId],
       );
@@ -259,6 +286,7 @@ export class AltaMasivaService {
       insertedRows: inserted.length,
       inserted,
     };
+    });
   }
 
   private parseExcelRows(buffer: Buffer): StagingRow[] {
@@ -314,10 +342,14 @@ export class AltaMasivaService {
     const rows: StagingRow[] = [];
     rawRows.slice(1).forEach((raw, index) => {
       const values = Array.isArray(raw) ? raw : [];
+      const suc = this.toNullableString(pickCell(values, 'SUC'));
+      if (suc && (suc.length > 5 || suc.includes(','))) {
+        throw new BadRequestException(`Sucursal inválida en renglón ${index + 2}`);
+      }
       const stagedRow: StagingRow = {
         BatchId: '',
         RowNum: index + 2,
-        SUC: this.toNullableString(pickCell(values, 'SUC'), 5),
+        SUC: suc,
         TIPO: this.toNullableString(pickCell(values, 'TIPO'), 255),
         ART: this.toNullableString(pickCell(values, 'ART'), 10),
         UPC: this.toNullableString(pickCell(values, 'UPC'), 15),

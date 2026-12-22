@@ -24,8 +24,18 @@ export class FormasPagoCambiosController {
   constructor(private readonly service: FormasPagoCambiosService) {}
 
   @Get('catalogos')
-  listCatalog() {
-    return this.service.listCatalog();
+  listCatalog(@CurrentUser() user: JwtPayload) {
+    return this.service.listCatalog(user);
+  }
+
+  @Get('cambios/alcance')
+  alcance(@CurrentUser() user: JwtPayload) {
+    return this.service.alcance(user);
+  }
+
+  @Get('cambios/operadores')
+  operadores(@CurrentUser() user: JwtPayload) {
+    return this.service.operadores(user);
   }
 
   @Get('cambios/today')

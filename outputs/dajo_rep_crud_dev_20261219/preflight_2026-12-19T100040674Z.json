@@ -1,0 +1,309 @@
+{
+  "capturedAtUtc": "2026-12-19T10:00:40.673Z",
+  "action": "--preflight",
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e",
+    "frontId": 21008,
+    "frontCode": "DAT_JAO_REP",
+    "moduleId": 2028,
+    "moduleCode": "ordenes-trabajo",
+    "groups": [
+      {
+        "id": 7003,
+        "name": "JEFE TALLER"
+      },
+      {
+        "id": 9003,
+        "name": "ANALISTA TALLER"
+      }
+    ],
+    "roleMembers": [
+      {
+        "groupId": 7003,
+        "roleId": 7002
+      },
+      {
+        "groupId": 9003,
+        "roleId": 9002
+      },
+      {
+        "groupId": 9003,
+        "roleId": 15008
+      }
+    ],
+    "userMembers": [
+      {
+        "groupId": 9003,
+        "userId": 29037
+      }
+    ]
+  },
+  "snapshot": {
+    "identity": {
+      "databaseName": "IOEDESARROLLO",
+      "serverName": "dd7842d7ba7e",
+      "state": "ONLINE",
+      "isReadOnly": false
+    },
+    "front": {
+      "id": 21008,
+      "code": "DAT_JAO_REP",
+      "active": true
+    },
+    "module": {
+      "id": 2028,
+      "code": "ordenes-trabajo",
+      "active": true
+    },
+    "groups": [
+      {
+        "id": 7003,
+        "name": "JEFE TALLER",
+        "active": true
+      },
+      {
+        "id": 9003,
+        "name": "ANALISTA TALLER",
+        "active": true
+      }
+    ],
+    "links": [
+      {
+        "groupId": 7003,
+        "frontId": 21008
+      },
+      {
+        "groupId": 9003,
+        "frontId": 21008
+      }
+    ],
+    "roleMembers": [
+      {
+        "groupId": 7003,
+        "roleId": 7002
+      },
+      {
+        "groupId": 9003,
+        "roleId": 9002
+      },
+      {
+        "groupId": 9003,
+        "roleId": 15008
+      }
+    ],
+    "userMembers": [
+      {
+        "groupId": 9003,
+        "userId": 29037
+      }
+    ],
+    "userDetails": [
+      {
+        "id": 29037,
+        "username": "udf01CALIDAD",
+        "roleId": 15008,
+        "suc": "DF01",
+        "status": "ACTIVO"
+      }
+    ],
+    "permissions": [],
+    "activeUmsRows": 0,
+    "schema": {
+      "columns": [
+        {
+          "name": "IDGRUPMOD_FRONT",
+          "typeName": "int",
+          "scale": 0,
+          "nullable": false,
+          "identityColumn": false
+        },
+        {
+          "name": "IDMOD_FRONT",
+          "typeName": "int",
+          "scale": 0,
+          "nullable": false,
+          "identityColumn": false
+        },
+        {
+          "name": "IDMODULO",
+          "typeName": "int",
+          "scale": 0,
+          "nullable": false,
+          "identityColumn": false
+        },
+        {
+          "name": "CAN_READ",
+          "typeName": "bit",
+          "scale": 0,
+          "nullable": false,
+          "identityColumn": false
+        },
+        {
+          "name": "CAN_CREATE",
+          "typeName": "bit",
+          "scale": 0,
+          "nullable": false,
+          "identityColumn": false
+        },
+        {
+          "name": "CAN_UPDATE",
+          "typeName": "bit",
+          "scale": 0,
+          "nullable": false,
+          "identityColumn": false
+        },
+        {
+          "name": "CAN_DELETE",
+          "typeName": "bit",
+          "scale": 0,
+          "nullable": false,
+          "identityColumn": false
+        },
+        {
+          "name": "ACTIVO",
+          "typeName": "bit",
+          "scale": 0,
+          "nullable": false,
+          "identityColumn": false
+        },
+        {
+          "name": "FCNR",
+          "typeName": "datetime2",
+          "scale": 0,
+          "nullable": false,
+          "identityColumn": false
+        }
+      ],
+      "primaryKey": [
+        {
+          "columnName": "IDGRUPMOD_FRONT",
+          "keyOrdinal": 1
+        },
+        {
+          "columnName": "IDMOD_FRONT",
+          "keyOrdinal": 2
+        },
+        {
+          "columnName": "IDMODULO",
+          "keyOrdinal": 3
+        }
+      ],
+      "foreignKeys": [
+        {
+          "constraintName": "FK_GMFP_FRONT_MOD",
+          "referencedSchema": "dbo",
+          "referencedTable": "GRUPMOD_FRONT_MOD",
+          "parentColumn": "IDGRUPMOD_FRONT",
+          "referencedColumn": "IDGRUPMOD_FRONT",
+          "columnOrdinal": 1,
+          "disabled": false,
+          "notTrusted": false
+        },
+        {
+          "constraintName": "FK_GMFP_FRONT_MOD",
+          "referencedSchema": "dbo",
+          "referencedTable": "GRUPMOD_FRONT_MOD",
+          "parentColumn": "IDMOD_FRONT",
+          "referencedColumn": "IDMOD_FRONT",
+          "columnOrdinal": 2,
+          "disabled": false,
+          "notTrusted": false
+        },
+        {
+          "constraintName": "FK_GMFP_MODULO",
+          "referencedSchema": "dbo",
+          "referencedTable": "MODULO",
+          "parentColumn": "IDMODULO",
+          "referencedColumn": "IDMODULO",
+          "columnOrdinal": 1,
+          "disabled": false,
+          "notTrusted": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "IX_GMFP_GROUP_BACKEND",
+          "disabled": false,
+          "isPrimaryKey": false,
+          "columnName": "IDMOD_FRONT",
+          "keyOrdinal": 0
+        },
+        {
+          "name": "IX_GMFP_GROUP_BACKEND",
+          "disabled": false,
+          "isPrimaryKey": false,
+          "columnName": "CAN_READ",
+          "keyOrdinal": 0
+        },
+        {
+          "name": "IX_GMFP_GROUP_BACKEND",
+          "disabled": false,
+          "isPrimaryKey": false,
+          "columnName": "CAN_CREATE",
+          "keyOrdinal": 0
+        },
+        {
+          "name": "IX_GMFP_GROUP_BACKEND",
+          "disabled": false,
+          "isPrimaryKey": false,
+          "columnName": "CAN_UPDATE",
+          "keyOrdinal": 0
+        },
+        {
+          "name": "IX_GMFP_GROUP_BACKEND",
+          "disabled": false,
+          "isPrimaryKey": false,
+          "columnName": "CAN_DELETE",
+          "keyOrdinal": 0
+        },
+        {
+          "name": "IX_GMFP_GROUP_BACKEND",
+          "disabled": false,
+          "isPrimaryKey": false,
+          "columnName": "ACTIVO",
+          "keyOrdinal": 0
+        },
+        {
+          "name": "IX_GMFP_GROUP_BACKEND",
+          "disabled": false,
+          "isPrimaryKey": false,
+          "columnName": "IDGRUPMOD_FRONT",
+          "keyOrdinal": 1
+        },
+        {
+          "name": "IX_GMFP_GROUP_BACKEND",
+          "disabled": false,
+          "isPrimaryKey": false,
+          "columnName": "IDMODULO",
+          "keyOrdinal": 2
+        },
+        {
+          "name": "PK_GRUPMOD_FRONT_PERM",
+          "disabled": false,
+          "isPrimaryKey": true,
+          "columnName": "IDGRUPMOD_FRONT",
+          "keyOrdinal": 1
+        },
+        {
+          "name": "PK_GRUPMOD_FRONT_PERM",
+          "disabled": false,
+          "isPrimaryKey": true,
+          "columnName": "IDMOD_FRONT",
+          "keyOrdinal": 2
+        },
+        {
+          "name": "PK_GRUPMOD_FRONT_PERM",
+          "disabled": false,
+          "isPrimaryKey": true,
+          "columnName": "IDMODULO",
+          "keyOrdinal": 3
+        }
+      ],
+      "triggers": [],
+      "checks": []
+    }
+  }
+}

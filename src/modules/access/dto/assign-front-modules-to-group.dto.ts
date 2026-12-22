@@ -1,4 +1,4 @@
-import { IsArray, IsInt } from 'class-validator';
+import { IsArray, IsInt, ValidateIf } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class AssignFrontModulesToGroupDto {
@@ -6,4 +6,10 @@ export class AssignFrontModulesToGroupDto {
   @Type(() => Number)
   @IsInt({ each: true })
   idModFront: number[];
+
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsArray()
+  @Type(() => Number)
+  @IsInt({ each: true })
+  expectedIdModFront?: number[];
 }

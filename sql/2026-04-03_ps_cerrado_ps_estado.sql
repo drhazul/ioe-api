@@ -2,6 +2,17 @@ USE IOELOCAL;
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
+IF OBJECT_ID(N'dbo.sp_ps_folio_mutex_acquire_set', N'P') IS NULL
+   OR OBJECT_ID(N'dbo.sp_ps_folio_mutex_acquire', N'P') IS NULL
+   OR OBJECT_ID(N'dbo.TR_PV_CTR_FOL_ASVR_PS_MUTEX_GUARD', N'TR') IS NULL
+   OR TYPE_ID(N'dbo.PS_FOLIO_MUTEX_INPUT') IS NULL
+   OR COL_LENGTH(N'dbo.PV_CTR_FOL_ASVR', N'IDFOL_MUTEX_KEY') IS NULL
+   OR COL_LENGTH(N'dbo.PV_CTR_FOL_ASVR', N'IDFOLINICIAL_MUTEX_KEY') IS NULL
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.PV_CTR_FOL_ASVR') AND name = N'UX_PV_CTR_FOL_ASVR_IDFOL_MUTEX_KEY' AND is_unique = 1 AND is_disabled = 0)
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.PV_CTR_FOL_ASVR') AND name = N'UX_PV_CTR_FOL_ASVR_IDFOLINICIAL_MUTEX_KEY' AND is_unique = 1 AND is_disabled = 0)
+   OR EXISTS (SELECT 1 FROM sys.triggers WHERE object_id = OBJECT_ID(N'dbo.TR_PV_CTR_FOL_ASVR_PS_MUTEX_GUARD') AND is_disabled = 1)
+  THROW 57500, N'Instalar y verificar sql/2026-12-21_ps_folio_mutex_helpers.sql antes de aplicar este overlay.', 1;
+GO
 DECLARE @checkDefinition NVARCHAR(MAX);
 
 SELECT @checkDefinition = cc.definition
@@ -73,7 +84,9 @@ BEGIN
 
   DECLARE @startedTran BIT = 0;
   DECLARE @idfolNorm NVARCHAR(255) = LTRIM(RTRIM(ISNULL(@IDFOL, '')));
-  DECLARE @fechaProcesoMexico DATETIME = CONVERT(DATETIME, ((SYSUTCDATETIME() AT TIME ZONE 'UTC') AT TIME ZONE 'Central Standard Time (Mexico)'));
+  DECLARE @mutexCurrent NVARCHAR(255);
+  DECLARE @mutexInitial NVARCHAR(255);
+  DECLARE @mutexExists BIT = 0;
 
   IF @idfolNorm = ''
     THROW 57110, 'IDFOL es requerido', 1;
@@ -84,10 +97,19 @@ BEGIN
       SET @startedTran = 1;
       BEGIN TRANSACTION;
     END;
+    EXEC dbo.sp_ps_folio_mutex_acquire
+      @IDFOL_INPUT = @idfolNorm,
+      @ALLOW_CREATE = 0,
+      @IDFOL_CURRENT = @mutexCurrent OUTPUT,
+      @IDFOL_INITIAL = @mutexInitial OUTPUT,
+      @EXISTE = @mutexExists OUTPUT;
+    IF @mutexExists <> 1
+      THROW 57506, N'No existe folio PS para el identificador solicitado.', 1;
+    SET @idfolNorm = @mutexCurrent;
 
     UPDATE dbo.PV_CTR_FOL_ASVR
     SET ESTA = 'CERRADO_PS',
-        FCNM = @fechaProcesoMexico
+        FCNM = CONVERT(DATETIME, ((SYSUTCDATETIME() AT TIME ZONE 'UTC') AT TIME ZONE 'Central Standard Time (Mexico)'))
     WHERE IDFOL = @idfolNorm;
 
     IF @@ROWCOUNT = 0
@@ -97,7 +119,7 @@ BEGIN
     BEGIN
       DELETE FROM dbo.PV_CTR_FOL_FORMTMP
       WHERE IDFOL = @idfolNorm;
-    END;
+    END
 
     IF @startedTran = 1 AND @@TRANCOUNT > 0
       COMMIT TRANSACTION;
@@ -113,8 +135,8 @@ BEGIN
     THROW;
   END CATCH
 END;
-
 GO
+
 
 DECLARE @fechaProcesoMexico DATETIME = CONVERT(DATETIME, ((SYSUTCDATETIME() AT TIME ZONE 'UTC') AT TIME ZONE 'Central Standard Time (Mexico)'));
 

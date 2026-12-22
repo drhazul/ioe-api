@@ -1,0 +1,164 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "snapshotUtc": "2026-12-19T18:02:40.201Z",
+  "groupsWithActiveGrants": 66,
+  "missingPairs": [
+    {
+      "grupo": 3,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart"
+    },
+    {
+      "grupo": 3,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart"
+    },
+    {
+      "grupo": 3,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart"
+    },
+    {
+      "grupo": 3,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart"
+    },
+    {
+      "grupo": 2003,
+      "front": "PV_CAJAS",
+      "backend": "datart"
+    },
+    {
+      "grupo": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios"
+    },
+    {
+      "grupo": 4003,
+      "front": "PV_CAJAS",
+      "backend": "datart"
+    },
+    {
+      "grupo": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios"
+    },
+    {
+      "grupo": 6003,
+      "front": "PV_CAJAS",
+      "backend": "datart"
+    },
+    {
+      "grupo": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios"
+    },
+    {
+      "grupo": 7003,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart"
+    },
+    {
+      "grupo": 7003,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart"
+    },
+    {
+      "grupo": 9006,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart"
+    },
+    {
+      "grupo": 9006,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart"
+    },
+    {
+      "grupo": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo"
+    },
+    {
+      "grupo": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart"
+    },
+    {
+      "grupo": 11006,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart"
+    },
+    {
+      "grupo": 12006,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart"
+    },
+    {
+      "grupo": 12006,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart"
+    },
+    {
+      "grupo": 12006,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart"
+    },
+    {
+      "grupo": 13006,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart"
+    },
+    {
+      "grupo": 13006,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart"
+    },
+    {
+      "grupo": 13006,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart"
+    },
+    {
+      "grupo": 13007,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart"
+    },
+    {
+      "grupo": 13007,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart"
+    },
+    {
+      "grupo": 13007,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart"
+    }
+  ],
+  "unmappedActiveGrants": [],
+  "frontsWithoutCatalog": [
+    {
+      "id": 1,
+      "codigo": "CATALOGOS"
+    },
+    {
+      "id": 14,
+      "codigo": "DAT_JAA_TRAS"
+    },
+    {
+      "id": 21011,
+      "codigo": "DAT_JAO_INSUMO"
+    },
+    {
+      "id": 22014,
+      "codigo": "DAT_JAO_INSUMO_MAQUILADO"
+    },
+    {
+      "id": 22015,
+      "codigo": "DAT_JAO_INSUMO_BISELADO"
+    }
+  ],
+  "limitations": "Compara catálogo de código y snapshot; no certifica usuarios efectivos, sucursales, endpoints ni consumidores. No crea permisos para grupos sin flags."
+}

@@ -1,0 +1,90 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:23:28.464Z",
+  "objects": [
+    {
+      "name": "sp_ordenes_trabajo_entregar",
+      "type": "SQL_STORED_PROCEDURE",
+      "sha256": "334d6d604b21c52c6bf9384d49a6b7b109cf5d8b8ad8bcce26ec2554b9486f08",
+      "hasSignature": true,
+      "mentionsTransaction": false
+    },
+    {
+      "name": "sp_ordenes_trabajo_entregar_lote",
+      "type": "SQL_STORED_PROCEDURE",
+      "sha256": "db437e80e5409711d6135046f0fb32e8b2dbc8140309bc10ee77ceb4e8110e54",
+      "hasSignature": true,
+      "mentionsTransaction": true
+    },
+    {
+      "name": "sp_ordenes_trabajo_scan_entregar",
+      "type": "SQL_STORED_PROCEDURE",
+      "sha256": "ea4b5a08a526d3bae2f3e8f8ac597dcdfbc4872666fe3ea03a8796308fa4cadc",
+      "hasSignature": true,
+      "mentionsTransaction": false
+    },
+    {
+      "name": "tr_PV_CTR_ORDS_flujo_hist",
+      "type": "SQL_TRIGGER",
+      "sha256": "d98f15c1653e6a80bbc8dafd2b2c47c797963e3dbbb56a69ea729d0f7af9c195",
+      "hasSignature": false,
+      "mentionsTransaction": false
+    }
+  ],
+  "dependencies": [
+    {
+      "objeto": "sp_ordenes_trabajo_entregar",
+      "esquema": "dbo",
+      "referencia": "sp_ordenes_trabajo_entregar_lote"
+    },
+    {
+      "objeto": "sp_ordenes_trabajo_entregar_lote",
+      "esquema": "dbo",
+      "referencia": "DAT_LAB"
+    },
+    {
+      "objeto": "sp_ordenes_trabajo_entregar_lote",
+      "esquema": "dbo",
+      "referencia": "PV_CTR_ORDS"
+    },
+    {
+      "objeto": "sp_ordenes_trabajo_entregar_lote",
+      "esquema": "dbo",
+      "referencia": "PV_CTR_ORDS_ENTREGA"
+    },
+    {
+      "objeto": "sp_ordenes_trabajo_entregar_lote",
+      "esquema": "dbo",
+      "referencia": "PV_CTR_ORDS_ENTREGA_DET"
+    },
+    {
+      "objeto": "sp_ordenes_trabajo_scan_entregar",
+      "esquema": "dbo",
+      "referencia": "PV_CTR_ORDS"
+    },
+    {
+      "objeto": "sp_ordenes_trabajo_scan_entregar",
+      "esquema": "dbo",
+      "referencia": "sp_ordenes_trabajo_entregar"
+    },
+    {
+      "objeto": "tr_PV_CTR_ORDS_flujo_hist",
+      "esquema": null,
+      "referencia": "deleted"
+    },
+    {
+      "objeto": "tr_PV_CTR_ORDS_flujo_hist",
+      "esquema": null,
+      "referencia": "inserted"
+    },
+    {
+      "objeto": "tr_PV_CTR_ORDS_flujo_hist",
+      "esquema": "dbo",
+      "referencia": "PV_CTR_ORDS_FLUJO_HIST"
+    }
+  ],
+  "limitations": "Metadatos SQL no prueban comportamiento, efectos de trigger, dependencias dinámicas o clientes externos. Solo SELECT."
+}

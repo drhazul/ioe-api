@@ -12,7 +12,8 @@ import * as XLSX from 'xlsx';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { DatContCtrlEntity } from '../datcontctrl/datcontctrl.entity';
 import { DatDetSvrEntity } from '../datdetsvr/datdetsvr.entity';
-import { UsrModSucEntity } from '../usr-mod-suc/usr-mod-suc.entity';
+import { AccessService } from '../access/access.service';
+import { parseIdentityNumber } from '../../common/security/admin-identity';
 import {
   assertTrustedExcelUpload,
   assertTrustedWorkbookBounds,
@@ -29,27 +30,26 @@ export class ConteosService {
     private readonly detRepo: Repository<DatDetSvrEntity>,
     @InjectRepository(DatContCtrlEntity)
     private readonly ctrlRepo: Repository<DatContCtrlEntity>,
-    @InjectRepository(UsrModSucEntity)
-    private readonly usrModSucRepo: Repository<UsrModSucEntity>,
+    private readonly accessService: AccessService,
   ) {}
 
   async listConteos(user: JwtPayload, suc?: string) {
     const explicitSuc = this.normalizeSuc(suc);
-    const isAdminRole = this.isAdmin(user);
-    const allowedSucs = isAdminRole ? [] : await this.getAllowedSucs(user);
+    const accesoTotal = await this.hasExplicitFrontTotal(user);
+    const allowedSucs = accesoTotal ? [] : await this.getAllowedSucs(user);
     const allowedSet = new Set(allowedSucs);
     let where = '';
     const params: string[] = [];
 
     if (explicitSuc) {
-      if (!isAdminRole && !allowedSet.has(explicitSuc)) {
+      if (!accesoTotal && !allowedSet.has(explicitSuc)) {
         throw new ForbiddenException(
           `No autorizado para la sucursal ${explicitSuc}`,
         );
       }
       where = 'WHERE SUC = @0';
       params.push(explicitSuc);
-    } else if (!isAdminRole) {
+    } else if (!accesoTotal) {
       if (!allowedSucs.length) return [];
       const placeholders = allowedSucs.map((_, idx) => `@${idx}`).join(', ');
       where = `WHERE SUC IN (${placeholders})`;
@@ -88,9 +88,9 @@ export class ConteosService {
       '[conteos] listConteos rows:',
       rows?.length ?? 0,
       'suc:',
-      explicitSuc ?? (isAdminRole ? 'ALL' : allowedSucs.join(',')),
-      'roleId:',
-      user?.roleId,
+      explicitSuc ?? (accesoTotal ? 'ALL' : allowedSucs.join(',')),
+      'explicitFrontTotal:',
+      accesoTotal,
     );
 
     return rows;
@@ -504,6 +504,18 @@ export class ConteosService {
       user,
       suc,
     );
+    const captureScope = await this.accessService.getUserBranchScope(
+      user,
+      'DAT_CONT_CAPTURA',
+    );
+    if (
+      !captureScope.accesoTotal &&
+      !captureScope.sucursales.some((branch) => branch.toUpperCase() === sucToUse.toUpperCase())
+    ) {
+      throw new ForbiddenException(
+        `No autorizado para leer capturas de la sucursal ${sucToUse}`,
+      );
+    }
 
     const estado = (ctrl.ESTA ?? '').trim().toUpperCase();
     if (estado === 'AJUSTADO' || estado === 'CERRADO_AJUSTADO') {
@@ -1009,7 +1021,7 @@ export class ConteosService {
     if (!contCode) throw new BadRequestException('CONT es obligatorio');
 
     const explicitSuc = this.normalizeSuc(suc);
-    const isAdmin = this.isAdmin(user);
+    const isAdmin = await this.hasExplicitFrontTotal(user);
     const allowedSucs = isAdmin ? [] : await this.getAllowedSucs(user);
     const allowedSet = new Set(allowedSucs);
 
@@ -1078,8 +1090,13 @@ export class ConteosService {
     return { contCode, sucToUse, ctrl };
   }
 
-  private isAdmin(user: JwtPayload) {
-    return Number(user?.roleId ?? 0) === 1;
+  private async hasExplicitFrontTotal(user: JwtPayload) {
+    const userId = parseIdentityNumber(user?.sub);
+    const roleId = parseIdentityNumber(user?.roleId);
+    if (!Number.isSafeInteger(userId) || userId <= 0 || !Number.isSafeInteger(roleId) || roleId < 0) {
+      return false;
+    }
+    return this.accessService.hasExplicitFrontTotal(userId, roleId);
   }
 
   private normalizeSuc(value?: string | null) {
@@ -1088,25 +1105,11 @@ export class ConteosService {
   }
 
   private async getAllowedSucs(user: JwtPayload) {
-    const username = (user?.username ?? '').trim();
-    if (!username) {
-      throw new ForbiddenException('Usuario no disponible en token');
-    }
-    const rows = await this.usrModSucRepo.find({
-      where: {
-        MODULO: ConteosService.INVENTARIOS_MODULO,
-        USUARIO: username,
-        ACTIVO: true,
-      },
-      order: { SUC: 'ASC' },
-    });
-
-    const allowed = new Set<string>();
-    for (const row of rows) {
-      const suc = this.normalizeSuc(row.SUC);
-      if (suc) allowed.add(suc);
-    }
-    return Array.from(allowed);
+    const scope = await this.accessService.getUserBranchScope(
+      user,
+      ConteosService.INVENTARIOS_MODULO,
+    );
+    return scope.sucursales;
   }
 
   private extractSqlErrorMeta(err: unknown) {

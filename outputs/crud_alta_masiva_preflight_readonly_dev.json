@@ -1,0 +1,386 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:28:14.144Z",
+  "columns": [
+    {
+      "name": "BatchId",
+      "tipo": "uniqueidentifier",
+      "max_length": 16,
+      "is_nullable": false,
+      "is_identity": false
+    },
+    {
+      "name": "RowNum",
+      "tipo": "int",
+      "max_length": 4,
+      "is_nullable": false,
+      "is_identity": false
+    },
+    {
+      "name": "Status",
+      "tipo": "nvarchar",
+      "max_length": 40,
+      "is_nullable": false,
+      "is_identity": false
+    },
+    {
+      "name": "ErrorMsg",
+      "tipo": "nvarchar",
+      "max_length": -1,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "CreatedAt",
+      "tipo": "datetime2",
+      "max_length": 6,
+      "is_nullable": false,
+      "is_identity": false
+    },
+    {
+      "name": "SUC",
+      "tipo": "nvarchar",
+      "max_length": 10,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "TIPO",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "ART",
+      "tipo": "nvarchar",
+      "max_length": 20,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "UPC",
+      "tipo": "nvarchar",
+      "max_length": 30,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "CLAVESAT",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "UNIMEDSAT",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "DES",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "STOCK",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "STOCK_MIN",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "ESTATUS",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "DIA_REABASTO",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "PVTA",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "CTOP",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "PROV_1",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "CTO_PROV1",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "PROV_2",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "CTO_PROV2",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "PROV_3",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "CTO_PROV3",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "UN_COMP",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "FACT_COMP",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "UN_VTA",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "FACT_VTA",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "BASE",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "SPH",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "CYL",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "ADIC",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "DEPA",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "SUBD",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "CLAS",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "SCLA",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "SCLA2",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "UMUE",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "UTRA",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "UNIV",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "UFRE",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "BLOQ",
+      "tipo": "nvarchar",
+      "max_length": 40,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "MARCA",
+      "tipo": "nvarchar",
+      "max_length": 510,
+      "is_nullable": true,
+      "is_identity": false
+    },
+    {
+      "name": "MODELO",
+      "tipo": "nvarchar",
+      "max_length": -1,
+      "is_nullable": true,
+      "is_identity": false
+    }
+  ],
+  "indexes": [
+    {
+      "name": "IX_JA_NVO_ART_CON_Batch_Row",
+      "is_unique": false,
+      "key_ordinal": 1,
+      "columna": "BatchId"
+    },
+    {
+      "name": "IX_JA_NVO_ART_CON_Batch_Row",
+      "is_unique": false,
+      "key_ordinal": 2,
+      "columna": "RowNum"
+    },
+    {
+      "name": "IX_JA_NVO_ART_CON_Batch_Status",
+      "is_unique": false,
+      "key_ordinal": 1,
+      "columna": "BatchId"
+    },
+    {
+      "name": "IX_JA_NVO_ART_CON_Batch_Status",
+      "is_unique": false,
+      "key_ordinal": 2,
+      "columna": "Status"
+    },
+    {
+      "name": "IX_JA_NVO_ART_CON_Batch_UPC",
+      "is_unique": false,
+      "key_ordinal": 1,
+      "columna": "BatchId"
+    },
+    {
+      "name": "IX_JA_NVO_ART_CON_Batch_UPC",
+      "is_unique": false,
+      "key_ordinal": 2,
+      "columna": "UPC"
+    }
+  ],
+  "triggers": [
+    {
+      "tabla": "DAT_ART",
+      "name": "trg_dat_art_dev_provd_reserva",
+      "is_disabled": true
+    }
+  ],
+  "sequence": [
+    {
+      "name": "SEQ_DAT_ART",
+      "valor_actual": "52118083",
+      "is_cached": true
+    }
+  ],
+  "procedures": [
+    {
+      "name": "sp_art_masiva_validate_batch",
+      "installedHash": "01c481d9ae28631ee18c1548be0025920eede7c2b7aa0a0cfadbcaa422fc36b6",
+      "localHash": "01c481d9ae28631ee18c1548be0025920eede7c2b7aa0a0cfadbcaa422fc36b6",
+      "matchesLocalNormalized": true,
+      "usesSequence": false
+    },
+    {
+      "name": "sp_art_masiva_commit_batch",
+      "installedHash": "eacfa58e074977a9e6994c0dfdff9ddf9ada759b812d494a9d69cc12fe1583c7",
+      "localHash": "eacfa58e074977a9e6994c0dfdff9ddf9ada759b812d494a9d69cc12fe1583c7",
+      "matchesLocalNormalized": true,
+      "usesSequence": true
+    }
+  ],
+  "limitations": "Solo lectura; comparación textual no certifica ejecución ni concurrencia. Secuencias SQL Server no se revierten con rollback."
+}

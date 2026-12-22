@@ -24,6 +24,7 @@ describe('PvCtrOrdsService.createFromQuoteLine', () => {
     rollbackTransaction: jest.Mock;
     release: jest.Mock;
   };
+  let canDelete: boolean;
 
   const baseDto: CreateOrdFromQuoteLineDto = {
     idfol: 'DF01040220261210',
@@ -44,12 +45,37 @@ describe('PvCtrOrdsService.createFromQuoteLine', () => {
   };
 
   const baseUser = {
-    sub: 10,
+    sub: 10, roleId: 2,
     username: 'opv_demo',
     suc: 'DF01',
   } as any;
 
+  const ticketLineRow = (overrides: Record<string, unknown> = {}) => ({
+    ID: baseDto.ticketId,
+    IDFOL: baseDto.idfol,
+    UPC: '750000000001',
+    ART: baseDto.art,
+    DES: baseDto.descArt,
+    CTD: baseDto.ctd,
+    PVTA: 100,
+    PVTAT: 100,
+    ORD: null,
+    IDDEV: null,
+    CTDD: null,
+    CTDDF: null,
+    TICKET_REL: null,
+    ...overrides,
+  });
+  const mutexRows = (...folios: string[]) =>
+    folios.map((idfol, index) => ({
+      REQUEST_ID: index + 1,
+      IDFOL_CURRENT: idfol,
+      IDFOL_INITIAL: idfol,
+      EXISTIA: 1,
+    }));
+
   beforeEach(() => {
+    canDelete = false;
     const repo = {} as Repository<PvCtrOrdsEntity>;
     queryRunner = {
       connect: jest.fn().mockResolvedValue(undefined),
@@ -75,7 +101,126 @@ describe('PvCtrOrdsService.createFromQuoteLine', () => {
       dataSource as unknown as DataSource,
       audit,
       relationAuthStore as unknown as PvCtrOrdsRelationAuthStore,
+      {getEffectiveCrudPermissions: async()=>({canRead:true,canUpdate:true,canDelete}),getUserBranchScope:async()=>({accesoTotal:false,sucursales:['DF01']})} as any,
     );
+  });
+
+  it('rechaza lectura sin identidad y baja sin permiso antes de SQL', async () => {
+    await expect(service.findOne('A', {...baseUser,roleId:undefined})).rejects.toMatchObject({status:403});
+    await expect(service.findOne('A', baseUser,'canDelete')).rejects.toMatchObject({status:403});
+    expect(dataSource.query).not.toHaveBeenCalled();
+  });
+
+  it('usa sucursal del folio si falta y exige ambas cuando difieren', async () => {
+    dataSource.query.mockResolvedValueOnce([{SUC:'',folioSuc:'DF01'}])
+      .mockResolvedValueOnce([{SUC:'DF01',folioSuc:'DF02'}])
+      .mockResolvedValueOnce([{SUC:'DF02',folioSuc:'DF01'}]);
+    await expect(service.findOne('A',baseUser)).resolves.toEqual({SUC:''});
+    await expect(service.findOne('B',baseUser)).rejects.toMatchObject({status:403});
+    await expect(service.findOne('C',baseUser)).rejects.toMatchObject({status:403});
+  });
+
+  it('exige D para quitar la ORD vinculada desde la cotización', async () => {
+    await expect(
+      service.deleteFromQuoteLine(
+        { iord: 'A', ticketId: baseDto.ticketId, idfol: baseDto.idfol },
+        baseUser,
+      ),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(dataSource.createQueryRunner).not.toHaveBeenCalled();
+  });
+
+  it('impide borrar una orden de otro folio antes de modificar datos', async () => {
+    canDelete = true;
+    queryRunner.query.mockResolvedValueOnce([{IDFOL:'otro',SUC:'DF01'}]);
+    await expect(service.deleteFromQuoteLine({iord:'A',ticketId:baseDto.ticketId,idfol:baseDto.idfol},baseUser)).rejects.toMatchObject({status:403});
+    expect(queryRunner.query).toHaveBeenCalledTimes(1);
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalled();
+  });
+
+  it('bloquea folio PS antes de releer ORD y rechaza si folio cambió', async () => {
+    canDelete = true;
+    queryRunner.query
+      .mockResolvedValueOnce([{ IORD: 'A', IDFOL: baseDto.idfol, SUC: 'DF01' }])
+      .mockResolvedValueOnce([
+        {
+          IDFOL_CURRENT: baseDto.idfol,
+          IDFOL_INITIAL: baseDto.idfol,
+          EXISTE: 1,
+        },
+      ])
+      .mockResolvedValueOnce([{ IORD: 'A', IDFOL: 'DF01-OTRO', SUC: 'DF01' }]);
+
+    await expect(
+      service.deleteFromQuoteLine(
+        { iord: 'A', ticketId: baseDto.ticketId },
+        baseUser,
+      ),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(String(queryRunner.query.mock.calls[1][0])).toContain(
+      'sp_ps_folio_mutex_acquire',
+    );
+    expect(String(queryRunner.query.mock.calls[2][0])).toContain(
+      'PV_CTR_ORDS WITH (UPDLOCK,HOLDLOCK)',
+    );
+    expect(queryRunner.query).toHaveBeenCalledTimes(3);
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalled();
+  });
+
+  it('desvincula solo en el folio real cuando no se recibe idfol', async () => {
+    canDelete = true;
+    queryRunner.query.mockResolvedValueOnce([
+      { IORD: 'A', IDFOL: baseDto.idfol, SUC: null, TICKET_REL: '' },
+    ])
+      .mockResolvedValueOnce([
+        {
+          IDFOL_CURRENT: baseDto.idfol,
+          IDFOL_INITIAL: baseDto.idfol,
+          EXISTE: 1,
+        },
+      ])
+      .mockResolvedValueOnce([
+        { IORD: 'A', IDFOL: baseDto.idfol, SUC: null, TICKET_REL: '' },
+      ])
+      .mockResolvedValueOnce([{SUC:'DF01',AUT:'CP',ESTA:'PENDIENTE',ORD:'A'}]);
+    await service.deleteFromQuoteLine({iord:'A',ticketId:baseDto.ticketId},baseUser);
+    expect(queryRunner.query).toHaveBeenLastCalledWith(expect.stringContaining('AND IDFOL = @2'),['A',baseDto.ticketId,baseDto.idfol]);
+    expect(String(queryRunner.query.mock.calls[6][0])).toContain(
+      "IF @@ROWCOUNT <> 1 THROW 51080, 'PV_TICKET_LOG_ROW_CONFLICT'",
+    );
+    expect(queryRunner.commitTransaction).toHaveBeenCalled();
+  });
+
+  it('convierte una carrera al actualizar PV_TICKET_LOG en conflicto', async () => {
+    canDelete = true;
+    queryRunner.query
+      .mockResolvedValueOnce([
+        { IORD: 'A', IDFOL: baseDto.idfol, SUC: null, TICKET_REL: '' },
+      ])
+      .mockResolvedValueOnce([
+        {
+          IDFOL_CURRENT: baseDto.idfol,
+          IDFOL_INITIAL: baseDto.idfol,
+          EXISTE: 1,
+        },
+      ])
+      .mockResolvedValueOnce([
+        { IORD: 'A', IDFOL: baseDto.idfol, SUC: null, TICKET_REL: '' },
+      ])
+      .mockResolvedValueOnce([{ SUC: 'DF01', AUT: 'CP', ESTA: 'PENDIENTE', ORD: 'A' }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(
+        Object.assign(new Error('PV_TICKET_LOG_ROW_CONFLICT'), { number: 51080 }),
+      );
+
+    await expect(
+      service.deleteFromQuoteLine(
+        { iord: 'A', ticketId: baseDto.ticketId },
+        baseUser,
+      ),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(queryRunner.rollbackTransaction).toHaveBeenCalled();
   });
 
   it('crea ORD y devuelve encabezado + detalles', async () => {
@@ -87,6 +232,9 @@ describe('PvCtrOrdsService.createFromQuoteLine', () => {
       ])
       .mockResolvedValueOnce([{ USERNAME: 'opv_demo' }]);
     queryRunner.query
+      .mockResolvedValueOnce(mutexRows(baseDto.idfol))
+      .mockResolvedValueOnce([ticketLineRow()])
+      .mockResolvedValueOnce([{SUC:'DF01',AUT:'CP',ESTA:'PENDIENTE',ORD:null}])
       .mockResolvedValueOnce([{ IORD: iord }])
       .mockResolvedValueOnce([{ IORD: iord, IDFOL: baseDto.idfol }])
       .mockResolvedValueOnce([
@@ -102,7 +250,13 @@ describe('PvCtrOrdsService.createFromQuoteLine', () => {
     expect(result.header?.IORD).toBe(iord);
     expect(result.details).toHaveLength(3);
     expect(dataSource.query).toHaveBeenCalledTimes(2);
-    expect(queryRunner.query).toHaveBeenCalledTimes(3);
+    expect(queryRunner.query).toHaveBeenCalledTimes(6);
+    expect(String(queryRunner.query.mock.calls[0][0])).toContain(
+      'sp_ps_folio_mutex_acquire_set',
+    );
+    expect(String(queryRunner.query.mock.calls[1][0])).toContain(
+      'PV_TICKET_LOG WITH (UPDLOCK, HOLDLOCK)',
+    );
   });
 
   it('rechaza cuando clien = 1', async () => {
@@ -218,7 +372,10 @@ describe('PvCtrOrdsService.createFromQuoteLine', () => {
       ])
       .mockResolvedValueOnce([{ USERNAME: 'opv_demo' }]);
     queryRunner.query
-      .mockResolvedValueOnce([{ IORD: existingIord }])
+      .mockResolvedValueOnce(mutexRows(baseDto.idfol))
+      .mockResolvedValueOnce([ticketLineRow({ ORD: existingIord })])
+      .mockResolvedValueOnce([{SUC:'DF01',AUT:'CP',ESTA:'PENDIENTE',ORD:existingIord}])
+      .mockResolvedValueOnce([{ IORD: existingIord, IDFOL:baseDto.idfol,SUC:"DF01" }])
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ IORD: existingIord, IDFOL: baseDto.idfol }])
       .mockResolvedValueOnce([
@@ -239,7 +396,7 @@ describe('PvCtrOrdsService.createFromQuoteLine', () => {
     expect(result.iord).toBe(existingIord);
     expect(result.message).toBe('ORD existente actualizada correctamente');
     expect(dataSource.query).toHaveBeenCalledTimes(2);
-    expect(queryRunner.query).toHaveBeenCalledTimes(4);
+    expect(queryRunner.query).toHaveBeenCalledTimes(7);
   });
 
   it('rechaza ticket relacionado de cliente distinto', async () => {
@@ -253,6 +410,10 @@ describe('PvCtrOrdsService.createFromQuoteLine', () => {
       ])
       .mockResolvedValueOnce([{ USERNAME: 'opv_demo' }]);
     queryRunner.query
+      .mockResolvedValueOnce(mutexRows(baseDto.idfol, 'DF10-REL-0001'))
+      .mockResolvedValueOnce([ticketLineRow()])
+      .mockResolvedValueOnce([{SUC:'DF01',AUT:'CP',ESTA:'PENDIENTE',ORD:null}])
+      .mockResolvedValueOnce([{SUC:'DF01'}])
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ ID: 'linea-rel-cliente-distinto' }]);
 
@@ -297,6 +458,10 @@ describe('PvCtrOrdsService.createFromQuoteLine', () => {
       ])
       .mockResolvedValueOnce([{ USERNAME: 'opv_demo' }]);
     queryRunner.query
+      .mockResolvedValueOnce(mutexRows(baseDto.idfol, 'DF10-REL-0002'))
+      .mockResolvedValueOnce([ticketLineRow()])
+      .mockResolvedValueOnce([{SUC:'DF01',AUT:'CP',ESTA:'PENDIENTE',ORD:null}])
+      .mockResolvedValueOnce([{SUC:'DF01'}])
       .mockResolvedValueOnce([{ ID: 'linea-rel-ok' }])
       .mockResolvedValueOnce([{ IORD: iord }])
       .mockResolvedValueOnce([])
@@ -316,10 +481,42 @@ describe('PvCtrOrdsService.createFromQuoteLine', () => {
     );
 
     expect(result.created).toBe(true);
+    const mutexCall = queryRunner.query.mock.calls.find(([sql]) =>
+      String(sql).includes('sp_ps_folio_mutex_acquire_set'),
+    );
+    expect(mutexCall?.[1]).toEqual([
+      1,
+      baseDto.idfol,
+      0,
+      null,
+      2,
+      'DF10-REL-0002',
+      0,
+      null,
+    ]);
+    const lockedLineIndex = queryRunner.query.mock.calls.findIndex(([sql]) =>
+      String(sql).includes('PV_TICKET_LOG WITH (UPDLOCK, HOLDLOCK)'),
+    );
     const insertCall = queryRunner.query.mock.calls.find(([sql]) =>
       String(sql).includes('INSERT INTO dbo.PV_TICKET_LOG'),
     );
     expect(insertCall).toBeDefined();
+    expect(lockedLineIndex).toBeGreaterThanOrEqual(0);
+    expect(queryRunner.query.mock.calls.indexOf(insertCall!)).toBeGreaterThan(
+      lockedLineIndex,
+    );
+    const lineUpdateCall = queryRunner.query.mock.calls.find(([sql]) =>
+      String(sql).includes('UPDATE dbo.PV_TICKET_LOG'),
+    );
+    const mutexIndex = queryRunner.query.mock.calls.indexOf(mutexCall!);
+    const updateIndex = queryRunner.query.mock.calls.indexOf(lineUpdateCall!);
+    const insertIndex = queryRunner.query.mock.calls.indexOf(insertCall!);
+    expect(mutexIndex).toBeLessThan(lockedLineIndex);
+    expect(updateIndex).toBeGreaterThan(lockedLineIndex);
+    expect(insertIndex).toBeGreaterThan(updateIndex);
+    expect(String(lineUpdateCall?.[0])).toContain(
+      "IF @@ROWCOUNT <> 1 THROW 51080, 'PV_TICKET_LOG_ROW_CONFLICT'",
+    );
     expect(String(insertCall?.[0])).toContain('NULL,');
     expect(insertCall?.[1]).not.toContain(iord);
   });

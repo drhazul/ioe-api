@@ -5,7 +5,9 @@ import {
   NotFoundException,
   Logger,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { AccessService } from '../access/access.service';
+import { alcancePv } from '../pvctrfolasvr/alcance-pv';
+import { operadoresPv } from '../pvctrfolasvr/operadores-pv';
 import * as bcrypt from 'bcrypt';
 import { DataSource, QueryFailedError, QueryRunner } from 'typeorm';
 import { AuditService } from '../audit/audit.service';
@@ -53,10 +55,20 @@ export class FormasPagoCambiosService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly audit: AuditService,
-    private readonly config: ConfigService,
+    private readonly access: AccessService,
   ) {}
 
-  async listCatalog() {
+  alcance(user: JwtPayload, action: 'canRead' | 'canUpdate' = 'canRead') {
+    return alcancePv(this.access, user, 'formas-pago-cambios', action, this.resolveOpv(user));
+  }
+
+  async operadores(user: JwtPayload) {
+    if (!(await this.alcance(user)).accesoTotal) throw new ForbiddenException('Se requiere acceso total');
+    return operadoresPv(this.dataSource);
+  }
+
+  async listCatalog(user: JwtPayload) {
+    await this.alcance(user);
     try {
       const rows = await this.dataSource.query(`
         SELECT
@@ -88,40 +100,18 @@ export class FormasPagoCambiosService {
 
   async listToday(user: JwtPayload, query?: ListFormaPagoCambioTodayQueryDto) {
     try {
-      const isAdmin = this.isAdmin(user);
-      const actorSuc = this.normalizeUpper(user?.suc ?? '');
-      const actorOpv = this.normalizeUpper(user?.username ?? '');
+      const scope = await this.alcance(user);
       const requestedSuc = this.normalizeUpper(query?.suc ?? '');
       const requestedOpv = this.normalizeUpper(query?.opv ?? '');
-      const effectiveSuc = isAdmin ? requestedSuc : actorSuc;
-      const effectiveOpv = isAdmin ? requestedOpv : actorOpv;
-
-      if (isAdmin) {
-        if (!effectiveSuc || !effectiveOpv) {
-          return [];
-        }
-      } else {
-        if (!actorSuc) {
-          throw new BadRequestException(
-            'No se pudo resolver sucursal para consultar cambios de forma de pago',
-          );
-        }
-        if (!actorOpv) {
-          throw new BadRequestException(
-            'No se pudo resolver OPV para consultar cambios de forma de pago',
-          );
-        }
-        if (requestedSuc && requestedSuc !== actorSuc) {
-          throw new ForbiddenException(
-            'No autorizado para consultar otra sucursal',
-          );
-        }
-        if (requestedOpv && requestedOpv !== actorOpv) {
-          throw new ForbiddenException(
-            'No autorizado para consultar otro OPV',
-          );
-        }
+      const effectiveSuc = requestedSuc || (scope.accesoTotal ? '' : scope.suc);
+      const effectiveOpv = scope.accesoTotal ? requestedOpv : scope.opv;
+      if (!scope.accesoTotal && !scope.sucursales.includes(effectiveSuc)) {
+        throw new ForbiddenException('Sucursal no autorizada');
       }
+      if (!scope.accesoTotal && requestedOpv && requestedOpv !== scope.opv) {
+        throw new ForbiddenException('No autorizado para consultar otro OPV');
+      }
+      if (!effectiveSuc || !effectiveOpv) return [];
 
       const formTable = await this.resolveFormTable();
       const hasFormAut = await this.hasColumn(
@@ -239,6 +229,7 @@ export class FormasPagoCambiosService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    const scope = await this.alcance(user, 'canUpdate');
     const idf = this.normalize(idfRaw);
     if (!idf) {
       throw new BadRequestException('idf es requerido');
@@ -289,7 +280,8 @@ export class FormasPagoCambiosService {
 
       const targetRows = await qr.query(
         `
-        SELECT TOP 1
+        SELECT TOP 2
+          A.SUC AS SUC,
           CONVERT(date, A.FCN) AS FCN,
           CAST(A.AUT AS nvarchar(10)) AS AUT_ASVR,
           CAST(A.IDFOL AS nvarchar(255)) AS IDFOL,
@@ -308,6 +300,7 @@ export class FormasPagoCambiosService {
         [idf],
       );
 
+      if (targetRows?.length > 1) throw new ForbiddenException('Detalle de pago ambiguo');
       const targetRaw = (targetRows?.[0] ?? null) as Record<
         string,
         unknown
@@ -317,8 +310,10 @@ export class FormasPagoCambiosService {
       }
 
       const target = this.mapCambioDetalleRow(targetRaw);
-      const isAdmin = this.isAdmin(user);
-      const opv = isAdmin ? '' : this.resolveOpv(user);
+      const suc = this.normalizeUpper(target.SUC);
+      if (!suc || (!scope.accesoTotal && !scope.sucursales.includes(suc))) {
+        throw new ForbiddenException('Sucursal no autorizada para cambio de forma de pago');
+      }
 
       if (!this.isToday(target.FCN)) {
         throw new ForbiddenException(
@@ -334,7 +329,7 @@ export class FormasPagoCambiosService {
           'La transacción no tiene AUT permitido para cambio de forma',
         );
       }
-      if (!isAdmin && this.normalizeUpper(target.OPVM) !== opv) {
+      if (!scope.accesoTotal && this.normalizeUpper(target.OPVM) !== scope.opv) {
         throw new ForbiddenException(
           'La transacción no pertenece al OPV autenticado',
         );
@@ -373,9 +368,9 @@ export class FormasPagoCambiosService {
         UPDATE ${formTable}
           SET FORM = @1,
               AUT = @2
-        WHERE CAST(IDF AS nvarchar(255)) = @0
+        WHERE CAST(IDF AS nvarchar(255)) = @0 AND IDFOL = @3
         `,
-        [idf, newForm, nextAut],
+        [idf, newForm, nextAut, target.IDFOL],
       );
 
       const afterRows = await qr.query(
@@ -386,9 +381,9 @@ export class FormasPagoCambiosService {
           CAST(FORM AS nvarchar(255)) AS FORM,
           CAST(AUT AS nvarchar(255)) AS AUT
         FROM ${formTable}
-        WHERE CAST(IDF AS nvarchar(255)) = @0
+        WHERE CAST(IDF AS nvarchar(255)) = @0 AND IDFOL = @1
         `,
-        [idf],
+        [idf, target.IDFOL],
       );
       const afterRaw = (afterRows?.[0] ?? null) as Record<
         string,
@@ -420,7 +415,7 @@ export class FormasPagoCambiosService {
           ? 'PV_CTR_FOL_FORM_SVR'
           : 'PV_CTR_FOL_FORM',
         ENTIDAD_ID: idf,
-        SUC: user?.suc ?? null,
+        SUC: suc,
         METADATA_JSON: JSON.stringify({
           idf,
           idfol: this.normalize(target.IDFOL),
@@ -642,47 +637,6 @@ export class FormasPagoCambiosService {
       );
     }
     return opv;
-  }
-
-  private parseIds(...values: Array<string | undefined>) {
-    const out: number[] = [];
-    for (const value of values) {
-      if (!value) continue;
-      for (const part of value.split(',')) {
-        const n = Number(part.trim());
-        if (Number.isFinite(n)) out.push(n);
-      }
-    }
-    return out;
-  }
-
-  private isAdmin(user?: JwtPayload | null) {
-    const username = this.normalizeUpper(user?.username ?? '');
-    if (username === 'ADMIN') return true;
-
-    const roleId = Number(user?.roleId ?? 0);
-    const nivel = Number(user?.nivel ?? 0);
-
-    const adminRoleIds = this.parseIds(
-      this.config.get<string>('ADMIN_ROLE_IDS'),
-      this.config.get<string>('ADMIN_ROLE_ID'),
-      process.env.ADMIN_ROLE_IDS,
-      process.env.ADMIN_ROLE_ID,
-    );
-    const adminNiveles = this.parseIds(
-      this.config.get<string>('ADMIN_NIVELES'),
-      this.config.get<string>('ADMIN_NIVEL'),
-      process.env.ADMIN_NIVELES,
-      process.env.ADMIN_NIVEL,
-    );
-
-    const roleAllowed = (adminRoleIds.length ? adminRoleIds : [1]).includes(
-      roleId,
-    );
-    const nivelAllowed =
-      adminNiveles.length > 0 && adminNiveles.includes(nivel);
-
-    return roleAllowed || nivelAllowed;
   }
 
   private isToday(value: unknown) {

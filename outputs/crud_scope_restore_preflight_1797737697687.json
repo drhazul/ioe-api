@@ -1,0 +1,109 @@
+{
+  "rehearsal": {
+    "scopes": {
+      "reverted": 286,
+      "preserved": 200,
+      "restored": 486
+    },
+    "grants": {
+      "reverted": 20,
+      "preserved": 110,
+      "restored": 130
+    },
+    "links": {
+      "reverted": 1,
+      "preserved": 108,
+      "restored": 109
+    }
+  },
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-20T03:34:57.687Z",
+  "results": [
+    {
+      "batch": "asignar_crud_scope",
+      "grants": 4,
+      "links": 0,
+      "mod": "DAT_JAO_ORD_ASIGNAR",
+      "count": 41,
+      "matched": 41,
+      "live": 41,
+      "exact": true
+    },
+    {
+      "batch": "datart_5001_sucursales",
+      "grants": 0,
+      "links": 0,
+      "mod": "DAT_JAA_CAT",
+      "count": 5,
+      "matched": 5,
+      "live": 5,
+      "exact": true
+    },
+    {
+      "batch": "datart_udf01ja04_sucursales",
+      "grants": 0,
+      "links": 0,
+      "mod": "DAT_JAA_CAT",
+      "count": 7,
+      "matched": 7,
+      "live": 7,
+      "exact": true
+    },
+    {
+      "batch": "entregadas_garantia_scope",
+      "grants": 0,
+      "links": 0,
+      "mod": "DAT_JAO_ORD_ENTREGADAS",
+      "count": 31,
+      "matched": 31,
+      "live": 31,
+      "exact": true
+    },
+    {
+      "batch": "entregar_crud_scope",
+      "grants": 3,
+      "links": 0,
+      "mod": "DAT_JAO_ORD_ENTREGAR",
+      "count": 46,
+      "matched": 46,
+      "live": 46,
+      "exact": true
+    },
+    {
+      "batch": "enviar_crud_scope",
+      "grants": 3,
+      "links": 0,
+      "mod": "DAT_JAO_ORD_ENVIAR",
+      "count": 46,
+      "matched": 46,
+      "live": 46,
+      "exact": true
+    },
+    {
+      "batch": "recibir_crud_scope",
+      "grants": 5,
+      "links": 5,
+      "mod": "DAT_JAO_ORD_RECIBIR",
+      "count": 57,
+      "matched": 57,
+      "live": 57,
+      "exact": true
+    },
+    {
+      "batch": "regresar_tienda_crud_scope",
+      "grants": 3,
+      "links": 0,
+      "mod": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "count": 46,
+      "matched": 46,
+      "live": 46,
+      "exact": true
+    }
+  ],
+  "total": 279,
+  "grants": 18,
+  "links": 5
+}

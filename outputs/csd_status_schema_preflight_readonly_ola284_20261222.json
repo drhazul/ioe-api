@@ -1,0 +1,54 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-22T12:58:52.192Z",
+  "operation": "SELECT-only metadata from sys.tables, sys.schemas, sys.columns",
+  "columns": [
+    {
+      "esquema": "dbo",
+      "tabla": "FAC_SVR_SHAP",
+      "columna": "IDFOL",
+      "tipo": "nvarchar",
+      "nullable": false
+    },
+    {
+      "esquema": "dbo",
+      "tabla": "FAC_SVR_SHAP",
+      "columna": "RfcEmisor",
+      "tipo": "nvarchar",
+      "nullable": true
+    },
+    {
+      "esquema": "dbo",
+      "tabla": "FACT_CSD",
+      "columna": "RFC",
+      "tipo": "nvarchar",
+      "nullable": false
+    },
+    {
+      "esquema": "dbo",
+      "tabla": "FACT_CSD",
+      "columna": "NO_CERTIFICADO",
+      "tipo": "nvarchar",
+      "nullable": false
+    },
+    {
+      "esquema": "dbo",
+      "tabla": "FACT_CSD",
+      "columna": "VIGENCIA_HASTA",
+      "tipo": "datetime2",
+      "nullable": false
+    },
+    {
+      "esquema": "dbo",
+      "tabla": "FACT_CSD",
+      "columna": "ACTIVO",
+      "tipo": "bit",
+      "nullable": false
+    }
+  ],
+  "ddlDmlExecuted": false,
+  "productionAccessed": false
+}

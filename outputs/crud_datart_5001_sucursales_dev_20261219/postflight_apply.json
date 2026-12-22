@@ -1,0 +1,45 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:18:25.878Z",
+  "action": "--apply",
+  "after": [
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "5001",
+      "SUC": "DF01",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:18:25"
+    },
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "5001",
+      "SUC": "DF04",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:18:25"
+    },
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "5001",
+      "SUC": "DF05",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:18:25"
+    },
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "5001",
+      "SUC": "DF06",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:18:25"
+    },
+    {
+      "MODULO": "DAT_JAA_CAT",
+      "USUARIO": "5001",
+      "SUC": "DF14",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T13:18:25"
+    }
+  ]
+}

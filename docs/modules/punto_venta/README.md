@@ -1,5 +1,7 @@
 # Punto de venta (API)
 
+Retiro parcial usa PV_CAJAS → retiros. Consulta y catálogo requieren R, alta R+C, edición de detalles, efectivo, cancelación y finalización R+U, quitar detalle R+D. La API valida la sede del operador frente al alcance efectivo y conserva OPV en los procedimientos. DAT_RET_CTR_SVR no almacena SUC, por lo que no certifica la sede histórica del retiro. Las 15 rutas de tablas datretctrsvr, datretdetsvr y datretdetefecsvr exigen ACCESO_TOTAL explícito. El mapa fuente de PV_CAJAS tiene 16 Backends; el snapshot SELECT-only DEV Ola259 confirma R/C/U/D en los grupos 2003, 4003 y 6003 para los 16. Se conservan las restricciones operativas y la consulta contextual de artículos.
+
 > C01 retirado de master productivo el 2026-11-05; desarrollo preservado en feature/lealtad-c01-preservado-20261105. Fechas comerciales se presentan sin convertir zona del dispositivo.
 
 - C01 corrección y UAT (2026-10-23): [contrato de conexión, aliases y errores seguros](LEALTAD_C01_DIAGNOSTICO_20261023.md). Reconsulta es GET sobre folio existente; cero movimientos. `RECOMPENSAS_API_URL` usa base HTTPS; admite sufijo `/api` sin duplicarlo.
@@ -47,6 +49,9 @@ Enlaces relacionados:
 - `POST /promociones/evaluar/:idfol`
 - `POST /promociones/aplicar/:idfol`
 - `GET /promociones/aplicadas/:idfol`
+
+Las tres rutas por folio admiten Caja (`PV_CAJAS → pvctrfolasvr`) o Gestión de Promociones (`PV_PROMO_GES → promociones`). Para evaluar o consultar se requiere R. Para aplicar se requiere R y U. Al menos uno de los dos módulos debe aportar todos los permisos requeridos y el acceso a la sucursal del folio real, incluso al consultar por folio inicial. Caja conserva su contrato de folios y no obtiene permisos para administrar reglas promocionales.
+
 - Script SQL obligatorio:
 - `sql/2026-05-09_promociones_descuentos_base.sql`
 - alcance SQL:
@@ -54,11 +59,12 @@ Enlaces relacionados:
 - crea `PROMO_REGLA_CRITERIO`, `PROMO_REGLA_BENEFICIO`, `PROMO_TICKET_DESC_APLI`, `PROMO_TICKET_GRATIS_REL` y `PROMO_TICKET_GRATIS_DET`.
 - crea `sp_promo_evaluar_folio` y `sp_promo_desc_aplicadas_folio`.
 - regla de seguridad:
-- administración de promociones habilitada para `admin`, `JEFOPE/JEFOPER` y supervisor (`SUPERPV/SUPERVISOR/SUPERVP`).
-- alcance por sucursal: lectura/escritura validada con `USR_MOD_SUC` para módulo `PV_PROMO_GES` (fallback a `SUC` del JWT cuando no hay filas).
+- Estado Ola99 (2026-12-19): CRUD de gestión usa `GRUPMOD_FRONT_PERM` mediante `AccessService.getEffectiveCrudPermissions(PV_PROMO_GES, promociones)`, con banderas por grupo Front y módulo Backend; no concede CRUD por allowlist de rol.
+- Alcance por sucursal: asignaciones activas exactas `USR_MOD_SUC.MODULO=PV_PROMO_GES`; si no hay asignaciones, se permite solo la sucursal primaria validada en `DAT_SUC`. Acceso total requiere grupo Front 0 explícito. No existe bypass por creador; una fila multi-sucursal requiere autorización de todas sus sucursales.
+- Borrado físico `/promociones/:idProm/hard` mantiene protección adicional AdminOnly. Evaluación/aplicación por folio e histórico quedan fuera de esta migración CRUD y requieren validar caller, actor y sucursal real.
 - compatibilidad JWT (2026-05-26):
 - `GET/PUT /promociones/:idProm/configuracion` tolera tokens legacy (`idusuario/userid`), y cuando falta `sub/idUsuario` resuelve `IDUSUARIO` por `username`.
-- para acceso total, reconoce admin por `roleId/IDROL/idRol` con default `0,1`.
+- el acceso administrativo comparte `isAdminIdentity` con `AdminOnlyGuard` solo para borrado físico; el total de sucursales requiere grupo Front 0 explícito. La allowlist histórica `GESTION_ROLE_CODES` fue retirada de la gestión CRUD en Ola99; mantener gates de negocio/RIFA separados.
 - evita `403 Usuario inválido para resolver sucursales`.
 - catálogo clientes (2026-05-26):
 - `GET /promociones/catalogos/clientes` entrega lista completa por sucursal consultando `FACT_CLIENT_SHP` con filtro `SUC=@suc` y `ESTATUS=0`; usa `IDC` como `CLIENTE` y deduplica por `CLIENTE` para evitar duplicados en selección de cliente del módulo.
@@ -131,6 +137,13 @@ Enlaces relacionados:
 - Referencia de integración (2026-03-03): el cierre PS dejó de depender de `PV_CTR_FOL_FORMTMP`; el flujo definitivo persiste en `PV_CTR_FOL_FORM` al finalizar.
 - Tabla ticket oficial PS: `PV_TICKET_LOG` (no `PV_TICKET_LOG_SVR`).
 - Referencia de error corregido (2026-03-03): `GET /ps/folios/:idFol` devolvía `400` con `Invalid object name 'dbo.PV_TICKET_LOG_SVR'.`; se normalizó SQL/SPs/auditoría para usar exclusivamente `dbo.PV_TICKET_LOG`.
+
+### CRUD y sucursales (Ola116, 2026-12-20)
+
+- Todas las rutas `/ps` exigen R y su bandera operativa del Front `PV_CAJAS`/Backend `pagos-servicios`: C crea folio; U edita/procesa/finaliza/anula/cierra; D quita línea de borrador y borra forma persistida. Las reglas de estado y sucursal siguen activas.
+- `getUserBranchScope('PV_CAJAS')` aplica sucursales asignadas; solo si no hay asignaciones permite SUC propia válida. Consultas y vínculos AD/AP/CR validan también sucursal de origen; referencias ausentes/ambiguas se deniegan.
+- El `POST /pvctrfolasvr` compartido con cotizaciones rechaza AUT PS. Crear folio PS debe usar `POST /ps/folios` para no evadir CRUD o sucursal. Cotizaciones CA por ruta genérica permanecen permitidas.
+- El snapshot SELECT-only DEV Ola259 confirma R/C/U/D para los 16 Backends mapeados de `PV_CAJAS` en los grupos 2003/4003/6003. Cada ruta conserva su operación exigida, restricciones de negocio y scope UMS/sucursal; rutas directas separadas siguen total-only. Reimpresión consume lectura PS para sucursal/resumen y conserva dependencia de R.
 
 ## Retiros parciales (nuevo flujo 2026-03)
 
@@ -410,3 +423,7 @@ Enlaces relacionados:
 ## Contrato horario CDMX (2026-11-04)
 
 Fechas comerciales usan adaptación compartida SQL/API/Flutter, sin falsa Z ni conversión por zona del dispositivo; auditoría conserva UTC. MB51 adapta FCND/FCNC y filtros de calendario; PS/conteos comparten contrato central de respuesta. Mantener separado alcance de reparación FCNC de 15 filas NC300007708 y despliegue preventivo pendiente. [Contrato y validación](../../CONTRATO_FECHAS_CDMX.md).
+
+## Clientes por grupo Front (desarrollo)
+
+GET /factclientshp y detalle exigen lectura. Sin vista usa PV_CAJAS, vista=mtto usa FACTURA_MTTOCLIENTE y vista=credito usa GES_CRED. PATCH exige ademas cambio, L_CRED solo por credito. POST requiere alta y solo aplica a caja. GET /factclientshp/sucursales-autorizadas?detalle=1 devuelve catalogo fiscal limitado por modulo y usuario. Sin asignacion se usa la propia salvo 000. Solo grupo 0 efectivo concede alcance total. La edicion fiscal por folio mantiene su contrato independiente.

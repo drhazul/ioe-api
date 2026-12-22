@@ -1,0 +1,116 @@
+{
+  "generatedUtc": "2026-12-22T17:35:02.429Z",
+  "sourceSnapshot": "crud_front_preflight_readonly_ola304_refresh.json",
+  "sourceSnapshotSha256": "6F9AD8823C8820616F456B0073CF278CFE5BEE16416B87CC4E5011A5EBEA484C",
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "counts": {
+    "activeGroupFrontLinks": 107,
+    "eligibleMappedPairs": 103,
+    "expectedMappedGrantRows": 222,
+    "unmappedActiveLinks": 4,
+    "missingMappedGrantRows": 3,
+    "invalidMappings": 0,
+    "activeGrantsOutsideMap": 0,
+    "activeFrontsWithoutMap": 11
+  },
+  "missing": [
+    {
+      "groupId": 1,
+      "front": "USUARIOS",
+      "backend": "users",
+      "grantPresent": false,
+      "grantActive": false,
+      "groupName": null
+    },
+    {
+      "groupId": 1,
+      "front": "SUCURSALES",
+      "backend": "dat-suc",
+      "grantPresent": false,
+      "grantActive": false,
+      "groupName": null
+    },
+    {
+      "groupId": 1,
+      "front": "SUCURSALES",
+      "backend": "sucursales",
+      "grantPresent": false,
+      "grantActive": false,
+      "groupName": null
+    }
+  ],
+  "unmappedLinks": [
+    {
+      "groupId": 1,
+      "front": "CATALOGOS",
+      "groupName": null
+    },
+    {
+      "groupId": 7003,
+      "front": "DAT_JAO_INSUMO",
+      "groupName": null
+    },
+    {
+      "groupId": 9004,
+      "front": "DAT_JAO_INSUMO_MAQUILADO",
+      "groupName": null
+    },
+    {
+      "groupId": 9005,
+      "front": "DAT_JAO_INSUMO_BISELADO",
+      "groupName": null
+    }
+  ],
+  "invalidMappings": [],
+  "activeGrantsOutsideMap": [],
+  "activeFrontsWithoutMap": [
+    {
+      "id": 1,
+      "codigo": "CATALOGOS"
+    },
+    {
+      "id": 8,
+      "codigo": "DAT_JAA_DESC"
+    },
+    {
+      "id": 9,
+      "codigo": "DAT_JAA_ETB"
+    },
+    {
+      "id": 12,
+      "codigo": "DAT_JAA_PROV"
+    },
+    {
+      "id": 15,
+      "codigo": "DAT_JAA_VTAS"
+    },
+    {
+      "id": 16,
+      "codigo": "DAT_JAO_CON"
+    },
+    {
+      "id": 19,
+      "codigo": "DAT_SEG_FAC"
+    },
+    {
+      "id": 21,
+      "codigo": "SYS_DAT_MAE"
+    },
+    {
+      "id": 21011,
+      "codigo": "DAT_JAO_INSUMO"
+    },
+    {
+      "id": 22014,
+      "codigo": "DAT_JAO_INSUMO_MAQUILADO"
+    },
+    {
+      "id": 22015,
+      "codigo": "DAT_JAO_INSUMO_BISELADO"
+    }
+  ],
+  "limitations": "Solo compara catálogo fuente, grupos, vínculos y grants del snapshot. No certifica consumidores HTTP, reglas de endpoint, audiencia efectiva ni alcance de sucursal."
+}

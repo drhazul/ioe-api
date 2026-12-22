@@ -1,0 +1,369 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:27:10.776Z",
+  "action": "--apply",
+  "after": {
+    "grants": [
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9005,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 9003,
+        "IDMOD_FRONT": 9005,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9005,
+        "IDMODULO": 2028,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": true,
+        "CAN_DELETE": false,
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      }
+    ],
+    "scopes": [
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF03",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01ad02TALLER",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01auxjef",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf01jeftaller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf04analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10analistataller",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF01",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF02",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF04",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF05",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF06",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF10",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF14",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF16",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      },
+      {
+        "MODULO": "DAT_JAO_ORD_ENVIAR",
+        "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+        "SUC": "DF24",
+        "ACTIVO": true,
+        "FCNR": "2026-12-19T14:27:10"
+      }
+    ]
+  }
+}

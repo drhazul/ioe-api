@@ -28,14 +28,6 @@ BEGIN
 END;
 GO
 
-IF COL_LENGTH('dbo.COLABORADORES', 'es_admin_dispositivo') IS NULL
-BEGIN
-  ALTER TABLE dbo.COLABORADORES
-    ADD es_admin_dispositivo BIT NOT NULL
-      CONSTRAINT DF_COLABORADORES_es_admin_dispositivo DEFAULT (0);
-END;
-GO
-
 IF NOT EXISTS (
   SELECT 1
   FROM sys.foreign_keys

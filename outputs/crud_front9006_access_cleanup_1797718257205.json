@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "change": "remove DAT_JAO_ORD/access 9006",
+  "preimage": {
+    "IDGRUPMOD_FRONT": 9006,
+    "IDMOD_FRONT": 17,
+    "IDMODULO": 6,
+    "backend": "access",
+    "CAN_READ": true,
+    "CAN_CREATE": true,
+    "CAN_UPDATE": true,
+    "CAN_DELETE": true,
+    "ACTIVO": true,
+    "FCNR": "2026-12-19T10:59:34"
+  }
+}

@@ -7,6 +7,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Observable, tap } from 'rxjs';
 import { Repository } from 'typeorm';
+import { redactAuditSucursalTokens } from '../../common/redact-audit-sucursal-token';
 import { LogsAuditoriaEntity } from './logs-auditoria.entity';
 
 @Injectable()
@@ -46,12 +47,14 @@ export class SucursalesLoggingInterceptor implements NestInterceptor {
                 accion: method,
                 modulo: 'sucursales',
                 ipOrigen: ip ? String(ip) : null,
-                detalles: JSON.stringify({
-                  ok: true,
-                  path: String(req?.originalUrl ?? req?.url ?? ''),
-                  body: sanitizedBody,
-                  response: this.sanitize(response),
-                }),
+                detalles: JSON.stringify(
+                  redactAuditSucursalTokens({
+                    ok: true,
+                    path: String(req?.originalUrl ?? req?.url ?? ''),
+                    body: sanitizedBody,
+                    response: this.sanitize(response),
+                  }),
+                ),
               }),
             )
             .catch(() => undefined);
@@ -64,12 +67,14 @@ export class SucursalesLoggingInterceptor implements NestInterceptor {
                 accion: method,
                 modulo: 'sucursales',
                 ipOrigen: ip ? String(ip) : null,
-                detalles: JSON.stringify({
-                  ok: false,
-                  path: String(req?.originalUrl ?? req?.url ?? ''),
-                  body: sanitizedBody,
-                  error: this.extractError(error),
-                }),
+                detalles: JSON.stringify(
+                  redactAuditSucursalTokens({
+                    ok: false,
+                    path: String(req?.originalUrl ?? req?.url ?? ''),
+                    body: sanitizedBody,
+                    error: this.extractError(error),
+                  }),
+                ),
               }),
             )
             .catch(() => undefined);
@@ -99,7 +104,7 @@ export class SucursalesLoggingInterceptor implements NestInterceptor {
       ]) {
         if (key in clone) clone[key] = '[REDACTED]';
       }
-      return clone;
+      return redactAuditSucursalTokens(clone);
     } catch {
       return null;
     }

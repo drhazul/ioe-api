@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "startedAtUtc": "2026-12-21T05:30:12.835Z",
+  "mode": "DEV SELECT AccessService",
+  "route": "FACTURA_CSD permissions",
+  "appModuleLoaded": false,
+  "databaseWritePolicy": "SELECT-only query guard",
+  "database": {
+    "configuredTarget": {
+      "host": "172.16.100.40",
+      "port": 1434,
+      "database": "IOEDESARROLLO"
+    },
+    "identityMatched": true,
+    "serverName": "dd7842d7ba7e",
+    "state": "ONLINE",
+    "updateability": "READ_WRITE"
+  },
+  "counts": {
+    "CSD/QUADRUM/Admin": 2,
+    "-/-/regular": 62,
+    "CSD/QUADRUM/regular": 4,
+    "-/QUADRUM/regular": 3
+  },
+  "status": "PASS"
+}

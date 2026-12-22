@@ -1,3 +1,5 @@
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/jwt.strategy';
 import {
   Body,
   Controller,
@@ -22,27 +24,31 @@ export class PvCtrFolFormController {
   constructor(private readonly service: PvCtrFolFormService) {}
 
   @Get()
-  findAll() {
-    return this.service.findAll();
+  findAll(@CurrentUser() user: JwtPayload) {
+    return this.service.findAll(user);
   }
 
   @Get(':idf')
-  findOne(@Param('idf') idf: string) {
-    return this.service.findOne(idf);
+  findOne(@Param('idf') idf: string, @CurrentUser() user: JwtPayload) {
+    return this.service.findOne(idf, user);
   }
 
   @Post()
-  create(@Body() dto: CreatePvCtrFolFormDto) {
-    return this.service.create(dto);
+  create(@Body() dto: CreatePvCtrFolFormDto, @CurrentUser() user: JwtPayload) {
+    return this.service.create(dto, user);
   }
 
   @Patch(':idf')
-  update(@Param('idf') idf: string, @Body() dto: UpdatePvCtrFolFormDto) {
-    return this.service.update(idf, dto);
+  update(
+    @Param('idf') idf: string,
+    @Body() dto: UpdatePvCtrFolFormDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.update(idf, dto, user);
   }
 
   @Delete(':idf')
-  remove(@Param('idf') idf: string) {
-    return this.service.remove(idf);
+  remove(@Param('idf') idf: string, @CurrentUser() user: JwtPayload) {
+    return this.service.remove(idf, user);
   }
 }

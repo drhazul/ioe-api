@@ -1,0 +1,193 @@
+{
+  "utc": "2026-12-19T19:03:40.271Z",
+  "literal": [
+    {
+      "front": "FACTURA_CSD",
+      "backend": "cfdi",
+      "location": "src/modules/cfdi/cfdi-access.guard.ts:22",
+      "mapped": true
+    },
+    {
+      "front": "DAT_JAA_ALM",
+      "backend": "conteos",
+      "location": "src/modules/conteos/conteos-access.guard.ts:15",
+      "mapped": true
+    },
+    {
+      "front": "DAT_CONT_CAPTURA",
+      "backend": "capturas",
+      "location": "src/modules/conteos/conteos-access.guard.ts:41",
+      "mapped": true
+    },
+    {
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "location": "src/modules/datart/datart-access.ts:12",
+      "mapped": true
+    },
+    {
+      "front": "DAT_CONT_CAPTURA",
+      "backend": "capturas",
+      "location": "src/modules/datcontcap/capturas-access.guard.ts:10",
+      "mapped": true
+    },
+    {
+      "front": "DAT_JAA_ALM",
+      "backend": "datcontctrl",
+      "location": "src/modules/datcontctrl/datcontctrl-access.guard.ts:10",
+      "mapped": true
+    },
+    {
+      "front": "DAT_JAA_ALM",
+      "backend": "datdetsvr",
+      "location": "src/modules/datdetsvr/datdetsvr-access.guard.ts:10",
+      "mapped": true
+    },
+    {
+      "front": "DEV_PROVD",
+      "backend": "devoluciones-proveedor",
+      "location": "src/modules/devoluciones-proveedor/devoluciones-proveedor-access.guard.ts:17",
+      "mapped": true
+    },
+    {
+      "front": "REG_SINREQF",
+      "backend": "facturacion",
+      "location": "src/modules/facturacion/facturacion.service.ts:1513",
+      "mapped": true
+    },
+    {
+      "front": "DAT_JAA_CAT",
+      "backend": "jrq",
+      "location": "src/modules/jrq/jrq-write.guard.ts:16",
+      "mapped": true
+    },
+    {
+      "front": "DAT_JAA_CAT",
+      "backend": "jrq",
+      "location": "src/modules/jrq/jrq.service.ts:21",
+      "mapped": true
+    },
+    {
+      "front": "DAT_JAO_MERMA_AUTORIZADAS",
+      "backend": "mermas-autorizadas",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.controller.ts:119",
+      "mapped": true
+    },
+    {
+      "front": "DAT_JAO_ORDENES_VENCER",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2579",
+      "mapped": true
+    },
+    {
+      "front": "DAT_JAO_REP",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2593",
+      "mapped": true
+    },
+    {
+      "front": "DAT_JAO_ORD_ESTADO",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2607",
+      "mapped": true
+    },
+    {
+      "front": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "backend": "ordenes-trabajo",
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2624",
+      "mapped": true
+    },
+    {
+      "front": "DAT_REC",
+      "backend": "recepciones",
+      "location": "src/modules/recepciones/recepciones-access.guard.ts:17",
+      "mapped": true
+    },
+    {
+      "front": "MOD_VENTAS",
+      "backend": "MOD_VENTAS",
+      "location": "src/modules/ventas/ventas-access.guard.ts:25",
+      "mapped": true
+    },
+    {
+      "front": "MOD_VENTAS",
+      "backend": "MOD_VENTAS",
+      "location": "src/modules/ventas/ventas.service.ts:758",
+      "mapped": true
+    }
+  ],
+  "dynamic": [
+    {
+      "location": "src/modules/access/access.controller.ts:393",
+      "front": "frontModuleCode",
+      "backend": "backendModuleCode"
+    },
+    {
+      "location": "src/modules/access/mb-branch-access.ts:15",
+      "front": "front",
+      "backend": "backend"
+    },
+    {
+      "location": "src/modules/caja-general/caja-general.service.ts:784",
+      "front": "CajaGeneralService.FRONT_MODULE_CODE",
+      "backend": "CajaGeneralService.BACKEND_MODULE_CODE"
+    },
+    {
+      "location": "src/modules/cfdi/cfdi-access.guard.ts:30",
+      "front": "'FACTURA_QUADRUM'",
+      "backend": "resource"
+    },
+    {
+      "location": "src/modules/ctrl-ctas/ctrl-ctas.service.ts:23",
+      "front": "CtrlCtasService.FRONT_MODULE_CODE",
+      "backend": "CtrlCtasService.BACKEND_MODULE_CODE"
+    },
+    {
+      "location": "src/modules/devoluciones-proveedor/devoluciones-proveedor.service.ts:262",
+      "front": "code",
+      "backend": "docRec ? 'recepciones' : 'sugeridos'"
+    },
+    {
+      "location": "src/modules/factclientshp/factclientshp.service.ts:152",
+      "front": "code",
+      "backend": "'factclientshp'"
+    },
+    {
+      "location": "src/modules/facturacion/facturacion.service.ts:1538",
+      "front": "code",
+      "backend": "code==='FACTURA_QUADRUM'?'cfdi':'facturacion'"
+    },
+    {
+      "location": "src/modules/faltantes-sobrantes/faltantes-sobrantes.service.ts:90",
+      "front": "FRONT_MODULE_CODE",
+      "backend": "BACKEND_MODULE_CODE"
+    },
+    {
+      "location": "src/modules/mermas/mermas-access.guard.ts:31",
+      "front": "code",
+      "backend": "'mermas'"
+    },
+    {
+      "location": "src/modules/ordenes-trabajo/ordenes-trabajo.service.ts:2169",
+      "front": "moduleCode",
+      "backend": "'ordenes-trabajo'"
+    },
+    {
+      "location": "src/modules/promociones/promociones.service.ts:3270",
+      "front": "PromocionesService.FRONT_MODULE_CODE",
+      "backend": "PromocionesService.BACKEND_MODULE_CODE"
+    },
+    {
+      "location": "src/modules/sugeridos/sugeridos-access.guard.ts:48",
+      "front": "frontModule",
+      "backend": "'sugeridos'"
+    },
+    {
+      "location": "src/modules/transferencias/transferencias-access.guard.ts:18",
+      "front": "report ? 'DAT_REP_TRAN' : 'DAT_JAA_TRAN'",
+      "backend": "'transferencias'"
+    }
+  ],
+  "missing": [],
+  "limitations": "Análisis de sintaxis local; expresiones dinámicas, constantes, clientes externos y rutas sin resolver quedan pendientes. No certifica autorización efectiva ni ejecución."
+}

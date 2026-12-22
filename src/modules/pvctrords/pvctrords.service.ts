@@ -1,3 +1,5 @@
+import { AccessService } from '../access/access.service';
+import { alcancePv } from '../pvctrfolasvr/alcance-pv';
 import {
   businessDateTime,
   businessSqlDate,
@@ -25,6 +27,10 @@ import { CreateOrdFromQuoteLineDto } from './dto/create-ord-from-quote-line.dto'
 import { DeleteOrdFromQuoteLineDto } from './dto/delete-ord-from-quote-line.dto';
 import { CreatePvCtrOrdsDto } from './dto/create-pvctrords.dto';
 import { UpdatePvCtrOrdsDto } from './dto/update-pvctrords.dto';
+import {
+  acquirePsFolioMutex,
+  acquirePsFolioMutexSet,
+} from '../pvctrfolasvr/ps-folio-mutex';
 
 type SqlExecutor = {
   query: (sql: string, params?: unknown[]) => Promise<any[]>;
@@ -93,29 +99,63 @@ export class PvCtrOrdsService {
     private readonly dataSource: DataSource,
     private readonly audit: AuditService,
     private readonly relationAuthStore: PvCtrOrdsRelationAuthStore,
+    private readonly access: AccessService,
   ) {}
 
-  async findAll() {
-    return this.dataSource.query(`
-      SELECT *
-      FROM dbo.PV_CTR_ORDS
-      ORDER BY IORD ASC
-    `);
+  private scope(user: JwtPayload, action: 'canRead' | 'canUpdate' | 'canDelete') {
+    return alcancePv(this.access, user, 'pvctrords', action, user?.username?.trim() ?? '');
   }
 
-  async findOne(iord: string) {
+  private assertBranch(scope: Awaited<ReturnType<typeof alcancePv>>, suc: unknown) {
+    if (!scope.accesoTotal && !scope.sucursales.includes(this.normalizeUpper(suc))) {
+      throw new ForbiddenException('Sucursal de orden no autorizada');
+    }
+  }
+
+  async findAll(user: JwtPayload) {
+    const scope = await this.scope(user, 'canRead');
+    const slots = scope.sucursales.map((_,i) => '@' + i).join(',');
+    const filter = scope.accesoTotal ? '' : `
+      WHERE COALESCE(NULLIF(LTRIM(RTRIM(o.SUC)), ''), f.SUC) IN (${slots})
+        AND (NULLIF(LTRIM(RTRIM(f.SUC)), '') IS NULL OR f.SUC IN (${slots}))`;
+    return this.dataSource.query(`
+      SELECT o.* FROM dbo.PV_CTR_ORDS o
+      LEFT JOIN dbo.PV_CTR_FOL_ASVR f ON f.IDFOL=o.IDFOL
+      ${filter}
+      ORDER BY o.IORD ASC
+    `, scope.sucursales);
+  }
+
+  async findOne(iord: string, user: JwtPayload, action: 'canRead' | 'canUpdate' | 'canDelete' = 'canRead') {
+    const scope = await this.scope(user, action);
     const rows = await this.dataSource.query(
-      `
-      SELECT TOP 1 *
-      FROM dbo.PV_CTR_ORDS
-      WHERE IORD = @0
-      `,
+      `SELECT TOP 1 o.*, f.SUC AS folioSuc FROM dbo.PV_CTR_ORDS o
+       LEFT JOIN dbo.PV_CTR_FOL_ASVR f ON f.IDFOL=o.IDFOL WHERE o.IORD = @0`,
       [iord],
     );
-    const row =
-      (rows?.[0] as Record<string, unknown> | undefined | null) ?? null;
-    if (!row) throw new NotFoundException(`PV_CTR_ORDS ${iord} no existe`);
+    if (!rows?.length) throw new NotFoundException(`PV_CTR_ORDS ${iord} no existe`);
+    const {folioSuc, ...row} = rows[0];
+    this.assertBranch(scope, this.normalizeUpper(row.SUC) || folioSuc);
+    if (this.normalizeUpper(folioSuc)) this.assertBranch(scope, folioSuc);
     return row;
+  }
+
+  private async checkQuote(executor: SqlExecutor, scope: Awaited<ReturnType<typeof alcancePv>>,
+      idfol: string, ticketId: string, iord: string | null, expectedSuc: string) {
+    const rows = await executor.query(
+      `SELECT TOP 2 f.SUC, f.AUT, f.ESTA, t.ORD
+       FROM dbo.PV_CTR_FOL_ASVR f WITH (UPDLOCK,HOLDLOCK)
+       INNER JOIN dbo.PV_TICKET_LOG t WITH (UPDLOCK,HOLDLOCK) ON t.IDFOL=f.IDFOL
+       WHERE f.IDFOL=@0 AND t.ID=@1`, [idfol, ticketId]);
+    const row = rows?.[0];
+    if (rows?.length !== 1 || !this.normalizeUpper(row.SUC) ||
+        (expectedSuc && this.normalizeUpper(row.SUC) !== this.normalizeUpper(expectedSuc)) ||
+        !['CA','VF','CP'].includes(this.normalizeUpper(row.AUT)) ||
+        !['PENDIENTE','EDITANDO'].includes(this.normalizeUpper(row.ESTA)) ||
+        this.normalizeOrdValue(row.ORD) !== iord) {
+      throw new ForbiddenException('Orden, ticket o folio no corresponde a la cotización editable');
+    }
+    this.assertBranch(scope, row.SUC);
   }
 
   async create(dto: CreatePvCtrOrdsDto) {
@@ -129,6 +169,7 @@ export class PvCtrOrdsService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    await this.scope(user, 'canUpdate');
     const passwordSupervisor = this.normalizeText(dto.passwordSupervisor);
     if (!passwordSupervisor) {
       throw new BadRequestException('passwordSupervisor es obligatorio');
@@ -191,7 +232,9 @@ export class PvCtrOrdsService {
     user: JwtPayload,
     ip: string | null,
   ): Promise<CreateOrdFromQuoteLineResponse> {
-    const idfol = dto.idfol.trim();
+    const scope = await this.scope(user, 'canUpdate');
+    this.assertBranch(scope, dto.suc);
+    let idfol = dto.idfol.trim();
     const ticketId = dto.ticketId.trim();
     const descArt = (dto.descArt ?? '').trim().slice(0, 255);
     const estado = this.normalizeEstadoOperativo(dto.estado);
@@ -206,7 +249,7 @@ export class PvCtrOrdsService {
     const hrEnt = String(dto.hrEnt ?? '').trim() || null;
     const clien = Number(dto.clien);
     const clienKey = this.normalizeClientKey(dto.clien);
-    const ticketRel = this.normalizeOrdValue(dto.ticketRel);
+    let ticketRel = this.normalizeOrdValue(dto.ticketRel);
     const relationAuthorizationToken = this.normalizeOrdValue(
       dto.relationAuthorizationToken,
     );
@@ -227,13 +270,13 @@ export class PvCtrOrdsService {
       );
     }
 
-    const ticketLine = await this.findTicketLineById(
+    let ticketLine = await this.findTicketLineById(
       this.dataSource,
       ticketId,
       idfol,
     );
-    const art = ticketLine.art;
-    const ctd = ticketLine.ctd;
+    let art = ticketLine.art;
+    let ctd = ticketLine.ctd;
 
     if (!this.isAllowedOrdQty(ctd)) {
       this.throwBusinessError(
@@ -259,8 +302,7 @@ export class PvCtrOrdsService {
     const opv = await this.normalizeOpvToUsername(opvInput);
 
     const ordByPayload = this.normalizeOrdValue(dto.ordExistente);
-    const ordByTicket = ordByPayload ? null : ticketLine.ord;
-    const existingOrd = ordByPayload ?? ordByTicket;
+    let existingOrd = ordByPayload ?? ticketLine.ord;
     if (ticketRel && existingOrd) {
       this.throwBusinessError(
         'RELATION_CREATE_ONLY',
@@ -287,9 +329,57 @@ export class PvCtrOrdsService {
     await queryRunner.connect();
     await queryRunner.startTransaction();
     try {
+      const sameTicketRelFolio =
+        !!ticketRel && this.normalizeUpper(ticketRel) === this.normalizeUpper(idfol);
+      const mutexInputs = [
+        { requestId: 1, idfolInput: idfol },
+        ...(ticketRel && !sameTicketRelFolio
+          ? [{ requestId: 2, idfolInput: ticketRel }]
+          : []),
+      ];
+      const mutexes = await acquirePsFolioMutexSet(queryRunner, mutexInputs);
+      const folioMutex = mutexes.get(1);
+      if (!folioMutex?.exists || !folioMutex.idfolCurrent) {
+        throw new NotFoundException(`PV_CTR_FOL_ASVR ${idfol} no existe`);
+      }
+      idfol = folioMutex.idfolCurrent;
+      if (ticketRel) {
+        const ticketRelMutex = sameTicketRelFolio
+          ? folioMutex
+          : mutexes.get(2);
+        if (!ticketRelMutex?.exists || !ticketRelMutex.idfolCurrent) {
+          throw new ForbiddenException('Venta anterior no identificada');
+        }
+        ticketRel = ticketRelMutex.idfolCurrent;
+      }
+
+      ticketLine = await this.findTicketLineById(
+        queryRunner,
+        ticketId,
+        idfol,
+        true,
+      );
+      art = ticketLine.art;
+      ctd = ticketLine.ctd;
+      if (!this.isAllowedOrdQty(ctd)) {
+        this.throwBusinessError(
+          'INVALID_QTY',
+          'La cantidad registrada para el articulo no permite crear ORD.',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      existingOrd = ordByPayload ?? ticketLine.ord;
+      if (ticketRel && existingOrd) {
+        this.throwBusinessError(
+          'RELATION_CREATE_ONLY',
+          'La relacion de venta anterior solo aplica al crear una nueva ORD.',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      await this.checkQuote(queryRunner, scope, idfol, ticketId, existingOrd, suc);
       if (existingOrd) {
         await this.updateOrdHeaderFromQuoteLine(queryRunner, {
-          iord: existingOrd,
+          iord: existingOrd, idfol, scope,
           tipo,
           opv,
           fechaEntrega: fechaEntrega,
@@ -313,6 +403,10 @@ export class PvCtrOrdsService {
       }
 
       if (ticketRel) {
+        const previous = await queryRunner.query(
+          'SELECT TOP 2 SUC FROM dbo.PV_CTR_FOL_ASVR WITH (HOLDLOCK) WHERE IDFOL=@0', [ticketRel]);
+        if (previous.length !== 1) throw new ForbiddenException('Venta anterior no identificada');
+        this.assertBranch(scope, previous[0].SUC);
         await this.assertRelatedTicketMatch(queryRunner, {
           ticketRel,
           art,
@@ -380,7 +474,7 @@ export class PvCtrOrdsService {
           MODULO: 'punto-venta',
           ENTIDAD: 'PV_CTR_ORDS',
           ENTIDAD_ID: iord,
-          SUC: user.suc ?? suc,
+          SUC: suc,
           METADATA_JSON: JSON.stringify({
             idfol,
             ticketId,
@@ -413,7 +507,9 @@ export class PvCtrOrdsService {
 
   async deleteFromQuoteLine(
     dto: DeleteOrdFromQuoteLineDto,
+    user: JwtPayload,
   ): Promise<DeleteOrdFromQuoteLineResponse> {
+    const scope = await this.scope(user, 'canDelete');
     const iord = dto.iord.trim();
     const ticketId = dto.ticketId.trim();
     const idfol = (dto.idfol ?? '').trim();
@@ -423,12 +519,45 @@ export class PvCtrOrdsService {
     await queryRunner.startTransaction();
 
     try {
+      const initialHeaderRows = await queryRunner.query(
+        `
+        SELECT TOP 1
+          IORD, IDFOL, SUC,
+          LTRIM(RTRIM(ISNULL(TICKET_REL, ''))) AS TICKET_REL
+        FROM dbo.PV_CTR_ORDS
+        WHERE IORD = @0
+        `,
+        [iord],
+      );
+      if (!initialHeaderRows?.length) {
+        throw new HttpException(
+          {
+            code: 'ORD_NOT_FOUND',
+            message: `La ORD ${iord} no existe.`,
+          },
+          HttpStatus.NOT_FOUND,
+        );
+      }
+      const initialHeaderRow = (initialHeaderRows?.[0] ?? null) as Record<
+        string,
+        unknown
+      > | null;
+      const initialFolio = this.normalizeText(initialHeaderRow?.IDFOL);
+      if (!initialFolio || (idfol && initialFolio !== idfol)) {
+        throw new ForbiddenException('Folio de orden no válido');
+      }
+
+      const mutex = await acquirePsFolioMutex(queryRunner, initialFolio);
+      if (!mutex.exists || !mutex.idfolCurrent) {
+        throw new NotFoundException(`PV_CTR_FOL_ASVR ${initialFolio} no existe`);
+      }
+
       const headerRows = await queryRunner.query(
         `
         SELECT TOP 1
-          IORD,
+          IORD, IDFOL, SUC,
           LTRIM(RTRIM(ISNULL(TICKET_REL, ''))) AS TICKET_REL
-        FROM dbo.PV_CTR_ORDS
+        FROM dbo.PV_CTR_ORDS WITH (UPDLOCK,HOLDLOCK)
         WHERE IORD = @0
         `,
         [iord],
@@ -446,6 +575,11 @@ export class PvCtrOrdsService {
         string,
         unknown
       > | null;
+      const actualFolio = this.normalizeText(headerRow?.IDFOL);
+      if (!actualFolio || actualFolio !== initialFolio) {
+        throw new ConflictException('El folio de la ORD cambió durante la operación');
+      }
+      await this.checkQuote(queryRunner, scope, actualFolio, ticketId, iord, this.normalizeText(headerRow?.SUC));
       const headerTicketRel = this.normalizeOptionalText(headerRow?.TICKET_REL);
       const counterMovementTicketRel = headerTicketRel
         ? this.buildCounterMovementTicketRel(headerTicketRel, ticketId)
@@ -475,19 +609,15 @@ export class PvCtrOrdsService {
               LTRIM(RTRIM(ISNULL(TICKET_REL, ''))) = @1
               OR LTRIM(RTRIM(ISNULL(TICKET_REL, ''))) = @2
             )
-            AND ISNULL(TRY_CONVERT(FLOAT, CTD), 0) < 0
+            AND IDFOL = @3 AND ISNULL(TRY_CONVERT(FLOAT, CTD), 0) < 0
             AND (
               LTRIM(RTRIM(ISNULL(ORD, ''))) = @0
               OR NULLIF(LTRIM(RTRIM(ISNULL(ORD, ''))), '') IS NULL
             )
           `,
-          [iord, headerTicketRel, counterMovementTicketRel],
+          [iord, headerTicketRel, counterMovementTicketRel, actualFolio],
         );
       }
-
-      const idfolCondition = idfol ? 'AND IDFOL = @2' : '';
-      const params: Array<string> = [iord, ticketId];
-      if (idfol) params.push(idfol);
 
       await queryRunner.query(
         `
@@ -496,9 +626,10 @@ export class PvCtrOrdsService {
             TICKET_REL = NULL
         WHERE LTRIM(RTRIM(ISNULL(ORD, ''))) = @0
           AND ID = @1
-          ${idfolCondition}
+          AND IDFOL = @2
+        ; IF @@ROWCOUNT <> 1 THROW 51080, 'PV_TICKET_LOG_ROW_CONFLICT', 1;
         `,
-        params,
+        [iord, ticketId, actualFolio],
       );
 
       await queryRunner.commitTransaction();
@@ -513,6 +644,11 @@ export class PvCtrOrdsService {
       if (error instanceof HttpException) throw error;
 
       const sql = this.extractSqlError(error);
+      if (sql.number === 51080 || sql.message.includes('PV_TICKET_LOG_ROW_CONFLICT')) {
+        throw new ConflictException(
+          'El renglón del ticket cambió durante la operación.',
+        );
+      }
       throw new HttpException(
         {
           code: 'DB_ERROR',
@@ -525,9 +661,14 @@ export class PvCtrOrdsService {
     }
   }
 
-  async update(iord: string, dto: UpdatePvCtrOrdsDto) {
-    const row = (await this.findOne(iord)) as unknown as PvCtrOrdsEntity;
+  async update(iord: string, dto: UpdatePvCtrOrdsDto, user: JwtPayload) {
+    const row = (await this.findOne(iord, user, 'canUpdate')) as unknown as PvCtrOrdsEntity;
 
+    for (const field of ['SUC','IDFOL','TICKET_REL'] as const) {
+      if (dto[field] !== undefined && this.normalizeUpper(dto[field]) !== this.normalizeUpper(row[field])) {
+        throw new ForbiddenException('No se permite cambiar la vinculación de la orden');
+      }
+    }
     const partial: Partial<PvCtrOrdsEntity> = {};
     if (dto.IDFOL !== undefined) partial.IDFOL = dto.IDFOL ?? null;
     if (dto.TIPO !== undefined) partial.TIPO = dto.TIPO ?? null;
@@ -582,8 +723,8 @@ export class PvCtrOrdsService {
     return this.repo.save(updated);
   }
 
-  async remove(iord: string) {
-    const row = (await this.findOne(iord)) as unknown as PvCtrOrdsEntity;
+  async remove(iord: string, user: JwtPayload) {
+    const row = (await this.findOne(iord, user, 'canDelete')) as unknown as PvCtrOrdsEntity;
     try {
       await this.repo.remove(row);
     } catch (err) {
@@ -652,7 +793,11 @@ export class PvCtrOrdsService {
     executor: SqlExecutor,
     ticketId: string,
     idfol: string,
+    lockForUpdate = false,
   ): Promise<TicketLineRow> {
+    const table = lockForUpdate
+      ? 'dbo.PV_TICKET_LOG WITH (UPDLOCK, HOLDLOCK)'
+      : 'dbo.PV_TICKET_LOG';
     const rows = await executor.query(
       `
       SELECT TOP 1
@@ -669,7 +814,7 @@ export class PvCtrOrdsService {
         ,TRY_CONVERT(FLOAT, CTDD) AS CTDD
         ,TRY_CONVERT(FLOAT, CTDDF) AS CTDDF
         ,LTRIM(RTRIM(ISNULL(TICKET_REL, ''))) AS TICKET_REL
-      FROM dbo.PV_TICKET_LOG
+      FROM ${table}
       WHERE ID = @0
         AND IDFOL = @1
       ORDER BY updated_at DESC
@@ -810,6 +955,11 @@ export class PvCtrOrdsService {
     if (error instanceof HttpException) throw error;
 
     const sql = this.extractSqlError(error);
+    if (sql.number === 51080 || sql.message.includes('PV_TICKET_LOG_ROW_CONFLICT')) {
+      throw new ConflictException(
+        'El renglón del ticket cambió durante la operación.',
+      );
+    }
     const mapped = this.mapSqlNumberToBusinessError(sql.number);
     if (mapped) {
       throw new HttpException(
@@ -864,6 +1014,8 @@ export class PvCtrOrdsService {
     executor: SqlExecutor,
     input: {
       iord: string;
+      idfol: string;
+      scope: Awaited<ReturnType<typeof alcancePv>>;
       tipo: string;
       opv: string;
       fechaEntrega: string;
@@ -874,8 +1026,8 @@ export class PvCtrOrdsService {
   ): Promise<void> {
     const existsRows = await executor.query(
       `
-      SELECT TOP 1 IORD
-      FROM dbo.PV_CTR_ORDS
+      SELECT TOP 1 IORD, SUC, IDFOL
+      FROM dbo.PV_CTR_ORDS WITH (UPDLOCK,HOLDLOCK)
       WHERE IORD = @0
       `,
       [input.iord],
@@ -888,6 +1040,8 @@ export class PvCtrOrdsService {
       );
     }
 
+    if (this.normalizeText(existsRows[0].IDFOL) !== input.idfol) throw new ForbiddenException('La orden corresponde a otro folio');
+    if (this.normalizeUpper(existsRows[0].SUC)) this.assertBranch(input.scope, existsRows[0].SUC);
     await executor.query(
       `
       UPDATE dbo.PV_CTR_ORDS
@@ -1027,6 +1181,7 @@ export class PvCtrOrdsService {
         updated_at = CONVERT(DATETIME, ((SYSUTCDATETIME() AT TIME ZONE 'UTC') AT TIME ZONE 'Central Standard Time (Mexico)'))
       WHERE ID = @0
         AND IDFOL = @1
+      ; IF @@ROWCOUNT <> 1 THROW 51080, 'PV_TICKET_LOG_ROW_CONFLICT', 1;
       `,
       [input.ticketId, input.idfol, input.iord, input.ticketRel],
     );

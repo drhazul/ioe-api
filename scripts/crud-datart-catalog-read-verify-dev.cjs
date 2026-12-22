@@ -1,0 +1,40 @@
+require('reflect-metadata');
+const fs = require('node:fs');
+const path = require('node:path');
+const { DataSource } = require('typeorm');
+const { DatArtEntity } = require('../dist/modules/datart/datart.entity');
+const { DatArtService } = require('../dist/modules/datart/datart.service');
+const { DatArtController } = require('../dist/modules/datart/datart.controller');
+const { DatArtAccess } = require('../dist/modules/datart/datart-access');
+const { AccessService } = require('../dist/modules/access/access.service');
+const root = path.resolve(__dirname, '..');
+const env = require('dotenv').parse(fs.readFileSync(path.join(root, '.env')));
+if (env.DB_HOST?.trim() !== '172.16.100.40' || Number(env.DB_PORT) !== 1434 || env.DB_NAME?.trim() !== 'IOEDESARROLLO') throw new Error('Destino DEV incorrecto');
+const source = new DataSource({ type: 'mssql', host: '172.16.100.40', port: 1434, username: env.DB_USER, password: env.DB_PASS, database: 'IOEDESARROLLO', schema: 'dbo', synchronize: false, entities: [DatArtEntity], options: { encrypt: false, trustServerCertificate: true }, extra: { requestTimeout: 60000 } });
+async function main() {
+  await source.initialize();
+  const query = async (text, args = []) => { if (!/^\s*SELECT\b/i.test(text)) throw new Error('Solo SELECT'); return source.query(text, args); };
+  const identity = (await query('SELECT DB_NAME() AS db, @@SERVERNAME AS servidor'))[0];
+  if (identity.db !== 'IOEDESARROLLO' || identity.servidor !== 'dd7842d7ba7e') throw new Error('Identidad DEV incorrecta');
+  const rows = await query("SELECT IDUSUARIO,IDROL,USERNAME,SUC FROM dbo.USUARIO WHERE IDUSUARIO=5003 AND USERNAME='5001' AND ESTATUS='ACTIVO'");
+  if (rows.length !== 1) throw new Error('Usuario cambió');
+  const userRepo = { find: ({ where }) => query('SELECT IDGRUPMOD_FRONT FROM dbo.USR_GRUPMOD_FRONT WHERE IDUSUARIO=@0 AND ACTIVO=1', [where.IDUSUARIO]) };
+  const roleRepo = { find: ({ where }) => query('SELECT IDGRUPMOD_FRONT FROM dbo.ROL_GRUPMOD_FRONT WHERE IDROL=@0 AND ACTIVO=1', [where.IDROL]) };
+  const access = new DatArtAccess(new AccessService({}, {}, {}, {}, {}, {}, { manager: { query } }, roleRepo, userRepo, {}, {}));
+  const controller = new DatArtController(new DatArtService(source, source.getRepository(DatArtEntity), access), access);
+  const user = { sub: rows[0].IDUSUARIO, roleId: rows[0].IDROL, username: rows[0].USERNAME, suc: rows[0].SUC };
+  const allowed = new Set(['DF01','DF04','DF05','DF06','DF14']);
+  const page = await controller.findCatalog({ limit:'30', page:'1', withTotal:'1', view:'lite' }, user);
+  if (!page.items.every((item) => allowed.has(String(item.SUC).trim().toUpperCase()))) throw new Error('Resultado fuera de alcance');
+  const outside = await controller.findCatalog({ suc:'DF24', sucExact:'1', limit:'10', withTotal:'1' }, user);
+  if (outside.total !== 0 || outside.items.length) throw new Error('Consulta fuera de alcance devolvió datos');
+  const batch = (await query("SELECT TOP(1) CONVERT(varchar(36),LOTE_ID) AS id FROM dbo.DAT_ART_MASIVA_TMP WHERE USUARIO_CARGA='5001' AND ESTADO='PROCESADO' ORDER BY CREADO_EN DESC"))[0];
+  if (!batch) throw new Error('Sin lote histórico para ensayo');
+  const batchPage = await controller.findCatalog({ loteId:batch.id, limit:'30', withTotal:'1', view:'lite' }, user);
+  if (!batchPage.items.every((item) => allowed.has(String(item.SUC).trim().toUpperCase()))) throw new Error('Lote devolvió sucursal ajena');
+  try { await controller.findCatalogOne('DF24','TEST','TEST',user); throw new Error('Detalle ajeno permitido'); } catch (e) { if (e.getStatus?.() !== 403) throw e; }
+  const result = { identity, utc:new Date().toISOString(), pageItems:page.items.length, pageTotal:page.total, outsideCount:outside.total, batchItems:batchPage.items.length, batchTotal:batchPage.total, outsideDetailDenied:true, limitations:'Consultas y controlador reales en DEV; usuario simulado, no JWT ni pruebas visuales. El endpoint compartido anterior permanece sin este guard.' };
+  fs.writeFileSync(path.join(root,'outputs','crud_datart_catalog_read_verify_dev.json'),JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+  process.stdout.write(JSON.stringify(result)+'\n');
+}
+main().catch((e)=>{process.stderr.write(`${e.message}\n`);process.exitCode=1;}).finally(()=>source.isInitialized ? source.destroy() : undefined);

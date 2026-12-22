@@ -15,6 +15,12 @@
 - Autorización idempotente y transaccional: liberar la reserva dentro de la misma transacción, insertar MB51 102 con cantidades/importes negativos y descontar stock una sola vez.
 - No crear `ESTATUS_DEV`, duplicar datos maestros del artículo ni guardar IDs de documentos consolidados separados por comas.
 - Contabilidad, notas de crédito, reposiciones, reembolsos y conciliación fiscal quedan fuera de `DEV_PROVD`.
+
+## Catálogo de artículos y lectores compartidos
+- `DAT_JAA_CAT` mapea `datart` y `jrq`; las lecturas de `DAT_ART` requieren R, y cada mutación valida únicamente su bandera C/U/D efectiva más sucursal autorizada. Las banderas CRUD son independientes: no exigir R como requisito implícito de una escritura autorizada por separado. `POST /datart/massive-upload` usa U.
+- Lectores MB51/MB52/Merma/Taller/PV/Traspasos consultan artículos bajo su Front propio y solo R; derivar Fronts permitidos desde `getFrontCandidatesForBackend('datart')`, sin duplicar allowlist.
+- `GET /datart/gestion*` y `/datart/consulta/:front*` aplican R y scope. `POST /datart/massive-upload` usa U y valida SUC por fila antes de staging; SQL actualiza existentes, no crea artículos.
+- `GET /datart` y `GET /datart/:suc/:art/:upc` usan R y UMS por `front` opcional; sin parámetro, Front predeterminado `DAT_JAA_CAT`. Clientes externos pueden conservar default si tienen R en Catálogo; los demás deben pasar su Front autorizado o migrar a `/consulta/:front`. Su inventario sigue pendiente.
 - La creación debe rechazar payloads sin origen, con ambos orígenes o con O.C./recepción que no pertenezca a la sucursal y proveedor recibidos.
 - Al agregar un artículo DEV_PROVD, costo nulo o cero significa no informado: resolver `DAT_ART.CTOP` dentro del SP y calcular `IMPT=CTDA_DEV*CTOP`; no persistir importes cero por ausencia de costo en Excel.
 
@@ -56,7 +62,7 @@
 - El listado de O.C. debe excluir cabeceras legacy huérfanas `ABIERTO` sin detalle activo y con `NART/IMPP` nulos; las órdenes creadas por el módulo deben inicializar esos totales en cero cuando no tengan artículos.
 - El calculo debe usar `DAT_ART`, stock acumulado desde `DAT_MB51` y ventas por movimientos relacionados como `VTAS` en `DAT_CMOV`, sin tablas temporales persistentes.
 - Para `RESURTIBLE`, si `STOCK < STOCK_MIN` y la sugerencia por demanda no es positiva, `sp_sugeridos_calcular` debe aplicar la reposición mínima antes de descartar por `FAC_REAB <= 0`; el filtro final conserva únicamente cantidades de compra mayores a cero.
-- Validar alcance por sucursal con `USR_MOD_SUC` para `DAT_JAA_SUG`, con fallback a `SUC` del token cuando no existan asignaciones.
+- Aplicar alcance de Sugeridos y órdenes según el apartado de Ola76.
 
 ## Merma
 - Modulo API: `src/modules/mermas`.
@@ -75,7 +81,8 @@
 - `GET /transferencias` debe mostrar `BORRADOR` solo a `SUC_ENT`.
 - `POST /transferencias/:doc/detalle/contabilizar-todo` se limita al Encargado de Sucursal (`IDROL=13008`) con acceso a la sucursal solicitante y documentos `REVISANDO`; actualiza a `CONTABILIZADO` todos los detalles activos en una transacción, sin registrar movimientos.
 - Cambiar `ESTATUS_R` a `INCIDENCIA` en un detalle no cambia de inmediato el encabezado `REVISANDO`; `sp_trans_contabilizar` determina `INCIDENCIA` al procesar la contabilización.
-- Para el jefe de inventarios, `GET /transferencias` limita cualquier consulta operativa a `PENDIENTE` y `BORRADOR` de todas las sucursales, permitiendo recuperar capturas interrumpidas; si envia `suc`, debe filtrar por sucursal de entrada o salida.
+- Para el jefe de inventarios, `GET /transferencias` limita cualquier consulta operativa a `PENDIENTE` y `BORRADOR` de sus sucursales autorizadas, permitiendo recuperar capturas interrumpidas; si envia `suc`, debe filtrar por sucursal de entrada o salida.
+- DAT_JAA_TRAN y DAT_REP_TRAN resuelven asignaciones independientes. Solo el grupo Front 0 efectivo concede alcance total. Sin asignaciones se usa la sucursal propia distinta de 000. Origen de suministro no concede acceso documental. Al pasar a TRANSITO, origen sin destino recibe solo confirmacion y cierra el detalle.
 - La evidencia de surtido se guarda en `TRAN_EVID` desde `POST /transferencias/:doc/detalle/:idpd/evidencia`; validar estado `PREPARACION` y sucursal origen/surtidora.
 - Antes de ejecutar `sp_trans_transito`, backend debe bloquear documentos con renglones sin evidencia en `TRAN_EVID`; aceptar solo data URL de imagen mayor a 500 bytes y maximo 500 KB.
 - Movimientos oficiales `DAT_CMOV`: `121` salida origen, `122` faltante reintegracion, `123` entrada destino, `124` sobrante descuento origen.
@@ -88,6 +95,49 @@
 - No inventar codigos de movimiento; consultar `DAT_CMOV`.
 - Validar alcance por sucursal con `USR_MOD_SUC` para `DAT_JAA_TRAN`, con fallback a `SUC` del token cuando no existan asignaciones.
 
+## Traspasos entre almacenes — CRUD y sucursales
+- Módulo API `src/modules/traspasos-almacenes`, ruta `/traspasos-almacenes`, Front `DAT_JAA_TRAS`.
+- CRUD se evalúa por `DAT_JAA_TRAS` contra Backend `traspasos-almacenes`; los lectores compartidos `datart` y `jrq` heredan la configuración máxima del grupo, pero sus rutas consumidoras solo aceptan R.
+- El alcance usa exclusivamente UMS `DAT_JAA_TRAS` cuando hay asignaciones activas; sin ellas, permite la sucursal primaria válida del usuario, excluyendo `000`. El alcance total depende solo del grupo Front `0` explícito.
+- Filtrar listado e historial al alcance efectivo; validar ambas sucursales al leer documentos, importar fuente y mutar. Mantener reglas de estados, stock, origen/destino y receptor de Taller.
+- DEV `MODULO` ID 2041 y seis grants Front CRUD activos: grupos 3/13009 × `datart`, `jrq`, `traspasos-almacenes`, con R/C/U/D. No hay filas `USR_MOD_SUC` para `DAT_JAA_TRAS`; se conserva fallback a SUC primaria válida y grupo Front 0 explícito para total.
+- Grupo 13009 no tiene usuarios efectivos por precedencia de asignaciones directas a otro grupo; no agregar membresías ni sucursales por este código. Reversa exacta de los grants está en `sql/2026-12-20_traspasos_front_crud_dev.cjs`; no ejecutar scripts SQL de negocio de otra rama como parte de esta autorización.
+
 ## Contrato horario CDMX (2026-11-04)
 
 Fechas comerciales usan adaptación compartida SQL/API/Flutter, sin falsa Z ni conversión por zona del dispositivo; auditoría conserva UTC. MB51 adapta FCND/FCNC y filtros de calendario; PS/conteos comparten contrato central de respuesta. Mantener separado alcance de reparación FCNC de 15 filas NC300007708 y despliegue preventivo pendiente. [Contrato y validación](../../CONTRATO_FECHAS_CDMX.md).
+
+## Permisos CRUD de Conteos (2026-12-18)
+- Verificar permiso Front/Backend exacto en cada endpoint y `USR_MOD_SUC` para sucursal de cada registro, no confiar en filtros de UI.
+- Mantener separado `apply-adjustment` como contabilización de inventario, incluso cuando la bandera U autorice el endpoint; no relajar sus reglas de estado/idempotencia.
+- Capturas tiene módulo UMS separado `DAT_CONT_CAPTURA`. La resincronización necesita permisos de ambos módulos y asignación de la sucursal en ambos.
+- No otorgar `DAT_JAA_ALM` a roles o usuarios sin conciliación explícita en IOEDESARROLLO. `datestord` permanece pendiente.
+
+
+## Ola76 — Sugeridos y órdenes de compra
+
+Cálculo consulta DAT_JAA_SUG. Lista, artículos por proveedor, alta y documentos de compra consultan DAT_ORD_COMP. GET /sugeridos/catalogos/sucursales usa ordenes=1 para el selector de órdenes. La operación del servidor determina el alcance de los datos. Solo grupo Front 0 efectivo concede alcance general. Sin vínculos activos se conserva la sucursal propia válida distinta de 000. Las restricciones de jefatura siguen separadas.
+
+## Recepciones por grupo Front
+
+Las 19 rutas exigen R por DAT_REC / recepciones. Alta y confirmar masiva requieren C adicional, guardar borrador requiere C y U, acciones y ediciones requieren U. Validar masiva es solo lectura. Las restricciones de negocio de encargado, jefe y autorizador siguen vigentes. Grupo 0 efectivo tiene alcance total. Para los demas se usan asignaciones activas de DAT_REC o sucursal propia de USUARIO si no existe asignacion. Se excluye 000. Proveedores sigue siendo catalogo comun. Flutter permite seleccionar entre destinos autorizados al encargado sin desbloquear historial ni indicadores. DEV_PROVD comparte detalle con el grupo 3.
+
+## Alcance de devoluciones y sugeridos
+
+DEV_PROVD exige R en sus 26 rutas y conserva las restricciones de negocio de Jefatura de Inventarios y administradores. Altas requieren C, cambios y acciones U, baja de partida D. Consolidar y reemplazar evidencia documental requieren C y U. Cada documento del envio debe pertenecer al alcance autorizado. El alta y el cambio de origen comprueban lectura, sucursal, proveedor y estado de la orden o recepcion. El borrador comprueba datos previos al modificar la cabecera. Sugeridos y Ordenes tienen 19 rutas con CRUD por grupo. El catalogo de proveedores admite lectura de cualquiera de los dos modulos.
+
+## Acceso a Mermas por vista
+
+Mermas exige lectura por vista y permiso adicional al escribir. DAT_JAA_MERM gestiona altas, cambios y bajas. DAT_CONSU_MERMA consulta y reportes. DAT_AUDIT_MERMA pendientes y auditoria. Catalogo de sucursales usa vista=consulta o vista=auditoria, gestion por defecto. Etiqueta admite vista=gestion para impresion operativa. Grupo 0 efectivo da alcance total. Sin asignaciones activas en la vista se usa la propia distinta de 000. Los permisos de otras vistas no se suman. DELETE de cabecera solo para editable sin partidas activas, anulacion con motivo por accion reservada. La solicitud delega validacion al SP de DEV que admite EVI_M o MERMA_EVIDENCIA.
+
+## Catálogo de almacenes MB51/MB52
+
+- `GET /dat-almacen/consulta/:front` acepta solo `DAT_JAA_MB51` y `DAT_JAA_MB52`; usa `MbBranchAccess.resolve` con `datmb51` o `datmb52` para exigir R y scope UMS del módulo indicado.
+- Conservar `GET /dat-almacen` por compatibilidad con clientes externos. Flutter usa la ruta explícita con su Front.
+- No agregar relación `dat-almacen` al catálogo Front/Backend ni crear grants de BD. `DAT_ALMACEN` no tiene `SUC`; la consulta conserva todas las filas en orden `ALMACEN`, incluidos estados `ACTIVO` nulos/inactivos.
+
+## Clases de movimiento MB51
+
+- MB51 usa `GET /dat-cmov/consulta/:front`; la única relación actual es `DAT_JAA_MB51`/`dat-cmov`, y API exige R efectiva de ese par antes de consultar `DAT_CMOV`.
+- `DAT_CMOV` funciona como catálogo global sin filtro de sucursal; no agregar UMS para esta lectura.
+- Conservar `GET /dat-cmov` como ruta legacy con JWT mientras no se inventaríen sus consumidores externos. El Flutter local debe usar la ruta contextual; no retirar ni endurecer la legacy hasta completar esa revisión.

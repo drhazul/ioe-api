@@ -118,6 +118,7 @@ export class MeService {
     const rel = await this.gfmRepo
       .createQueryBuilder('gfm')
       .leftJoinAndSelect('gfm.MODULO', 'mod')
+      .innerJoin('gfm.GRUPO', 'grupo', 'grupo.ACTIVO = 1')
       .where('mod.ACTIVO = 1')
       .andWhere('gfm.IDGRUPMOD_FRONT IN (:...ids)', { ids: allowedGroupIds })
       .getMany();
@@ -154,8 +155,7 @@ export class MeService {
             where: { IDROL: roleId, ACTIVO: true },
           });
 
-    const accesoTotal =
-      sourceAssigns.some((a) => a.IDGRUPMOD_FRONT === 0) || roleId === 0;
+    const accesoTotal = sourceAssigns.some((a) => a.IDGRUPMOD_FRONT === 0);
     const allowedGroupIds = accesoTotal
       ? null
       : Array.from(

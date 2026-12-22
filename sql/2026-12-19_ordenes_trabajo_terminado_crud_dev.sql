@@ -1,0 +1,123 @@
+SET XACT_ABORT ON;
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+DECLARE @modo nvarchar(10) = N'ensayo';
+DECLARE @fecha nvarchar(30) = N'2026-12-19T00:00:00';
+
+BEGIN TRY
+  BEGIN TRAN;
+
+  IF DB_NAME() <> N'IOEDESARROLLO' OR @@SERVERNAME <> N'dd7842d7ba7e'
+    THROW 51121, 'Destino distinto de IOEDESARROLLO DEV.', 1;
+  IF @modo NOT IN (N'ensayo', N'aplicar', N'revertir')
+    THROW 51122, 'Modo no permitido.', 1;
+  IF TRY_CONVERT(datetime2(0), @fecha, 126) IS NULL
+    THROW 51123, 'FCNR inválida.', 1;
+  IF NOT EXISTS (
+      SELECT 1 FROM dbo.MOD_FRONT WITH (UPDLOCK, HOLDLOCK)
+      WHERE IDMOD_FRONT = 12006
+        AND CODIGO = N'DAT_JAO_ORD_TRABAJO_TERMINADO' AND ACTIVO = 1
+  ) OR NOT EXISTS (
+      SELECT 1 FROM dbo.MODULO WITH (UPDLOCK, HOLDLOCK)
+      WHERE IDMODULO = 2028 AND CODIGO = N'ordenes-trabajo' AND ACTIVO = 1
+  )
+    THROW 51124, 'El par Front/Backend cambió.', 1;
+
+  DECLARE @grupos TABLE (
+    IDGRUPMOD_FRONT int PRIMARY KEY,
+    NOMBRE nvarchar(100),
+    CAN_UPDATE bit
+  );
+  INSERT @grupos (IDGRUPMOD_FRONT, NOMBRE, CAN_UPDATE)
+  VALUES
+    (7003, N'JEFE TALLER', 1),
+    (9003, N'ANALISTA TALLER', 0),
+    (9004, N'ENC MAQUILA', 1),
+    (9005, N'ENC BISEL', 1),
+    (10006, N'JEFE TALLER AUX', 1);
+
+  IF (SELECT COUNT(*)
+      FROM dbo.GRUPMOD_FRONT g WITH (UPDLOCK, HOLDLOCK)
+      JOIN @grupos x ON x.IDGRUPMOD_FRONT = g.IDGRUPMOD_FRONT
+        AND x.NOMBRE = g.NOMBRE
+      WHERE g.ACTIVO = 1) <> 5
+    THROW 51125, 'Los grupos Front no coinciden con el preflight.', 1;
+  IF (SELECT COUNT(*) FROM dbo.GRUPMOD_FRONT_MOD gm WITH (UPDLOCK, HOLDLOCK)
+      WHERE gm.IDMOD_FRONT = 12006) <> 5
+    THROW 51126, 'Vínculos Front cambiaron; se esperaba cinco grupos exactos.', 1;
+  IF (SELECT COUNT(*) FROM dbo.GRUPMOD_FRONT_MOD gm WITH (UPDLOCK, HOLDLOCK)
+      JOIN @grupos x ON x.IDGRUPMOD_FRONT = gm.IDGRUPMOD_FRONT
+      WHERE gm.IDMOD_FRONT = 12006) <> 5
+    THROW 51127, 'Los cinco vínculos Front esperados no están completos.', 1;
+
+  IF EXISTS (
+    SELECT 1 FROM dbo.USR_MOD_SUC WITH (UPDLOCK, HOLDLOCK)
+    WHERE UPPER(LTRIM(RTRIM(MODULO))) = N'DAT_JAO_ORD_TRABAJO_TERMINADO'
+      AND ACTIVO = 1
+  )
+    THROW 51128, 'Hay UMS exacta activa; detener y reconciliar asignaciones.', 1;
+
+  IF @modo = N'revertir'
+  BEGIN
+    IF EXISTS (
+      SELECT 1 FROM dbo.GRUPMOD_FRONT_PERM WITH (UPDLOCK, HOLDLOCK)
+      WHERE IDMOD_FRONT = 12006 AND IDMODULO = 2028
+        AND (
+          IDGRUPMOD_FRONT NOT IN (7003, 9003, 9004, 9005, 10006)
+          OR CAN_READ <> 1 OR CAN_CREATE <> 0
+          OR CAN_UPDATE <> CASE WHEN IDGRUPMOD_FRONT = 9003 THEN 0 ELSE 1 END
+          OR CAN_DELETE <> 0 OR ACTIVO <> 1
+          OR FCNR <> TRY_CONVERT(datetime2(0), @fecha, 126)
+        )
+    ) OR (SELECT COUNT(*) FROM dbo.GRUPMOD_FRONT_PERM WITH (UPDLOCK, HOLDLOCK)
+          WHERE IDMOD_FRONT = 12006 AND IDMODULO = 2028) <> 5
+      THROW 51129, 'Reversa bloqueada: lote o dependencias no coinciden.', 1;
+
+    DELETE dbo.GRUPMOD_FRONT_PERM
+    WHERE IDMOD_FRONT = 12006 AND IDMODULO = 2028
+      AND IDGRUPMOD_FRONT IN (7003, 9003, 9004, 9005, 10006)
+      AND CAN_READ = 1 AND CAN_CREATE = 0
+      AND CAN_UPDATE = CASE WHEN IDGRUPMOD_FRONT = 9003 THEN 0 ELSE 1 END
+      AND CAN_DELETE = 0 AND ACTIVO = 1
+      AND FCNR = TRY_CONVERT(datetime2(0), @fecha, 126);
+    IF @@ROWCOUNT <> 5
+      THROW 51130, 'Reversa selectiva no encontró las cinco filas exactas.', 1;
+  END
+  ELSE
+  BEGIN
+    IF EXISTS (
+      SELECT 1 FROM dbo.GRUPMOD_FRONT_PERM WITH (UPDLOCK, HOLDLOCK)
+      WHERE IDMOD_FRONT = 12006 AND IDMODULO = 2028
+    )
+      THROW 51131, 'Permisos existentes detectados; no sobrescribir.', 1;
+
+    INSERT dbo.GRUPMOD_FRONT_PERM
+      (IDGRUPMOD_FRONT, IDMOD_FRONT, IDMODULO,
+       CAN_READ, CAN_CREATE, CAN_UPDATE, CAN_DELETE, ACTIVO, FCNR)
+    SELECT x.IDGRUPMOD_FRONT, 12006, 2028, 1, 0, x.CAN_UPDATE, 0, 1,
+           TRY_CONVERT(datetime2(0), @fecha, 126)
+    FROM @grupos x
+    JOIN dbo.GRUPMOD_FRONT g WITH (UPDLOCK, HOLDLOCK)
+      ON g.IDGRUPMOD_FRONT = x.IDGRUPMOD_FRONT
+      AND g.NOMBRE = x.NOMBRE AND g.ACTIVO = 1
+    JOIN dbo.GRUPMOD_FRONT_MOD gm WITH (UPDLOCK, HOLDLOCK)
+      ON gm.IDGRUPMOD_FRONT = x.IDGRUPMOD_FRONT AND gm.IDMOD_FRONT = 12006
+    JOIN dbo.MOD_FRONT f WITH (UPDLOCK, HOLDLOCK)
+      ON f.IDMOD_FRONT = gm.IDMOD_FRONT
+      AND f.CODIGO = N'DAT_JAO_ORD_TRABAJO_TERMINADO' AND f.ACTIVO = 1
+    JOIN dbo.MODULO m WITH (UPDLOCK, HOLDLOCK)
+      ON m.IDMODULO = 2028 AND m.CODIGO = N'ordenes-trabajo' AND m.ACTIVO = 1;
+    IF @@ROWCOUNT <> 5
+      THROW 51132, 'No se insertaron las cinco filas esperadas.', 1;
+  END;
+
+  IF @modo = N'ensayo'
+    ROLLBACK TRAN;
+  ELSE
+    COMMIT TRAN;
+
+  SELECT @modo AS modo, @fecha AS FCNR;
+END TRY
+BEGIN CATCH
+  IF @@TRANCOUNT > 0 ROLLBACK TRAN;
+  THROW;
+END CATCH;

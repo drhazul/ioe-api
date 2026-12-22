@@ -17,7 +17,7 @@ describe('pago de servicios con rifa protegida', () => {
       query: jest.fn(async (q: string) => { if(q.includes('DB_NAME')) return [{ BASE_DATOS:'IOEDESARROLLO' }]; events.push('pago'); return [{ IDFOL:'PS-FINAL' }]; }) };
     const ds: any = { createQueryRunner: () => runner, query: jest.fn(async () => { events.push('pago'); return [{ IDFOL:'PS-FINAL' }]; }) };
     const config: Record<string, unknown> = { DB_HOST: '172.16.100.40', DB_PORT: 1434, DB_NAME: 'IOEDESARROLLO', NODE_ENV: 'development', IOE_RIFA_CREDITO_HABILITADA: enabled };
-    const svc: any = new PagosServiciosService(ds as DataSource, {} as AuditService, {get:(key: string)=>config[key]} as unknown as ConfigService);
+    const svc: any = new PagosServiciosService(ds as DataSource, {} as AuditService, {get:(key: string)=>config[key]} as unknown as ConfigService, {} as any);
     svc.loadFolio=jest.fn().mockResolvedValue({ IDFOL:'PS-INICIAL', IDFOLINICIAL:'PS-INICIAL', SUC:'01' });
     svc.fetchSummary=jest.fn(async () => { events.push('resumen'); return {}; });
     svc.auditMutation=jest.fn().mockResolvedValue(undefined);

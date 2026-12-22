@@ -1,0 +1,584 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:40:36.638Z",
+  "roles": [
+    {
+      "IDROL": 1,
+      "CODIGO": "ADMIN",
+      "NOMBRE": "Administrador",
+      "ACTIVO": true
+    },
+    {
+      "IDROL": 7002,
+      "CODIGO": "jef_taller",
+      "NOMBRE": "JEFE DE TALLER",
+      "ACTIVO": true
+    },
+    {
+      "IDROL": 9003,
+      "CODIGO": "enc_maquila",
+      "NOMBRE": "ENCARGADO DE MAQUILAS",
+      "ACTIVO": true
+    },
+    {
+      "IDROL": 9004,
+      "CODIGO": "enc_bisel",
+      "NOMBRE": "ENCARGADO DE BISEL",
+      "ACTIVO": true
+    }
+  ],
+  "links": [
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "NOMBRE": "JEFE TALLER",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "NOMBRE": "ENC MAQUILA",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "NOMBRE": "ENC BISEL",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "NOMBRE": "JEFE TALLER AUX",
+      "ACTIVO": true
+    }
+  ],
+  "grants": [],
+  "audience": [
+    {
+      "id": 1002,
+      "username": "COLAB_1002",
+      "role": 1,
+      "roleCode": "ADMIN",
+      "suc": null,
+      "source": "rol",
+      "groups": [
+        0,
+        3,
+        1003,
+        2003
+      ],
+      "total": true,
+      "linked": [],
+      "scopes": []
+    },
+    {
+      "id": 9003,
+      "username": "jefeTallerDF01",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "total": false,
+      "linked": [
+        7003
+      ],
+      "scopes": []
+    },
+    {
+      "id": 12018,
+      "username": "udf01jeftaller",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "total": false,
+      "linked": [
+        7003
+      ],
+      "scopes": [
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01jeftaller",
+          "SUC": "DF04",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01jeftaller",
+          "SUC": "DF05",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01jeftaller",
+          "SUC": "DF10",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01jeftaller",
+          "SUC": "DF14",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01jeftaller",
+          "SUC": "DF24",
+          "ACTIVO": true
+        }
+      ]
+    },
+    {
+      "id": 12020,
+      "username": "udf01Encargadobisel",
+      "role": 9004,
+      "roleCode": "enc_bisel",
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "total": false,
+      "linked": [
+        9005
+      ],
+      "scopes": [
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01Encargadobisel",
+          "SUC": "DF04",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01Encargadobisel",
+          "SUC": "DF05",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01Encargadobisel",
+          "SUC": "DF10",
+          "ACTIVO": false
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01Encargadobisel",
+          "SUC": "DF14",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01Encargadobisel",
+          "SUC": "DF24",
+          "ACTIVO": true
+        }
+      ]
+    },
+    {
+      "id": 12021,
+      "username": "udf01Encargadomaquila",
+      "role": 9003,
+      "roleCode": "enc_maquila",
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        9004
+      ],
+      "total": false,
+      "linked": [
+        9004
+      ],
+      "scopes": [
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01Encargadomaquila",
+          "SUC": "DF04",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01Encargadomaquila",
+          "SUC": "DF05",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01Encargadomaquila",
+          "SUC": "DF10",
+          "ACTIVO": false
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01Encargadomaquila",
+          "SUC": "DF14",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01Encargadomaquila",
+          "SUC": "DF24",
+          "ACTIVO": true
+        }
+      ]
+    },
+    {
+      "id": 12024,
+      "username": "udf04Encargadobisel",
+      "role": 9004,
+      "roleCode": "enc_bisel",
+      "suc": "DF04",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "total": false,
+      "linked": [
+        9005
+      ],
+      "scopes": [
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf04Encargadobisel",
+          "SUC": "DF04",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf04Encargadobisel",
+          "SUC": "DF14",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf04Encargadobisel",
+          "SUC": "DF24",
+          "ACTIVO": true
+        }
+      ]
+    },
+    {
+      "id": 12026,
+      "username": "udf05Encargadobisel",
+      "role": 9004,
+      "roleCode": "enc_bisel",
+      "suc": "DF05",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "total": false,
+      "linked": [
+        9005
+      ],
+      "scopes": []
+    },
+    {
+      "id": 15024,
+      "username": "udf01ad02TALLER",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "total": false,
+      "linked": [
+        7003
+      ],
+      "scopes": [
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01ad02TALLER",
+          "SUC": "DF01",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01ad02TALLER",
+          "SUC": "DF03",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01ad02TALLER",
+          "SUC": "DF04",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01ad02TALLER",
+          "SUC": "DF05",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01ad02TALLER",
+          "SUC": "DF06",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01ad02TALLER",
+          "SUC": "DF10",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01ad02TALLER",
+          "SUC": "DF14",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01ad02TALLER",
+          "SUC": "DF16",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01ad02TALLER",
+          "SUC": "DF24",
+          "ACTIVO": true
+        }
+      ]
+    },
+    {
+      "id": 16024,
+      "username": "udf01auxjef",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF01",
+      "source": "usuario",
+      "groups": [
+        10006
+      ],
+      "total": false,
+      "linked": [
+        10006
+      ],
+      "scopes": [
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01auxjef",
+          "SUC": "DF01",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01auxjef",
+          "SUC": "DF04",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01auxjef",
+          "SUC": "DF05",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01auxjef",
+          "SUC": "DF06",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01auxjef",
+          "SUC": "DF14",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01auxjef",
+          "SUC": "DF16",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf01auxjef",
+          "SUC": "DF24",
+          "ACTIVO": true
+        }
+      ]
+    },
+    {
+      "id": 17027,
+      "username": "COLAB_2006",
+      "role": 1,
+      "roleCode": "ADMIN",
+      "suc": null,
+      "source": "rol",
+      "groups": [
+        0,
+        3,
+        1003,
+        2003
+      ],
+      "total": true,
+      "linked": [],
+      "scopes": []
+    },
+    {
+      "id": 17029,
+      "username": "COLAB_2009",
+      "role": 1,
+      "roleCode": "ADMIN",
+      "suc": null,
+      "source": "rol",
+      "groups": [
+        0,
+        3,
+        1003,
+        2003
+      ],
+      "total": true,
+      "linked": [],
+      "scopes": []
+    },
+    {
+      "id": 17030,
+      "username": "COLAB_3008",
+      "role": 1,
+      "roleCode": "ADMIN",
+      "suc": null,
+      "source": "rol",
+      "groups": [
+        0,
+        3,
+        1003,
+        2003
+      ],
+      "total": true,
+      "linked": [],
+      "scopes": []
+    },
+    {
+      "id": 17031,
+      "username": "udf10jefedetaller@ioebusiness.com.mx",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF10",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "total": false,
+      "linked": [
+        7003
+      ],
+      "scopes": [
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+          "SUC": "DF01",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+          "SUC": "DF02",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+          "SUC": "DF04",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+          "SUC": "DF05",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+          "SUC": "DF06",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+          "SUC": "DF10",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+          "SUC": "DF14",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+          "SUC": "DF16",
+          "ACTIVO": true
+        },
+        {
+          "MODULO": "DAT_JAO_ORD",
+          "USUARIO": "udf10jefedetaller@ioebusiness.com.mx",
+          "SUC": "DF24",
+          "ACTIVO": true
+        }
+      ]
+    },
+    {
+      "id": 17032,
+      "username": "udf10encbisel",
+      "role": 9004,
+      "roleCode": "enc_bisel",
+      "suc": "DF10",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "total": false,
+      "linked": [
+        9005
+      ],
+      "scopes": []
+    },
+    {
+      "id": 17033,
+      "username": "udf10encmaquila",
+      "role": 9003,
+      "roleCode": "enc_maquila",
+      "suc": "DF10",
+      "source": "rol",
+      "groups": [
+        9004
+      ],
+      "total": false,
+      "linked": [
+        9004
+      ],
+      "scopes": []
+    },
+    {
+      "id": 23035,
+      "username": "udf05jeftaller",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF05",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "total": false,
+      "linked": [
+        7003
+      ],
+      "scopes": []
+    }
+  ],
+  "limitations": "Solo roles nombrados en ASIGNAR y ADMIN; membresías efectivas y sucursales actuales, sin historial ni consumidores externos. No constituye autorización para migrar."
+}

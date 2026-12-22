@@ -1,3 +1,5 @@
+import { CajonEstadoSessionStore } from '../src/modules/cajon-estado/cajon-estado-session.store';
+import { AccessService } from '../src/modules/access/access.service';
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -43,9 +45,13 @@ describe('tickets HTTP con interceptor comercial global', () => {
       if (sql.includes('PV_CTR_FOL_ASVR')) return [{ IDFOL: idfol, SUC: 'DF01', AUT: 'VF', REQF: 0, FCNM: fecha }];
       throw new Error(`Consulta sin fixture: ${sql.slice(0, 80)}`);
     }) } as unknown as DataSource;
-    const cot = new PvCotizacionesCierreService(ds);
-    const dev = new PvDevolucionesService(ds, {} as AuditService, { get: () => undefined } as unknown as ConfigService);
-    const ps = new PagosServiciosService(ds, {} as AuditService, {} as ConfigService);
+    const access = {
+      getEffectiveCrudPermissions: async () => ({canRead:true}),
+      getUserBranchScope: async () => ({accesoTotal:false,sucursales:['DF01']}),
+    } as unknown as AccessService;
+    const cot = new PvCotizacionesCierreService(ds, {} as ConfigService, access);
+    const dev = new PvDevolucionesService(ds, {} as AuditService, { get: () => undefined } as unknown as ConfigService, access);
+    const ps = new PagosServiciosService(ds, {} as AuditService, {} as ConfigService, access);
     for (const svc of [cot, dev] as any[]) {
       jest.spyOn(svc, 'loadPrintHeader').mockResolvedValue({ suc: 'DF01' });
       jest.spyOn(svc, 'loadOpvNombre').mockResolvedValue('OPERADOR');
@@ -62,13 +68,15 @@ describe('tickets HTTP con interceptor comercial global', () => {
     const module = await Test.createTestingModule({
       controllers: [PvCotizacionesCierreController, PvDevolucionesController, PagosServiciosController],
       providers: [
+        CajonEstadoSessionStore,
+        { provide: AccessService, useValue: access },
         { provide: PvCotizacionesCierreService, useValue: cot },
         { provide: PvDevolucionesService, useValue: dev },
         { provide: PagosServiciosService, useValue: ps },
       ],
     }).overrideGuard(JwtAuthGuard).useValue({
       canActivate: (ctx: any) => {
-        ctx.switchToHttp().getRequest().user = { sub: 1, roleId: 1, suc: 'DF01' };
+        ctx.switchToHttp().getRequest().user = { sub: 1, roleId: 1, suc: 'DF01', username: 'OPV' };
         return true;
       },
     }).compile();

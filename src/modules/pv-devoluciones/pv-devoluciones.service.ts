@@ -1,3 +1,6 @@
+import { alcancePv } from '../pvctrfolasvr/alcance-pv';
+import { operadoresPv } from '../pvctrfolasvr/operadores-pv';
+import { AccessService } from '../access/access.service';
 import { prepararRifaDevolucion } from '../promociones/rifa-devolucion';
 import { isRifaAllowedTarget } from '../../config/rifa-development-target';
 import {
@@ -18,6 +21,7 @@ import { businessDateTime } from '../../common/time/fecha-negocio';
 import { AuditService } from '../audit/audit.service';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { inferOrigenAut } from '../pvctrfolasvr/pv-folio-homologation.util';
+import { acquirePsFolioMutexSet } from '../pvctrfolasvr/ps-folio-mutex';
 import { CreateDevolucionDto } from './dto/create-devolucion.dto';
 import { ListDevolucionesQueryDto } from './dto/list-devoluciones-query.dto';
 import { PagoFinalizarFormaDto } from './dto/pago-finalizar-forma.dto';
@@ -58,6 +62,14 @@ type DevolucionContext = {
   origenAut: 'CA' | 'VF';
   opv: string | null;
   opvm: string | null;
+};
+
+type DevolucionMutexContext = {
+  idfolDev: string;
+  idfolInicial: string;
+  idfolOrig: string;
+  suc: string;
+  tipotran: 'CA' | 'VF';
 };
 
 type DevolucionLine = {
@@ -151,6 +163,7 @@ export class PvDevolucionesService {
     private readonly dataSource: DataSource,
     private readonly audit: AuditService,
     private readonly config: ConfigService,
+    private readonly access: AccessService,
   ) {
     const raw = Number(this.config.get('PV_DEV_ORD_BLOCK_THRESHOLD') ?? 5);
     this.ordBlockThreshold =
@@ -158,8 +171,9 @@ export class PvDevolucionesService {
   }
 
   async list(query: ListDevolucionesQueryDto, user: JwtPayload) {
-    const isAdmin = this.isAdmin(user);
-    const userSuc = this.normalizeText(user?.suc ?? '');
+    const scope = await this.alcance(user, 'canRead');
+    const isAdmin = scope.accesoTotal;
+    const userSuc = scope.suc;
     const requestedSuc = this.normalizeText(query.suc);
     const suc = requestedSuc || userSuc;
     if (!suc) {
@@ -167,7 +181,7 @@ export class PvDevolucionesService {
         'Debe indicar sucursal para listar devoluciones',
       );
     }
-    this.assertUserSucAccess(user, suc);
+    this.assertUserSucAccess(scope, suc);
 
     const actorOpv = this.resolveOpv(user);
     if (!actorOpv) {
@@ -221,6 +235,7 @@ export class PvDevolucionesService {
   }
 
   async create(dto: CreateDevolucionDto, user: JwtPayload, ip: string | null) {
+    const scope = await this.alcance(user, 'canCreate');
     const idfolOrig = this.normalizeIdfol(dto.idfolOrig, 'idfolOrig');
     const authPassword = this.normalizeText(dto.authPassword);
     if (!authPassword) {
@@ -247,7 +262,7 @@ export class PvDevolucionesService {
       );
       const original = await this.loadFolio(queryRunner, idfolOrig, true);
       this.assertFolioOriginalDevolvible(original);
-      this.assertUserSucAccess(user, original.suc);
+      this.assertUserSucAccess(scope, original.suc);
       await this.assertFolioNoFacturado(queryRunner, idfolOrig);
 
       const autDev = this.resolveAutDevolucionInicial(original.aut);
@@ -315,10 +330,11 @@ export class PvDevolucionesService {
   }
 
   async detail(idfolDevRaw: string, user: JwtPayload) {
+    const scope = await this.alcance(user, 'canRead');
     const idfolDev = this.normalizeIdfol(idfolDevRaw, 'idfolDev');
     await this.ensureStagingTable(this.dataSource);
     const context = await this.loadDevolucionContext(this.dataSource, idfolDev);
-    this.assertUserSucAccess(user, context.suc);
+    this.assertUserSucAccess(scope, context.suc);
 
     const lines = await this.loadStagingLines(
       this.dataSource,
@@ -336,19 +352,19 @@ export class PvDevolucionesService {
   }
 
   async devolverTodo(idfolDevRaw: string, user: JwtPayload) {
+    const scope = await this.alcance(user, 'canUpdate');
     const idfolDev = this.normalizeIdfol(idfolDevRaw, 'idfolDev');
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
 
     try {
-      await this.ensureStagingTable(queryRunner);
-      const context = await this.loadDevolucionContext(
+      const context = await this.loadLockedDevolucionContext(
         queryRunner,
         idfolDev,
-        true,
       );
-      this.assertUserSucAccess(user, context.suc);
+      await this.ensureStagingTable(queryRunner);
+      this.assertUserSucAccess(scope, context.suc);
       this.assertDevolucionEditable(context);
 
       await queryRunner.query(
@@ -387,6 +403,7 @@ export class PvDevolucionesService {
     dto: UpdateCtddDto,
     user: JwtPayload,
   ) {
+    const scope = await this.alcance(user, 'canUpdate');
     const idfolDev = this.normalizeIdfol(idfolDevRaw, 'idfolDev');
     const lineId = this.normalizeText(lineIdRaw);
     if (!lineId) throw new BadRequestException('lineId es requerido');
@@ -396,13 +413,12 @@ export class PvDevolucionesService {
     await queryRunner.startTransaction();
 
     try {
-      await this.ensureStagingTable(queryRunner);
-      const context = await this.loadDevolucionContext(
+      const context = await this.loadLockedDevolucionContext(
         queryRunner,
         idfolDev,
-        true,
       );
-      this.assertUserSucAccess(user, context.suc);
+      await this.ensureStagingTable(queryRunner);
+      this.assertUserSucAccess(scope, context.suc);
       this.assertDevolucionEditable(context);
 
       const lineRows = await queryRunner.query(
@@ -477,6 +493,7 @@ export class PvDevolucionesService {
   }
 
   async prepararDetalle(idfolDevRaw: string, user: JwtPayload) {
+    const scope = await this.alcance(user, 'canUpdate');
     const idfolDev = this.normalizeIdfol(idfolDevRaw, 'idfolDev');
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -485,15 +502,14 @@ export class PvDevolucionesService {
     let auditSuc = this.normalizeText(user?.suc ?? '') || null;
 
     try {
-      await this.ensureStagingTable(queryRunner);
-      const context = await this.loadDevolucionContext(
+      const context = await this.loadLockedDevolucionContext(
         queryRunner,
         idfolDev,
-        true,
       );
+      await this.ensureStagingTable(queryRunner);
       auditSuc = context.suc;
       failureStage = 'validar_acceso_y_estado';
-      this.assertUserSucAccess(user, context.suc);
+      this.assertUserSucAccess(scope, context.suc);
       this.assertDevolucionEditable(context);
 
       failureStage = 'validar_lineas_seleccionadas';
@@ -561,10 +577,11 @@ export class PvDevolucionesService {
     dto: PagoPreviewRequestDto,
     user: JwtPayload,
   ) {
+    const scope = await this.alcance(user, 'canRead');
     const idfolDev = this.normalizeIdfol(idfolDevRaw, 'idfolDev');
     await this.ensureStagingTable(this.dataSource);
     const context = await this.loadDevolucionContext(this.dataSource, idfolDev);
-    this.assertUserSucAccess(user, context.suc);
+    this.assertUserSucAccess(scope, context.suc);
 
     const lines = await this.loadStagingLines(
       this.dataSource,
@@ -610,6 +627,7 @@ export class PvDevolucionesService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    const scope = await this.alcance(user, 'canUpdate');
     const idfolDev = this.normalizeIdfol(idfolDevRaw, 'idfolDev');
     const formas = this.normalizeFormas(dto.formas ?? []);
     if (!formas.length) {
@@ -628,14 +646,109 @@ export class PvDevolucionesService {
     await queryRunner.startTransaction();
 
     try {
+      const preContext = await this.readDevolucionMutexContext(
+        queryRunner,
+        idfolDev,
+      );
+      const finalizedAt = await this.loadSqlProcessNow(queryRunner);
+      const needsVisibleFolio =
+        this.extractVisibleFolioType(preContext.idfolDev) !==
+        preContext.tipotran;
+      const visibleCandidate = needsVisibleFolio
+        ? await this.generateNextVisibleFolio(queryRunner, {
+            suc: preContext.suc,
+            tipoFolio: preContext.tipotran,
+            fecha: finalizedAt,
+          })
+        : null;
+      const mutexInputs: Parameters<typeof acquirePsFolioMutexSet>[1] = [
+        { requestId: 1, idfolInput: preContext.idfolDev },
+        { requestId: 2, idfolInput: preContext.idfolOrig },
+      ];
+      if (visibleCandidate) {
+        mutexInputs.push({
+          requestId: 3,
+          idfolInput: visibleCandidate.idfol,
+          allowCreate: true,
+          idfolInicialNuevo: preContext.idfolDev,
+        });
+      }
+      let folioMutexes: Awaited<ReturnType<typeof acquirePsFolioMutexSet>>;
+      try {
+        folioMutexes = await acquirePsFolioMutexSet(queryRunner, mutexInputs);
+      } catch (error) {
+        if (visibleCandidate && this.isPsFolioMutexIdentityConflict(error)) {
+          throw new ConflictException(
+            `El folio visible ${visibleCandidate.idfol} ya resuelve a otro folio`,
+          );
+        }
+        throw error;
+      }
+      const devMutex = folioMutexes.get(1);
+      const origMutex = folioMutexes.get(2);
+      if (!devMutex?.exists || !devMutex.idfolCurrent) {
+        throw new NotFoundException(
+          `No existe folio de devolución ${preContext.idfolDev}`,
+        );
+      }
+      if (!origMutex?.exists || !origMutex.idfolCurrent) {
+        throw new NotFoundException(
+          `No existe folio origen ${preContext.idfolOrig}`,
+        );
+      }
+      if (
+        this.normalizeText(devMutex.idfolCurrent) !==
+        this.normalizeText(preContext.idfolDev)
+      ) {
+        throw new ConflictException(
+          'La identidad del folio de devolución cambió; vuelva a cargarla',
+        );
+      }
+      if (
+        this.normalizeText(origMutex.idfolCurrent) !==
+        this.normalizeText(preContext.idfolOrig)
+      ) {
+        throw new ConflictException(
+          'La identidad del folio origen cambió; vuelva a cargar la devolución',
+        );
+      }
+      if (visibleCandidate) {
+        const candidateMutex = folioMutexes.get(3);
+        if (
+          !candidateMutex?.exists ||
+          !candidateMutex.idfolCurrent ||
+          this.normalizeText(candidateMutex.idfolCurrent) !==
+            this.normalizeText(preContext.idfolDev)
+        ) {
+          throw new ConflictException(
+            `El folio visible ${visibleCandidate.idfol} ya resuelve a otro folio`,
+          );
+        }
+      }
+
       await this.ensureStagingTable(queryRunner);
       await this.ensureFacturacionTable(queryRunner);
       const context = await this.loadDevolucionContext(
         queryRunner,
-        idfolDev,
+        devMutex.idfolCurrent,
         true,
       );
-      this.assertUserSucAccess(user, context.suc);
+      if (
+        this.normalizeText(context.idfolDev) !==
+          this.normalizeText(preContext.idfolDev) ||
+        this.normalizeText(context.idfolInicial) !==
+          this.normalizeText(preContext.idfolInicial) ||
+        this.normalizeText(context.idfolOrig) !==
+          this.normalizeText(preContext.idfolOrig) ||
+        this.normalizeText(context.suc) !==
+          this.normalizeText(preContext.suc) ||
+        context.tipotran !== preContext.tipotran
+      ) {
+        throw new ConflictException(
+          'La identidad u origen de la devolución cambió durante la finalización',
+        );
+      }
+      this.assertUserSucAccess(scope, context.suc);
       this.assertDevolucionEditable(context);
 
       await this.assertFolioNoFacturado(queryRunner, context.idfolOrig);
@@ -701,7 +814,6 @@ export class PvDevolucionesService {
       const nart = this.round4(
         selected.reduce((acc, item) => acc + (item.ctdd ?? 0), 0),
       );
-      const finalizedAt = await this.loadSqlProcessNow(queryRunner);
       let facturacionSync: FacturacionSyncResult | null = null;
 
       await this.insertFactIdfolDev(queryRunner, {
@@ -753,20 +865,14 @@ export class PvDevolucionesService {
       });
 
       let idfolFinal = context.idfolDev;
-      const tipoVisibleActual = this.extractVisibleFolioType(context.idfolDev);
-      if (tipoVisibleActual !== context.tipotran) {
-        const nextVisible = await this.generateNextVisibleFolio(queryRunner, {
-          suc: context.suc,
-          tipoFolio: context.tipotran,
-          fecha: finalizedAt,
-        });
+      if (visibleCandidate) {
         await this.switchDevolucionVisibleFolio(queryRunner, {
           idfolActual: context.idfolDev,
-          idfolNuevo: nextVisible.idfol,
-          traVisible: nextVisible.consec,
+          idfolNuevo: visibleCandidate.idfol,
+          traVisible: visibleCandidate.consec,
           finalizedAt,
         });
-        idfolFinal = nextVisible.idfol;
+        idfolFinal = visibleCandidate.idfol;
       }
 
       await this.aplicarRifaDevolucion(queryRunner, context, idfolFinal);
@@ -824,9 +930,10 @@ export class PvDevolucionesService {
   }
 
   async printPreview(idfolDevRaw: string, user: JwtPayload) {
+    const scope = await this.alcance(user, 'canRead');
     const idfolDev = this.normalizeIdfol(idfolDevRaw, 'idfolDev');
     const context = await this.loadDevolucionContext(this.dataSource, idfolDev);
-    this.assertUserSucAccess(user, context.suc);
+    this.assertUserSucAccess(scope, context.suc);
 
     const ivaIntegrado = await this.loadIvaIntegrado(
       this.dataSource,
@@ -1026,45 +1133,18 @@ export class PvDevolucionesService {
     return Math.round((value + Number.EPSILON) * 10000) / 10000;
   }
 
-  private parseIds(...values: Array<string | undefined>) {
-    const out: number[] = [];
-    for (const value of values) {
-      if (!value) continue;
-      for (const part of value.split(',')) {
-        const n = Number(part.trim());
-        if (Number.isFinite(n)) out.push(n);
-      }
-    }
-    return out;
+  async alcance(user: JwtPayload, action: 'canRead' | 'canCreate' | 'canUpdate' | 'canDelete' = 'canRead') {
+    return alcancePv(this.access, user, 'pv-devoluciones', action, this.resolveOpv(user));
   }
 
-  private isAdmin(user?: JwtPayload | null) {
-    const username = this.normalizeUpper(user?.username ?? '');
-    if (username === 'ADMIN') return true;
+  async checkSharedFolio(user: JwtPayload, suc: string | null | undefined, action: 'canRead' | 'canUpdate' | 'canDelete') {
+    const scope = await this.alcance(user, action);
+    this.assertUserSucAccess(scope, suc ?? '');
+  }
 
-    const roleId = Number(user?.roleId ?? 0);
-    const nivel = Number(user?.nivel ?? 0);
-
-    const adminRoleIds = this.parseIds(
-      this.config.get<string>('ADMIN_ROLE_IDS'),
-      this.config.get<string>('ADMIN_ROLE_ID'),
-      process.env.ADMIN_ROLE_IDS,
-      process.env.ADMIN_ROLE_ID,
-    );
-    const adminNiveles = this.parseIds(
-      this.config.get<string>('ADMIN_NIVELES'),
-      this.config.get<string>('ADMIN_NIVEL'),
-      process.env.ADMIN_NIVELES,
-      process.env.ADMIN_NIVEL,
-    );
-
-    const roleAllowed = (adminRoleIds.length ? adminRoleIds : [1]).includes(
-      roleId,
-    );
-    const nivelAllowed =
-      adminNiveles.length > 0 && adminNiveles.includes(nivel);
-
-    return roleAllowed || nivelAllowed;
+  async operadores(user: JwtPayload) {
+    if (!(await this.alcance(user)).accesoTotal) throw new ForbiddenException('Se requiere acceso total');
+    return operadoresPv(this.dataSource);
   }
 
   private resolveOpv(user: JwtPayload) {
@@ -1074,15 +1154,9 @@ export class PvDevolucionesService {
     return Number.isFinite(fromSub) && fromSub > 0 ? String(fromSub) : '';
   }
 
-  private assertUserSucAccess(user: JwtPayload, suc: string) {
-    if (this.isAdmin(user)) return;
-
-    const userSuc = this.normalizeText(user?.suc ?? '');
-    if (!userSuc || userSuc === '000') return;
-    if (userSuc !== suc) {
-      throw new ForbiddenException(
-        `No autorizado para operar la sucursal ${suc}`,
-      );
+  private assertUserSucAccess(scope: { accesoTotal: boolean; sucursales: string[] }, suc: string) {
+    if (!scope.accesoTotal && !scope.sucursales.includes(this.normalizeUpper(suc))) {
+      throw new ForbiddenException('Sucursal no autorizada para devoluciones');
     }
   }
 
@@ -1337,6 +1411,140 @@ export class PvDevolucionesService {
       opv: this.nullableText(row.OPV_DEV),
       opvm: this.nullableText(row.OPVM_DEV),
     };
+  }
+
+  private async readDevolucionMutexContext(
+    executor: SqlExecutor,
+    idfolDev: string,
+  ): Promise<DevolucionMutexContext> {
+    const rows = await executor.query(
+      `
+      SELECT TOP 1
+        dev.IDFOL AS IDFOL_DEV,
+        dev.IDFOLINICIAL AS IDFOLINICIAL_DEV,
+        dev.IDFOLORIG AS IDFOL_ORIG,
+        dev.ORIGEN_AUT AS ORIGEN_AUT_DEV,
+        dev.SUC AS SUC_DEV,
+        dev.AUT AS AUT_DEV,
+        orig.IDFOLINICIAL AS IDFOLINICIAL_ORIG,
+        orig.ORIGEN_AUT AS ORIGEN_AUT_ORIG,
+        orig.AUT AS AUT_ORIG,
+        orig.SUC AS SUC_ORIG
+      FROM dbo.PV_CTR_FOL_ASVR dev
+      LEFT JOIN dbo.PV_CTR_FOL_ASVR orig
+        ON orig.IDFOL = dev.IDFOLORIG
+      WHERE dev.IDFOL = @0
+         OR dev.IDFOLINICIAL = @0
+      ORDER BY CASE WHEN dev.IDFOL = @0 THEN 0 ELSE 1 END, dev.FCN DESC, dev.FCNM DESC
+      `,
+      [idfolDev],
+    );
+    if (!rows?.length) {
+      throw new NotFoundException(`La devolución ${idfolDev} no existe`);
+    }
+
+    const row = rows[0] as Record<string, unknown>;
+    const idfolDevNorm = this.normalizeText(row.IDFOL_DEV);
+    const autDev = this.normalizeUpper(row.AUT_DEV);
+    if (!PvDevolucionesService.DEV_AUT_ALL.has(autDev)) {
+      throw new NotFoundException(
+        `El folio ${idfolDev} no es una devolución PV`,
+      );
+    }
+    const idfolOrig = this.normalizeText(row.IDFOL_ORIG);
+    if (!idfolOrig) {
+      throw new ConflictException(
+        `La devolución ${idfolDev} no tiene IDFOLORIG configurado`,
+      );
+    }
+
+    const devOrigen = this.resolveOrigenAutCategoria({
+      aut: autDev,
+      origenAut: row.ORIGEN_AUT_DEV,
+    });
+    const tipotran = this.resolveOrigenAutCategoria({
+      aut: row.AUT_ORIG,
+      origenAut: row.ORIGEN_AUT_ORIG,
+      fallback: devOrigen,
+    });
+    const suc =
+      this.normalizeText(row.SUC_DEV) || this.normalizeText(row.SUC_ORIG);
+    if (!suc) {
+      throw new BadRequestException(
+        `La devolución ${idfolDev} no tiene SUC válida`,
+      );
+    }
+
+    return {
+      idfolDev: idfolDevNorm,
+      idfolInicial:
+        this.normalizeText(row.IDFOLINICIAL_DEV) || idfolDevNorm,
+      idfolOrig,
+      suc,
+      tipotran,
+    };
+  }
+
+  private async loadLockedDevolucionContext(
+    executor: SqlExecutor,
+    idfolDev: string,
+  ): Promise<DevolucionContext> {
+    const preContext = await this.readDevolucionMutexContext(
+      executor,
+      idfolDev,
+    );
+    const mutexes = await acquirePsFolioMutexSet(executor, [
+      { requestId: 1, idfolInput: preContext.idfolDev },
+      { requestId: 2, idfolInput: preContext.idfolOrig },
+    ]);
+    const devMutex = mutexes.get(1);
+    const origMutex = mutexes.get(2);
+    if (!devMutex?.exists || !devMutex.idfolCurrent) {
+      throw new NotFoundException(
+        `No existe folio de devolución ${preContext.idfolDev}`,
+      );
+    }
+    if (!origMutex?.exists || !origMutex.idfolCurrent) {
+      throw new NotFoundException(
+        `No existe folio origen ${preContext.idfolOrig}`,
+      );
+    }
+    if (
+      this.normalizeText(devMutex.idfolCurrent) !==
+        this.normalizeText(preContext.idfolDev) ||
+      this.normalizeText(origMutex.idfolCurrent) !==
+        this.normalizeText(preContext.idfolOrig)
+    ) {
+      throw new ConflictException(
+        'La identidad del folio de devolución u origen cambió; vuelva a cargarla',
+      );
+    }
+
+    const context = await this.loadDevolucionContext(
+      executor,
+      devMutex.idfolCurrent,
+      true,
+    );
+    this.assertDevolucionMutexIdentity(preContext, context);
+    return context;
+  }
+
+  private assertDevolucionMutexIdentity(
+    preContext: DevolucionMutexContext,
+    context: DevolucionContext,
+  ) {
+    if (
+      this.normalizeText(context.idfolDev) !==
+        this.normalizeText(preContext.idfolDev) ||
+      this.normalizeText(context.idfolInicial) !==
+        this.normalizeText(preContext.idfolInicial) ||
+      this.normalizeText(context.idfolOrig) !==
+        this.normalizeText(preContext.idfolOrig)
+    ) {
+      throw new ConflictException(
+        'La identidad u origen de la devolución cambió durante la operación',
+      );
+    }
   }
 
   private async assertFolioNoFacturado(
@@ -3678,6 +3886,21 @@ export class PvDevolucionesService {
     }
 
     return new InternalServerErrorException(fallback);
+  }
+
+  private isPsFolioMutexIdentityConflict(error: unknown) {
+    const raw = error as any;
+    const driver = raw?.driverError ?? raw?.originalError ?? null;
+    const number = Number(
+      raw?.number ?? driver?.number ?? driver?.info?.number ?? NaN,
+    );
+    const message = String(driver?.message ?? raw?.message ?? '');
+    return (
+      number === 57505 ||
+      /\b57505\b|Alias PS ambiguo|IDFOL y el IDFOLINICIAL propuesto resuelven folios distintos/i.test(
+        message,
+      )
+    );
   }
 
   private extractSqlMessage(error: QueryFailedError) {

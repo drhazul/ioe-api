@@ -1,0 +1,33 @@
+{
+  "capturedAtUtc": "2026-12-19T06:05:48.175Z",
+  "action": "--preflight",
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "identity": {
+    "server_name": "dd7842d7ba7e",
+    "database_name": "IOEDESARROLLO",
+    "state_desc": "ONLINE",
+    "is_read_only": false
+  },
+  "before": {
+    "front_rows": 1,
+    "active_groups": 2,
+    "linked_groups": 2,
+    "module_rows": 0,
+    "front_crud_rows": 0,
+    "ums_rows": 0
+  },
+  "after": {
+    "front_rows": 1,
+    "active_groups": 2,
+    "linked_groups": 2,
+    "module_rows": 0,
+    "front_crud_rows": 0,
+    "ums_rows": 0
+  },
+  "details": []
+}

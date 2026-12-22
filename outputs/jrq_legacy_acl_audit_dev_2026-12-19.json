@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "executedAtUtc": "2026-12-19T12:14:35.363Z",
+  "destination": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "server": "dd7842d7ba7e"
+  },
+  "execution": {
+    "classification": "SELECT-only",
+    "databaseWrites": false,
+    "productionConnected": false,
+    "personalDataSelected": false
+  },
+  "method": {
+    "effectiveAssignments": "Usuarios activos; grupos directos activos prevalecen; si no existen, se usan enrolamientos de rol activos.",
+    "effectiveRead": "Grupo 0 explícito o existencia de permiso activo CAN_READ para DAT_JAA_CAT/jrq dentro de alguno de los grupos efectivos; mismas uniones de grupo, enlace Front y módulos activos que AccessService.",
+    "consumerDefinition": "Códigos MOD_FRONT activos coincidentes con la lista de consumidores Flutter que llama endpoints JRQ legacy.",
+    "moduleCodes": [
+      "DAT_JAA_CAT",
+      "DAT_JAA_MB51",
+      "DAT_JAA_MB52",
+      "PV_CAJAS",
+      "DAT_JAA_MERM",
+      "DAT_CONSU_MERMA",
+      "DAT_AUDIT_MERMA",
+      "DAT_JAA_SUG",
+      "DAT_ORD_COMP",
+      "DAT_REC",
+      "DAT_JAO_ORD",
+      "DAT_JAO_REP",
+      "DAT_JAO_ORDENES_VENCER",
+      "DAT_JAO_ORD_ESTADO",
+      "DAT_JAO_ORD_ENTREGADAS",
+      "DAT_JAO_ORD_ENVIAR",
+      "DAT_JAO_ORD_ASIGNAR",
+      "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "DAT_JAO_ORD_RECIBIR",
+      "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "DAT_JAO_ORD_ENTREGAR",
+      "DAT_JAO_ORD_ANULADAS"
+    ],
+    "queryText": "WITH ConsumerCodes AS (SELECT v.code FROM (VALUES (N'DAT_JAA_CAT'),(N'DAT_JAA_MB51'),(N'DAT_JAA_MB52'),(N'PV_CAJAS'),(N'DAT_JAA_MERM'),(N'DAT_CONSU_MERMA'),(N'DAT_AUDIT_MERMA'),(N'DAT_JAA_SUG'),(N'DAT_ORD_COMP'),(N'DAT_REC'),(N'DAT_JAO_ORD'),(N'DAT_JAO_REP'),(N'DAT_JAO_ORDENES_VENCER'),(N'DAT_JAO_ORD_ESTADO'),(N'DAT_JAO_ORD_ENTREGADAS'),(N'DAT_JAO_ORD_ENVIAR'),(N'DAT_JAO_ORD_ASIGNAR'),(N'DAT_JAO_ORD_REGRESAR_TIENDA'),(N'DAT_JAO_ORD_RECIBIR'),(N'DAT_JAO_ORD_TRABAJO_TERMINADO'),(N'DAT_JAO_ORD_ENTREGAR'),(N'DAT_JAO_ORD_ANULADAS')) v(code)),\nActiveCodes AS (\n SELECT mf.IDMOD_FRONT,mf.CODIGO\n FROM dbo.MOD_FRONT mf JOIN ConsumerCodes c\n   ON UPPER(LTRIM(RTRIM(mf.CODIGO)))=UPPER(LTRIM(RTRIM(c.code)))\n WHERE mf.ACTIVO=1\n),\nDirect AS (SELECT DISTINCT IDUSUARIO FROM dbo.USR_GRUPMOD_FRONT WHERE ACTIVO=1),\nEffective AS (\n SELECT u.IDUSUARIO,u.IDROL,a.IDGRUPMOD_FRONT\n FROM dbo.USUARIO u JOIN dbo.USR_GRUPMOD_FRONT a\n   ON a.IDUSUARIO=u.IDUSUARIO AND a.ACTIVO=1\n WHERE u.ESTATUS='ACTIVO'\n UNION ALL\n SELECT u.IDUSUARIO,u.IDROL,a.IDGRUPMOD_FRONT\n FROM dbo.USUARIO u JOIN dbo.ROL_GRUPMOD_FRONT a\n   ON a.IDROL=u.IDROL AND a.ACTIVO=1\n WHERE u.ESTATUS='ACTIVO'\n   AND NOT EXISTS(SELECT 1 FROM Direct d WHERE d.IDUSUARIO=u.IDUSUARIO)\n),\nConsumerUsers AS (\n SELECT DISTINCT e.IDUSUARIO,e.IDROL,c.CODIGO AS consumerCode\n FROM Effective e JOIN ActiveCodes c ON e.IDGRUPMOD_FRONT=0\n UNION\n SELECT DISTINCT e.IDUSUARIO,e.IDROL,c.CODIGO\n FROM Effective e\n JOIN dbo.GRUPMOD_FRONT g ON g.IDGRUPMOD_FRONT=e.IDGRUPMOD_FRONT AND g.ACTIVO=1\n JOIN dbo.GRUPMOD_FRONT_MOD gm ON gm.IDGRUPMOD_FRONT=e.IDGRUPMOD_FRONT\n JOIN ActiveCodes c ON c.IDMOD_FRONT=gm.IDMOD_FRONT\n),\nUserReadGroup AS (\n SELECT DISTINCT e.IDUSUARIO,\n  CASE WHEN e.IDGRUPMOD_FRONT=0 THEN 1 WHEN EXISTS(\n   SELECT 1\n   FROM dbo.GRUPMOD_FRONT_PERM p\n   JOIN dbo.GRUPMOD_FRONT g ON g.IDGRUPMOD_FRONT=p.IDGRUPMOD_FRONT AND g.ACTIVO=1\n   JOIN dbo.GRUPMOD_FRONT_MOD gm ON gm.IDGRUPMOD_FRONT=p.IDGRUPMOD_FRONT AND gm.IDMOD_FRONT=p.IDMOD_FRONT\n   JOIN dbo.MOD_FRONT mf ON mf.IDMOD_FRONT=p.IDMOD_FRONT AND mf.ACTIVO=1\n   JOIN dbo.MODULO m ON m.IDMODULO=p.IDMODULO AND m.ACTIVO=1\n   WHERE p.IDGRUPMOD_FRONT=e.IDGRUPMOD_FRONT AND p.ACTIVO=1 AND p.CAN_READ=1\n    AND UPPER(LTRIM(RTRIM(mf.CODIGO)))='DAT_JAA_CAT'\n    AND UPPER(LTRIM(RTRIM(m.CODIGO)))='JRQ'\n  ) THEN 1 ELSE 0 END AS hasRead\n FROM Effective e\n),\nUserRead AS (SELECT IDUSUARIO,MAX(hasRead) AS hasRead FROM UserReadGroup GROUP BY IDUSUARIO)\nSELECT cu.consumerCode AS MOD_FRONT,\n COUNT(DISTINCT cu.IDUSUARIO) AS usuariosActivos,\n SUM(CASE WHEN ur.hasRead=1 THEN 1 ELSE 0 END) AS conR_efectiva,\n SUM(CASE WHEN ur.hasRead=0 THEN 1 ELSE 0 END) AS sinR_efectiva\nFROM ConsumerUsers cu JOIN UserRead ur ON ur.IDUSUARIO=cu.IDUSUARIO\nGROUP BY cu.consumerCode ORDER BY cu.consumerCode;"
+  },
+  "countsByModFront": [
+    {
+      "modFront": "DAT_AUDIT_MERMA",
+      "activeUsers": 9,
+      "withEffectiveRead": 9,
+      "withoutEffectiveRead": 0
+    },
+    {
+      "modFront": "DAT_CONSU_MERMA",
+      "activeUsers": 10,
+      "withEffectiveRead": 9,
+      "withoutEffectiveRead": 1
+    },
+    {
+      "modFront": "DAT_JAA_CAT",
+      "activeUsers": 11,
+      "withEffectiveRead": 11,
+      "withoutEffectiveRead": 0
+    },
+    {
+      "modFront": "DAT_JAA_MB51",
+      "activeUsers": 17,
+      "withEffectiveRead": 11,
+      "withoutEffectiveRead": 6
+    },
+    {
+      "modFront": "DAT_JAA_MB52",
+      "activeUsers": 17,
+      "withEffectiveRead": 11,
+      "withoutEffectiveRead": 6
+    },
+    {
+      "modFront": "DAT_JAA_MERM",
+      "activeUsers": 11,
+      "withEffectiveRead": 9,
+      "withoutEffectiveRead": 2
+    },
+    {
+      "modFront": "DAT_JAA_SUG",
+      "activeUsers": 10,
+      "withEffectiveRead": 10,
+      "withoutEffectiveRead": 0
+    },
+    {
+      "modFront": "DAT_JAO_ORD",
+      "activeUsers": 27,
+      "withEffectiveRead": 9,
+      "withoutEffectiveRead": 18
+    },
+    {
+      "modFront": "DAT_JAO_ORD_ASIGNAR",
+      "activeUsers": 18,
+      "withEffectiveRead": 6,
+      "withoutEffectiveRead": 12
+    },
+    {
+      "modFront": "DAT_JAO_ORD_ENTREGADAS",
+      "activeUsers": 23,
+      "withEffectiveRead": 7,
+      "withoutEffectiveRead": 16
+    },
+    {
+      "modFront": "DAT_JAO_ORD_ENTREGAR",
+      "activeUsers": 17,
+      "withEffectiveRead": 6,
+      "withoutEffectiveRead": 11
+    },
+    {
+      "modFront": "DAT_JAO_ORD_ENVIAR",
+      "activeUsers": 17,
+      "withEffectiveRead": 6,
+      "withoutEffectiveRead": 11
+    },
+    {
+      "modFront": "DAT_JAO_ORD_ESTADO",
+      "activeUsers": 17,
+      "withEffectiveRead": 6,
+      "withoutEffectiveRead": 11
+    },
+    {
+      "modFront": "DAT_JAO_ORD_RECIBIR",
+      "activeUsers": 18,
+      "withEffectiveRead": 6,
+      "withoutEffectiveRead": 12
+    },
+    {
+      "modFront": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "activeUsers": 17,
+      "withEffectiveRead": 6,
+      "withoutEffectiveRead": 11
+    },
+    {
+      "modFront": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "activeUsers": 23,
+      "withEffectiveRead": 6,
+      "withoutEffectiveRead": 17
+    },
+    {
+      "modFront": "DAT_JAO_ORDENES_VENCER",
+      "activeUsers": 22,
+      "withEffectiveRead": 6,
+      "withoutEffectiveRead": 16
+    },
+    {
+      "modFront": "DAT_JAO_REP",
+      "activeUsers": 16,
+      "withEffectiveRead": 6,
+      "withoutEffectiveRead": 10
+    },
+    {
+      "modFront": "DAT_ORD_COMP",
+      "activeUsers": 10,
+      "withEffectiveRead": 10,
+      "withoutEffectiveRead": 0
+    },
+    {
+      "modFront": "DAT_REC",
+      "activeUsers": 11,
+      "withEffectiveRead": 9,
+      "withoutEffectiveRead": 2
+    },
+    {
+      "modFront": "PV_CAJAS",
+      "activeUsers": 36,
+      "withEffectiveRead": 7,
+      "withoutEffectiveRead": 29
+    }
+  ]
+}

@@ -65,20 +65,8 @@ export class ColaboradorEntity {
   @JoinColumn({ name: 'sucursal_id' })
   sucursal: SucursalEntity | undefined;
 
-  @Column({ type: 'int', name: 'privilegio', default: () => '0' })
-  privilegio: number | undefined;
-
   @Column({ type: 'bit', name: 'estado', default: () => '1' })
   estado: boolean | undefined;
-
-  @Column({ type: 'bit', name: 'app_access', default: () => '1' })
-  appAccess: boolean | undefined;
-
-  @Column({ type: 'bit', name: 'gps_allowed', default: () => '0' })
-  gpsAllowed: boolean | undefined;
-
-  @Column({ type: 'bit', name: 'qr_allowed', default: () => '0' })
-  qrAllowed: boolean | undefined;
 
   @Column({ type: 'varchar', length: 13, name: 'rfc', nullable: true })
   rfc: string | null;
@@ -121,9 +109,6 @@ export class ColaboradorEntity {
 
   @Column({ type: 'date', name: 'vencimiento_contrato', nullable: true })
   vencimientoContrato: string | null;
-
-  @Column({ type: 'bit', name: 'es_admin_dispositivo', default: () => '0' })
-  esAdminDispositivo: boolean | undefined;
 
   @Column({ type: 'bigint', name: 'id_sueldo', nullable: true })
   idSueldo: number | null;

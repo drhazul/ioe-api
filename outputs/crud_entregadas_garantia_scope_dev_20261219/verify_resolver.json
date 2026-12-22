@@ -1,0 +1,38 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:18:55.341Z",
+  "users": [
+    {
+      "id": 12018,
+      "previousAssigned": 5,
+      "targetBranches": 6,
+      "ownIncluded": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 15024,
+      "previousAssigned": 9,
+      "targetBranches": 9,
+      "ownIncluded": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 16024,
+      "previousAssigned": 7,
+      "targetBranches": 7,
+      "ownIncluded": true,
+      "outsideDenied": true
+    },
+    {
+      "id": 17031,
+      "previousAssigned": 9,
+      "targetBranches": 9,
+      "ownIncluded": true,
+      "outsideDenied": true
+    }
+  ],
+  "limitations": "Permisos y scopes reales DEV; usuario, rol de negocio, validación de flujo y SP simulados; no JWT ni UAT."
+}

@@ -1,0 +1,177 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-20T06:04:50.112Z",
+  "users": [
+    {
+      "IDUSUARIO": 3,
+      "IDROL": 2,
+      "SUC": "DF02"
+    },
+    {
+      "IDUSUARIO": 1003,
+      "IDROL": 2,
+      "SUC": "DF01"
+    },
+    {
+      "IDUSUARIO": 29038,
+      "IDROL": 2,
+      "SUC": "DF01"
+    }
+  ],
+  "direct": [],
+  "roleGroups": [
+    {
+      "IDROL": 2,
+      "IDGRUPMOD_FRONT": 3
+    }
+  ],
+  "groups": [
+    {
+      "IDGRUPMOD_FRONT": 1,
+      "NOMBRE": "CONFIGURACION",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2,
+      "NOMBRE": "OPERACION",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "NOMBRE": "JEFE INV",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 1003,
+      "NOMBRE": "TOMADOR INV",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "NOMBRE": "OPV",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3003,
+      "NOMBRE": "JEFE CONTA",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "NOMBRE": "SUPERVISOR",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "NOMBRE": "SUPER-OPTICA",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "NOMBRE": "JEFE TALLER",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "NOMBRE": "FACTURACION",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "NOMBRE": "ANALISTA TALLER",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "NOMBRE": "ENC MAQUILA",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "NOMBRE": "ENC BISEL",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "NOMBRE": "ANALISTA INVENTARIOS",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "NOMBRE": "JEFE TALLER AUX",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 11006,
+      "NOMBRE": "ENCSUC",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 12006,
+      "NOMBRE": "JEFE OPERACIONES",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "NOMBRE": "JEFE DE COMPRAS Y REABASTO - TRASPASOS",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "NOMBRE": "SUPERVISOR DE INVENTARIOS",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13008,
+      "NOMBRE": "JEFE VENTAS",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13009,
+      "NOMBRE": "TRASPASOS ENCARGADO DE SUCURSAL",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13010,
+      "NOMBRE": "VENTAS - EDICIÓN DE PROYECCIONES",
+      "ACTIVO": true
+    }
+  ],
+  "fronts": [
+    {
+      "IDMOD_FRONT": 2,
+      "CODIGO": "USUARIOS",
+      "NOMBRE": "Usuarios",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 21,
+      "CODIGO": "SYS_DAT_MAE",
+      "NOMBRE": "Datos Maestros",
+      "ACTIVO": true
+    }
+  ],
+  "backends": [
+    {
+      "IDMODULO": 1,
+      "CODIGO": "deptos",
+      "NOMBRE": "Departamentos",
+      "ACTIVO": true
+    }
+  ],
+  "legacy": [
+    {
+      "IDROL": 2,
+      "IDGRUP_MODULO": 3,
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    }
+  ],
+  "limitations": "SELECT exclusivamente; no verifica JWT ni consumidores externos. Las asignaciones individuales activas sustituyen las de rol."
+}

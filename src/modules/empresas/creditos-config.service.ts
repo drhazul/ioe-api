@@ -7,6 +7,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { isAdminIdentity } from '../../common/security/admin-identity';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import {
   CreditosConfigDto,
@@ -18,9 +19,9 @@ export class CreditosConfigService {
   constructor(private readonly db: DataSource) {}
 
   private authorize(user: JwtPayload) {
-    if (Number(user?.roleId) !== 1)
+    if (!isAdminIdentity(user))
       throw new ForbiddenException(
-        'Configuración de créditos exclusiva de ADMIN (ROL 1)',
+        'Configuración de créditos exclusiva de ADMIN',
       );
   }
 

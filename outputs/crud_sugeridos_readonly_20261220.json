@@ -1,0 +1,117 @@
+{
+  "identity": {
+    "databaseName": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e",
+    "capturedAtUtc": "2026-12-20T00:41:35.809Z"
+  },
+  "sanitized": true,
+  "readOnly": true,
+  "frontModules": [
+    {
+      "frontId": 15007,
+      "frontCode": "DAT_JAA_SUG",
+      "active": true,
+      "linkedGroups": [3, 13006],
+      "activeRoleGroupLinkCount": 3,
+      "directUserGroupAssignments": {
+        "active": 0,
+        "inactive": 1
+      }
+    },
+    {
+      "frontId": 16007,
+      "frontCode": "DAT_ORD_COMP",
+      "active": true,
+      "linkedGroups": [3, 13006],
+      "activeRoleGroupLinkCount": 3,
+      "directUserGroupAssignments": {
+        "active": 0,
+        "inactive": 1
+      }
+    }
+  ],
+  "backendModules": [
+    {
+      "backendId": 2012,
+      "backendCode": "sugeridos",
+      "active": true
+    }
+  ],
+  "frontBackendPairs": [
+    {
+      "frontCode": "DAT_JAA_SUG",
+      "backendCode": "sugeridos"
+    },
+    {
+      "frontCode": "DAT_ORD_COMP",
+      "backendCode": "sugeridos"
+    }
+  ],
+  "crudGrants": [
+    {
+      "groupId": 3,
+      "frontCode": "DAT_JAA_SUG",
+      "backendCode": "sugeridos",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "permissionActive": true,
+      "groupActive": true,
+      "frontActive": true,
+      "backendActive": true,
+      "frontLinked": true
+    },
+    {
+      "groupId": 13006,
+      "frontCode": "DAT_JAA_SUG",
+      "backendCode": "sugeridos",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "permissionActive": true,
+      "groupActive": true,
+      "frontActive": true,
+      "backendActive": true,
+      "frontLinked": true
+    },
+    {
+      "groupId": 3,
+      "frontCode": "DAT_ORD_COMP",
+      "backendCode": "sugeridos",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true,
+      "permissionActive": true,
+      "groupActive": true,
+      "frontActive": true,
+      "backendActive": true,
+      "frontLinked": true
+    },
+    {
+      "groupId": 13006,
+      "frontCode": "DAT_ORD_COMP",
+      "backendCode": "sugeridos",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true,
+      "permissionActive": true,
+      "groupActive": true,
+      "frontActive": true,
+      "backendActive": true,
+      "frontLinked": true
+    }
+  ],
+  "ums": {
+    "moduleCodes": ["DAT_JAA_SUG", "DAT_ORD_COMP"],
+    "totalRows": 0,
+    "activeRows": 0,
+    "inactiveRows": 0,
+    "distinctUsers": 0,
+    "distinctBranches": 0
+  },
+  "changeSummary": "SELECT-only verification; no database mutations performed."
+}

@@ -1,3 +1,6 @@
+import { parseIdentityNumber } from '../../../common/security/admin-identity';
+import { AccessService } from '../../access/access.service';
+import type { JwtPayload } from '../../auth/jwt.strategy';
 import {
   BadRequestException,
   Inject,
@@ -36,6 +39,7 @@ export class CfdiCorreoService {
     private readonly proveedorCorreo: ProveedorCorreo,
     private readonly oauth: GoogleOAuthService,
     private readonly config: ConfigService,
+    private readonly access: AccessService,
   ) {}
 
   async configuracion() {
@@ -109,16 +113,27 @@ export class CfdiCorreoService {
     return { enviado: true, mensaje: 'Gmail aceptó el mensaje de prueba.' };
   }
 
-  async envios(limit = 50) {
-    const filas = await this.repo.listar(limit);
+  private async alcanceEnvios(user: JwtPayload): Promise<string[] | null> {
+    if (!(parseIdentityNumber(user?.sub) > 0) ||
+        !(parseIdentityNumber(user?.roleId) >= 0) || !user?.username?.trim()) return [];
+    const scope = await this.access.getUserBranchScope(user, 'FACTURA_QUADRUM');
+    if (scope.accesoTotal) return null;
+    if (scope.sucursales.length) return scope.sucursales;
+    const suc = user.suc?.trim().toUpperCase();
+    return suc && suc !== '000' ? [suc] : [];
+  }
+
+  async envios(user: JwtPayload, limit = 50) {
+    const filas = await this.repo.listar(limit, await this.alcanceEnvios(user));
     return filas.map((fila) => this.resumen(fila));
   }
 
-  async reintentar(id: number) {
+  async reintentar(user: JwtPayload, id: number) {
     if (!Number.isSafeInteger(id) || id <= 0) {
       throw new BadRequestException('Identificador de envío inválido.');
     }
-    const trabajo = await this.repo.porId(id);
+    const sucursales = await this.alcanceEnvios(user);
+    const trabajo = await this.repo.porId(id, sucursales);
     if (!trabajo) throw new NotFoundException('No existe el envío.');
     if (
       !['REINTENTABLE', 'ERROR_FINAL', 'OMITIDO_SIN_DESTINATARIO'].includes(
@@ -162,6 +177,9 @@ export class CfdiCorreoService {
       );
     }
     const actualizado = await this.repo.reintentar({
+      sucursales,
+      folio: trabajo.IDFOL,
+      uuid: trabajo.CFDI_UUID,
       id,
       destinatarioCifrado: this.cifrarEmail(destinatario),
     });

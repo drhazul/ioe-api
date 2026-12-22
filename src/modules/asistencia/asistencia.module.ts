@@ -1,3 +1,5 @@
+import { AccessModule } from '../access/access.module';
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AttendanceRuleEntity } from './attendance-rule.entity';
@@ -13,6 +15,7 @@ import { LaborLawService } from './labor-law.service';
 
 @Module({
   imports: [
+    AccessModule,
     TypeOrmModule.forFeature([
       AttendanceRuleEntity,
       FestivoEntity,
@@ -22,6 +25,7 @@ import { LaborLawService } from './labor-law.service';
   ],
   controllers: [AsistenciaController],
   providers: [
+    ExplicitFrontTotalGuard,
     AsistenciaService,
     ExportService,
     AttendanceRulesService,

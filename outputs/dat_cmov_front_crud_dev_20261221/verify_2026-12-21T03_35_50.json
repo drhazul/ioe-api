@@ -1,0 +1,100 @@
+{
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "identity": {
+    "databaseName": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e",
+    "state": "ONLINE",
+    "isReadOnly": false
+  },
+  "verifiedAtUtc": "2026-12-21T03:36:02.653Z",
+  "stamp": "2026-12-21T03:35:50",
+  "module": {
+    "id": 2043,
+    "code": "dat-cmov",
+    "name": "Clases de movimiento",
+    "active": true,
+    "createdAt": "2026-12-21T03:35:50"
+  },
+  "grants": [
+    {
+      "groupId": 3,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    },
+    {
+      "groupId": 7003,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    },
+    {
+      "groupId": 9006,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    },
+    {
+      "groupId": 12006,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    },
+    {
+      "groupId": 13006,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    },
+    {
+      "groupId": 13007,
+      "frontId": 10,
+      "moduleId": 2043,
+      "backend": "dat-cmov",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true,
+      "createdAt": "2026-12-21T03:35:50"
+    }
+  ],
+  "membershipsChangedByThisMigration": 0,
+  "umsChangedByThisMigration": 0,
+  "dml": false
+}

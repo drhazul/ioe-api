@@ -8,6 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { DataSource, In, Repository } from 'typeorm';
+import { redactAuditSucursalTokens } from '../../common/redact-audit-sucursal-token';
 import { ColaboradorEntity } from '../colaboradores/colaborador.entity';
 import { AttPermisoTipoEntity } from './att-permiso-tipo.entity';
 import { AttSolicitudEntity } from './att-solicitud.entity';
@@ -1057,7 +1058,12 @@ export class IncidenciasVacacionesService {
       )
       VALUES (@0, @1, 'incidencias-vacaciones', @2, @3, GETDATE());
       `,
-      [ctx.actorId, accion, ctx.ip, JSON.stringify(details)],
+      [
+        ctx.actorId,
+        accion,
+        ctx.ip,
+        JSON.stringify(redactAuditSucursalTokens(details)),
+      ],
     );
   }
 }

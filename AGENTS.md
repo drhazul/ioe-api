@@ -1,5 +1,11 @@
 # Instrucciones de agente para ioe-api
 
+## Editor de jerarquías JRQ
+- El editor vive en `src/modules/jrq` y conserva los consumidores históricos `/jrqdepa|jrqsubd|jrqclas|jrqscla|jrqscla2|jrqguia`.
+- Las rutas JRQ reciben Front canónico del mapa inverso: `DAT_JAA_CAT`, `DAT_JAA_TRAS`, `PV_CAJAS`, `DAT_JAO_ORD`, `DAT_JAA_MERM`, `DAT_JAA_MB51`, `DAT_JAA_MB52`, `DAT_JAA_SUG` o `DAT_REC`. GET/HEAD/preview/export requieren R; import exige R y C para alta o U para cambio. El editor dedicado usa `DAT_JAA_CAT`; no agregar borrado/edición fila por fila a ese editor. Las rutas legacy conservan CRUD histórico y validan su Front caller.
+- Aplicar una hoja por transacción SERIALIZABLE; revalidar permiso y vista previa; auditar en la misma transacción. No borrar claves ausentes ni exigir padres de otras hojas.
+- JRQ es catálogo global y carece de `SUC`; no inventar filtros por sucursal ni nuevas FK. `DAT_JAA_TRAS` conserva gate de sucursal como precondición de acceso, sin filtrar jerarquías por SUC. Mantener plan, seguimiento e inventario DEV en `../../docs/jerarquias_jrq/`.
+
 > C01 retirado de master productivo el 2026-11-05; desarrollo preservado en feature/lealtad-c01-preservado-20261105. Fechas comerciales se presentan sin convertir zona del dispositivo.
 
 - C01 lealtad (2026-10-23): conservar error estructurado seguro, consulta por folio/sucursal y aliases privados `USER_API_FEDERADA`/`PASSWORD_API_FEDERADA`; nunca sustituir cuenta HTTP por SQL ni convertir un fallo en no participante. UAT local con `scripts/start-c01-dev.cjs` fijado a IOEDESARROLLO. Contrato: `docs/modules/punto_venta/LEALTAD_C01_DIAGNOSTICO_20261023.md`.
@@ -109,6 +115,7 @@
 - Inventarios / Merma (2026-06-12): `src/main.ts` configura body parser JSON/urlencoded a `1mb` para permitir evidencia `EVI_M` validada (hasta 700000 caracteres) sin disparar `request entity too large`.
 
 - Inventarios / Transferencias entre sucursales (2026-06-09): se agrega `TransferenciasModule` con ruta `/transferencias`, tablas oficiales `TRAN_CTR_DOCPRE`/`TRAN_DET_ART`, catalogos `MOV_TRAN`/`PRIO_TRAN`/`ESTATUS_TRAN` y SPs `sp_trans_*`; la contabilizacion usa `DAT_CMOV` 121/122/123/124 y `DAT_ART`.
+- Inventarios / Traspasos entre almacenes: `TraspasosAlmacenesModule` usa `/traspasos-almacenes`, Front `DAT_JAA_TRAS` y CRUD por grupo Front en `traspasos-almacenes`, `datart` y `jrq`; el máximo R/C/U/D del Front se propaga a cada Backend. Lecturas compartidas de artículos/JRQ exigen R. `USR_MOD_SUC` exacto controla sucursales; sin filas activas se permite solo `USUARIO.SUC` válida distinta de `000`; alcance total requiere grupo Front `0` explícito. Encabezados requieren origen y destino dentro del alcance. Mantener transiciones, restricciones de Taller y contabilización/stock actuales. En DEV Backend ID2041 y seis grants R/C/U/D activos para grupos 3/13009; UMS=0, sin cambios a membresías. UAT física pendiente; producción sin cambios.
 - Inventarios / Signo de salidas MB51 (2026-07-23): `sp_trans_transito` registra el movimiento `121`, `sp_trans_contabilizar` registra el sobrante/descuento origen `124` y `sp_merma_contabilizar` registra la merma con `CTDA/CTOT` negativos; las entradas `123` y reintegraciones `122` permanecen positivas. El script `2026-07-23_mb51_movimientos_historicos_signo_fix.sql` corrige solo los movimientos históricos oficiales con signo positivo, sin modificar `DAT_ART.STOCK`.
 - Inventarios / Reportes traspaso entre sucursales (2026-06-17): `TransferenciasModule` expone `/transferencias/reportes` y `/transferencias/reportes/:doc` para `DAT_REP_TRAN`, solo jefe de inventarios/admin, con indicador `hasIncidencia`.
 - Inventarios / Planeacion y sugeridos de compra (2026-07-10): se agrega `SugeridosModule` con ruta `/sugeridos`; usa `DAT_JAA_SUG` para alcance por `USR_MOD_SUC`, calcula con `sp_sugeridos_calcular` aceptando filtros de linea/categoria/marca/tipo de producto, devuelve columnas alineadas al Excel de compra y crea O.C. con `sp_sugeridos_crear_oc` reutilizando `REC_CAB_PED/REC_DET_PED`.
@@ -135,7 +142,7 @@ Segundo camino de timbrado, **separado del de Facturify**. Los dos conviven y ni
 - `timbrado.service.ts`: sella y timbra. `emision.service.ts`: folios reales (reserva, timbra, marca).
 - `cancelacion.service.ts`, `nota-credito.service.ts`, `complemento-pago.service.ts`: los tres flujos que cuelgan de una factura.
 - `csd.service.ts` / `csd.repositorio.ts` / `cripto.ts`: custodia de certificados y cuentas del PAC.
-- `correo/`: envío de XML/PDF posterior a timbrado Quadrum con Gmail API, OAuth en backend, outbox y worker. Rutas de configuración/reintento usan JWT + guard de correo: administración o `IDROL=8002` (`facturacion - FACTURACION DE TIENDAS`); guardar client secret y `CFDI_EMAIL_TOKEN_ENCRYPTION_KEY` solo en secretos del servidor.
+- `correo/`: envío de XML/PDF posterior a timbrado Quadrum con Gmail API, OAuth en backend, outbox y worker. Configuración/historial usa CRUD Front `FACTURA_QUADRUM` + Backend `cfdi_correo`: R para consulta, R+U para guardar, OAuth, prueba y reintento. El rol 8002 no concede acceso por sí solo. El callback OAuth valida state; guardar client secret y `CFDI_EMAIL_TOKEN_ENCRYPTION_KEY` solo en secretos del servidor.
 - DDL `sql/2026-10-10_cfdi_correo.sql` aplicado transaccionalmente en `IOELOCAL` producción el 2026-10-10 después de backup verificado; postflight confirmó tablas/índices y `AUTOMATICO=0`. En otro entorno, confirmar base, hacer preflight y respaldo y obtener autorización antes de DDL. Plan/seguimiento en `docs/modules/cfdi/FACTURA_QUADRUM_CORREO_*.md`.
 - `cadena-original.ts`, `cfdi-sellador.ts`, `comprobante.ts`, `recibo-pago.ts`: el motor. `cfdi-lector.ts` lee un CFDI timbrado; `representacion-impresa.service.ts` lo imprime.
 - `quadrum.client.ts` y `quadrum-cancelacion.client.ts`: los dos servicios SOAP, con namespace y contrato distintos.
@@ -169,12 +176,10 @@ El proyecto vive dentro de OneDrive, donde los avisos de cambio de archivo no so
 
 
 ## Documentación por módulos
-- Faltantes y Sobrantes: `docs/modules/faltantes_sobrantes/AGENTS.md` (README: `docs/modules/faltantes_sobrantes/README.md`)
 - Base de módulos: `docs/modules/base_modulos/AGENTS.md` (README: `docs/modules/base_modulos/README.md`)
 - Core y seguridad: `docs/modules/core_seguridad/AGENTS.md` (README: `docs/modules/core_seguridad/README.md`)
 - Punto de venta: `docs/modules/punto_venta/AGENTS.md` (README: `docs/modules/punto_venta/README.md`)
 - Ordenes de trabajo: `docs/modules/ordenes_trabajo/AGENTS.md` (README: `docs/modules/ordenes_trabajo/README.md`)
-- Reloj checador: `docs/modules/reloj_checador/AGENTS.md` (README: `docs/modules/reloj_checador/README.md`)
 - Inventarios: `docs/modules/inventarios/AGENTS.md` (README: `docs/modules/inventarios/README.md`)
 
 ## Conexiones y consultas (resumen)
@@ -269,3 +274,32 @@ Prevención desplegada junto con DDL/TZ en IOELOCAL; acta canónica ioe-api/docs
 ## Tiempo de espera de sesión — preproducción (2026-12-08)
 
 Tiempo de espera de sesión integrado en fuente local de preproducción: política Global, control de inactividad y sesiones vinculadas a JWT. Requiere esquema SQL correspondiente; paquete SQL incluido está restringido a IOEDESARROLLO. Validación integrada y migración del destino pendientes; no desplegar sin revisión y autorización correspondientes.
+
+
+## Ventas: acceso y validación local (2026-12-11)
+
+Ventas: todas las rutas requieren JWT y acceso efectivo MOD_VENTAS mediante MeService; AdminOnlyGuard conserva excepciones administrativas. Menú general conserva reglas previas. Alcance no admin, incluidos jefe de ventas y usuario 5001, usa USR_MOD_SUC y, sin asignaciones, USUARIO.SUC; Córdoba requiere DF04, DF14 y DF24 autorizadas. Guardado de proyección exige permisos backend de creación y actualización y sucursal autorizada; no admin no puede guardar configuración global sin sucursal. Pruebas locales con mocks y asignaciones DEV verificadas; UAT y migración pendientes.
+
+
+## Ventas: permisos de operación (2026-12-11)
+
+Ventas: lectura y exportación requieren módulo Front efectivo y alcance por sucursal. Guardado de proyección inserta o actualiza y exige `canCreate && canUpdate` efectivos para el par Front/Backend `MOD_VENTAS`; los flags se agregan desde grupos activos. `USR_MOD_SUC` controla sucursal por separado. El dato de roles 15011/4002 corresponde a snapshot DEV anterior, no revalidado al 2026-12-13. Tests focales 20/20 y build local pasan; DB actual, HTTP/JWT y UAT pendientes.
+
+## Auth y Usuarios — límites vigentes (2026-12-13)
+
+- Mantener `AdminOnlyGuard` para crear, editar y borrar `roles/users`; no conceder CUD genérico por grupo Front ni por sucursal.
+- `AuditInterceptor` debe redactar `currentPassword/newPassword` case-insensitive antes de escribir metadata; no persistir credenciales en `AUDIT_LOG`.
+- Usuarios de CAJAS conservan sincronización `PV_OPV`; no restaurar la cola biométrica ADMS/ATT al crear/editar cuentas. Las funciones ADMS compartidas de otros módulos requieren análisis por separado.
+
+## CRUD Front por sucursal — Conteos/Inventarios (2026-12-18)
+- Mantener separación: `GRUPMOD_FRONT_PERM` concede operación CRUD y `USR_MOD_SUC` limita sucursales. Para `conteos`, `datcontctrl` y `datdetsvr`, pareja Front `DAT_JAA_ALM` más su código Backend exacto; solo grupo Front `0` explícito da alcance total.
+- `conteos`: GET=R, carga `upload-items`=C, acciones POST restantes=U. `datcontctrl` y `datdetsvr`: GET/POST/PATCH/DELETE=R/C/U/D. `sync-capturas` requiere además lectura de Capturas y asignación UMS `DAT_CONT_CAPTURA` en la sucursal afectada.
+- No restaurar bypass por `roleId=1`, claim `SUC=000` ni fallback a sucursal primaria en estas rutas. Sin vínculo UMS activo, denegar. `datestord` sigue separado: sus cinco rutas directas requieren ADMIN y `ACCESO_TOTAL` explícito; si aparece caller de módulo, definir contrato Front contextual antes de cambiar.
+- No crear permisos/grupos de `DAT_JAA_ALM` por inferencia. Reconciliar grupo Front, módulos Backend, usuarios/sucursales y paridad legacy en DEV antes de seed reversible.
+
+## CRUD Front con mapa canónico (2026-12-21)
+- Cada Front debe existir en `src/modules/access/front-backend-catalog.ts`; sin clave, usuario no-total recibe R/C/U/D denegado. No restaurar fallback por grant exacto a un Backend no catalogado.
+- Mantener acceso total explícito del grupo Front `0` antes de validar mapa. Para Front mapeado, propagar máximo independiente R/C/U/D a todos sus Backends válidos; un Backend ajeno al mapa se deniega.
+- CRUD y sucursal son controles separados: conservar UMS y reglas propias de negocio/rol. Todo Backend mapeado debe respetar el máximo R/C/U/D efectivo del Front; no añadir topes CRUD hard-coded por Front.
+- En `datart`, cada Front canónico del mapa autoriza el backend `datart` con sus propias flags y UMS. GET exige R; C/U/D valida el bit del verbo, sin exigir R implícitamente. Omitir `front` mantiene compatibilidad con `DAT_JAA_CAT`; los consumidores contextuales deben pasar el Front real. No inferir nuevos mapas por nombre.
+- Al integrar Front nuevo, mapear y probar todos los Backends/callers antes de conceder grants; no inferir por alias de ruta o nombre. Auditar consumers externos antes de trasladar deny-by-default a otro ambiente.

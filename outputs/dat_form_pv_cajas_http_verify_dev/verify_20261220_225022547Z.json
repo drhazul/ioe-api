@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "startedAtUtc": "2026-12-20T22:50:22.547Z",
+  "mode": "standalone read-only DEV HTTP harness",
+  "route": "GET /dat-form/consulta/PV_CAJAS",
+  "appModuleLoaded": false,
+  "jwtMode": "HS256 signed with process-random test secret; never persisted",
+  "databaseWritePolicy": "SELECT-only query guard",
+  "database": {
+    "configuredTarget": {
+      "host": "172.16.100.40",
+      "port": 1434,
+      "database": "IOEDESARROLLO"
+    },
+    "identityMatched": true,
+    "serverName": "dd7842d7ba7e",
+    "state": "ONLINE",
+    "updateability": "READ_WRITE"
+  },
+  "completedAtUtc": "2026-12-20T22:50:24.909Z",
+  "status": "PASS",
+  "harness": {
+    "appModuleLoaded": false,
+    "httpMode": "Nest TestingModule + Supertest, in-process; no app listen call",
+    "authStrategy": "real JwtStrategy + real JwtAuthGuard",
+    "sessionMode": "simulated assertActiveSession provider",
+    "accessService": "real AccessService implementation; live DEV SELECT reads",
+    "catalogService": "real DatFormService.findAll on DEV DataSource",
+    "userCandidatesInspected": 3,
+    "sessionsValidated": 3,
+    "selectedSubjectsDistinct": true
+  },
+  "checks": [
+    {
+      "name": "missing-token",
+      "status": 401
+    },
+    {
+      "name": "active-dev-user-without-effective-read",
+      "status": 403,
+      "userRef": "28212bb8b23f",
+      "activeDevUserVerifiedBySql": true,
+      "effectiveRead": false,
+      "serviceReadCalls": 0,
+      "responseBodyPersisted": false
+    },
+    {
+      "name": "active-dev-user-with-effective-read",
+      "status": 200,
+      "userRef": "4a0da43a3c3e",
+      "activeDevUserVerifiedBySql": true,
+      "effectiveRead": true,
+      "permissions": {
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true
+      },
+      "serviceReadCalls": 1,
+      "returnedRows": 8,
+      "responseSha256": "c795619c31151060a619b91f1a75c846383a378c5247d1043bee7555d48e8f73",
+      "responseRowsPersisted": false
+    },
+    {
+      "name": "unmapped-front",
+      "status": 403,
+      "serviceReadCalls": 0,
+      "responseBodyPersisted": false
+    }
+  ],
+  "databaseReadGuard": {
+    "allowedStatementKind": "SELECT",
+    "selectStatementsObserved": 17,
+    "blockedNonSelectStatements": 0,
+    "persistentDatabaseWrites": 0
+  },
+  "sanitization": {
+    "credentialsPersisted": false,
+    "jwtPersisted": false,
+    "usernamesPersisted": false,
+    "rawUserIdsPersisted": false,
+    "responseRowsPersisted": false,
+    "userReferences": "per-run HMAC labels only"
+  },
+  "limitations": [
+    "Session timeout was simulated; no real session row or session policy was exercised.",
+    "Only the isolated GET route was exercised; no AppModule, live API process, Flutter/UAT or production request.",
+    "Only this harness connection was guarded against non-SELECT SQL; database account grants were not changed or audited."
+  ]
+}

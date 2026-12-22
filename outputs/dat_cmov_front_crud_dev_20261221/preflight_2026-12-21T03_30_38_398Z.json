@@ -1,0 +1,1048 @@
+{
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "identity": {
+    "databaseName": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e",
+    "state": "ONLINE",
+    "isReadOnly": false
+  },
+  "capturedAtUtc": "2026-12-21T03:30:38.398Z",
+  "operation": "SELECT-only preflight; no DDL/DML",
+  "frontCode": "DAT_JAA_MB51",
+  "backendCode": "dat-cmov",
+  "backendName": "Clases de movimiento",
+  "sourceBackendCodes": [
+    "datmb51",
+    "datart"
+  ],
+  "expectedGroups": [
+    3,
+    7003,
+    9006,
+    12006,
+    13006,
+    13007
+  ],
+  "snapshot": {
+    "identity": {
+      "databaseName": "IOEDESARROLLO",
+      "serverName": "dd7842d7ba7e",
+      "state": "ONLINE",
+      "isReadOnly": false
+    },
+    "schema": {
+      "columns": [
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT",
+          "ordinal": 1,
+          "columnName": "IDGRUPMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": true,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT",
+          "ordinal": 2,
+          "columnName": "NOMBRE",
+          "typeName": "nvarchar",
+          "maxLength": 200,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT",
+          "ordinal": 3,
+          "columnName": "ACTIVO",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((1))"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT",
+          "ordinal": 4,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_MOD",
+          "ordinal": 1,
+          "columnName": "IDGRUPMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_MOD",
+          "ordinal": 2,
+          "columnName": "IDMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 1,
+          "columnName": "IDGRUPMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 2,
+          "columnName": "IDMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 3,
+          "columnName": "IDMODULO",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 4,
+          "columnName": "CAN_READ",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 5,
+          "columnName": "CAN_CREATE",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 6,
+          "columnName": "CAN_UPDATE",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 7,
+          "columnName": "CAN_DELETE",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((0))"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 8,
+          "columnName": "ACTIVO",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((1))"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "ordinal": 9,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MOD_FRONT",
+          "ordinal": 1,
+          "columnName": "IDMOD_FRONT",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": true,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MOD_FRONT",
+          "ordinal": 2,
+          "columnName": "CODIGO",
+          "typeName": "nvarchar",
+          "maxLength": 100,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MOD_FRONT",
+          "ordinal": 3,
+          "columnName": "NOMBRE",
+          "typeName": "nvarchar",
+          "maxLength": 200,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MOD_FRONT",
+          "ordinal": 4,
+          "columnName": "ACTIVO",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((1))"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MOD_FRONT",
+          "ordinal": 5,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MOD_FRONT",
+          "ordinal": 6,
+          "columnName": "DEPTO",
+          "typeName": "nvarchar",
+          "maxLength": 200,
+          "isNullable": true,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MODULO",
+          "ordinal": 1,
+          "columnName": "IDMODULO",
+          "typeName": "int",
+          "maxLength": 4,
+          "isNullable": false,
+          "isIdentity": true,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MODULO",
+          "ordinal": 2,
+          "columnName": "CODIGO",
+          "typeName": "nvarchar",
+          "maxLength": 100,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MODULO",
+          "ordinal": 3,
+          "columnName": "NOMBRE",
+          "typeName": "nvarchar",
+          "maxLength": 200,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": null
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MODULO",
+          "ordinal": 4,
+          "columnName": "ACTIVO",
+          "typeName": "bit",
+          "maxLength": 1,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "((1))"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MODULO",
+          "ordinal": 5,
+          "columnName": "FCNR",
+          "typeName": "datetime2",
+          "maxLength": 6,
+          "isNullable": false,
+          "isIdentity": false,
+          "defaultDefinition": "(sysdatetime())"
+        }
+      ],
+      "indexes": [
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT",
+          "indexName": "PK_dbo_GRUPMOD_FRONT",
+          "typeDesc": "CLUSTERED",
+          "isUnique": true,
+          "isPrimaryKey": true,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 1,
+          "isIncluded": false,
+          "columnName": "IDGRUPMOD_FRONT"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT",
+          "indexName": "UQ_GRUPMOD_FRONT_NOMBRE",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": true,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": true,
+          "keyOrdinal": 1,
+          "isIncluded": false,
+          "columnName": "NOMBRE"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_MOD",
+          "indexName": "IX_GFM_MOD",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": false,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 1,
+          "isIncluded": false,
+          "columnName": "IDMOD_FRONT"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_MOD",
+          "indexName": "PK_dbo_GRUPMOD_FRONT_MOD",
+          "typeDesc": "CLUSTERED",
+          "isUnique": true,
+          "isPrimaryKey": true,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 1,
+          "isIncluded": false,
+          "columnName": "IDGRUPMOD_FRONT"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_MOD",
+          "indexName": "PK_dbo_GRUPMOD_FRONT_MOD",
+          "typeDesc": "CLUSTERED",
+          "isUnique": true,
+          "isPrimaryKey": true,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 2,
+          "isIncluded": false,
+          "columnName": "IDMOD_FRONT"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "IX_GMFP_GROUP_BACKEND",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": false,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 0,
+          "isIncluded": true,
+          "columnName": "IDMOD_FRONT"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "IX_GMFP_GROUP_BACKEND",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": false,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 0,
+          "isIncluded": true,
+          "columnName": "CAN_READ"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "IX_GMFP_GROUP_BACKEND",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": false,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 0,
+          "isIncluded": true,
+          "columnName": "CAN_CREATE"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "IX_GMFP_GROUP_BACKEND",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": false,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 0,
+          "isIncluded": true,
+          "columnName": "CAN_UPDATE"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "IX_GMFP_GROUP_BACKEND",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": false,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 0,
+          "isIncluded": true,
+          "columnName": "CAN_DELETE"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "IX_GMFP_GROUP_BACKEND",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": false,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 0,
+          "isIncluded": true,
+          "columnName": "ACTIVO"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "IX_GMFP_GROUP_BACKEND",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": false,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 1,
+          "isIncluded": false,
+          "columnName": "IDGRUPMOD_FRONT"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "IX_GMFP_GROUP_BACKEND",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": false,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 2,
+          "isIncluded": false,
+          "columnName": "IDMODULO"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "PK_GRUPMOD_FRONT_PERM",
+          "typeDesc": "CLUSTERED",
+          "isUnique": true,
+          "isPrimaryKey": true,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 1,
+          "isIncluded": false,
+          "columnName": "IDGRUPMOD_FRONT"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "PK_GRUPMOD_FRONT_PERM",
+          "typeDesc": "CLUSTERED",
+          "isUnique": true,
+          "isPrimaryKey": true,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 2,
+          "isIncluded": false,
+          "columnName": "IDMOD_FRONT"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "GRUPMOD_FRONT_PERM",
+          "indexName": "PK_GRUPMOD_FRONT_PERM",
+          "typeDesc": "CLUSTERED",
+          "isUnique": true,
+          "isPrimaryKey": true,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 3,
+          "isIncluded": false,
+          "columnName": "IDMODULO"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MOD_FRONT",
+          "indexName": "PK_dbo_MOD_FRONT",
+          "typeDesc": "CLUSTERED",
+          "isUnique": true,
+          "isPrimaryKey": true,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 1,
+          "isIncluded": false,
+          "columnName": "IDMOD_FRONT"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MOD_FRONT",
+          "indexName": "UQ_MOD_FRONT_CODIGO",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": true,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": true,
+          "keyOrdinal": 1,
+          "isIncluded": false,
+          "columnName": "CODIGO"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MODULO",
+          "indexName": "PK_dbo_MODULO",
+          "typeDesc": "CLUSTERED",
+          "isUnique": true,
+          "isPrimaryKey": true,
+          "isUniqueConstraint": false,
+          "keyOrdinal": 1,
+          "isIncluded": false,
+          "columnName": "IDMODULO"
+        },
+        {
+          "schemaName": "dbo",
+          "tableName": "MODULO",
+          "indexName": "UQ_MODULO_CODIGO",
+          "typeDesc": "NONCLUSTERED",
+          "isUnique": true,
+          "isPrimaryKey": false,
+          "isUniqueConstraint": true,
+          "keyOrdinal": 1,
+          "isIncluded": false,
+          "columnName": "CODIGO"
+        }
+      ],
+      "foreignKeys": [
+        {
+          "constraintName": "FK_GFM_GRUP",
+          "isDisabled": false,
+          "isNotTrusted": false,
+          "parentSchema": "dbo",
+          "parentTable": "GRUPMOD_FRONT_MOD",
+          "parentColumn": "IDGRUPMOD_FRONT",
+          "referencedSchema": "dbo",
+          "referencedTable": "GRUPMOD_FRONT",
+          "referencedColumn": "IDGRUPMOD_FRONT",
+          "ordinal": 1
+        },
+        {
+          "constraintName": "FK_GFM_MOD",
+          "isDisabled": false,
+          "isNotTrusted": false,
+          "parentSchema": "dbo",
+          "parentTable": "GRUPMOD_FRONT_MOD",
+          "parentColumn": "IDMOD_FRONT",
+          "referencedSchema": "dbo",
+          "referencedTable": "MOD_FRONT",
+          "referencedColumn": "IDMOD_FRONT",
+          "ordinal": 1
+        },
+        {
+          "constraintName": "FK_GMFP_FRONT_MOD",
+          "isDisabled": false,
+          "isNotTrusted": false,
+          "parentSchema": "dbo",
+          "parentTable": "GRUPMOD_FRONT_PERM",
+          "parentColumn": "IDGRUPMOD_FRONT",
+          "referencedSchema": "dbo",
+          "referencedTable": "GRUPMOD_FRONT_MOD",
+          "referencedColumn": "IDGRUPMOD_FRONT",
+          "ordinal": 1
+        },
+        {
+          "constraintName": "FK_GMFP_FRONT_MOD",
+          "isDisabled": false,
+          "isNotTrusted": false,
+          "parentSchema": "dbo",
+          "parentTable": "GRUPMOD_FRONT_PERM",
+          "parentColumn": "IDMOD_FRONT",
+          "referencedSchema": "dbo",
+          "referencedTable": "GRUPMOD_FRONT_MOD",
+          "referencedColumn": "IDMOD_FRONT",
+          "ordinal": 2
+        },
+        {
+          "constraintName": "FK_GMFP_MODULO",
+          "isDisabled": false,
+          "isNotTrusted": false,
+          "parentSchema": "dbo",
+          "parentTable": "GRUPMOD_FRONT_PERM",
+          "parentColumn": "IDMODULO",
+          "referencedSchema": "dbo",
+          "referencedTable": "MODULO",
+          "referencedColumn": "IDMODULO",
+          "ordinal": 1
+        },
+        {
+          "constraintName": "FK_GMM_MOD",
+          "isDisabled": false,
+          "isNotTrusted": false,
+          "parentSchema": "dbo",
+          "parentTable": "GRUPMOD_MODULO",
+          "parentColumn": "IDMODULO",
+          "referencedSchema": "dbo",
+          "referencedTable": "MODULO",
+          "referencedColumn": "IDMODULO",
+          "ordinal": 1
+        }
+      ],
+      "triggers": []
+    },
+    "modules": [
+      {
+        "id": 11,
+        "code": "datart",
+        "name": "Articulos",
+        "active": true,
+        "createdAt": "2026-01-08T20:25:50"
+      },
+      {
+        "id": 14,
+        "code": "datmb51",
+        "name": "MB51",
+        "active": true,
+        "createdAt": "2026-01-08T20:25:50"
+      }
+    ],
+    "front": [
+      {
+        "id": 10,
+        "code": "DAT_JAA_MB51",
+        "active": true
+      }
+    ],
+    "linkedGroups": [
+      {
+        "groupId": 3,
+        "name": "JEFE INV",
+        "active": true
+      },
+      {
+        "groupId": 7003,
+        "name": "JEFE TALLER",
+        "active": true
+      },
+      {
+        "groupId": 9006,
+        "name": "ANALISTA INVENTARIOS",
+        "active": true
+      },
+      {
+        "groupId": 12006,
+        "name": "JEFE OPERACIONES",
+        "active": true
+      },
+      {
+        "groupId": 13006,
+        "name": "JEFE DE COMPRAS Y REABASTO - TRASPASOS",
+        "active": true
+      },
+      {
+        "groupId": 13007,
+        "name": "SUPERVISOR DE INVENTARIOS",
+        "active": true
+      }
+    ],
+    "permissions": [
+      {
+        "groupId": 3,
+        "frontId": 10,
+        "moduleId": 11,
+        "backend": "datart",
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "createdAt": "2026-12-19T13:34:03"
+      },
+      {
+        "groupId": 3,
+        "frontId": 10,
+        "moduleId": 14,
+        "backend": "datmb51",
+        "canRead": true,
+        "canCreate": true,
+        "canUpdate": true,
+        "canDelete": true,
+        "active": true,
+        "createdAt": "2026-12-18T21:09:10"
+      },
+      {
+        "groupId": 7003,
+        "frontId": 10,
+        "moduleId": 11,
+        "backend": "datart",
+        "canRead": true,
+        "canCreate": false,
+        "canUpdate": false,
+        "canDelete": false,
+        "active": true,
+        "createdAt": "2026-12-19T13:34:03"
+      },
+      {
+        "groupId": 7003,
+        "frontId": 10,
+        "moduleId": 14,
+        "backend": "datmb51",
+        "canRead": true,
+        "canCreate": false,
+        "canUpdate": false,
+        "canDelete": false,
+        "active": true,
+        "createdAt": "2026-12-18T21:09:10"
+      },
+      {
+        "groupId": 9006,
+        "frontId": 10,
+        "moduleId": 11,
+        "backend": "datart",
+        "canRead": true,
+        "canCreate": false,
+        "canUpdate": false,
+        "canDelete": false,
+        "active": true,
+        "createdAt": "2026-12-19T13:34:03"
+      },
+      {
+        "groupId": 9006,
+        "frontId": 10,
+        "moduleId": 14,
+        "backend": "datmb51",
+        "canRead": true,
+        "canCreate": false,
+        "canUpdate": false,
+        "canDelete": false,
+        "active": true,
+        "createdAt": "2026-12-18T21:09:10"
+      },
+      {
+        "groupId": 12006,
+        "frontId": 10,
+        "moduleId": 11,
+        "backend": "datart",
+        "canRead": true,
+        "canCreate": false,
+        "canUpdate": false,
+        "canDelete": false,
+        "active": true,
+        "createdAt": "2026-12-19T13:34:03"
+      },
+      {
+        "groupId": 12006,
+        "frontId": 10,
+        "moduleId": 14,
+        "backend": "datmb51",
+        "canRead": true,
+        "canCreate": false,
+        "canUpdate": false,
+        "canDelete": false,
+        "active": true,
+        "createdAt": "2026-12-18T21:09:10"
+      },
+      {
+        "groupId": 13006,
+        "frontId": 10,
+        "moduleId": 11,
+        "backend": "datart",
+        "canRead": true,
+        "canCreate": false,
+        "canUpdate": false,
+        "canDelete": false,
+        "active": true,
+        "createdAt": "2026-12-19T13:34:03"
+      },
+      {
+        "groupId": 13006,
+        "frontId": 10,
+        "moduleId": 14,
+        "backend": "datmb51",
+        "canRead": true,
+        "canCreate": false,
+        "canUpdate": false,
+        "canDelete": false,
+        "active": true,
+        "createdAt": "2026-12-18T21:09:10"
+      },
+      {
+        "groupId": 13007,
+        "frontId": 10,
+        "moduleId": 11,
+        "backend": "datart",
+        "canRead": true,
+        "canCreate": false,
+        "canUpdate": false,
+        "canDelete": false,
+        "active": true,
+        "createdAt": "2026-12-19T13:34:03"
+      },
+      {
+        "groupId": 13007,
+        "frontId": 10,
+        "moduleId": 14,
+        "backend": "datmb51",
+        "canRead": true,
+        "canCreate": false,
+        "canUpdate": false,
+        "canDelete": false,
+        "active": true,
+        "createdAt": "2026-12-18T21:09:10"
+      }
+    ],
+    "membership": [
+      {
+        "groupId": 3,
+        "activeRoleLinks": "2",
+        "activeDirectLinks": "0"
+      },
+      {
+        "groupId": 7003,
+        "activeRoleLinks": "1",
+        "activeDirectLinks": "0"
+      },
+      {
+        "groupId": 9006,
+        "activeRoleLinks": "1",
+        "activeDirectLinks": "0"
+      },
+      {
+        "groupId": 12006,
+        "activeRoleLinks": "0",
+        "activeDirectLinks": "1"
+      },
+      {
+        "groupId": 13006,
+        "activeRoleLinks": "1",
+        "activeDirectLinks": "0"
+      },
+      {
+        "groupId": 13007,
+        "activeRoleLinks": "1",
+        "activeDirectLinks": "1"
+      }
+    ],
+    "effectiveAudience": [
+      {
+        "groupId": 0,
+        "effectiveUsers": "6"
+      },
+      {
+        "groupId": 3,
+        "effectiveUsers": "7"
+      },
+      {
+        "groupId": 7003,
+        "effectiveUsers": "5"
+      },
+      {
+        "groupId": 12006,
+        "effectiveUsers": "1"
+      },
+      {
+        "groupId": 13006,
+        "effectiveUsers": "1"
+      },
+      {
+        "groupId": 13007,
+        "effectiveUsers": "1"
+      }
+    ],
+    "ums": {
+      "totalRows": "0",
+      "activeRows": null
+    },
+    "sourceMap": {
+      "file": "src/modules/access/front-backend-catalog.ts",
+      "backends": [
+        "datmb51",
+        "datart",
+        "dat-cmov"
+      ],
+      "expectedBackends": [
+        "datmb51",
+        "datart",
+        "dat-cmov"
+      ],
+      "ready": true
+    }
+  },
+  "snapshotHash": "395bd99b3dcef7c1a7499b46c0bc675ef24f1d90e02a56a689f83ac476c81aaf",
+  "audit": {
+    "schema": {
+      "columnsPresent": true,
+      "columnShapesReady": false,
+      "columnShapeMismatches": [
+        {
+          "tableName": "MODULO",
+          "columnName": "CODIGO",
+          "expectedType": "nvarchar",
+          "minimumLength": 200,
+          "identity": false,
+          "actual": {
+            "schemaName": "dbo",
+            "tableName": "MODULO",
+            "ordinal": 2,
+            "columnName": "CODIGO",
+            "typeName": "nvarchar",
+            "maxLength": 100,
+            "isNullable": false,
+            "isIdentity": false,
+            "defaultDefinition": null
+          }
+        },
+        {
+          "tableName": "MOD_FRONT",
+          "columnName": "CODIGO",
+          "expectedType": "nvarchar",
+          "minimumLength": 200,
+          "identity": false,
+          "actual": {
+            "schemaName": "dbo",
+            "tableName": "MOD_FRONT",
+            "ordinal": 2,
+            "columnName": "CODIGO",
+            "typeName": "nvarchar",
+            "maxLength": 100,
+            "isNullable": false,
+            "isIdentity": false,
+            "defaultDefinition": null
+          }
+        }
+      ],
+      "keys": {
+        "moduloPk": true,
+        "moduloUniqueCode": true,
+        "frontPk": true,
+        "groupPk": true,
+        "groupFrontUnique": true,
+        "permissionUnique": true
+      },
+      "fks": [
+        {
+          "parentTable": "GRUPMOD_FRONT_MOD",
+          "parentColumns": [
+            "IDGRUPMOD_FRONT"
+          ],
+          "referencedTable": "GRUPMOD_FRONT",
+          "referencedColumns": [
+            "IDGRUPMOD_FRONT"
+          ],
+          "present": true
+        },
+        {
+          "parentTable": "GRUPMOD_FRONT_MOD",
+          "parentColumns": [
+            "IDMOD_FRONT"
+          ],
+          "referencedTable": "MOD_FRONT",
+          "referencedColumns": [
+            "IDMOD_FRONT"
+          ],
+          "present": true
+        },
+        {
+          "parentTable": "GRUPMOD_FRONT_PERM",
+          "parentColumns": [
+            "IDGRUPMOD_FRONT",
+            "IDMOD_FRONT"
+          ],
+          "referencedTable": "GRUPMOD_FRONT_MOD",
+          "referencedColumns": [
+            "IDGRUPMOD_FRONT",
+            "IDMOD_FRONT"
+          ],
+          "present": true
+        },
+        {
+          "parentTable": "GRUPMOD_FRONT_PERM",
+          "parentColumns": [
+            "IDMODULO"
+          ],
+          "referencedTable": "MODULO",
+          "referencedColumns": [
+            "IDMODULO"
+          ],
+          "present": true
+        }
+      ],
+      "activeTriggers": [],
+      "triggersSafe": true,
+      "ready": false
+    },
+    "front": true,
+    "groupsReady": true,
+    "modulesReady": true,
+    "sourceModuleCounts": [
+      {
+        "code": "datmb51",
+        "rows": 1
+      },
+      {
+        "code": "datart",
+        "rows": 1
+      }
+    ],
+    "sourceReady": true,
+    "targetEmpty": true,
+    "sourceRows": 12,
+    "targetRows": 0,
+    "ready": false,
+    "reasons": [
+      "Esquema real no cumple columnas/PK/únicos/FK/triggers verificados"
+    ]
+  }
+}

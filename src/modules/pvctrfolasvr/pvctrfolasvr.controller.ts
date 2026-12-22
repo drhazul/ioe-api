@@ -35,14 +35,29 @@ export class PvCtrFolAsvrController {
     return this.service.findAll(query, user);
   }
 
+  @Get('alcance')
+  alcance(@CurrentUser() user: JwtPayload) {
+    return this.service.alcance(user);
+  }
+
+  @Get('operadores')
+  operadores(@CurrentUser() user: JwtPayload) {
+    return this.service.operadores(user);
+  }
+
+  @Get('reimpresion/operadores')
+  operadoresReimpresion(@CurrentUser() user: JwtPayload) {
+    return this.service.operadoresReimpresion(user);
+  }
+
   @Get('reimpresion')
-  findForReimpresion(@Query() query: ListPvCtrFolAsvrReimpresionQueryDto) {
-    return this.service.findForReimpresion(query);
+  findForReimpresion(@Query() query: ListPvCtrFolAsvrReimpresionQueryDto, @CurrentUser() user: JwtPayload) {
+    return this.service.findForReimpresion(query, user);
   }
 
   @Get(':idfol')
-  findOne(@Param('idfol') idfol: string) {
-    return this.service.findOneForRead(idfol);
+  findOne(@Param('idfol') idfol: string, @CurrentUser() user: JwtPayload) {
+    return this.service.findOneForRead(idfol, user);
   }
 
   @Post('auto')
@@ -54,17 +69,17 @@ export class PvCtrFolAsvrController {
   }
 
   @Post()
-  create(@Body() dto: CreatePvCtrFolAsvrDto) {
-    return this.service.create(dto);
+  create(@Body() dto: CreatePvCtrFolAsvrDto, @CurrentUser() user: JwtPayload) {
+    return this.service.create(dto, user);
   }
 
   @Patch(':idfol')
-  update(@Param('idfol') idfol: string, @Body() dto: UpdatePvCtrFolAsvrDto) {
-    return this.service.update(idfol, dto);
+  update(@Param('idfol') idfol: string, @Body() dto: UpdatePvCtrFolAsvrDto, @CurrentUser() user: JwtPayload) {
+    return this.service.update(idfol, dto, user);
   }
 
   @Delete(':idfol')
-  remove(@Param('idfol') idfol: string) {
-    return this.service.remove(idfol);
+  remove(@Param('idfol') idfol: string, @CurrentUser() user: JwtPayload) {
+    return this.service.remove(idfol, user);
   }
 }

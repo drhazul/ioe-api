@@ -17,6 +17,7 @@ describe('integración transaccional de rifa en devolución', () => {
       {
         get: jest.fn((key: string) => ({DB_HOST:'172.16.100.40',DB_PORT:1434,DB_NAME:'IOEDESARROLLO',NODE_ENV:'development',IOE_RIFA_DEVOLUCION_HABILITADA:enabled} as Record<string,unknown>)[key]),
       } as unknown as ConfigService,
+      {} as never,
     ) as any;
   beforeEach(() => jest.clearAllMocks());
 

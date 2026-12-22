@@ -1,0 +1,11 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:19:19.189Z",
+  "error": 58342,
+  "orderUnchanged": true,
+  "procedureAbsent": true,
+  "limitations": "Una orden real DF01 cuyo laboratorio no es DF24, sin UPDATE; no prueba concurrencia ni UAT."
+}

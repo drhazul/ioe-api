@@ -1,0 +1,14 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:38:41.873Z",
+  "pageItems": 30,
+  "pageTotal": 136152,
+  "outsideCount": 0,
+  "batchItems": 30,
+  "batchTotal": 57,
+  "outsideDetailDenied": true,
+  "limitations": "Consultas y controlador reales en DEV; usuario simulado, no JWT ni pruebas visuales. El endpoint compartido anterior permanece sin este guard."
+}

@@ -1,0 +1,14 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T17:53:41.265Z",
+  "group": 8003,
+  "front": 20008,
+  "pairCount": 2,
+  "groupRows": 6,
+  "rollbackEqual": true,
+  "service": "AccessService.setSingleFrontCrudPermissions",
+  "note": "Ensayo transaccional revertido; sin HTTP ni JWT."
+}

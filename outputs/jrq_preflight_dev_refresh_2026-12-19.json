@@ -1,0 +1,539 @@
+{
+  "capturedAtAppUtc": "2026-12-19T13:02:18.627Z",
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO"
+  },
+  "source": {
+    "path": "docs/jerarquias_jrq/preflight_dev.sql",
+    "sha256": "21db0c387d9a760e89aaaad90ccba255dc3d96c3d92b1f492611e9fd776465c1"
+  },
+  "queryPolicy": "SELECT-only; identity THROW guard; no DML/DDL",
+  "recordsets": [
+    [
+      {
+        "db": "IOEDESARROLLO",
+        "servidor": "dd7842d7ba7e",
+        "fecha": "2026-12-19T07:02:16.379Z",
+        "visibilidad": 1
+      }
+    ],
+    [
+      {
+        "base": "IOEDESARROLLO",
+        "nivel_compatibilidad": 160,
+        "intercalacion": "SQL_Latin1_General_CP1_CI_AS"
+      }
+    ],
+    [
+      {
+        "columna": "IDLOG",
+        "tipo": "bigint",
+        "bytes": 8,
+        "is_nullable": false
+      },
+      {
+        "columna": "IDUSUARIO",
+        "tipo": "int",
+        "bytes": 4,
+        "is_nullable": true
+      },
+      {
+        "columna": "ACTION",
+        "tipo": "nvarchar",
+        "bytes": 100,
+        "is_nullable": false
+      },
+      {
+        "columna": "MODULO",
+        "tipo": "nvarchar",
+        "bytes": 160,
+        "is_nullable": true
+      },
+      {
+        "columna": "ENTIDAD",
+        "tipo": "nvarchar",
+        "bytes": 160,
+        "is_nullable": true
+      },
+      {
+        "columna": "ENTIDAD_ID",
+        "tipo": "nvarchar",
+        "bytes": 160,
+        "is_nullable": true
+      },
+      {
+        "columna": "SUC",
+        "tipo": "nvarchar",
+        "bytes": 20,
+        "is_nullable": true
+      },
+      {
+        "columna": "METADATA_JSON",
+        "tipo": "nvarchar",
+        "bytes": -1,
+        "is_nullable": true
+      },
+      {
+        "columna": "FCNR",
+        "tipo": "datetime2",
+        "bytes": 6,
+        "is_nullable": false
+      }
+    ],
+    [
+      {
+        "tabla": "JRQ_CLAS",
+        "columna": "CLAS",
+        "tipo": "float",
+        "bytes": 8,
+        "precision": 53,
+        "scale": 0,
+        "is_nullable": false,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": null,
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_CLAS",
+        "columna": "DCLAS",
+        "tipo": "nvarchar",
+        "bytes": 510,
+        "precision": 0,
+        "scale": 0,
+        "is_nullable": true,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": "SQL_Latin1_General_CP1_CI_AS",
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_CLAS",
+        "columna": "SUBD",
+        "tipo": "float",
+        "bytes": 8,
+        "precision": 53,
+        "scale": 0,
+        "is_nullable": true,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": null,
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_DEPA",
+        "columna": "DEPA",
+        "tipo": "float",
+        "bytes": 8,
+        "precision": 53,
+        "scale": 0,
+        "is_nullable": false,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": null,
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_DEPA",
+        "columna": "DDEPA",
+        "tipo": "nvarchar",
+        "bytes": 510,
+        "precision": 0,
+        "scale": 0,
+        "is_nullable": true,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": "SQL_Latin1_General_CP1_CI_AS",
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_GUIA",
+        "columna": "GUIA",
+        "tipo": "nvarchar",
+        "bytes": 510,
+        "precision": 0,
+        "scale": 0,
+        "is_nullable": false,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": "SQL_Latin1_General_CP1_CI_AS",
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_GUIA",
+        "columna": "DESCORT",
+        "tipo": "nvarchar",
+        "bytes": 510,
+        "precision": 0,
+        "scale": 0,
+        "is_nullable": true,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": "SQL_Latin1_General_CP1_CI_AS",
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_GUIA",
+        "columna": "SCLA2",
+        "tipo": "float",
+        "bytes": 8,
+        "precision": 53,
+        "scale": 0,
+        "is_nullable": true,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": null,
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_SCLA",
+        "columna": "SCLA",
+        "tipo": "float",
+        "bytes": 8,
+        "precision": 53,
+        "scale": 0,
+        "is_nullable": false,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": null,
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_SCLA",
+        "columna": "DSCLA",
+        "tipo": "nvarchar",
+        "bytes": 510,
+        "precision": 0,
+        "scale": 0,
+        "is_nullable": true,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": "SQL_Latin1_General_CP1_CI_AS",
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_SCLA",
+        "columna": "CLAS",
+        "tipo": "float",
+        "bytes": 8,
+        "precision": 53,
+        "scale": 0,
+        "is_nullable": true,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": null,
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_SCLA2",
+        "columna": "SCLA2",
+        "tipo": "float",
+        "bytes": 8,
+        "precision": 53,
+        "scale": 0,
+        "is_nullable": false,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": null,
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_SCLA2",
+        "columna": "DSCLA2",
+        "tipo": "nvarchar",
+        "bytes": 510,
+        "precision": 0,
+        "scale": 0,
+        "is_nullable": true,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": "SQL_Latin1_General_CP1_CI_AS",
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_SCLA2",
+        "columna": "SCLA",
+        "tipo": "float",
+        "bytes": 8,
+        "precision": 53,
+        "scale": 0,
+        "is_nullable": true,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": null,
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_SUBD",
+        "columna": "SUBD",
+        "tipo": "float",
+        "bytes": 8,
+        "precision": 53,
+        "scale": 0,
+        "is_nullable": false,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": null,
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_SUBD",
+        "columna": "DSUBD",
+        "tipo": "nvarchar",
+        "bytes": 510,
+        "precision": 0,
+        "scale": 0,
+        "is_nullable": true,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": "SQL_Latin1_General_CP1_CI_AS",
+        "valor_defecto": null
+      },
+      {
+        "tabla": "JRQ_SUBD",
+        "columna": "DEPA",
+        "tipo": "float",
+        "bytes": 8,
+        "precision": 53,
+        "scale": 0,
+        "is_nullable": true,
+        "is_identity": false,
+        "is_computed": false,
+        "collation_name": null,
+        "valor_defecto": null
+      }
+    ],
+    [
+      {
+        "tabla": "JRQ_CLAS",
+        "name": "PK_CLAS",
+        "type_desc": "CLUSTERED",
+        "is_primary_key": true,
+        "is_unique": true,
+        "is_disabled": false,
+        "filter_definition": null,
+        "key_ordinal": 1,
+        "is_included_column": false,
+        "columna": "CLAS"
+      },
+      {
+        "tabla": "JRQ_DEPA",
+        "name": "PK_DEPA",
+        "type_desc": "CLUSTERED",
+        "is_primary_key": true,
+        "is_unique": true,
+        "is_disabled": false,
+        "filter_definition": null,
+        "key_ordinal": 1,
+        "is_included_column": false,
+        "columna": "DEPA"
+      },
+      {
+        "tabla": "JRQ_GUIA",
+        "name": "PK_GUIA",
+        "type_desc": "CLUSTERED",
+        "is_primary_key": true,
+        "is_unique": true,
+        "is_disabled": false,
+        "filter_definition": null,
+        "key_ordinal": 1,
+        "is_included_column": false,
+        "columna": "GUIA"
+      },
+      {
+        "tabla": "JRQ_SCLA",
+        "name": "PK_SCLA",
+        "type_desc": "CLUSTERED",
+        "is_primary_key": true,
+        "is_unique": true,
+        "is_disabled": false,
+        "filter_definition": null,
+        "key_ordinal": 1,
+        "is_included_column": false,
+        "columna": "SCLA"
+      },
+      {
+        "tabla": "JRQ_SCLA2",
+        "name": "PK_SCLA2",
+        "type_desc": "CLUSTERED",
+        "is_primary_key": true,
+        "is_unique": true,
+        "is_disabled": false,
+        "filter_definition": null,
+        "key_ordinal": 1,
+        "is_included_column": false,
+        "columna": "SCLA2"
+      },
+      {
+        "tabla": "JRQ_SUBD",
+        "name": "PK_SUBD",
+        "type_desc": "CLUSTERED",
+        "is_primary_key": true,
+        "is_unique": true,
+        "is_disabled": false,
+        "filter_definition": null,
+        "key_ordinal": 1,
+        "is_included_column": false,
+        "columna": "SUBD"
+      }
+    ],
+    [],
+    [],
+    [],
+    [
+      {
+        "origen": "sp_cg_resumen_global_dia",
+        "destino": "JRQ_DEPA"
+      },
+      {
+        "origen": "sp_cg_resumen_global_dia",
+        "destino": "JRQ_SUBD"
+      },
+      {
+        "origen": "sp_cg_resumen_ventas_departamento_opv",
+        "destino": "JRQ_DEPA"
+      },
+      {
+        "origen": "sp_cg_resumen_ventas_departamento_opv",
+        "destino": "JRQ_SUBD"
+      },
+      {
+        "origen": "sp_sugeridos_calcular",
+        "destino": "JRQ_CLAS"
+      },
+      {
+        "origen": "sp_sugeridos_calcular",
+        "destino": "JRQ_DEPA"
+      },
+      {
+        "origen": "sp_sugeridos_calcular",
+        "destino": "JRQ_SCLA"
+      },
+      {
+        "origen": "sp_sugeridos_calcular",
+        "destino": "JRQ_SCLA2"
+      },
+      {
+        "origen": "sp_sugeridos_calcular",
+        "destino": "JRQ_SUBD"
+      }
+    ],
+    [
+      {
+        "modulo": "sp_cg_resumen_global_dia"
+      },
+      {
+        "modulo": "sp_cg_resumen_ventas_departamento_opv"
+      },
+      {
+        "modulo": "sp_promo_evaluar_folio"
+      },
+      {
+        "modulo": "sp_sugeridos_calcular"
+      }
+    ],
+    [
+      {
+        "CODIGO": "CATALOGOS",
+        "ACTIVO": true
+      },
+      {
+        "CODIGO": "DAT_JAA_CAT",
+        "ACTIVO": true
+      }
+    ],
+    [
+      {
+        "CODIGO": "jrq",
+        "ACTIVO": true
+      }
+    ],
+    [
+      {
+        "IDGRUPMOD_FRONT": 3,
+        "grupo": "JEFE INV",
+        "grupo_activo": true,
+        "IDMOD_FRONT": 7,
+        "front": "DAT_JAA_CAT",
+        "front_activo": true,
+        "front_asignado": 3,
+        "IDMODULO": 2026,
+        "backend": "jrq",
+        "backend_activo": true,
+        "permiso_activo": true,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false
+      },
+      {
+        "IDGRUPMOD_FRONT": 12006,
+        "grupo": "JEFE OPERACIONES",
+        "grupo_activo": true,
+        "IDMOD_FRONT": 7,
+        "front": "DAT_JAA_CAT",
+        "front_activo": true,
+        "front_asignado": 12006,
+        "IDMODULO": 2026,
+        "backend": "jrq",
+        "backend_activo": true,
+        "permiso_activo": true,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false
+      },
+      {
+        "IDGRUPMOD_FRONT": 13006,
+        "grupo": "JEFE DE COMPRAS Y REABASTO - TRASPASOS",
+        "grupo_activo": true,
+        "IDMOD_FRONT": 7,
+        "front": "DAT_JAA_CAT",
+        "front_activo": true,
+        "front_asignado": 13006,
+        "IDMODULO": 2026,
+        "backend": "jrq",
+        "backend_activo": true,
+        "permiso_activo": true,
+        "CAN_READ": true,
+        "CAN_CREATE": false,
+        "CAN_UPDATE": false,
+        "CAN_DELETE": false
+      }
+    ],
+    [
+      {
+        "tabla": "JRQ_DEPA",
+        "filas": "8",
+        "duplicados": "0"
+      },
+      {
+        "tabla": "JRQ_SUBD",
+        "filas": "36",
+        "duplicados": "0"
+      },
+      {
+        "tabla": "JRQ_CLAS",
+        "filas": "45",
+        "duplicados": "0"
+      },
+      {
+        "tabla": "JRQ_SCLA",
+        "filas": "61",
+        "duplicados": "0"
+      },
+      {
+        "tabla": "JRQ_SCLA2",
+        "filas": "149",
+        "duplicados": "0"
+      },
+      {
+        "tabla": "JRQ_GUIA",
+        "filas": "144",
+        "duplicados": "0"
+      }
+    ]
+  ]
+}

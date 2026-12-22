@@ -1,0 +1,30 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:33:55.599Z",
+  "action": "--ensayo",
+  "after": {
+    "grants": [],
+    "scopes": [],
+    "links": [
+      {
+        "IDGRUPMOD_FRONT": 7003,
+        "IDMOD_FRONT": 9007
+      },
+      {
+        "IDGRUPMOD_FRONT": 9004,
+        "IDMOD_FRONT": 9007
+      },
+      {
+        "IDGRUPMOD_FRONT": 9005,
+        "IDMOD_FRONT": 9007
+      },
+      {
+        "IDGRUPMOD_FRONT": 10006,
+        "IDMOD_FRONT": 9007
+      }
+    ]
+  }
+}

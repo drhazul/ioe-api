@@ -1,0 +1,75 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "before": "2026-12-19T18:00:08.120Z",
+  "after": "2026-12-19T18:58:03.592Z",
+  "added": [
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 12006,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    }
+  ],
+  "removed": [],
+  "changed": [
+    {
+      "key": [
+        3,
+        "DAT_JAA_CAT",
+        "jrq"
+      ],
+      "field": "CAN_CREATE",
+      "before": false,
+      "after": true
+    },
+    {
+      "key": [
+        3,
+        "DAT_JAA_CAT",
+        "jrq"
+      ],
+      "field": "CAN_UPDATE",
+      "before": false,
+      "after": true
+    },
+    {
+      "key": [
+        3,
+        "DAT_JAA_CAT",
+        "jrq"
+      ],
+      "field": "CAN_DELETE",
+      "before": false,
+      "after": true
+    }
+  ],
+  "losses": [],
+  "limitations": "Comparación de filas CRUD; no cubre membresías ni sucursales."
+}

@@ -1,0 +1,16 @@
+{
+  "captured_at_utc": "2026-12-22T03:30:36.662Z",
+  "target": {
+    "database_name": "IOEDESARROLLO",
+    "server_name": "dd7842d7ba7e"
+  },
+  "result": {
+    "total_rows": "310251",
+    "idfol_null_or_blank": "0",
+    "idfolinicial_null_or_blank": "0",
+    "duplicate_normalized_idfol_keys": "0",
+    "duplicate_normalized_idfolinicial_keys": "0",
+    "cross_row_idfol_alias_collisions": "0"
+  },
+  "scope": "SELECT-only aggregate preflight; no row identifiers, DDL, DML, or production connection"
+}

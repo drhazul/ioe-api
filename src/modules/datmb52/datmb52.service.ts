@@ -1,10 +1,12 @@
+import type { JwtPayload } from '../auth/jwt.strategy';
+import { MbBranchAccess } from '../access/mb-branch-access';
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { SearchDatMb52Dto } from './dto/search-datmb52.dto';
 
 @Injectable()
 export class Datmb52Service {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(private readonly dataSource: DataSource, private readonly access: MbBranchAccess) {}
 
   private async appendDescripcion(rows: any[]) {
     if (!Array.isArray(rows) || rows.length === 0) return rows;
@@ -66,13 +68,14 @@ export class Datmb52Service {
     });
   }
 
-  async resumen(dto: SearchDatMb52Dto) {
+  async resumen(dto: SearchDatMb52Dto, actor: JwtPayload) {
     const normalizeList = (list?: string[]) =>
       (list ?? [])
         .map((v) => String(v ?? '').trim())
         .filter((v) => v.length > 0);
 
-    const sucs = normalizeList(dto.sucs);
+    const scope = await this.access.resolve(actor, 'datmb52');
+    const sucs = this.access.select(scope, dto.sucs);
     const almacenes = normalizeList(dto.almacenes);
     const arts = normalizeList(dto.arts);
 
@@ -105,9 +108,16 @@ export class Datmb52Service {
         `,
         [sucsCsv, almacenesCsv, artsCsv],
       );
+      for (const row of rows) this.access.check(scope, row.SUC ?? row.suc);
       return this.appendDescripcion(rows);
     }
 
+    const stockTable = await this.dataSource.query(
+      `SELECT OBJECT_ID('dbo.TRASPASO_STOCK_ALMACEN', 'U') AS id`,
+    );
+    const stockUnion = stockTable?.[0]?.id
+      ? 'UNION ALL SELECT SUC, ART, ALMACEN, CTDA, CTOT FROM dbo.TRASPASO_STOCK_ALMACEN'
+      : '';
     const rows = await this.dataSource.query(
       `
       SELECT
@@ -117,7 +127,10 @@ export class Datmb52Service {
         M.ALMACEN,
         SUM(ISNULL(M.CTDA, 0)) AS STOCK_TOTAL_CTDA,
         SUM(ISNULL(M.CTOT, 0)) AS COSTO_TOTAL_CTOT
-      FROM dbo.DAT_MB51 M
+      FROM (
+        SELECT SUC, ART, ALMACEN, CTDA, CTOT FROM dbo.DAT_MB51
+        ${stockUnion}
+      ) M
       LEFT JOIN (
         SELECT SUC, ART, MAX(DES) AS DES
         FROM dbo.DAT_ART
@@ -149,6 +162,7 @@ export class Datmb52Service {
       `,
       [sucsCsv, almacenesCsv, artsCsv],
     );
+    for (const row of rows) this.access.check(scope, row.SUC ?? row.suc);
     return this.appendDescripcion(rows);
   }
 }

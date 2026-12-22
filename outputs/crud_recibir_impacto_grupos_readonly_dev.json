@@ -1,0 +1,438 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:31:30.015Z",
+  "audience": [
+    {
+      "id": 9003,
+      "username": "jefeTallerDF01",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "affected": [
+        7003
+      ]
+    },
+    {
+      "id": 12018,
+      "username": "udf01jeftaller",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "affected": [
+        7003
+      ]
+    },
+    {
+      "id": 12019,
+      "username": "udf01analistataller",
+      "role": 9002,
+      "roleCode": "analista_ord",
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        9003
+      ],
+      "affected": [
+        9003
+      ]
+    },
+    {
+      "id": 12020,
+      "username": "udf01Encargadobisel",
+      "role": 9004,
+      "roleCode": "enc_bisel",
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "affected": [
+        9005
+      ]
+    },
+    {
+      "id": 12021,
+      "username": "udf01Encargadomaquila",
+      "role": 9003,
+      "roleCode": "enc_maquila",
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        9004
+      ],
+      "affected": [
+        9004
+      ]
+    },
+    {
+      "id": 12022,
+      "username": "udf04analistataller",
+      "role": 9002,
+      "roleCode": "analista_ord",
+      "suc": "DF04",
+      "source": "rol",
+      "groups": [
+        9003
+      ],
+      "affected": [
+        9003
+      ]
+    },
+    {
+      "id": 12024,
+      "username": "udf04Encargadobisel",
+      "role": 9004,
+      "roleCode": "enc_bisel",
+      "suc": "DF04",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "affected": [
+        9005
+      ]
+    },
+    {
+      "id": 12025,
+      "username": "udf05analistataller",
+      "role": 9002,
+      "roleCode": "analista_ord",
+      "suc": "DF05",
+      "source": "rol",
+      "groups": [
+        9003
+      ],
+      "affected": [
+        9003
+      ]
+    },
+    {
+      "id": 12026,
+      "username": "udf05Encargadobisel",
+      "role": 9004,
+      "roleCode": "enc_bisel",
+      "suc": "DF05",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "affected": [
+        9005
+      ]
+    },
+    {
+      "id": 14022,
+      "username": "udf10analistataller",
+      "role": 9002,
+      "roleCode": "analista_ord",
+      "suc": "DF10",
+      "source": "rol",
+      "groups": [
+        9003
+      ],
+      "affected": [
+        9003
+      ]
+    },
+    {
+      "id": 15024,
+      "username": "udf01ad02TALLER",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "affected": [
+        7003
+      ]
+    },
+    {
+      "id": 16024,
+      "username": "udf01auxjef",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF01",
+      "source": "usuario",
+      "groups": [
+        10006
+      ],
+      "affected": [
+        10006
+      ]
+    },
+    {
+      "id": 17031,
+      "username": "udf10jefedetaller@ioebusiness.com.mx",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF10",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "affected": [
+        7003
+      ]
+    },
+    {
+      "id": 17032,
+      "username": "udf10encbisel",
+      "role": 9004,
+      "roleCode": "enc_bisel",
+      "suc": "DF10",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "affected": [
+        9005
+      ]
+    },
+    {
+      "id": 17033,
+      "username": "udf10encmaquila",
+      "role": 9003,
+      "roleCode": "enc_maquila",
+      "suc": "DF10",
+      "source": "rol",
+      "groups": [
+        9004
+      ],
+      "affected": [
+        9004
+      ]
+    },
+    {
+      "id": 23035,
+      "username": "udf05jeftaller",
+      "role": 7002,
+      "roleCode": "jef_taller",
+      "suc": "DF05",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "affected": [
+        7003
+      ]
+    },
+    {
+      "id": 29037,
+      "username": "udf01CALIDAD",
+      "role": 15008,
+      "roleCode": "condecal",
+      "suc": "DF01",
+      "source": "usuario",
+      "groups": [
+        9003
+      ],
+      "affected": [
+        9003
+      ]
+    }
+  ],
+  "groupLinks": [
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAA_MB51"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAA_MB52"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_COLABORADOR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_INSUMO"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_MERMA_AUTORIZADAS"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ANULADAS"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ASIGNAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ENTREGADAS"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ENTREGAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ENVIAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_ESTADO"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_RECIBIR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_REGRESAR_TIENDA"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORD_TRABAJO_TERMINADO"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_ORDENES_VENCER"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "CODIGO": "DAT_JAO_REP"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD_ENTREGAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD_ENVIAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD_ESTADO"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD_REGRESAR_TIENDA"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORD_TRABAJO_TERMINADO"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_ORDENES_VENCER"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "CODIGO": "DAT_JAO_REP"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "CODIGO": "DAT_JAO_INSUMO_MAQUILADO"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "CODIGO": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "CODIGO": "DAT_JAO_ORD_ASIGNAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "CODIGO": "DAT_JAO_ORD_RECIBIR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "CODIGO": "DAT_JAO_ORD_TRABAJO_TERMINADO"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "CODIGO": "DAT_JAO_ORDENES_VENCER"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "CODIGO": "DAT_JAO_INSUMO_BISELADO"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "CODIGO": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "CODIGO": "DAT_JAO_ORD_ASIGNAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "CODIGO": "DAT_JAO_ORD_RECIBIR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "CODIGO": "DAT_JAO_ORD_TRABAJO_TERMINADO"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "CODIGO": "DAT_JAO_ORDENES_VENCER"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "CODIGO": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "CODIGO": "DAT_JAO_ORD_ANULADAS"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "CODIGO": "DAT_JAO_ORD_ASIGNAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "CODIGO": "DAT_JAO_ORD_ENTREGADAS"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "CODIGO": "DAT_JAO_ORD_ENTREGAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "CODIGO": "DAT_JAO_ORD_ENVIAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "CODIGO": "DAT_JAO_ORD_ESTADO"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "CODIGO": "DAT_JAO_ORD_RECIBIR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "CODIGO": "DAT_JAO_ORD_REGRESAR_TIENDA"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "CODIGO": "DAT_JAO_ORD_TRABAJO_TERMINADO"
+    }
+  ],
+  "limitations": "Usuarios activos con grupos efectivos; no demuestra uso histórico, usuarios futuros o consumidores externos. Solo SELECT."
+}

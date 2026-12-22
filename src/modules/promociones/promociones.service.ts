@@ -7,8 +7,17 @@ import {
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
+import { AccessService } from '../access/access.service';
 import { isRifaAllowedTarget } from '../../config/rifa-development-target';
-import { creditosBusinessEnabled, creditosControlSqlHabilitado } from '../../common/guards/creditos-business.guard';
+import {
+  creditosBusinessEnabled,
+  creditosControlSqlHabilitado,
+} from '../../common/guards/creditos-business.guard';
+import {
+  isAdminIdentity,
+  parseIdentityNumber,
+} from '../../common/security/admin-identity';
+import { acquirePsFolioMutex } from '../pvctrfolasvr/ps-folio-mutex';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { ApplyPromocionesDto } from './dto/apply-promociones.dto';
 import { SaveRifaConfigDto } from './dto/save-rifa-config.dto';
@@ -72,33 +81,18 @@ type ApplyPromocionesLineaOptions = {
   generarGratis?: boolean;
 };
 
+type PromoCrudOperation = 'canRead' | 'canCreate' | 'canUpdate' | 'canDelete';
+
 @Injectable()
 export class PromocionesService {
-  private static readonly PROMO_GESTION_MODULE_CODES = ['PV_PROMO_GES'];
-  private static readonly GESTION_ROLE_CODES = new Set([
-    'ADMIN',
-    'JEFOPE',
-    'JEFOPER',
-    'JEFE_OPERACIONES',
-    'JEFOPERACIONES',
-    'SUPERPV',
-    'SUPERVISOR',
-    'SUPERVP',
-  ]);
+  private static readonly FRONT_MODULE_CODE = 'PV_PROMO_GES';
+  private static readonly BACKEND_MODULE_CODE = 'promociones';
 
-  private parseIds(...values: Array<string | undefined>) {
-    const out: number[] = [];
-    for (const value of values) {
-      if (!value) continue;
-      for (const part of value.split(',')) {
-        const n = Number(part.trim());
-        if (Number.isFinite(n)) out.push(n);
-      }
-    }
-    return out;
-  }
-
-  constructor(private readonly dataSource: DataSource, private readonly config?: ConfigService) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly config?: ConfigService,
+    private readonly accessService?: AccessService,
+  ) {}
 
   private rifaDestinoPermitido(): boolean {
     return isRifaAllowedTarget({
@@ -110,21 +104,28 @@ export class PromocionesService {
   }
 
   private rifaFlujosHabilitados(): boolean {
-    if (!this.rifaDestinoPermitido() || !this.config || !creditosBusinessEnabled(this.config)) return false;
+    if (
+      !this.rifaDestinoPermitido() ||
+      !this.config ||
+      !creditosBusinessEnabled(this.config)
+    )
+      return false;
     return [
       'IOE_RIFA_VENTA_HABILITADA',
       'IOE_RIFA_CREDITO_HABILITADA',
       'IOE_RIFA_DEVOLUCION_HABILITADA',
     ].every(
       (key) =>
-        String(this.config?.get(key) ?? '').trim().toLowerCase() === 'true',
+        String(this.config?.get(key) ?? '')
+          .trim()
+          .toLowerCase() === 'true',
     );
   }
 
   async findAll(query?: PromoQuery, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     await this.ensurePromoCabColumns();
     const allowedSucs = await this.resolvePromoGestionAllowedSucs(user);
-    const userId = this.resolveAccessUserId(user);
 
     const includeInactive = this.toBool(query?.includeInactive);
     const where: string[] = [];
@@ -136,6 +137,7 @@ export class PromocionesService {
 
     const suc = this.normalizeText(query?.suc);
     if (suc) {
+      this.assertRequestedSucWithinAllowed(suc, allowedSucs);
       where.push(`UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) = @${params.length}`);
       params.push(suc.toUpperCase());
     }
@@ -143,16 +145,12 @@ export class PromocionesService {
     if (allowedSucs.length) {
       const rules = allowedSucs
         .map(
-          (s) =>
-            `CHARINDEX(',${s},', ',' + REPLACE(REPLACE(UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))), ' ', ''), ';', ',') + ',') > 0`,
+          (_, index) =>
+            `CHARINDEX(',' + @${params.length + index} + ',', ',' + REPLACE(REPLACE(UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))), ' ', ''), ';', ',') + ',') > 0`,
         )
         .join(' OR ');
-      const ownDraftRule = `(
-        (LTRIM(RTRIM(ISNULL(SUC, ''))) = '' OR LTRIM(RTRIM(ISNULL(SUC, ''))) = '*')
-        AND ISNULL(TRY_CONVERT(INT, CREADO_POR), 0) = @${params.length}
-      )`;
-      params.push(userId > 0 ? userId : -1);
-      where.push(`(${ownDraftRule} OR ${rules})`);
+      params.push(...allowedSucs);
+      where.push(`(${rules})`);
     }
 
     const tipo = this.normalizeText(query?.tipo);
@@ -204,10 +202,23 @@ export class PromocionesService {
       params,
     );
 
-    return (rows ?? []).map((row) => this.mapPromoRow(row));
+    const visibleRows = allowedSucs.length
+      ? (rows ?? []).filter((row) => {
+          const promoSucs = this.parsePromoSucText(
+            (row as Record<string, unknown>).SUC,
+          );
+          return (
+            !promoSucs.all &&
+            promoSucs.sucs.length > 0 &&
+            promoSucs.sucs.every((branch) => allowedSucs.includes(branch))
+          );
+        })
+      : (rows ?? []);
+    return visibleRows.map((row) => this.mapPromoRow(row));
   }
 
   async findOne(idPromRaw: string, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
     await this.ensurePromoCabColumns();
     await this.assertPromoScopeAccess(idProm, user);
@@ -249,6 +260,7 @@ export class PromocionesService {
   }
 
   async listSucursales(user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     const allowedSucs = await this.resolvePromoGestionAllowedSucs(user);
     const rows = await this.dataSource.query(
       `
@@ -285,8 +297,12 @@ export class PromocionesService {
   }
 
   async listClientes(sucRaw?: string, searchRaw?: string, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     const allowedSucs = await this.resolvePromoGestionAllowedSucs(user);
     const suc = this.normalizeText(sucRaw);
+    if (allowedSucs.length && !suc) {
+      throw new ForbiddenException('Selecciona una sucursal autorizada');
+    }
     this.assertRequestedSucWithinAllowed(suc, allowedSucs);
     const search = this.normalizeText(searchRaw);
     const where: string[] = [
@@ -348,7 +364,8 @@ export class PromocionesService {
     });
   }
 
-  async listCatalog(kind: CatalogKind) {
+  async listCatalog(kind: CatalogKind, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     await this.ensureConfigTables();
     const table = this.resolveCatalogTable(kind);
     const rows = await this.dataSource.query(
@@ -374,7 +391,7 @@ export class PromocionesService {
     dto: CreateCatalogOptionDto,
     user: JwtPayload,
   ) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canRead', 'canCreate']);
     await this.ensureConfigTables();
     const table = this.resolveCatalogTable(kind);
     const clave = this.normalizeUpper(dto.clave);
@@ -392,22 +409,34 @@ export class PromocionesService {
       `,
       [clave, descripcion],
     );
-    return this.listCatalog(kind);
+    return this.listCatalog(kind, user);
   }
 
-  async listDepa(sucRaw?: string) {
+  async listDepa(sucRaw?: string, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
+    const allowedSucs = await this.resolvePromoGestionAllowedSucs(user);
     const suc = this.normalizeText(sucRaw);
+    this.assertRequestedSucWithinAllowed(suc, allowedSucs);
     const params: unknown[] = [];
-    const filter =
-      suc && suc !== '*'
-        ? `WHERE EXISTS (
+    let filter = '';
+    if (suc && suc !== '*') {
+      filter = `WHERE EXISTS (
             SELECT 1
             FROM dbo.DAT_ART a
             WHERE a.DEPA = d.DEPA
               AND UPPER(LTRIM(RTRIM(ISNULL(a.SUC, '')))) = @0
-          )`
-        : '';
-    if (suc && suc !== '*') params.push(suc.toUpperCase());
+          )`;
+      params.push(suc.toUpperCase());
+    } else if (allowedSucs.length) {
+      const placeholders = allowedSucs.map((_, i) => `@${i}`).join(', ');
+      filter = `WHERE EXISTS (
+            SELECT 1
+            FROM dbo.DAT_ART a
+            WHERE a.DEPA = d.DEPA
+              AND UPPER(LTRIM(RTRIM(ISNULL(a.SUC, '')))) IN (${placeholders})
+          )`;
+      params.push(...allowedSucs);
+    }
     const rows = await this.dataSource.query(
       `
       SELECT d.DEPA, LTRIM(RTRIM(ISNULL(d.DDEPA, ''))) AS DESCRIPCION
@@ -420,7 +449,8 @@ export class PromocionesService {
     return (rows ?? []).map((row) => this.mapCatalogNum(row, 'DEPA'));
   }
 
-  async listSubd(depaRaw?: string) {
+  async listSubd(depaRaw?: string, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     const depa = this.parseMultiNumbers(depaRaw);
     const rows = depa.length
       ? await this.dataSource.query(
@@ -442,7 +472,8 @@ export class PromocionesService {
     return (rows ?? []).map((row) => this.mapCatalogNum(row, 'SUBD'));
   }
 
-  async listClas(subdRaw?: string) {
+  async listClas(subdRaw?: string, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     const subd = this.parseMultiNumbers(subdRaw);
     const rows = subd.length
       ? await this.dataSource.query(
@@ -464,7 +495,8 @@ export class PromocionesService {
     return (rows ?? []).map((row) => this.mapCatalogNum(row, 'CLAS'));
   }
 
-  async listScla(clasRaw?: string) {
+  async listScla(clasRaw?: string, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     const clas = this.parseMultiNumbers(clasRaw);
     const rows = clas.length
       ? await this.dataSource.query(
@@ -486,7 +518,8 @@ export class PromocionesService {
     return (rows ?? []).map((row) => this.mapCatalogNum(row, 'SCLA'));
   }
 
-  async listScla2(sclaRaw?: string) {
+  async listScla2(sclaRaw?: string, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     const scla = this.parseMultiNumbers(sclaRaw);
     const rows = scla.length
       ? await this.dataSource.query(
@@ -508,7 +541,8 @@ export class PromocionesService {
     return (rows ?? []).map((row) => this.mapCatalogNum(row, 'SCLA2'));
   }
 
-  async listGuia(scla2Raw?: string) {
+  async listGuia(scla2Raw?: string, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     const scla2 = this.parseMultiNumbers(scla2Raw);
     const rows = scla2.length
       ? await this.dataSource.query(
@@ -537,6 +571,7 @@ export class PromocionesService {
   }
 
   async listArticulos(query: ArticuloCatalogQuery, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     const allowedSucs = await this.resolvePromoGestionAllowedSucs(user);
     const where: string[] = ["LTRIM(RTRIM(ISNULL(a.ART, ''))) <> ''"];
     const params: unknown[] = [];
@@ -654,14 +689,12 @@ export class PromocionesService {
   }
 
   async create(dto: CreatePromocionDto, user: JwtPayload) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canRead', 'canCreate']);
     await this.ensurePromoCabColumns();
 
     const data = this.normalizePromoPayload(dto);
-    if (data.SUC !== undefined) {
-      const allowedSucs = await this.resolvePromoGestionAllowedSucs(user);
-      this.assertPromoSucTextWithinAllowed(data.SUC, allowedSucs);
-    }
+    const allowedSucs = await this.resolvePromoGestionAllowedSucs(user);
+    this.assertPromoSucTextWithinAllowed(data.SUC, allowedSucs);
     const userId = this.resolveAccessUserId(user) || null;
     const requestedPriority = this.toNullableInt(data.PRIORIDAD);
     const maxPriority = await this.getMaxPromoPriority();
@@ -674,7 +707,7 @@ export class PromocionesService {
   }
 
   async update(idPromRaw: string, dto: UpdatePromocionDto, user: JwtPayload) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canRead', 'canUpdate']);
     await this.ensurePromoCabColumns();
     const userId = this.resolveAccessUserId(user) || null;
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
@@ -723,7 +756,7 @@ export class PromocionesService {
   }
 
   async remove(idPromRaw: string, user: JwtPayload) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canDelete']);
     await this.ensurePromoCabColumns();
     const userId = this.resolveAccessUserId(user) || null;
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
@@ -743,10 +776,12 @@ export class PromocionesService {
   }
 
   async removeHard(idPromRaw: string, user: JwtPayload) {
+    await this.assertCrudAccess(user, ['canDelete']);
     this.assertAdminOnly(user);
     await this.ensurePromoCabColumns();
     const userId = this.resolveAccessUserId(user) || null;
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
+    await this.assertPromoScopeAccess(idProm, user);
     await this.ensurePromoExists(idProm);
 
     const hasConfig = await this.tableExists('dbo.PROMO_CONFIG');
@@ -827,7 +862,7 @@ export class PromocionesService {
   }
 
   async getRifaConfig(idPromRaw: string, user: JwtPayload) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canRead']);
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
     await this.assertPromoScopeAccess(idProm, user);
     await this.ensurePromoExists(idProm);
@@ -837,14 +872,24 @@ export class PromocionesService {
        FROM dbo.PROMO_RIFA_CONFIG WHERE ID_PROM = @0`,
       [idProm],
     );
-    const formas = await this.dataSource.query(`
+    const formas = await this.dataSource.query(
+      `
       SELECT f.IDFORM, f.FORM, f.NOM, f.ESTADO,
              CASE WHEN r.IDFORM IS NULL THEN 0 ELSE 1 END AS SELECCIONADA
       FROM dbo.DAT_FORM f LEFT JOIN dbo.PROMO_RIFA_FORMA r ON r.IDFORM=f.IDFORM AND r.ID_PROM=@0
-      WHERE f.ESTADO=1 OR r.IDFORM IS NOT NULL ORDER BY f.FORM,f.IDFORM`, [idProm]);
-    const db=await this.dataSource.query('SELECT DB_NAME() AS BASE_DATOS');
-    return { ...(rows?.[0] ?? { ID_PROM: idProm, TODAS_FORMAS: true }), FORMAS_DISPONIBLES: formas,
-      PUEDE_HABILITAR: db?.[0]?.BASE_DATOS===this.config?.get('DB_NAME') && this.rifaFlujosHabilitados() && !!this.config && await creditosControlSqlHabilitado(this.config, this.dataSource) };
+      WHERE f.ESTADO=1 OR r.IDFORM IS NOT NULL ORDER BY f.FORM,f.IDFORM`,
+      [idProm],
+    );
+    const db = await this.dataSource.query('SELECT DB_NAME() AS BASE_DATOS');
+    return {
+      ...(rows?.[0] ?? { ID_PROM: idProm, TODAS_FORMAS: true }),
+      FORMAS_DISPONIBLES: formas,
+      PUEDE_HABILITAR:
+        db?.[0]?.BASE_DATOS === this.config?.get('DB_NAME') &&
+        this.rifaFlujosHabilitados() &&
+        !!this.config &&
+        (await creditosControlSqlHabilitado(this.config, this.dataSource)),
+    };
   }
 
   async saveRifaConfig(
@@ -852,18 +897,29 @@ export class PromocionesService {
     dto: SaveRifaConfigDto,
     user: JwtPayload,
   ) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canRead', 'canCreate', 'canUpdate']);
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
     await this.assertPromoScopeAccess(idProm, user);
     await this.ensurePromoExists(idProm);
     await this.ensureTableExists('dbo.PROMO_RIFA_CONFIG');
-    if ((dto.TODAS_FORMAS === undefined) !== (dto.FORMAS === undefined) ||
-        (dto.TODAS_FORMAS === true && dto.FORMAS?.length) ||
-        (dto.TODAS_FORMAS === false && !dto.FORMAS?.length)) {
-      throw new BadRequestException('Configure todas las formas o seleccione al menos una forma');
+    if (
+      (dto.TODAS_FORMAS === undefined) !== (dto.FORMAS === undefined) ||
+      (dto.TODAS_FORMAS === true && dto.FORMAS?.length) ||
+      (dto.TODAS_FORMAS === false && !dto.FORMAS?.length)
+    ) {
+      throw new BadRequestException(
+        'Configure todas las formas o seleccione al menos una forma',
+      );
     }
-    if(dto.HABILITADA===true && (!this.rifaFlujosHabilitados() || dto.TODAS_FORMAS===undefined || dto.FORMAS===undefined)) {
-      throw new ConflictException('Rifa requiere flujos habilitados y configuración completa');
+    if (
+      dto.HABILITADA === true &&
+      (!this.rifaFlujosHabilitados() ||
+        dto.TODAS_FORMAS === undefined ||
+        dto.FORMAS === undefined)
+    ) {
+      throw new ConflictException(
+        'Rifa requiere flujos habilitados y configuración completa',
+      );
     }
     const qr = this.dataSource.createQueryRunner();
     await qr.connect();
@@ -895,22 +951,56 @@ export class PromocionesService {
       }
       if (dto.TODAS_FORMAS !== undefined && dto.FORMAS !== undefined) {
         for (const idForma of dto.FORMAS) {
-          const found = await qr.query(`SELECT IDFORM FROM dbo.DAT_FORM WITH (UPDLOCK,HOLDLOCK) WHERE IDFORM=@0 AND ESTADO=1`, [idForma]);
-          if (found.length !== 1) throw new BadRequestException('Forma de pago inexistente o inactiva');
+          const found = await qr.query(
+            `SELECT IDFORM FROM dbo.DAT_FORM WITH (UPDLOCK,HOLDLOCK) WHERE IDFORM=@0 AND ESTADO=1`,
+            [idForma],
+          );
+          if (found.length !== 1)
+            throw new BadRequestException(
+              'Forma de pago inexistente o inactiva',
+            );
         }
-        await qr.query(`UPDATE dbo.PROMO_RIFA_CONFIG SET TODAS_FORMAS=@1 WHERE ID_PROM=@0`, [idProm, dto.TODAS_FORMAS ? 1 : 0]);
-        await qr.query(`DELETE FROM dbo.PROMO_RIFA_FORMA WHERE ID_PROM=@0`, [idProm]);
-        for (const idForma of dto.FORMAS) await qr.query(`INSERT dbo.PROMO_RIFA_FORMA(ID_PROM,IDFORM) VALUES(@0,@1)`, [idProm,idForma]);
+        await qr.query(
+          `UPDATE dbo.PROMO_RIFA_CONFIG SET TODAS_FORMAS=@1 WHERE ID_PROM=@0`,
+          [idProm, dto.TODAS_FORMAS ? 1 : 0],
+        );
+        await qr.query(`DELETE FROM dbo.PROMO_RIFA_FORMA WHERE ID_PROM=@0`, [
+          idProm,
+        ]);
+        for (const idForma of dto.FORMAS)
+          await qr.query(
+            `INSERT dbo.PROMO_RIFA_FORMA(ID_PROM,IDFORM) VALUES(@0,@1)`,
+            [idProm, idForma],
+          );
       }
-      if(dto.HABILITADA !== undefined) {
+      if (dto.HABILITADA !== undefined) {
         const db = await qr.query('SELECT DB_NAME() AS BASE_DATOS');
-        if(db?.[0]?.BASE_DATOS!==this.config?.get('DB_NAME') || !this.rifaDestinoPermitido()) throw new ConflictException('Configuración de emisión no disponible en este destino');
-        if(dto.HABILITADA) {
-          if (!this.config || !await creditosControlSqlHabilitado(this.config, qr)) throw new ConflictException('Control de créditos no habilitado');
-          const criterio=await qr.query('SELECT TOP 1 ID_CRITERIO FROM dbo.PROMO_REGLA_CRITERIO WITH (UPDLOCK,HOLDLOCK) WHERE ID_PROM=@0 AND EST=1',[idProm]);
-          if(!criterio.length) throw new ConflictException('Guarde criterios de participación antes de habilitar rifa');
+        if (
+          db?.[0]?.BASE_DATOS !== this.config?.get('DB_NAME') ||
+          !this.rifaDestinoPermitido()
+        )
+          throw new ConflictException(
+            'Configuración de emisión no disponible en este destino',
+          );
+        if (dto.HABILITADA) {
+          if (
+            !this.config ||
+            !(await creditosControlSqlHabilitado(this.config, qr))
+          )
+            throw new ConflictException('Control de créditos no habilitado');
+          const criterio = await qr.query(
+            'SELECT TOP 1 ID_CRITERIO FROM dbo.PROMO_REGLA_CRITERIO WITH (UPDLOCK,HOLDLOCK) WHERE ID_PROM=@0 AND EST=1',
+            [idProm],
+          );
+          if (!criterio.length)
+            throw new ConflictException(
+              'Guarde criterios de participación antes de habilitar rifa',
+            );
         }
-        await qr.query('UPDATE dbo.PROMO_RIFA_CONFIG SET HABILITADA=@1 WHERE ID_PROM=@0',[idProm,dto.HABILITADA?1:0]);
+        await qr.query(
+          'UPDATE dbo.PROMO_RIFA_CONFIG SET HABILITADA=@1 WHERE ID_PROM=@0',
+          [idProm, dto.HABILITADA ? 1 : 0],
+        );
       }
       await qr.commitTransaction();
     } catch (error) {
@@ -923,6 +1013,7 @@ export class PromocionesService {
   }
 
   async getConfig(idPromRaw: string, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     await this.ensureConfigTables();
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
     await this.assertPromoScopeAccess(idProm, user);
@@ -945,7 +1036,7 @@ export class PromocionesService {
     dto: SavePromoConfigDto,
     user: JwtPayload,
   ) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canRead', 'canCreate', 'canUpdate']);
     await this.ensureConfigTables();
     const userId = (await this.resolveAccessUserIdWithFallback(user)) || null;
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
@@ -1186,7 +1277,7 @@ export class PromocionesService {
     dto: ReordenarPrioridadDto,
     user: JwtPayload,
   ) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canRead', 'canUpdate']);
     const userId = this.resolveAccessUserId(user) || null;
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
     await this.assertPromoScopeAccess(idProm, user);
@@ -1200,6 +1291,7 @@ export class PromocionesService {
   }
 
   async listCriterios(idPromRaw: string, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
     await this.assertPromoScopeAccess(idProm, user);
     await this.ensurePromoExists(idProm);
@@ -1224,7 +1316,7 @@ export class PromocionesService {
     dto: CreatePromocionCriterioDto,
     user: JwtPayload,
   ) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canRead', 'canCreate']);
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
     await this.assertPromoScopeAccess(idProm, user);
     await this.ensurePromoExists(idProm);
@@ -1255,7 +1347,7 @@ export class PromocionesService {
       params,
     );
 
-    return this.listCriterios(String(idProm));
+    return this.listCriterios(String(idProm), user);
   }
 
   async updateCriterio(
@@ -1263,7 +1355,7 @@ export class PromocionesService {
     dto: UpdatePromocionCriterioDto,
     user: JwtPayload,
   ) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canRead', 'canUpdate']);
     await this.ensureTableExists('dbo.PROMO_REGLA_CRITERIO');
     const idCriterio = this.parseBigIntStrict(idCriterioRaw, 'idCriterio');
     const idProm = await this.ensureCriterioExists(idCriterio);
@@ -1315,7 +1407,7 @@ export class PromocionesService {
   }
 
   async removeCriterio(idCriterioRaw: string, user: JwtPayload) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canDelete']);
     await this.ensureTableExists('dbo.PROMO_REGLA_CRITERIO');
     const idCriterio = this.parseBigIntStrict(idCriterioRaw, 'idCriterio');
     const idProm = await this.ensureCriterioExists(idCriterio);
@@ -1328,6 +1420,7 @@ export class PromocionesService {
   }
 
   async listBeneficios(idPromRaw: string, user?: JwtPayload) {
+    await this.assertCrudAccess(user, ['canRead']);
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
     await this.assertPromoScopeAccess(idProm, user);
     await this.ensurePromoExists(idProm);
@@ -1352,7 +1445,7 @@ export class PromocionesService {
     dto: CreatePromocionBeneficioDto,
     user: JwtPayload,
   ) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canRead', 'canCreate']);
     const idProm = this.parseIntStrict(idPromRaw, 'idProm');
     await this.assertPromoScopeAccess(idProm, user);
     await this.ensurePromoExists(idProm);
@@ -1388,7 +1481,7 @@ export class PromocionesService {
         dto.EST == null ? 1 : Math.trunc(dto.EST),
       ],
     );
-    return this.listBeneficios(String(idProm));
+    return this.listBeneficios(String(idProm), user);
   }
 
   async updateBeneficio(
@@ -1396,7 +1489,7 @@ export class PromocionesService {
     dto: UpdatePromocionBeneficioDto,
     user: JwtPayload,
   ) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canRead', 'canUpdate']);
     await this.ensureTableExists('dbo.PROMO_REGLA_BENEFICIO');
     const idBeneficio = this.parseBigIntStrict(idBeneficioRaw, 'idBeneficio');
     const idProm = await this.ensureBeneficioExists(idBeneficio);
@@ -1458,7 +1551,7 @@ export class PromocionesService {
   }
 
   async removeBeneficio(idBeneficioRaw: string, user: JwtPayload) {
-    await this.assertGestionAccess(user);
+    await this.assertCrudAccess(user, ['canDelete']);
     await this.ensureTableExists('dbo.PROMO_REGLA_BENEFICIO');
     const idBeneficio = this.parseBigIntStrict(idBeneficioRaw, 'idBeneficio');
     const idProm = await this.ensureBeneficioExists(idBeneficio);
@@ -1470,16 +1563,19 @@ export class PromocionesService {
     return { deleted: true, idBeneficio };
   }
 
-  async evaluarFolio(idfolRaw: string, _user: JwtPayload) {
+  async evaluarFolio(idfolRaw: string, user: JwtPayload) {
     const idfol = this.normalizeText(idfolRaw);
     if (!idfol) throw new BadRequestException('IDFOL es requerido');
+    const scope = await this.folioScope(user, false);
     await this.ensurePromoEvaluationProcedure();
-
-    const resolvedIdfol = await this.resolveFolioIdfol(idfol);
-    const rows = await this.dataSource.query(
-      `EXEC dbo.sp_promo_evaluar_folio @IDFOL = @0`,
-      [resolvedIdfol],
-    );
+    const { resolvedIdfol, rows } = await this.dataSource.transaction(async manager => {
+      const resolvedIdfol = await this.resolveFolioIdfol(idfol, scope, manager);
+      const rows = await manager.query(
+        `EXEC dbo.sp_promo_evaluar_folio @IDFOL = @0`,
+        [resolvedIdfol],
+      );
+      return { resolvedIdfol, rows };
+    });
     const mapped = (rows ?? [])
       .map((row) => this.mapEvalRow(row))
       .filter((row): row is PromoEvalRow => row != null);
@@ -1499,13 +1595,13 @@ export class PromocionesService {
   ) {
     const idfol = this.normalizeText(idfolRaw);
     if (!idfol) throw new BadRequestException('IDFOL es requerido');
+    const scope = await this.folioScope(user, true);
     await this.ensureTableExists('dbo.PROMO_TICKET_DESC_APLI');
     await this.ensureTableExists('dbo.PROMO_TICKET_GRATIS_REL');
     await this.ensureTableExists('dbo.PROMO_TICKET_GRATIS_DET');
     const hasPromoCtrlFolios = await this.tableExists('dbo.PROMO_CTRL_FOLIOS');
     const hasPromoIdfolApli = await this.tableExists('dbo.PROMO_IDFOL_APLI');
 
-    const resolvedIdfol = await this.resolveFolioIdfol(idfol);
     const overwrite = dto?.overwrite !== false;
     const generarGratis = dto?.generarGratis !== false;
     const ticketLogCols = await this.loadTableColumns('dbo.PV_TICKET_LOG');
@@ -1517,6 +1613,7 @@ export class PromocionesService {
     await qr.startTransaction();
 
     try {
+      const resolvedIdfol = await this.resolveFolioIdfol(idfol, scope, qr, true);
       if (overwrite) {
         const resetSets = [
           'PVTAT = ROUND(ISNULL(TRY_CONVERT(FLOAT, CTD), 0) * ISNULL(TRY_CONVERT(MONEY, PVTA), 0), 2)',
@@ -1859,9 +1956,16 @@ export class PromocionesService {
   ) {
     const lineId = this.normalizeText(lineIdRaw);
     if (!lineId) throw new BadRequestException('ID de linea es requerido');
+    await this.ticketLineFolioScope(user);
     await this.ensureTableExists('dbo.PROMO_TICKET_DESC_APLI');
     await this.ensureTableExists('dbo.PROMO_TICKET_GRATIS_REL');
     await this.ensureTableExists('dbo.PROMO_TICKET_GRATIS_DET');
+    const initialLine = await this.dataSource.query(
+      `SELECT TOP 1 IDFOL FROM dbo.PV_TICKET_LOG WHERE ID = @0`,
+      [lineId],
+    );
+    const rawIdfol = this.normalizeText(initialLine?.[0]?.IDFOL);
+    if (!rawIdfol) throw new NotFoundException(`No existe linea ${lineId}`);
     const generarGratis = options?.generarGratis !== false;
 
     const qr = this.dataSource.createQueryRunner();
@@ -1869,6 +1973,26 @@ export class PromocionesService {
     await qr.startTransaction();
 
     try {
+      const mutex = await acquirePsFolioMutex(qr, rawIdfol);
+      const resolvedIdfol = this.normalizeText(mutex.idfolCurrent);
+      if (!mutex.exists || !resolvedIdfol) throw new NotFoundException(`No existe folio ${rawIdfol}`);
+      const folioScope = await this.ticketLineFolioScope(user);
+      const folioRows = await qr.query(
+        `SELECT TOP 1 IDFOL, SUC, AUT, ESTA
+         FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK)
+         WHERE IDFOL = @0`,
+        [resolvedIdfol],
+      );
+      const folio = (folioRows?.[0] ?? null) as Record<string, unknown> | null;
+      if (!folio) throw new NotFoundException(`No existe folio ${rawIdfol}`);
+      if (folioScope && !folioScope.has(this.normalizeUpper(folio.SUC))) {
+        throw new ForbiddenException('Sucursal del folio no autorizada');
+      }
+      if (!['CA', 'CP', 'VF'].includes(this.normalizeUpper(folio.AUT)) ||
+          !['PENDIENTE', 'EDITANDO'].includes(this.normalizeUpper(folio.ESTA))) {
+        throw new ForbiddenException('El ticket no corresponde a una cotización editable');
+      }
+
       const ticketLogCols = await this.loadTableColumns('dbo.PV_TICKET_LOG');
       const hasIdPromoCol = ticketLogCols.has('IDPROMO');
       const hasTipoPromoCol = ticketLogCols.has('TIPOPROMO');
@@ -1885,7 +2009,7 @@ export class PromocionesService {
             ISNULL(TRY_CONVERT(FLOAT, t.CTD), 0) AS CTD,
             ff.SUC AS FOL_SUC,
             TRY_CONVERT(INT, ff.CLIEN) AS CLIENTE
-          FROM dbo.PV_TICKET_LOG t
+          FROM dbo.PV_TICKET_LOG t WITH (UPDLOCK, HOLDLOCK)
           OUTER APPLY (
             SELECT TOP 1 f.SUC, f.CLIEN
             FROM dbo.PV_CTR_FOL_ASVR f
@@ -1943,8 +2067,11 @@ export class PromocionesService {
       if (!line) {
         throw new NotFoundException(`No existe linea ${lineId}`);
       }
+      if (this.normalizeText(line.IDFOL) !== rawIdfol) {
+        throw new ConflictException('El renglón cambió de folio durante la operación');
+      }
 
-      const idfol = this.normalizeText(line.IDFOL);
+      const idfol = resolvedIdfol;
       const art = this.normalizeText(line.ART);
       const upc = this.normalizeText(line.UPC);
       const suc = this.normalizeText(line.SUC);
@@ -2240,15 +2367,50 @@ export class PromocionesService {
     }
   }
 
-  async clearPromoStateForLine(lineIdRaw: string) {
+  async clearPromoStateForLine(lineIdRaw: string, user: JwtPayload) {
     const lineId = this.normalizeText(lineIdRaw);
     if (!lineId) throw new BadRequestException('ID de linea es requerido');
+    await this.ticketLineFolioScope(user);
+
+    const initialLine = await this.dataSource.query(
+      `SELECT TOP 1 IDFOL FROM dbo.PV_TICKET_LOG WHERE ID = @0`,
+      [lineId],
+    );
+    const rawIdfol = this.normalizeText(initialLine?.[0]?.IDFOL);
+    if (!rawIdfol) throw new NotFoundException(`No existe linea ${lineId}`);
 
     const qr = this.dataSource.createQueryRunner();
     await qr.connect();
     await qr.startTransaction();
 
     try {
+      const mutex = await acquirePsFolioMutex(qr, rawIdfol);
+      const resolvedIdfol = this.normalizeText(mutex.idfolCurrent);
+      if (!mutex.exists || !resolvedIdfol) throw new NotFoundException(`No existe folio ${rawIdfol}`);
+      const folioScope = await this.ticketLineFolioScope(user);
+      const folioRows = await qr.query(
+        `SELECT TOP 1 IDFOL, SUC, AUT, ESTA
+         FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK)
+         WHERE IDFOL = @0`,
+        [resolvedIdfol],
+      );
+      const folio = (folioRows?.[0] ?? null) as Record<string, unknown> | null;
+      if (!folio) throw new NotFoundException(`No existe folio ${rawIdfol}`);
+      if (folioScope && !folioScope.has(this.normalizeUpper(folio.SUC))) {
+        throw new ForbiddenException('Sucursal del folio no autorizada');
+      }
+      if (!['CA', 'CP', 'VF'].includes(this.normalizeUpper(folio.AUT)) ||
+          !['PENDIENTE', 'EDITANDO'].includes(this.normalizeUpper(folio.ESTA))) {
+        throw new ForbiddenException('El ticket no corresponde a una cotización editable');
+      }
+      const lineRows = await qr.query(
+        `SELECT TOP 1 ID, IDFOL FROM dbo.PV_TICKET_LOG WITH (UPDLOCK, HOLDLOCK) WHERE ID = @0`,
+        [lineId],
+      );
+      if (!lineRows?.length || this.normalizeText(lineRows[0].IDFOL) !== rawIdfol) {
+        throw new ConflictException('El renglón cambió de folio durante la operación');
+      }
+
       const ticketLogCols = await this.loadTableColumns('dbo.PV_TICKET_LOG');
       const setParts: string[] = [];
       if (ticketLogCols.has('IDPROMO')) setParts.push('IDPROMO = NULL');
@@ -2286,15 +2448,40 @@ export class PromocionesService {
     }
   }
 
-  async aplicadasPorFolio(idfolRaw: string) {
+  private async ticketLineFolioScope(user: JwtPayload): Promise<Set<string> | null> {
+    const id = parseIdentityNumber(user?.sub);
+    const roleId = parseIdentityNumber(user?.roleId);
+    if (!this.accessService || !Number.isSafeInteger(id) || id <= 0 ||
+        !Number.isSafeInteger(roleId) || roleId < 0 || !user?.username?.trim()) {
+      throw new ForbiddenException('Identidad incompleta para ticket de promoción');
+    }
+    const flags = await this.accessService.getEffectiveCrudPermissions(
+      { sub: id, roleId }, 'PV_CAJAS', 'pvticketlog', true,
+    );
+    if (!flags.canRead || !flags.canUpdate) {
+      throw new ForbiddenException('Sin permiso para editar ticket');
+    }
+    const scope = await this.accessService.getUserBranchScope(user, 'PV_CAJAS');
+    if (scope.accesoTotal) return null;
+    const branches = scope.sucursales.length ? scope.sucursales : [user.suc];
+    const allowed = new Set(branches.map(value => this.normalizeUpper(value)).filter(Boolean));
+    if (!allowed.size) throw new ForbiddenException('Sin sucursal autorizada para ticket');
+    return allowed;
+  }
+
+  async aplicadasPorFolio(idfolRaw: string, user: JwtPayload) {
     const idfol = this.normalizeText(idfolRaw);
     if (!idfol) throw new BadRequestException('IDFOL es requerido');
+    const scope = await this.folioScope(user, false);
     await this.ensurePromoAplicadasProcedure();
-    const resolvedIdfol = await this.resolveFolioIdfol(idfol);
-    const rows = await this.dataSource.query(
-      `EXEC dbo.sp_promo_desc_aplicadas_folio @IDFOL = @0`,
-      [resolvedIdfol],
-    );
+    const { resolvedIdfol, rows } = await this.dataSource.transaction(async manager => {
+      const resolvedIdfol = await this.resolveFolioIdfol(idfol, scope, manager);
+      const rows = await manager.query(
+        `EXEC dbo.sp_promo_desc_aplicadas_folio @IDFOL = @0`,
+        [resolvedIdfol],
+      );
+      return { resolvedIdfol, rows };
+    });
     return {
       ok: true,
       idfol: resolvedIdfol,
@@ -2422,41 +2609,78 @@ export class PromocionesService {
   }
 
   private async resolvePromoGestionAllowedSucs(user?: JwtPayload | null) {
-    if (this.isAdmin(user)) return [] as string[];
-
     const userId = await this.resolveAccessUserIdWithFallback(user);
     if (!userId) {
       throw new ForbiddenException('Usuario inválido para resolver sucursales');
     }
+    const roleId = parseIdentityNumber(user?.roleId);
+    if (!Number.isSafeInteger(roleId) || roleId < 0 || !this.accessService) {
+      throw new ForbiddenException(
+        'No se pudo resolver acceso total explícito',
+      );
+    }
+    if (await this.accessService.hasExplicitFrontTotal(userId, roleId))
+      return [];
 
-    const safeCodes = PromocionesService.PROMO_GESTION_MODULE_CODES.map(
-      (code) => code.replace(/'/g, "''"),
-    )
-      .map((code) => `'${code}'`)
-      .join(', ');
-
-    const rows = await this.dataSource.query(
-      `SELECT DISTINCT UPPER(LTRIM(RTRIM(ISNULL(CAST(ums.SUC AS NVARCHAR(20)), '')))) AS SUC
-       FROM dbo.USR_MOD_SUC ums
-       INNER JOIN dbo.USUARIO u
-         ON UPPER(LTRIM(RTRIM(ISNULL(u.USERNAME, '')))) = UPPER(LTRIM(RTRIM(ISNULL(ums.USUARIO, ''))))
-       WHERE u.IDUSUARIO = @0
-         AND ISNULL(ums.ACTIVO, 1) = 1
-         AND UPPER(LTRIM(RTRIM(ISNULL(ums.MODULO, '')))) IN (${safeCodes})`,
-      [userId],
-    );
-
-    const sucs = this.sanitizeTextList(
-      (rows ?? []).map((row) => (row as Record<string, unknown>).SUC),
+    const permissions = await this.accessService.getEffectiveCrudPermissions(
+      { sub: userId, roleId },
+      PromocionesService.FRONT_MODULE_CODE,
+      PromocionesService.BACKEND_MODULE_CODE,
       true,
     );
-    if (sucs.length) return sucs;
+    if (!permissions.canRead) {
+      throw new ForbiddenException('No hay Front con lectura efectiva para promociones');
+    }
+    const assigned = await this.dataSource.query(
+      `SELECT COUNT_BIG(*) AS TOTAL
+       FROM dbo.USR_MOD_SUC ums
+       INNER JOIN dbo.USUARIO u
+         ON UPPER(LTRIM(RTRIM(u.USERNAME))) = UPPER(LTRIM(RTRIM(ums.USUARIO)))
+       WHERE u.IDUSUARIO = @0
+         AND ums.ACTIVO = 1
+         AND UPPER(LTRIM(RTRIM(ums.MODULO))) = @1`,
+      [userId, PromocionesService.FRONT_MODULE_CODE],
+    );
+    const assignmentCount = Number(
+      (assigned?.[0] as Record<string, unknown> | undefined)?.TOTAL ?? 0,
+    );
+    if (assignmentCount > 0) {
+      const rows = await this.dataSource.query(
+        `SELECT DISTINCT UPPER(LTRIM(RTRIM(ums.SUC))) AS SUC
+         FROM dbo.USR_MOD_SUC ums
+         INNER JOIN dbo.USUARIO u
+           ON UPPER(LTRIM(RTRIM(u.USERNAME))) = UPPER(LTRIM(RTRIM(ums.USUARIO)))
+         INNER JOIN dbo.DAT_SUC ds
+           ON UPPER(LTRIM(RTRIM(ds.SUC))) = UPPER(LTRIM(RTRIM(ums.SUC)))
+         WHERE u.IDUSUARIO = @0
+           AND ums.ACTIVO = 1
+           AND UPPER(LTRIM(RTRIM(ums.MODULO))) = @1
+           AND LTRIM(RTRIM(ums.SUC)) <> ''`,
+        [userId, PromocionesService.FRONT_MODULE_CODE],
+      );
+      const sucs = this.sanitizeTextList(
+        (rows ?? []).map((row) => (row as Record<string, unknown>).SUC),
+        true,
+      );
+      if (sucs.length) return sucs;
+      throw new ForbiddenException(
+        'Las sucursales asignadas a promociones no existen en DAT_SUC',
+      );
+    }
 
     const fallbackSuc = this.normalizeUpper(user?.suc ?? '');
-    if (fallbackSuc) return [fallbackSuc];
+    if (fallbackSuc) {
+      const rows = await this.dataSource.query(
+        `SELECT TOP 1 LTRIM(RTRIM(SUC)) AS SUC
+         FROM dbo.DAT_SUC
+         WHERE UPPER(LTRIM(RTRIM(SUC))) = @0`,
+        [fallbackSuc],
+      );
+      if (rows?.length) return [fallbackSuc];
+    }
 
     throw new ForbiddenException(
-      `Usuario sin sucursales autorizadas para módulo ${PromocionesService.PROMO_GESTION_MODULE_CODES.join(', ')}`,
+      `Usuario sin sucursales autorizadas para módulo ${PromocionesService.FRONT_MODULE_CODE}`,
     );
   }
 
@@ -2466,8 +2690,6 @@ export class PromocionesService {
   ) {
     const allowedSucs = await this.resolvePromoGestionAllowedSucs(user);
     if (!allowedSucs.length) return;
-    const userId = await this.resolveAccessUserIdWithFallback(user);
-
     const rows = await this.dataSource.query(
       `SELECT TOP 1 SUC, CREADO_POR FROM dbo.PROMO_CAB WHERE ID_PROM = @0`,
       [idProm],
@@ -2477,9 +2699,6 @@ export class PromocionesService {
     }
 
     const row = rows[0] as Record<string, unknown>;
-    const createdBy = this.toInt(row.CREADO_POR) ?? 0;
-    if (userId > 0 && createdBy === userId) return;
-
     const promoSucs = this.parsePromoSucText(row.SUC);
     if (promoSucs.all) {
       throw new ForbiddenException(
@@ -2487,8 +2706,10 @@ export class PromocionesService {
       );
     }
 
-    const intersects = promoSucs.sucs.some((suc) => allowedSucs.includes(suc));
-    if (!intersects) {
+    const fullyAuthorized =
+      promoSucs.sucs.length > 0 &&
+      promoSucs.sucs.every((suc) => allowedSucs.includes(suc));
+    if (!fullyAuthorized) {
       throw new ForbiddenException(
         `Sin acceso a la promoción ${idProm} por sucursal`,
       );
@@ -3120,10 +3341,55 @@ export class PromocionesService {
     }
   }
 
-  private async resolveFolioIdfol(idfolInput: string) {
-    const rows = await this.dataSource.query(
+  private async folioScope(user: JwtPayload, write: boolean): Promise<Set<string> | null> {
+    const id = parseIdentityNumber(user?.sub);
+    const roleId = parseIdentityNumber(user?.roleId);
+    if (!this.accessService || !Number.isSafeInteger(id) || id <= 0 ||
+        !Number.isSafeInteger(roleId) || roleId < 0 || !user?.username?.trim()) {
+      throw new ForbiddenException('Identidad incompleta para promociones por folio');
+    }
+    const allowed = new Set<string>();
+    // Solo incorporar sucursales del Front que por sí mismo autoriza la operación.
+    for (const [front, backend] of [
+      ['PV_CAJAS', 'pvctrfolasvr'],
+      ['PV_PROMO_GES', 'promociones'],
+    ] as const) {
+      const flags = await this.accessService.getEffectiveCrudPermissions({sub:id, roleId}, front, backend, true);
+      if (!flags.canRead || (write && !flags.canUpdate)) continue;
+      const scope = await this.accessService.getUserBranchScope(user, front);
+      if (scope.accesoTotal) return null;
+      const branches = scope.sucursales.length ? scope.sucursales : [user.suc];
+      for (const raw of branches) {
+        const suc = this.normalizeUpper(raw);
+        if (suc && (suc !== '000' || (front === 'PV_PROMO_GES' && scope.sucursales.length))) allowed.add(suc);
+      }
+    }
+    if (!allowed.size) throw new ForbiddenException('Sin permiso de promociones por folio');
+    return allowed;
+  }
+
+  private async resolveFolioIdfol(
+    idfolInput: string, scope: Set<string> | null,
+    executor: {query(sql: string, params?: unknown[]): Promise<any>}, write = false,
+  ) {
+    if (write) {
+      const mutex = await acquirePsFolioMutex(executor, idfolInput);
+      const idfol = this.normalizeText(mutex.idfolCurrent);
+      if (!mutex.exists || !idfol) throw new NotFoundException(`No existe folio ${idfolInput}`);
+      const rows = await executor.query(
+        `SELECT TOP 1 IDFOL, SUC FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK) WHERE IDFOL = @0`,
+        [idfol],
+      );
+      if (!rows?.length) throw new NotFoundException(`No existe folio ${idfolInput}`);
+      if (scope && !scope.has(this.normalizeUpper(rows[0].SUC))) {
+        throw new ForbiddenException('Sucursal del folio no autorizada');
+      }
+      return idfol;
+    }
+
+    const rows = await executor.query(
       `
-      SELECT TOP 1 IDFOL
+      SELECT TOP 1 IDFOL, SUC
       FROM dbo.PV_CTR_FOL_ASVR
       WHERE IDFOL = @0 OR IDFOLINICIAL = @0
       ORDER BY CASE WHEN IDFOL = @0 THEN 0 ELSE 1 END, ISNULL(FCNM, FCN) DESC
@@ -3136,36 +3402,34 @@ export class PromocionesService {
     if (!idfol) {
       throw new NotFoundException(`No existe folio ${idfolInput}`);
     }
+    if (scope && !scope.has(this.normalizeUpper(rows[0].SUC))) {
+      throw new ForbiddenException('Sucursal del folio no autorizada');
+    }
     return idfol;
   }
 
-  private async assertGestionAccess(user: JwtPayload) {
-    if (this.isAdmin(user)) return;
-
-    const userId = await this.resolveAccessUserIdWithFallback(user);
-    if (!Number.isFinite(userId) || userId <= 0) {
+  private async assertCrudAccess(
+    user: JwtPayload | undefined,
+    required: PromoCrudOperation[],
+  ) {
+    if (!user || !this.accessService) {
       throw new ForbiddenException(
-        'Usuario inválido para gestionar promociones',
+        'Permiso CRUD no configurado para promociones',
       );
     }
-
-    const rows = await this.dataSource.query(
-      `
-      SELECT TOP 1 UPPER(LTRIM(RTRIM(ISNULL(r.CODIGO, '')))) AS ROLE_CODE
-      FROM dbo.USUARIO u
-      LEFT JOIN dbo.ROL r
-        ON r.IDROL = u.IDROL
-      WHERE u.IDUSUARIO = @0
-      `,
-      [userId],
+    const userId = await this.resolveAccessUserIdWithFallback(user);
+    const permissions = await this.accessService.getEffectiveCrudPermissions(
+      { sub: userId, roleId: user.roleId },
+      PromocionesService.FRONT_MODULE_CODE,
+      PromocionesService.BACKEND_MODULE_CODE,
+      true,
     );
-    const roleCode = this.normalizeUpper(
-      (rows?.[0] as Record<string, unknown>)?.ROLE_CODE,
-    );
-    if (!PromocionesService.GESTION_ROLE_CODES.has(roleCode)) {
-      throw new ForbiddenException(
-        'Solo admin, jefe operaciones y supervisor pueden gestionar promociones',
-      );
+    for (const operation of required) {
+      if (!permissions[operation]) {
+        throw new ForbiddenException(
+          `No tienes permiso ${operation.replace('can', '')} para promociones`,
+        );
+      }
     }
   }
 
@@ -3175,31 +3439,15 @@ export class PromocionesService {
   }
 
   private isAdmin(user?: JwtPayload | null) {
-    const raw = (user ?? {}) as Record<string, unknown>;
-    const username = this.normalizeUpper(
-      raw.username ?? raw.USERNAME ?? raw.usuario ?? raw.user ?? '',
-    );
-    if (username === 'ADMIN') return true;
-
-    const roleId = Number(
-      raw.roleId ?? raw.IDROL ?? raw.idRol ?? raw.id_rol ?? 0,
-    );
-    const adminRoleIds = this.parseIds(
-      process.env.ADMIN_ROLE_IDS,
-      process.env.ADMIN_ROLE_ID,
-    );
-    const allowedRoleIds = adminRoleIds.length ? adminRoleIds : [0, 1];
-    if (Number.isFinite(roleId) && allowedRoleIds.includes(roleId)) return true;
-
-    return false;
+    return isAdminIdentity(user);
   }
 
   private resolveAccessUserId(user?: JwtPayload | null) {
     const raw = (user ?? {}) as Record<string, unknown>;
-    const sub = Number(raw.sub ?? raw.SUB ?? 0);
-    if (Number.isFinite(sub) && sub > 0) return sub;
-    const idUsuario = Number(
-      raw.idUsuario ??
+    const idUsuario = parseIdentityNumber(
+      raw.sub ??
+        raw.SUB ??
+        raw.idUsuario ??
         raw.idusuario ??
         raw.IDUSUARIO ??
         raw.userId ??
@@ -3208,10 +3456,9 @@ export class PromocionesService {
         raw.id ??
         raw.ID ??
         raw.uid ??
-        raw.UID ??
-        0,
+        raw.UID,
     );
-    if (Number.isFinite(idUsuario) && idUsuario > 0) return idUsuario;
+    if (Number.isSafeInteger(idUsuario) && idUsuario > 0) return idUsuario;
     return 0;
   }
 

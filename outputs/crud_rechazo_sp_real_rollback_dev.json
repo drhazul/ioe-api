@@ -1,0 +1,14 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:18:41.444Z",
+  "flowDuring": 5,
+  "orderRestored": true,
+  "historyRestored": true,
+  "procedureAbsent": true,
+  "identityBefore": "456724",
+  "identityAfter": "456725",
+  "limitations": "Una orden DEV real y SP temporal; rollback restaura filas, IDENTITY no transaccional puede avanzar y lectura es global. No prueba sucursal ajena, concurrencia ni UAT."
+}

@@ -1,0 +1,4650 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-21T06:43:50.713Z",
+  "baseline": "2026-12-19T17:42:46.363Z",
+  "active": 74,
+  "byOrigin": {
+    "newPair": {
+      "flags": 123,
+      "withoutAudience": 13,
+      "totalUsers": 4,
+      "otherGroupUsers": 0,
+      "gainUsers": 32,
+      "distinctGains": 368
+    },
+    "inherited": {
+      "flags": 129,
+      "withoutAudience": 38,
+      "totalUsers": 4,
+      "otherGroupUsers": 0,
+      "gainUsers": 44,
+      "distinctGains": 889
+    },
+    "expanded": {
+      "flags": 13,
+      "withoutAudience": 0,
+      "totalUsers": 4,
+      "otherGroupUsers": 0,
+      "gainUsers": 9,
+      "distinctGains": 35
+    }
+  },
+  "byFront": {
+    "DAT_JAA_TRAS": {
+      "flags": 24,
+      "withoutAudience": 12,
+      "totalUsers": 4,
+      "otherGroupUsers": 0,
+      "gainUsers": 3,
+      "distinctGains": 36
+    },
+    "DAT_JAO_ORD": {
+      "flags": 50,
+      "withoutAudience": 0,
+      "totalUsers": 4,
+      "otherGroupUsers": 0,
+      "gainUsers": 21,
+      "distinctGains": 162
+    },
+    "DEPARTAMENTOS": {
+      "flags": 4,
+      "withoutAudience": 0,
+      "totalUsers": 4,
+      "otherGroupUsers": 0,
+      "gainUsers": 3,
+      "distinctGains": 12
+    },
+    "DAT_JAO_ORD_ENTREGADAS": {
+      "flags": 6,
+      "withoutAudience": 1,
+      "totalUsers": 0,
+      "otherGroupUsers": 0,
+      "gainUsers": 17,
+      "distinctGains": 23
+    },
+    "DAT_JAO_ORD_ASIGNAR": {
+      "flags": 8,
+      "withoutAudience": 0,
+      "totalUsers": 0,
+      "otherGroupUsers": 0,
+      "gainUsers": 12,
+      "distinctGains": 24
+    },
+    "DAT_JAO_ORD_ENTREGAR": {
+      "flags": 6,
+      "withoutAudience": 0,
+      "totalUsers": 0,
+      "otherGroupUsers": 0,
+      "gainUsers": 11,
+      "distinctGains": 22
+    },
+    "DAT_JAO_ORD_ENVIAR": {
+      "flags": 6,
+      "withoutAudience": 0,
+      "totalUsers": 0,
+      "otherGroupUsers": 0,
+      "gainUsers": 11,
+      "distinctGains": 22
+    },
+    "DAT_JAO_ORD_ESTADO": {
+      "flags": 3,
+      "withoutAudience": 0,
+      "totalUsers": 0,
+      "otherGroupUsers": 0,
+      "gainUsers": 11,
+      "distinctGains": 11
+    },
+    "DAT_JAO_ORD_RECIBIR": {
+      "flags": 10,
+      "withoutAudience": 0,
+      "totalUsers": 0,
+      "otherGroupUsers": 0,
+      "gainUsers": 17,
+      "distinctGains": 34
+    },
+    "DAT_JAO_ORD_REGRESAR_TIENDA": {
+      "flags": 6,
+      "withoutAudience": 0,
+      "totalUsers": 0,
+      "otherGroupUsers": 0,
+      "gainUsers": 11,
+      "distinctGains": 22
+    }
+  },
+  "changes": [
+    {
+      "group": 3,
+      "front": "DAT_CONT_CAPTURA",
+      "backend": "capturas",
+      "flag": "CAN_UPDATE",
+      "origin": "expanded",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_CONT_CAPTURA",
+      "backend": "capturas",
+      "flag": "CAN_DELETE",
+      "origin": "expanded",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "expanded",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "expanded",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "expanded",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_CAT",
+      "backend": "jrq",
+      "flag": "CAN_CREATE",
+      "origin": "expanded",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_CAT",
+      "backend": "jrq",
+      "flag": "CAN_UPDATE",
+      "origin": "expanded",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_CAT",
+      "backend": "jrq",
+      "flag": "CAN_DELETE",
+      "origin": "expanded",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MB51",
+      "backend": "dat-cmov",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MB51",
+      "backend": "dat-cmov",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MB51",
+      "backend": "dat-cmov",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MB51",
+      "backend": "dat-cmov",
+      "flag": "CAN_DELETE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "jrq",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "jrq",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "jrq",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "jrq",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "traspasos-almacenes",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "traspasos-almacenes",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "traspasos-almacenes",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAA_TRAS",
+      "backend": "traspasos-almacenes",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DEPARTAMENTOS",
+      "backend": "deptos",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DEPARTAMENTOS",
+      "backend": "deptos",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DEPARTAMENTOS",
+      "backend": "deptos",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 3,
+      "front": "DEPARTAMENTOS",
+      "backend": "deptos",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        3,
+        1003,
+        29038
+      ]
+    },
+    {
+      "group": 1003,
+      "front": "DAT_CONT_CAPTURA",
+      "backend": "capturas",
+      "flag": "CAN_UPDATE",
+      "origin": "expanded",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        2003,
+        3003,
+        3004,
+        3005
+      ]
+    },
+    {
+      "group": 1003,
+      "front": "DAT_CONT_CAPTURA",
+      "backend": "capturas",
+      "flag": "CAN_DELETE",
+      "origin": "expanded",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        2003,
+        3003,
+        3004,
+        3005
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "formas-pago-cambios",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "formas-pago-cambios",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "formas-pago-cambios",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolasvr",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolasvr",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolasvr",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolform",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolform",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolform",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrords",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrords",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrords",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrordsdet",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrordsdet",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrordsdet",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pv-devoluciones",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pv-devoluciones",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pv-devoluciones",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvticketlog",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvticketlog",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 2003,
+      "front": "PV_CAJAS",
+      "backend": "pvticketlog",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [
+        1002,
+        17027,
+        17029,
+        17030
+      ],
+      "other": [],
+      "gain": [
+        7003,
+        10005,
+        10006,
+        10010,
+        10011,
+        10015,
+        10016,
+        11018,
+        13022,
+        23034,
+        24035,
+        24036,
+        24037,
+        25035,
+        25036,
+        26035,
+        26036,
+        27037,
+        28037
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "DAT_JAO_ORD_ENTREGADAS",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "formas-pago-cambios",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "formas-pago-cambios",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "formas-pago-cambios",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolasvr",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolasvr",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolasvr",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolform",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolform",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolform",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrords",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrords",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrords",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrordsdet",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrordsdet",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrordsdet",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pv-devoluciones",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pv-devoluciones",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pv-devoluciones",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvticketlog",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvticketlog",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 4003,
+      "front": "PV_CAJAS",
+      "backend": "pvticketlog",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        4003,
+        5003,
+        7004,
+        8003,
+        10003,
+        10004,
+        10007,
+        10009,
+        10012,
+        18034,
+        29045
+      ]
+    },
+    {
+      "group": 6003,
+      "front": "DAT_JAO_ORD_ENTREGADAS",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "formas-pago-cambios",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "formas-pago-cambios",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "formas-pago-cambios",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pagos-servicios",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolasvr",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolasvr",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolasvr",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolform",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolform",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrfolform",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrords",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrords",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrords",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrordsdet",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrordsdet",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvctrordsdet",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pv-devoluciones",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pv-devoluciones",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pv-devoluciones",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvticketlog",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvticketlog",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 6003,
+      "front": "PV_CAJAS",
+      "backend": "pvticketlog",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAA_MB51",
+      "backend": "dat-cmov",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_ASIGNAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_ASIGNAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_ENTREGADAS",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_ENTREGADAS",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_ENTREGAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_ENTREGAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_ENVIAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_ENVIAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_ESTADO",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_RECIBIR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_RECIBIR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 7003,
+      "front": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        9003,
+        12018,
+        15024,
+        17031,
+        23035
+      ]
+    },
+    {
+      "group": 8003,
+      "front": "FACTURA_QUADRUM",
+      "backend": "cfdi_correo",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        10018,
+        26037,
+        28038
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD_ENTREGAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD_ENTREGAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD_ENVIAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD_ENVIAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD_ESTADO",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD_RECIBIR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD_RECIBIR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9003,
+      "front": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12019,
+        12022,
+        12025,
+        14022,
+        29037
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD_ASIGNAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD_ASIGNAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD_RECIBIR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9004,
+      "front": "DAT_JAO_ORD_RECIBIR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12021,
+        17033
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD_ASIGNAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD_ASIGNAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD_RECIBIR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9005,
+      "front": "DAT_JAO_ORD_RECIBIR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        12020,
+        12024,
+        12026,
+        17032
+      ]
+    },
+    {
+      "group": 9006,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 9006,
+      "front": "DAT_JAA_MB51",
+      "backend": "dat-cmov",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 9006,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_DELETE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_ASIGNAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_ASIGNAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_ENTREGADAS",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_ENTREGADAS",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_ENTREGAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_ENTREGAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_ENVIAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_ENVIAR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_ESTADO",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_RECIBIR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_RECIBIR",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 10006,
+      "front": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        16024
+      ]
+    },
+    {
+      "group": 11006,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        22034
+      ]
+    },
+    {
+      "group": 11006,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        22034
+      ]
+    },
+    {
+      "group": 11006,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        22034
+      ]
+    },
+    {
+      "group": 11006,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        22034
+      ]
+    },
+    {
+      "group": 12006,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        5003
+      ]
+    },
+    {
+      "group": 12006,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "expanded",
+      "total": [],
+      "other": [],
+      "gain": [
+        5003
+      ]
+    },
+    {
+      "group": 12006,
+      "front": "DAT_JAA_CAT",
+      "backend": "jrq",
+      "flag": "CAN_UPDATE",
+      "origin": "expanded",
+      "total": [],
+      "other": [],
+      "gain": [
+        5003
+      ]
+    },
+    {
+      "group": 12006,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        5003
+      ]
+    },
+    {
+      "group": 12006,
+      "front": "DAT_JAA_MB51",
+      "backend": "dat-cmov",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        5003
+      ]
+    },
+    {
+      "group": 12006,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        5003
+      ]
+    },
+    {
+      "group": 13006,
+      "front": "DAT_JAA_CAT",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        29063
+      ]
+    },
+    {
+      "group": 13006,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        29063
+      ]
+    },
+    {
+      "group": 13006,
+      "front": "DAT_JAA_MB51",
+      "backend": "dat-cmov",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        29063
+      ]
+    },
+    {
+      "group": 13006,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        29063
+      ]
+    },
+    {
+      "group": 13007,
+      "front": "DAT_JAA_MB51",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        29064
+      ]
+    },
+    {
+      "group": 13007,
+      "front": "DAT_JAA_MB51",
+      "backend": "dat-cmov",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        29064
+      ]
+    },
+    {
+      "group": 13007,
+      "front": "DAT_JAA_MB52",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        29064
+      ]
+    },
+    {
+      "group": 13007,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        29064
+      ]
+    },
+    {
+      "group": 13007,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        29064
+      ]
+    },
+    {
+      "group": 13007,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        29064
+      ]
+    },
+    {
+      "group": 13007,
+      "front": "DAT_JAA_MERM",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "inherited",
+      "total": [],
+      "other": [],
+      "gain": [
+        29064
+      ]
+    },
+    {
+      "group": 13007,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        29064
+      ]
+    },
+    {
+      "group": 13007,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": [
+        29064
+      ]
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "datart",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "datart",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "datart",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "datart",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "jrq",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "jrq",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "jrq",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "jrq",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "traspasos-almacenes",
+      "flag": "CAN_READ",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "traspasos-almacenes",
+      "flag": "CAN_CREATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "traspasos-almacenes",
+      "flag": "CAN_UPDATE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13009,
+      "front": "DAT_JAA_TRAS",
+      "backend": "traspasos-almacenes",
+      "flag": "CAN_DELETE",
+      "origin": "newPair",
+      "total": [],
+      "other": [],
+      "gain": []
+    },
+    {
+      "group": 13010,
+      "front": "MOD_VENTAS",
+      "backend": "MOD_VENTAS",
+      "flag": "CAN_DELETE",
+      "origin": "expanded",
+      "total": [],
+      "other": [],
+      "gain": [
+        29065
+      ]
+    }
+  ]
+}

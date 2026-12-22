@@ -1,0 +1,18 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-20T07:17:19.913Z",
+  "target": {
+    "codigo": "traspasos-almacenes",
+    "nombre": "Traspasos de almacenes"
+  },
+  "existing": [],
+  "permissions": 0,
+  "schema": {
+    "idIdentity": true,
+    "uniqueCode": true
+  },
+  "dml": false
+}

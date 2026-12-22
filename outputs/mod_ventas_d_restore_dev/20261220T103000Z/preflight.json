@@ -1,0 +1,103 @@
+{
+  "identity": {
+    "serverName": "dd7842d7ba7e",
+    "databaseName": "IOEDESARROLLO",
+    "state": "ONLINE",
+    "isReadOnly": false
+  },
+  "inspectedAt": "2026-12-20T10:16:27.086Z",
+  "front": {
+    "id": 22012,
+    "code": "MOD_VENTAS",
+    "active": true
+  },
+  "backend": {
+    "id": 2006,
+    "code": "MOD_VENTAS",
+    "active": true
+  },
+  "groups": [
+    {
+      "id": 13008,
+      "name": "JEFE VENTAS",
+      "active": true
+    },
+    {
+      "id": 13010,
+      "name": "VENTAS - EDICIÓN DE PROYECCIONES",
+      "active": true
+    }
+  ],
+  "links": [
+    {
+      "groupId": 13008,
+      "frontId": 22012
+    },
+    {
+      "groupId": 13010,
+      "frontId": 22012
+    }
+  ],
+  "permissions": [
+    {
+      "groupId": 13008,
+      "frontId": 22012,
+      "backendId": 2006,
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true,
+      "stamp": "2026-12-12T00:49:03"
+    },
+    {
+      "groupId": 13010,
+      "frontId": 22012,
+      "backendId": 2006,
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": false,
+      "active": true,
+      "stamp": "2026-12-12T00:49:03"
+    }
+  ],
+  "legacy": [
+    {
+      "roleId": 15011,
+      "legacyGroupId": 3003,
+      "backendId": 2006,
+      "backendCode": "MOD_VENTAS",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true,
+      "active": true
+    }
+  ],
+  "audience": [
+    {
+      "groupId": 13008,
+      "users": 8,
+      "role15011Users": 1,
+      "otherRoleUsers": 7
+    },
+    {
+      "groupId": 13010,
+      "users": 1,
+      "role15011Users": 1,
+      "otherRoleUsers": 0
+    }
+  ],
+  "ums": {
+    "totalRows": 22,
+    "activeRows": 22,
+    "users": 2,
+    "branches": 11
+  },
+  "schema": {
+    "hasExpectedKey": true,
+    "fcnrType": "datetime2",
+    "triggers": []
+  }
+}

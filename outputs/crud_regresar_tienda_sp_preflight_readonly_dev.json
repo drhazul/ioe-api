@@ -1,0 +1,37 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:45:37.989Z",
+  "objects": [
+    {
+      "name": "DAT_LAB",
+      "type_desc": "USER_TABLE"
+    },
+    {
+      "name": "PV_CTR_ORDS",
+      "type_desc": "USER_TABLE"
+    },
+    {
+      "name": "sp_ordenes_trabajo_regresar_tienda_lote",
+      "type_desc": "SQL_STORED_PROCEDURE"
+    }
+  ],
+  "front": [
+    {
+      "IDMOD_FRONT": 9008,
+      "CODIGO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "NOMBRE": "RECIBIR EN TIENDA",
+      "ACTIVO": true
+    }
+  ],
+  "grants": [],
+  "counts": [
+    {
+      "MODULO": "DAT_JAO_ORD",
+      "total": "62"
+    }
+  ],
+  "limitations": "Catálogo DEV y asignaciones actuales; no prueba consumidores SQL externos, ejecución de procedimientos ni producción. Solo SELECT."
+}

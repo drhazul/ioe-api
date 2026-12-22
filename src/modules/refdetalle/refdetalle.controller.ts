@@ -1,3 +1,5 @@
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/jwt.strategy';
 import {
   Body,
   Controller,
@@ -22,27 +24,27 @@ export class RefDetalleController {
   constructor(private readonly service: RefDetalleService) {}
 
   @Get()
-  findAll() {
-    return this.service.findAll();
+  findAll(@CurrentUser() user: JwtPayload) {
+    return this.service.findAll(user);
   }
 
   @Get(':idref')
-  findOne(@Param('idref') idref: string) {
-    return this.service.findOne(idref);
+  findOne(@Param('idref') idref: string, @CurrentUser() user: JwtPayload) {
+    return this.service.findOne(idref, user);
   }
 
   @Post()
-  create(@Body() dto: CreateRefDetalleDto) {
-    return this.service.create(dto);
+  create(@Body() dto: CreateRefDetalleDto, @CurrentUser() user: JwtPayload) {
+    return this.service.create(dto, user);
   }
 
   @Patch(':idref')
-  update(@Param('idref') idref: string, @Body() dto: UpdateRefDetalleDto) {
-    return this.service.update(idref, dto);
+  update(@Param('idref') idref: string, @Body() dto: UpdateRefDetalleDto, @CurrentUser() user: JwtPayload) {
+    return this.service.update(idref, dto, user);
   }
 
   @Delete(':idref')
-  remove(@Param('idref') idref: string) {
-    return this.service.remove(idref);
+  remove(@Param('idref') idref: string, @CurrentUser() user: JwtPayload) {
+    return this.service.remove(idref, user);
   }
 }

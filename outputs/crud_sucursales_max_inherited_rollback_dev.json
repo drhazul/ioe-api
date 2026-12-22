@@ -1,0 +1,16 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:57:29.804Z",
+  "group": 1,
+  "front": "SUCURSALES",
+  "seededBackend": "dat-suc",
+  "requested": "R",
+  "inheritedMaximum": "R+U",
+  "allBackendsReceivedMaximum": true,
+  "persistentChanges": 0,
+  "rollbackEqual": true,
+  "limitations": "Prueba lógica de ampliación de mapa Backend mediante servicio real; sin miembros ni grants persistentes. No prueba HTTP/JWT ni concurrencia."
+}

@@ -1,0 +1,15 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T18:59:45.199Z",
+  "counts": {
+    "usuarios_grupo3": "7",
+    "potencial_nuevo_c": 3,
+    "potencial_nuevo_u": 3,
+    "potencial_nuevo_d": 3,
+    "con_total_explicito": 4
+  },
+  "limitations": "Compara asignaciones actuales con preimagen R-only del grupo 3; no verifica históricos de membresía, sesión real, sucursal ni reglas adicionales. Rutas JRQ no exponen borrado en el editor."
+}

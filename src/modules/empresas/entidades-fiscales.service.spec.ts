@@ -10,12 +10,20 @@ import { UpdateEntidadFiscalDto } from './dto/update-entidad-fiscal.dto';
 import { EntidadesFiscalesService } from './entidades-fiscales.service';
 
 describe('EntidadesFiscalesService', () => {
-  const admin = { sub: 1, username: 'ADMIN', roleId: 1 } as JwtPayload;
+  const admin = { sub: 1, username: 'ADMIN', roleId: 0 } as JwtPayload;
+  const originalAdminRoleIds = process.env.ADMIN_ROLE_IDS;
+  const originalAdminRoleId = process.env.ADMIN_ROLE_ID;
+  const originalAdminNiveles = process.env.ADMIN_NIVELES;
+  const originalAdminNivel = process.env.ADMIN_NIVEL;
   let dbQuery: jest.Mock;
   let txQuery: jest.Mock;
   let service: EntidadesFiscalesService;
 
   beforeEach(() => {
+    process.env.ADMIN_ROLE_IDS = '0';
+    delete process.env.ADMIN_ROLE_ID;
+    delete process.env.ADMIN_NIVELES;
+    delete process.env.ADMIN_NIVEL;
     dbQuery = jest.fn().mockResolvedValue([]);
     txQuery = jest.fn().mockResolvedValue([]);
     const manager = { query: txQuery } as unknown as EntityManager;
@@ -26,7 +34,18 @@ describe('EntidadesFiscalesService', () => {
     service = new EntidadesFiscalesService(db);
   });
 
-  it('niega consulta y cambios a cualquier rol distinto de ADMIN ROL 1', async () => {
+  afterAll(() => {
+    if (originalAdminRoleIds === undefined) delete process.env.ADMIN_ROLE_IDS;
+    else process.env.ADMIN_ROLE_IDS = originalAdminRoleIds;
+    if (originalAdminRoleId === undefined) delete process.env.ADMIN_ROLE_ID;
+    else process.env.ADMIN_ROLE_ID = originalAdminRoleId;
+    if (originalAdminNiveles === undefined) delete process.env.ADMIN_NIVELES;
+    else process.env.ADMIN_NIVELES = originalAdminNiveles;
+    if (originalAdminNivel === undefined) delete process.env.ADMIN_NIVEL;
+    else process.env.ADMIN_NIVEL = originalAdminNivel;
+  });
+
+  it('niega consulta y cambios a cualquier rol no configurado como ADMIN', async () => {
     const operator = { ...admin, roleId: 4 };
     await expect(service.list(operator)).rejects.toBeInstanceOf(
       ForbiddenException,
@@ -39,6 +58,13 @@ describe('EntidadesFiscalesService', () => {
     ).rejects.toBeInstanceOf(ForbiddenException);
     expect(dbQuery).not.toHaveBeenCalled();
     expect(txQuery).not.toHaveBeenCalled();
+  });
+
+  it('usa el mismo allowlist configurable de AdminOnlyGuard', async () => {
+    process.env.ADMIN_ROLE_IDS = '1';
+    const configuredAdmin = { ...admin, roleId: 1 } as JwtPayload;
+    await expect(service.list(configuredAdmin)).resolves.toBeDefined();
+    await expect(service.list(admin)).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('no permite validar entidad sin nombre legal, regimen, CP y evidencia', async () => {

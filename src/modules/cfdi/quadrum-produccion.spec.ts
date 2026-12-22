@@ -125,6 +125,9 @@ it('ninguna ruta sintética timbra con endpoints productivos', async () => {
   await expect(
     service.timbrarNotaCreditoPrueba('AAAAAAAA-1111-2222-3333-444455556666'),
   ).rejects.toThrow(/bloqueadas/);
+  await expect(service.timbrarReciboPagoPrueba({} as never)).rejects.toThrow(
+    /bloqueadas/,
+  );
   expect(globalThis.fetch).not.toHaveBeenCalled();
 });
 

@@ -1,0 +1,14 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:21:35.934Z",
+  "httpStatus": 201,
+  "flowDuring": 9.3,
+  "orderRestored": true,
+  "historyRestored": true,
+  "identityBefore": "456723",
+  "identityAfter": "456724",
+  "limitations": "JWT firmado/estrategia reales con secreto efímero, usuario y permisos reales DEV; sesión y auditoría simuladas. IDENTITY puede avanzar pese a rollback. Una ORD; no UAT ni concurrencia."
+}

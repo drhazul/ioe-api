@@ -7,6 +7,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Observable, tap } from 'rxjs';
 import { Repository } from 'typeorm';
+import { redactAuditSucursalTokens } from '../../common/redact-audit-sucursal-token';
 import { LogsAuditoriaEntity } from '../sucursales/logs-auditoria.entity';
 
 @Injectable()
@@ -78,7 +79,7 @@ export class ColaboradoresLoggingInterceptor implements NestInterceptor {
           accion: input.accion,
           modulo: 'colaboradores',
           ipOrigen: input.ip,
-          detalles: JSON.stringify(input.payload),
+          detalles: JSON.stringify(redactAuditSucursalTokens(input.payload)),
         }),
       );
     } catch {
@@ -98,7 +99,7 @@ export class ColaboradoresLoggingInterceptor implements NestInterceptor {
       for (const key of ['template', 'templateBase64', 'fotoBase64']) {
         if (key in clone) clone[key] = '[REDACTED]';
       }
-      return clone;
+      return redactAuditSucursalTokens(clone);
     } catch {
       return null;
     }

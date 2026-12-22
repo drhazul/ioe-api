@@ -1,0 +1,436 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:44:11.416Z",
+  "links": [
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "NOMBRE": "JEFE INV",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "NOMBRE": "JEFE TALLER",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "NOMBRE": "ANALISTA TALLER",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "NOMBRE": "ENC MAQUILA",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "NOMBRE": "ENC BISEL",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "NOMBRE": "ANALISTA INVENTARIOS",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "NOMBRE": "JEFE TALLER AUX",
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "NOMBRE": "SUPERVISOR DE INVENTARIOS",
+      "ACTIVO": true
+    }
+  ],
+  "grants": [
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "backend": "access",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    }
+  ],
+  "audience": [
+    {
+      "id": 3,
+      "username": "udf02ja04",
+      "role": 2,
+      "suc": "DF02",
+      "source": "rol",
+      "groups": [
+        3
+      ],
+      "total": false,
+      "assigned": []
+    },
+    {
+      "id": 1002,
+      "username": "COLAB_1002",
+      "role": 1,
+      "suc": null,
+      "source": "rol",
+      "groups": [
+        3
+      ],
+      "total": true,
+      "assigned": []
+    },
+    {
+      "id": 1003,
+      "username": "udf01ja04",
+      "role": 2,
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        3
+      ],
+      "total": false,
+      "assigned": []
+    },
+    {
+      "id": 9003,
+      "username": "jefeTallerDF01",
+      "role": 7002,
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "total": false,
+      "assigned": []
+    },
+    {
+      "id": 12018,
+      "username": "udf01jeftaller",
+      "role": 7002,
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "total": false,
+      "assigned": [
+        "DF04",
+        "DF05",
+        "DF10",
+        "DF14",
+        "DF24"
+      ]
+    },
+    {
+      "id": 12019,
+      "username": "udf01analistataller",
+      "role": 9002,
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        9003
+      ],
+      "total": false,
+      "assigned": [
+        "DF04",
+        "DF05",
+        "DF10",
+        "DF14",
+        "DF24"
+      ]
+    },
+    {
+      "id": 12020,
+      "username": "udf01Encargadobisel",
+      "role": 9004,
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "total": false,
+      "assigned": [
+        "DF04",
+        "DF05",
+        "DF14",
+        "DF24"
+      ]
+    },
+    {
+      "id": 12021,
+      "username": "udf01Encargadomaquila",
+      "role": 9003,
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        9004
+      ],
+      "total": false,
+      "assigned": [
+        "DF04",
+        "DF05",
+        "DF14",
+        "DF24"
+      ]
+    },
+    {
+      "id": 12022,
+      "username": "udf04analistataller",
+      "role": 9002,
+      "suc": "DF04",
+      "source": "rol",
+      "groups": [
+        9003
+      ],
+      "total": false,
+      "assigned": [
+        "DF04",
+        "DF14",
+        "DF24"
+      ]
+    },
+    {
+      "id": 12024,
+      "username": "udf04Encargadobisel",
+      "role": 9004,
+      "suc": "DF04",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "total": false,
+      "assigned": [
+        "DF04",
+        "DF14",
+        "DF24"
+      ]
+    },
+    {
+      "id": 12025,
+      "username": "udf05analistataller",
+      "role": 9002,
+      "suc": "DF05",
+      "source": "rol",
+      "groups": [
+        9003
+      ],
+      "total": false,
+      "assigned": []
+    },
+    {
+      "id": 12026,
+      "username": "udf05Encargadobisel",
+      "role": 9004,
+      "suc": "DF05",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "total": false,
+      "assigned": []
+    },
+    {
+      "id": 14022,
+      "username": "udf10analistataller",
+      "role": 9002,
+      "suc": "DF10",
+      "source": "rol",
+      "groups": [
+        9003
+      ],
+      "total": false,
+      "assigned": [
+        "DF01",
+        "DF04",
+        "DF05",
+        "DF06",
+        "DF10",
+        "DF14",
+        "DF16",
+        "DF24"
+      ]
+    },
+    {
+      "id": 15024,
+      "username": "udf01ad02TALLER",
+      "role": 7002,
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "total": false,
+      "assigned": [
+        "DF01",
+        "DF03",
+        "DF04",
+        "DF05",
+        "DF06",
+        "DF10",
+        "DF14",
+        "DF16",
+        "DF24"
+      ]
+    },
+    {
+      "id": 16024,
+      "username": "udf01auxjef",
+      "role": 7002,
+      "suc": "DF01",
+      "source": "usuario",
+      "groups": [
+        10006
+      ],
+      "total": false,
+      "assigned": [
+        "DF01",
+        "DF04",
+        "DF05",
+        "DF06",
+        "DF14",
+        "DF16",
+        "DF24"
+      ]
+    },
+    {
+      "id": 17027,
+      "username": "COLAB_2006",
+      "role": 1,
+      "suc": null,
+      "source": "rol",
+      "groups": [
+        3
+      ],
+      "total": true,
+      "assigned": []
+    },
+    {
+      "id": 17029,
+      "username": "COLAB_2009",
+      "role": 1,
+      "suc": null,
+      "source": "rol",
+      "groups": [
+        3
+      ],
+      "total": true,
+      "assigned": []
+    },
+    {
+      "id": 17030,
+      "username": "COLAB_3008",
+      "role": 1,
+      "suc": null,
+      "source": "rol",
+      "groups": [
+        3
+      ],
+      "total": true,
+      "assigned": []
+    },
+    {
+      "id": 17031,
+      "username": "udf10jefedetaller@ioebusiness.com.mx",
+      "role": 7002,
+      "suc": "DF10",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "total": false,
+      "assigned": [
+        "DF01",
+        "DF02",
+        "DF04",
+        "DF05",
+        "DF06",
+        "DF10",
+        "DF14",
+        "DF16",
+        "DF24"
+      ]
+    },
+    {
+      "id": 17032,
+      "username": "udf10encbisel",
+      "role": 9004,
+      "suc": "DF10",
+      "source": "rol",
+      "groups": [
+        9005
+      ],
+      "total": false,
+      "assigned": []
+    },
+    {
+      "id": 17033,
+      "username": "udf10encmaquila",
+      "role": 9003,
+      "suc": "DF10",
+      "source": "rol",
+      "groups": [
+        9004
+      ],
+      "total": false,
+      "assigned": []
+    },
+    {
+      "id": 23035,
+      "username": "udf05jeftaller",
+      "role": 7002,
+      "suc": "DF05",
+      "source": "rol",
+      "groups": [
+        7003
+      ],
+      "total": false,
+      "assigned": []
+    },
+    {
+      "id": 29037,
+      "username": "udf01CALIDAD",
+      "role": 15008,
+      "suc": "DF01",
+      "source": "usuario",
+      "groups": [
+        9003
+      ],
+      "total": false,
+      "assigned": [
+        "DF04",
+        "DF05",
+        "DF10",
+        "DF14",
+        "DF24"
+      ]
+    },
+    {
+      "id": 29038,
+      "username": "pruebasinv",
+      "role": 2,
+      "suc": "DF01",
+      "source": "rol",
+      "groups": [
+        3
+      ],
+      "total": false,
+      "assigned": []
+    },
+    {
+      "id": 29064,
+      "username": "supinv",
+      "role": 15010,
+      "suc": "DF01",
+      "source": "usuario",
+      "groups": [
+        13007
+      ],
+      "total": false,
+      "assigned": []
+    }
+  ],
+  "limitations": "Membresía efectiva y UMS actuales; no certifica uso real de acciones, autorización CRUD ni consumidores externos. Sin cambios."
+}

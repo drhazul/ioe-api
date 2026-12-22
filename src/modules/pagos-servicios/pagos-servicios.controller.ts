@@ -1,5 +1,9 @@
+import { AccessService } from '../access/access.service';
 import {
   Body,
+  CanActivate,
+  ExecutionContext,
+  Injectable,
   Controller,
   Delete,
   Get,
@@ -26,12 +30,47 @@ import { UpdatePsTicketPvtaDto } from './dto/update-ps-ticket-pvta.dto';
 import { FinalizePsPagoDto } from './dto/finalize-ps-pago.dto';
 import { PagosServiciosService } from './pagos-servicios.service';
 
+// Operaciones sobre un ticket en construcción modifican el folio existente.
+const operations = {
+  operadoresAlta: 'canCreate', sucursales: 'canRead', listFolios: 'canRead', getPanel: 'canRead',
+  getCreditosContexto: 'canRead', getAdeudosCliente: 'canRead',
+  getAdeudosFolioDetalle: 'canRead', summaryFormaPago: 'canRead',
+  createFolio: 'canCreate', updateFolioCliente: 'canUpdate',
+  addTicketService: 'canUpdate', setTicketReferenceFolio: 'canUpdate',
+  setTicketReferenceGasto: 'canUpdate', updateTicketPvta: 'canUpdate',
+  deleteTicketLine: 'canDelete', procesar: 'canUpdate', addFormaPago: 'canUpdate',
+  finalizarPago: 'canUpdate', deleteFormaPago: 'canDelete',
+} as const satisfies Record<keyof PagosServiciosController, 'canRead' | 'canCreate' | 'canUpdate' | 'canDelete'>;
+
+@Injectable()
+export class PsCrudGuard implements CanActivate {
+  constructor(private readonly access: AccessService) {}
+
+  async canActivate(context: ExecutionContext) {
+    const name = context.getHandler().name as keyof typeof operations;
+    if (!Object.hasOwn(operations, name)) return false;
+    const actor = context.switchToHttp().getRequest().user;
+    const flags = await this.access.getEffectiveCrudPermissions(actor, 'PV_CAJAS', 'pagos-servicios', true);
+    return flags.canRead && flags[operations[name]];
+  }
+}
+
 @ApiTags('pagos-servicios')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PsCrudGuard)
 @Controller('ps')
 export class PagosServiciosController {
   constructor(private readonly service: PagosServiciosService) {}
+
+  @Get('operadores-alta')
+  operadoresAlta(@CurrentUser() user: JwtPayload) {
+    return this.service.operadoresAlta(user);
+  }
+
+  @Get('sucursales')
+  sucursales(@CurrentUser() user: JwtPayload) {
+    return this.service.branchOptions(user);
+  }
 
   @Get('folios')
   listFolios(

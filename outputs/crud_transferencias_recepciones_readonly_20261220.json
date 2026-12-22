@@ -1,0 +1,542 @@
+{
+  "identity": {
+    "databaseName": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e",
+    "capturedAtUtc": "2026-12-20T00:23:19.5320331"
+  },
+  "connectionTarget": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "database": "IOEDESARROLLO"
+  },
+  "effectiveCountsBasis": "Counts cover active USUARIO rows (ESTATUS=ACTIVO); active direct user-group assignments override role-group assignments; groupId 0 grants total CRUD; USR_MOD_SUC counts include active/inactive rows grouped by module and branch without user names.",
+  "scope": [
+    "DAT_JAA_TRAN",
+    "DAT_REP_TRAN",
+    "DAT_REC"
+  ],
+  "sanitized": true,
+  "frontModules": [
+    {
+      "frontId": 13,
+      "frontCode": "DAT_JAA_TRAN",
+      "active": true
+    },
+    {
+      "frontId": 18,
+      "frontCode": "DAT_REC",
+      "active": true
+    },
+    {
+      "frontId": 15006,
+      "frontCode": "DAT_REP_TRAN",
+      "active": true
+    }
+  ],
+  "backendModules": [
+    {
+      "backendId": 2008,
+      "backendCode": "recepciones",
+      "active": true
+    },
+    {
+      "backendId": 2011,
+      "backendCode": "transferencias",
+      "active": true
+    }
+  ],
+  "frontGroups": [
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "groupId": 3,
+      "groupActive": true,
+      "frontActive": true
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "groupId": 11006,
+      "groupActive": true,
+      "frontActive": true
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "groupId": 13006,
+      "groupActive": true,
+      "frontActive": true
+    },
+    {
+      "frontCode": "DAT_REC",
+      "groupId": 3,
+      "groupActive": true,
+      "frontActive": true
+    },
+    {
+      "frontCode": "DAT_REC",
+      "groupId": 11006,
+      "groupActive": true,
+      "frontActive": true
+    },
+    {
+      "frontCode": "DAT_REC",
+      "groupId": 13007,
+      "groupActive": true,
+      "frontActive": true
+    },
+    {
+      "frontCode": "DAT_REP_TRAN",
+      "groupId": 3,
+      "groupActive": true,
+      "frontActive": true
+    }
+  ],
+  "roleGroupLinks": [
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "groupId": 3,
+      "roleId": 1,
+      "assignmentActive": true,
+      "groupActive": true
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "groupId": 3,
+      "roleId": 2,
+      "assignmentActive": true,
+      "groupActive": true
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "groupId": 11006,
+      "roleId": 13008,
+      "assignmentActive": true,
+      "groupActive": true
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "groupId": 11006,
+      "roleId": 14008,
+      "assignmentActive": true,
+      "groupActive": true
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "groupId": 13006,
+      "roleId": 15009,
+      "assignmentActive": true,
+      "groupActive": true
+    },
+    {
+      "frontCode": "DAT_REC",
+      "groupId": 3,
+      "roleId": 1,
+      "assignmentActive": true,
+      "groupActive": true
+    },
+    {
+      "frontCode": "DAT_REC",
+      "groupId": 3,
+      "roleId": 2,
+      "assignmentActive": true,
+      "groupActive": true
+    },
+    {
+      "frontCode": "DAT_REC",
+      "groupId": 11006,
+      "roleId": 13008,
+      "assignmentActive": true,
+      "groupActive": true
+    },
+    {
+      "frontCode": "DAT_REC",
+      "groupId": 11006,
+      "roleId": 14008,
+      "assignmentActive": true,
+      "groupActive": true
+    },
+    {
+      "frontCode": "DAT_REC",
+      "groupId": 13007,
+      "roleId": 15010,
+      "assignmentActive": true,
+      "groupActive": true
+    },
+    {
+      "frontCode": "DAT_REP_TRAN",
+      "groupId": 3,
+      "roleId": 1,
+      "assignmentActive": true,
+      "groupActive": true
+    },
+    {
+      "frontCode": "DAT_REP_TRAN",
+      "groupId": 3,
+      "roleId": 2,
+      "assignmentActive": true,
+      "groupActive": true
+    }
+  ],
+  "crudRows": [
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "groupId": 3,
+      "backendCode": "transferencias",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true,
+      "permissionActive": true,
+      "groupActive": true,
+      "frontActive": true,
+      "backendActive": true,
+      "frontLinked": 1
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "groupId": 11006,
+      "backendCode": "transferencias",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true,
+      "permissionActive": true,
+      "groupActive": true,
+      "frontActive": true,
+      "backendActive": true,
+      "frontLinked": 1
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "groupId": 13006,
+      "backendCode": "transferencias",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true,
+      "permissionActive": true,
+      "groupActive": true,
+      "frontActive": true,
+      "backendActive": true,
+      "frontLinked": 1
+    },
+    {
+      "frontCode": "DAT_REC",
+      "groupId": 3,
+      "backendCode": "recepciones",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": false,
+      "permissionActive": true,
+      "groupActive": true,
+      "frontActive": true,
+      "backendActive": true,
+      "frontLinked": 1
+    },
+    {
+      "frontCode": "DAT_REC",
+      "groupId": 11006,
+      "backendCode": "recepciones",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": false,
+      "permissionActive": true,
+      "groupActive": true,
+      "frontActive": true,
+      "backendActive": true,
+      "frontLinked": 1
+    },
+    {
+      "frontCode": "DAT_REC",
+      "groupId": 13007,
+      "backendCode": "recepciones",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": false,
+      "permissionActive": true,
+      "groupActive": true,
+      "frontActive": true,
+      "backendActive": true,
+      "frontLinked": 1
+    },
+    {
+      "frontCode": "DAT_REP_TRAN",
+      "groupId": 3,
+      "backendCode": "transferencias",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "permissionActive": true,
+      "groupActive": true,
+      "frontActive": true,
+      "backendActive": true,
+      "frontLinked": 1
+    }
+  ],
+  "effectiveGroupRoleCounts": [
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "roleId": 0,
+      "groupId": 0,
+      "assignmentSource": "role",
+      "activeUserCount": "2",
+      "groupActive": null
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "roleId": 1,
+      "groupId": 0,
+      "assignmentSource": "role",
+      "activeUserCount": "4",
+      "groupActive": null
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "roleId": 1,
+      "groupId": 3,
+      "assignmentSource": "role",
+      "activeUserCount": "4",
+      "groupActive": 1
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "roleId": 2,
+      "groupId": 3,
+      "assignmentSource": "role",
+      "activeUserCount": "3",
+      "groupActive": 1
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "roleId": 14008,
+      "groupId": 11006,
+      "assignmentSource": "direct-user",
+      "activeUserCount": "1",
+      "groupActive": 1
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "roleId": 15009,
+      "groupId": 13006,
+      "assignmentSource": "role",
+      "activeUserCount": "1",
+      "groupActive": 1
+    },
+    {
+      "frontCode": "DAT_REC",
+      "roleId": 0,
+      "groupId": 0,
+      "assignmentSource": "role",
+      "activeUserCount": "2",
+      "groupActive": null
+    },
+    {
+      "frontCode": "DAT_REC",
+      "roleId": 1,
+      "groupId": 0,
+      "assignmentSource": "role",
+      "activeUserCount": "4",
+      "groupActive": null
+    },
+    {
+      "frontCode": "DAT_REC",
+      "roleId": 1,
+      "groupId": 3,
+      "assignmentSource": "role",
+      "activeUserCount": "4",
+      "groupActive": 1
+    },
+    {
+      "frontCode": "DAT_REC",
+      "roleId": 2,
+      "groupId": 3,
+      "assignmentSource": "role",
+      "activeUserCount": "3",
+      "groupActive": 1
+    },
+    {
+      "frontCode": "DAT_REC",
+      "roleId": 14008,
+      "groupId": 11006,
+      "assignmentSource": "direct-user",
+      "activeUserCount": "1",
+      "groupActive": 1
+    },
+    {
+      "frontCode": "DAT_REC",
+      "roleId": 15010,
+      "groupId": 13007,
+      "assignmentSource": "direct-user",
+      "activeUserCount": "1",
+      "groupActive": 1
+    },
+    {
+      "frontCode": "DAT_REP_TRAN",
+      "roleId": 0,
+      "groupId": 0,
+      "assignmentSource": "role",
+      "activeUserCount": "2",
+      "groupActive": null
+    },
+    {
+      "frontCode": "DAT_REP_TRAN",
+      "roleId": 1,
+      "groupId": 0,
+      "assignmentSource": "role",
+      "activeUserCount": "4",
+      "groupActive": null
+    },
+    {
+      "frontCode": "DAT_REP_TRAN",
+      "roleId": 1,
+      "groupId": 3,
+      "assignmentSource": "role",
+      "activeUserCount": "4",
+      "groupActive": 1
+    },
+    {
+      "frontCode": "DAT_REP_TRAN",
+      "roleId": 2,
+      "groupId": 3,
+      "assignmentSource": "role",
+      "activeUserCount": "3",
+      "groupActive": 1
+    }
+  ],
+  "effectiveCrudCountsByRole": [
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "backendCode": "transferencias",
+      "roleId": 0,
+      "activeUserCount": "2",
+      "canReadUsers": 2,
+      "canCreateUsers": 2,
+      "canUpdateUsers": 2,
+      "canDeleteUsers": 2
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "backendCode": "transferencias",
+      "roleId": 1,
+      "activeUserCount": "4",
+      "canReadUsers": 4,
+      "canCreateUsers": 4,
+      "canUpdateUsers": 4,
+      "canDeleteUsers": 4
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "backendCode": "transferencias",
+      "roleId": 2,
+      "activeUserCount": "3",
+      "canReadUsers": 3,
+      "canCreateUsers": 3,
+      "canUpdateUsers": 3,
+      "canDeleteUsers": 3
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "backendCode": "transferencias",
+      "roleId": 14008,
+      "activeUserCount": "1",
+      "canReadUsers": 1,
+      "canCreateUsers": 1,
+      "canUpdateUsers": 1,
+      "canDeleteUsers": 1
+    },
+    {
+      "frontCode": "DAT_JAA_TRAN",
+      "backendCode": "transferencias",
+      "roleId": 15009,
+      "activeUserCount": "1",
+      "canReadUsers": 1,
+      "canCreateUsers": 1,
+      "canUpdateUsers": 1,
+      "canDeleteUsers": 1
+    },
+    {
+      "frontCode": "DAT_REC",
+      "backendCode": "recepciones",
+      "roleId": 0,
+      "activeUserCount": "2",
+      "canReadUsers": 2,
+      "canCreateUsers": 2,
+      "canUpdateUsers": 2,
+      "canDeleteUsers": 2
+    },
+    {
+      "frontCode": "DAT_REC",
+      "backendCode": "recepciones",
+      "roleId": 1,
+      "activeUserCount": "4",
+      "canReadUsers": 4,
+      "canCreateUsers": 4,
+      "canUpdateUsers": 4,
+      "canDeleteUsers": 4
+    },
+    {
+      "frontCode": "DAT_REC",
+      "backendCode": "recepciones",
+      "roleId": 2,
+      "activeUserCount": "3",
+      "canReadUsers": 3,
+      "canCreateUsers": 3,
+      "canUpdateUsers": 3,
+      "canDeleteUsers": 0
+    },
+    {
+      "frontCode": "DAT_REC",
+      "backendCode": "recepciones",
+      "roleId": 14008,
+      "activeUserCount": "1",
+      "canReadUsers": 1,
+      "canCreateUsers": 1,
+      "canUpdateUsers": 1,
+      "canDeleteUsers": 0
+    },
+    {
+      "frontCode": "DAT_REC",
+      "backendCode": "recepciones",
+      "roleId": 15010,
+      "activeUserCount": "1",
+      "canReadUsers": 1,
+      "canCreateUsers": 1,
+      "canUpdateUsers": 1,
+      "canDeleteUsers": 0
+    },
+    {
+      "frontCode": "DAT_REP_TRAN",
+      "backendCode": "transferencias",
+      "roleId": 0,
+      "activeUserCount": "2",
+      "canReadUsers": 2,
+      "canCreateUsers": 2,
+      "canUpdateUsers": 2,
+      "canDeleteUsers": 2
+    },
+    {
+      "frontCode": "DAT_REP_TRAN",
+      "backendCode": "transferencias",
+      "roleId": 1,
+      "activeUserCount": "4",
+      "canReadUsers": 4,
+      "canCreateUsers": 4,
+      "canUpdateUsers": 4,
+      "canDeleteUsers": 4
+    },
+    {
+      "frontCode": "DAT_REP_TRAN",
+      "backendCode": "transferencias",
+      "roleId": 2,
+      "activeUserCount": "3",
+      "canReadUsers": 3,
+      "canCreateUsers": 0,
+      "canUpdateUsers": 0,
+      "canDeleteUsers": 0
+    }
+  ],
+  "usrModSucTotals": [],
+  "usrModSucByBranch": []
+}

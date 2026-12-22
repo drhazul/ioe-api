@@ -60,8 +60,8 @@ export class PromocionesController {
   }
 
   @Get('catalogos/t-prom')
-  tPromCatalog() {
-    return this.service.listCatalog('T_PROM');
+  tPromCatalog(@CurrentUser() user: JwtPayload) {
+    return this.service.listCatalog('T_PROM', user);
   }
 
   @Post('catalogos/t-prom')
@@ -73,8 +73,8 @@ export class PromocionesController {
   }
 
   @Get('catalogos/tipo-desc')
-  tipoDescCatalog() {
-    return this.service.listCatalog('TIPO_DESC');
+  tipoDescCatalog(@CurrentUser() user: JwtPayload) {
+    return this.service.listCatalog('TIPO_DESC', user);
   }
 
   @Post('catalogos/tipo-desc')
@@ -86,8 +86,8 @@ export class PromocionesController {
   }
 
   @Get('catalogos/t-beneficio')
-  tBeneficioCatalog() {
-    return this.service.listCatalog('T_BENEFICIO');
+  tBeneficioCatalog(@CurrentUser() user: JwtPayload) {
+    return this.service.listCatalog('T_BENEFICIO', user);
   }
 
   @Post('catalogos/t-beneficio')
@@ -99,33 +99,51 @@ export class PromocionesController {
   }
 
   @Get('catalogos/depa')
-  depaCatalog(@Query('suc') suc?: string) {
-    return this.service.listDepa(suc);
+  depaCatalog(
+    @Query('suc') suc: string | undefined,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.listDepa(suc, user);
   }
 
   @Get('catalogos/subd')
-  subdCatalog(@Query('depa') depa?: string) {
-    return this.service.listSubd(depa);
+  subdCatalog(
+    @Query('depa') depa: string | undefined,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.listSubd(depa, user);
   }
 
   @Get('catalogos/clas')
-  clasCatalog(@Query('subd') subd?: string) {
-    return this.service.listClas(subd);
+  clasCatalog(
+    @Query('subd') subd: string | undefined,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.listClas(subd, user);
   }
 
   @Get('catalogos/scla')
-  sclaCatalog(@Query('clas') clas?: string) {
-    return this.service.listScla(clas);
+  sclaCatalog(
+    @Query('clas') clas: string | undefined,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.listScla(clas, user);
   }
 
   @Get('catalogos/scla2')
-  scla2Catalog(@Query('scla') scla?: string) {
-    return this.service.listScla2(scla);
+  scla2Catalog(
+    @Query('scla') scla: string | undefined,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.listScla2(scla, user);
   }
 
   @Get('catalogos/guia')
-  guiaCatalog(@Query('scla2') scla2?: string) {
-    return this.service.listGuia(scla2);
+  guiaCatalog(
+    @Query('scla2') scla2: string | undefined,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.listGuia(scla2, user);
   }
 
   @Get('catalogos/articulos')
@@ -307,7 +325,7 @@ export class PromocionesController {
   }
 
   @Get('aplicadas/:idfol')
-  aplicadas(@Param('idfol') idfol: string) {
-    return this.service.aplicadasPorFolio(idfol);
+  aplicadas(@Param('idfol') idfol: string, @CurrentUser() user: JwtPayload) {
+    return this.service.aplicadasPorFolio(idfol, user);
   }
 }

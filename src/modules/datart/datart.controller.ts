@@ -20,16 +20,44 @@ import { DatArtService } from './datart.service';
 import { CreateDatArtDto } from './dto/create-datart.dto';
 import { UpdateDatArtDto } from './dto/update-datart.dto';
 import type { JwtPayload } from '../auth/jwt.strategy';
+import { DatArtAccess } from './datart-access';
 
 @ApiTags('datart')
 @ApiBearerAuth('jwt-auth')
 @UseGuards(JwtAuthGuard)
 @Controller('datart')
 export class DatArtController {
-  constructor(private readonly service: DatArtService) {}
+  constructor(private readonly service: DatArtService, private readonly access: DatArtAccess) {}
+
+  @Get('gestion')
+  async findCatalog(@Query() query: Parameters<DatArtService['findAll']>[0], @CurrentUser() user: JwtPayload) {
+    const scope = await this.access.resolve(user, 'canRead');
+    return this.service.findAll(query, scope);
+  }
+
+  @Get('consulta/:front')
+  async findForConsumer(@Param('front') front: string, @Query() query: Parameters<DatArtService['findAll']>[0], @CurrentUser() user: JwtPayload) {
+    const scope = await this.access.resolveForFront(user, front, 'canRead');
+    return this.service.findAll(query, scope);
+  }
+
+  @Get('consulta/:front/:suc/:art/:upc')
+  async findConsumerOne(@Param('front') front: string, @Param('suc') suc: string, @Param('art') art: string, @Param('upc') upc: string, @CurrentUser() user: JwtPayload) {
+    const scope = await this.access.resolveForFront(user, front, 'canRead');
+    this.access.assertBranch(scope, suc);
+    return this.service.findOne(suc, art, upc);
+  }
+
+  @Get('gestion/:suc/:art/:upc')
+  async findCatalogOne(@Param('suc') suc: string, @Param('art') art: string, @Param('upc') upc: string, @CurrentUser() user: JwtPayload) {
+    const scope = await this.access.resolve(user, 'canRead');
+    this.access.assertBranch(scope, suc);
+    return this.service.findOne(suc, art, upc);
+  }
 
   @Get()
-  findAll(
+  async findAll(
+    @CurrentUser() user: JwtPayload,
     @Query('suc') suc?: string,
     @Query('sucExact') sucExact?: string,
     @Query('art') art?: string,
@@ -51,7 +79,9 @@ export class DatArtController {
     @Query('view') view?: string,
     @Query('loteId') loteId?: string,
     @Query('bloqNe') bloqNe?: string,
+    @Query('front') readFront?: string,
   ) {
+    const scope = await this.access.resolveForFront(user, readFront?.trim() || 'DAT_JAA_CAT', 'canRead');
     return this.service.findAll({
       suc,
       sucExact,
@@ -74,39 +104,69 @@ export class DatArtController {
       view,
       loteId,
       bloqNe,
-    });
+    }, scope);
   }
 
   @Get(':suc/:art/:upc')
-  findOne(
+  async findOne(
     @Param('suc') suc: string,
     @Param('art') art: string,
     @Param('upc') upc: string,
+    @Query('front') readFront: string | undefined,
+    @CurrentUser() user: JwtPayload,
   ) {
+    const scope = await this.access.resolveForFront(user, readFront?.trim() || 'DAT_JAA_CAT', 'canRead');
+    this.access.assertBranch(scope, suc);
     return this.service.findOne(suc, art, upc);
   }
 
   @Post()
-  create(@Body() dto: CreateDatArtDto) {
+  async create(
+    @Body() dto: CreateDatArtDto,
+    @CurrentUser() user: JwtPayload,
+    @Query('front') front?: string,
+  ) {
+    const scope = await this.access.resolveForFront(
+      user,
+      front?.trim() || 'DAT_JAA_CAT',
+      'canCreate',
+    );
+    this.access.assertBranch(scope, dto.SUC);
     return this.service.create(dto);
   }
 
   @Patch(':suc/:art/:upc')
-  update(
+  async update(
     @Param('suc') suc: string,
     @Param('art') art: string,
     @Param('upc') upc: string,
     @Body() dto: UpdateDatArtDto,
+    @CurrentUser() user: JwtPayload,
+    @Query('front') front?: string,
   ) {
+    const scope = await this.access.resolveForFront(
+      user,
+      front?.trim() || 'DAT_JAA_CAT',
+      'canUpdate',
+    );
+    this.access.assertBranch(scope, suc);
     return this.service.update(suc, art, upc, dto);
   }
 
   @Delete(':suc/:art/:upc')
-  remove(
+  async remove(
     @Param('suc') suc: string,
     @Param('art') art: string,
     @Param('upc') upc: string,
+    @CurrentUser() user: JwtPayload,
+    @Query('front') front?: string,
   ) {
+    const scope = await this.access.resolveForFront(
+      user,
+      front?.trim() || 'DAT_JAA_CAT',
+      'canDelete',
+    );
+    this.access.assertBranch(scope, suc);
     return this.service.remove(suc, art, upc);
   }
 
@@ -127,7 +187,16 @@ export class DatArtController {
       limits: { fileSize: 20 * 1024 * 1024 },
     }),
   )
-  massiveUpload(@UploadedFile() file: any, @CurrentUser() user: JwtPayload) {
-    return this.service.massiveUpload(file, user);
+  async massiveUpload(
+    @UploadedFile() file: any,
+    @CurrentUser() user: JwtPayload,
+    @Query('front') front?: string,
+  ) {
+    const scope = await this.access.resolveForFront(
+      user,
+      front?.trim() || 'DAT_JAA_CAT',
+      'canUpdate',
+    );
+    return this.service.massiveUpload(file, user, scope);
   }
 }

@@ -1,0 +1,17 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e"
+  },
+  "at": "2026-12-20T23:10:14.409Z",
+  "front": {
+    "id": 22020,
+    "code": "ADMIN_DAT_FORM",
+    "stamp": "2026-12-20T23:10:14"
+  },
+  "backend": {
+    "id": 2042,
+    "code": "dat-form",
+    "stamp": "2026-12-20T23:10:14"
+  }
+}

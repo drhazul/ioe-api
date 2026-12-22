@@ -23,6 +23,7 @@ describe('cierre de cotización con rifa protegida', () => {
     const service: any = new PvCotizacionesCierreService(
       { createQueryRunner: () => runner } as unknown as DataSource,
       { get: (key: string) => ({DB_HOST:'172.16.100.40',DB_PORT:1434,DB_NAME:'IOEDESARROLLO',NODE_ENV:'development',IOE_RIFA_VENTA_HABILITADA:enabled} as Record<string,unknown>)[key] } as unknown as ConfigService,
+      {getEffectiveCrudPermissions: async () => ({canRead:true, canUpdate:true}), getUserBranchScope: async () => ({accesoTotal:false,sucursales:[]})} as never,
     );
     service.resolveContext = jest.fn().mockResolvedValue({ idfol: 'CP-1', suc: '01', clien: 2, totalBase: 100, ivaIntegrado: 1 });
     service.assertTipoTranAllowed = jest.fn();
@@ -59,7 +60,7 @@ describe('cierre de cotización con rifa protegida', () => {
 });
 
 describe('preparación de pagos de rifa desde cierre', () => {
-  const service: any = new PvCotizacionesCierreService({} as DataSource);
+  const service: any = new PvCotizacionesCierreService({} as DataSource, {} as never, {getEffectiveCrudPermissions: async () => ({canRead:true, canUpdate:true}), getUserBranchScope: async () => ({accesoTotal:false,sucursales:[]})} as never);
   beforeEach(() => jest.clearAllMocks());
 
   it('usa folio final, fecha comercial y pagos netos guardados con IVA de cierre', async () => {
@@ -91,7 +92,7 @@ describe('preparación de pagos de rifa desde cierre', () => {
 });
 
 describe('resultado VF con sincronización fiscal previa', () => {
-  const service: any = new PvCotizacionesCierreService({} as DataSource);
+  const service: any = new PvCotizacionesCierreService({} as DataSource, {} as never, {getEffectiveCrudPermissions: async () => ({canRead:true, canUpdate:true}), getUserBranchScope: async () => ({accesoTotal:false,sucursales:[]})} as never);
   const input = { idfol:'CP-1', suc:'01', tipotran:'VF', rqfac:true, opv:'OP', formas:[{form:'EFECTIVO',impp:120,aut:null}] };
   const fiscal = { IDFOL:'VF-1', IMPT:116, REQF:1, ORIGEN_AUT:'VF', IVA_INTEGRADO:0, TOTAL_BASE:100 };
   it('recupera totales y cambio desde datos confirmables en transacción', async () => {

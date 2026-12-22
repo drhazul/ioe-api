@@ -1,0 +1,12 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:38:24.661Z",
+  "action": "--ensayo",
+  "identityBefore": "2036",
+  "identityAfter": "2037",
+  "after": [],
+  "limitations": "Ningún grant creado. Reversa comprueba dependencias SQL declaradas, no consumidores externos."
+}

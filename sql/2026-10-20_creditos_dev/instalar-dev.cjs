@@ -10,6 +10,9 @@ const expectedTables=['DAT_CFG_DEF','EMPRESA_CFG','EMPRESA_CFG_AUDIT','PV_CRED_F
  if(env.DB_HOST!=='172.16.100.40'||Number(env.DB_PORT)!==1434)throw Error('Host/puerto cambiaron; revisar antes de operar');
  pool=await new sql.ConnectionPool({server:'172.16.100.40',port:1434,database:'IOEDESARROLLO',user:env.DB_USER,password:env.DB_PASS,
   requestTimeout:60000,options:{encrypt:false,trustServerCertificate:true,appName:'DEV_CREDITOS_INSTALL'}}).connect();
+ const engine=(await pool.request().query(`SELECT CONVERT(int,SERVERPROPERTY('ProductMajorVersion')) major,
+  TRY_CONVERT(int,PARSENAME(CONVERT(nvarchar(128),SERVERPROPERTY('ProductVersion')),2)) build;`)).recordset[0];
+ if(!engine||engine.major<13||(engine.major===13&&engine.build<4001))throw Error('El mutex PS requiere SQL Server 2016 SP1 o posterior');
  const pre=(await pool.request().query(`IF DB_NAME()<>'IOEDESARROLLO' OR @@SERVERNAME<>'dd7842d7ba7e' THROW 53301,'Destino no autorizado',1;
  SELECT COL_LENGTH('dbo.PV_CTR_FOL_ASVR','FCNPGOCRED') fecha,COL_LENGTH('dbo.DAT_SUC','IDEMPRESA') empresa,
  COL_LENGTH('dbo.DAT_SUC','CRED_PAGO_PARCIAL') parcial,COL_LENGTH('dbo.DAT_SUC','CFG_VERSION') version;
@@ -26,6 +29,9 @@ const expectedTables=['DAT_CFG_DEF','EMPRESA_CFG','EMPRESA_CFG_AUDIT','PV_CRED_F
   throw Error('Tipos existentes no coinciden con perfil de desarrollo');}
  console.log(JSON.stringify({server:'172.16.100.40,1434',database:'IOEDESARROLLO',schema:fresh?'CREAR':'CONSERVAR',apply:process.argv.includes('--apply')}));
  if(!process.argv.includes('--apply'))return;
+ const installedFinalize=(await pool.request().query("SELECT OBJECT_DEFINITION(OBJECT_ID('dbo.sp_ps_pago_finalize')) AS body, OBJECT_ID('dbo.sp_ps_pago_finalize') AS id")).recordset[0];
+ if(installedFinalize.id && (!installedFinalize.body || /@c05Habilitado|IOE-ODOO-PS-CREDIT-BEGIN/i.test(installedFinalize.body)))
+   throw Error('No sustituir finalizador DEV con integraciones mediante el instalador base de créditos. Usar migración específica PS.');
  const backup=JSON.parse(fs.readFileSync(path.join(evidenceDir,'backup.json')));
  if(!backup.verified||!backup.file.startsWith('/var/opt/mssql/data/IOEDESARROLLO_pre_creditos_'))throw Error('Backup de desarrollo no verificado');
  const b=(await pool.request().input('file',sql.NVarChar(4000),backup.file).query(`SELECT * FROM sys.dm_os_file_exists(@file);
@@ -35,8 +41,11 @@ const expectedTables=['DAT_CFG_DEF','EMPRESA_CFG','EMPRESA_CFG_AUDIT','PV_CRED_F
  if(fresh){const s=fs.readFileSync(path.join(__dirname,'01_esquema.sql'),'utf8').replace('DECLARE @Aplicar bit=0,@ServidorEsperado nvarchar(128)=NULL,',
  "DECLARE @Aplicar bit=1,@ServidorEsperado nvarchar(128)=N'dd7842d7ba7e',");await pool.request().query(s);}
  const tx=new sql.Transaction(pool);await tx.begin();try{
- for(const f of ['02_configuracion.sql','03_creditos_cierre.sql','04_sp_ps_pago_finalize.sql','05_datos_iniciales.sql'])
-  for(const s of fs.readFileSync(path.join(__dirname,f),'utf8').split(/^GO\s*$/mi).filter(x=>x.trim()))await new sql.Request(tx).query(s);
+ const scripts=[path.join(root,'sql','2026-12-21_ps_folio_mutex_helpers.sql'),
+  path.join(root,'sql','2026-12-21_ps_ticket_delete_line_mutex_dev.sql'),
+  ...['02_configuracion.sql','03_creditos_cierre.sql','04_sp_ps_pago_finalize.sql','05_datos_iniciales.sql'].map(f=>path.join(__dirname,f))];
+ for(const file of scripts)
+  for(const s of fs.readFileSync(file,'utf8').split(/^GO\s*$/mi).filter(x=>x.trim()))await new sql.Request(tx).query(s);
  await tx.commit();}catch(e){try{await tx.rollback();}catch{}throw e;}
  console.log('Integracion SQL instalada; historico requiere preflight separado con aplicar-historico-dev.cjs.');
 }catch(e){console.error(String(e.message).replaceAll(env.DB_PASS||'__NONE__','[REDACTED]'));process.exitCode=1;}finally{if(pool)await pool.close();}})();

@@ -1,15 +1,19 @@
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import {
   Body,
+  BadRequestException,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
+  Logger,
   Param,
   Post,
   Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { AdminOnlyGuard } from '../../common/guards/admin-only.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -19,7 +23,6 @@ import { UpdateModuloDto } from './dto/update-modulo.dto';
 import { CreateGrupModuloDto } from './dto/create-grup-modulo.dto';
 import { UpdateGrupModuloDto } from './dto/update-grup-modulo.dto';
 import { AssignModulesToGroupDto } from './dto/assign-modules-to-group.dto';
-import { AssignGroupToRolePermDto } from './dto/assign-group-to-role-perm.dto';
 import { CreateModFrontDto } from './dto/create-mod-front.dto';
 import { UpdateModFrontDto } from './dto/update-mod-front.dto';
 import { CreateGrupmodFrontDto } from './dto/create-grupmod-front.dto';
@@ -27,6 +30,11 @@ import { UpdateGrupmodFrontDto } from './dto/update-grupmod-front.dto';
 import { AssignFrontModulesToGroupDto } from './dto/assign-front-modules-to-group.dto';
 import { AssignFrontGroupToRoleDto } from './dto/assign-front-group-to-role.dto';
 import { AssignFrontGroupToUserDto } from './dto/assign-front-group-to-user.dto';
+import { SetFrontCrudPermissionsDto, SetSingleFrontCrudDto } from './dto/front-crud-permissions.dto';
+import {
+  isAdminIdentity,
+  parseIdentityNumber,
+} from '../../common/security/admin-identity';
 
 @ApiTags('access')
 @ApiBearerAuth('jwt-auth')
@@ -45,6 +53,7 @@ export class AccessController {
 
   // -------- BACKEND MODULOS --------
   @Get('modulos')
+  @UseGuards(ExplicitFrontTotalGuard)
   async listModulos(@Query('includeInactives') includeInactives?: string) {
     const rows = await this.service.listModulos(
       this.includeInactives(includeInactives),
@@ -75,6 +84,7 @@ export class AccessController {
 
   // -------- BACKEND GRUPOS --------
   @Get('grupos-modulo')
+  @UseGuards(ExplicitFrontTotalGuard)
   async listGruposModulo(@Query('includeInactives') includeInactives?: string) {
     const rows = await this.service.listGruposModulo(
       this.includeInactives(includeInactives),
@@ -108,6 +118,7 @@ export class AccessController {
 
   // -------- BACKEND RELACIONES --------
   @Get('grupos-modulo/:id/modulos')
+  @UseGuards(ExplicitFrontTotalGuard)
   async listGrupoModulos(@Param('id') id: string) {
     const rows = await this.service.getGrupoModulos(Number(id));
     return this.ok(rows);
@@ -138,6 +149,7 @@ export class AccessController {
 
   // -------- ROLES --------
   @Get('roles')
+  @UseGuards(ExplicitFrontTotalGuard)
   async listRoles(@Query('includeInactives') includeInactives?: string) {
     const rows = await this.service.listRoles(
       this.includeInactives(includeInactives),
@@ -146,11 +158,18 @@ export class AccessController {
   }
 
   // -------- BACKEND PERMS --------
+  @ApiOperation({
+    deprecated: true,
+    summary: 'Permisos históricos por rol para conciliación',
+    description: 'Para autorizar operaciones usar GET /access/me/permisos-crud con front y backend. Esta consulta omite las asignaciones personales de grupos Front.',
+  })
   @Get('roles/:id/permisos-backend')
+  @UseGuards(AdminOnlyGuard)
   async getBackendPerms(
     @Param('id') id: string,
     @Query('includeInactives') includeInactives?: string,
   ) {
+    Logger.log('GET /access/roles/:id/permisos-backend', 'LegacyPermissionsReader');
     const rows = await this.service.getBackendPerms(
       Number(id),
       this.includeInactives(includeInactives),
@@ -158,18 +177,9 @@ export class AccessController {
     return this.ok(rows);
   }
 
-  @Post('roles/:id/permisos-backend')
-  @UseGuards(AdminOnlyGuard)
-  async setBackendPerm(
-    @Param('id') id: string,
-    @Body() dto: AssignGroupToRolePermDto,
-  ) {
-    const row = await this.service.setBackendPerm(Number(id), dto);
-    return this.ok(row, 'updated');
-  }
-
   // -------- FRONT MODULOS --------
   @Get('mod-front')
+  @UseGuards(ExplicitFrontTotalGuard)
   async listModFront(@Query('includeInactives') includeInactives?: string) {
     const rows = await this.service.listModFront(
       this.includeInactives(includeInactives),
@@ -203,6 +213,7 @@ export class AccessController {
 
   // -------- FRONT GRUPOS --------
   @Get('grupos-front')
+  @UseGuards(ExplicitFrontTotalGuard)
   async listGruposFront(@Query('includeInactives') includeInactives?: string) {
     const rows = await this.service.listGruposFront(
       this.includeInactives(includeInactives),
@@ -236,6 +247,7 @@ export class AccessController {
 
   // -------- FRONT RELACIONES --------
   @Get('grupos-front/:id/mods')
+  @UseGuards(ExplicitFrontTotalGuard)
   async listGrupoFrontMods(@Param('id') id: string) {
     const rows = await this.service.getGrupoFrontMods(Number(id));
     return this.ok(rows);
@@ -251,8 +263,47 @@ export class AccessController {
     return this.ok(res, 'updated');
   }
 
+  @Get('grupos-front/:id/permisos-crud')
+  @UseGuards(ExplicitFrontTotalGuard)
+  async listGrupoFrontCrudPermissions(@Param('id') id: string) {
+    const rows = await this.service.getGrupoFrontCrudPermissions(Number(id));
+    return this.ok(rows);
+  }
+
+  @Get('grupos-front/:id/permisos-crud-resumen')
+  @UseGuards(ExplicitFrontTotalGuard)
+  async listGrupoFrontCrudSummary(@Param('id') id: string) {
+    return this.ok(await this.service.getGrupoFrontCrudSummary(Number(id)));
+  }
+
+  @Get('grupos-front/:id/relaciones-crud-candidatas')
+  @UseGuards(ExplicitFrontTotalGuard)
+  async listGrupoFrontBackendCandidates(@Param('id') id: string) {
+    return this.ok(await this.service.getGrupoFrontBackendCandidates(Number(id)));
+  }
+
+  @Put('grupos-front/:id/permisos-crud-front')
+  @UseGuards(AdminOnlyGuard)
+  async setSingleFrontCrudPermissions(@Param('id') id: string, @Body() dto: SetSingleFrontCrudDto) {
+    return this.ok(await this.service.setSingleFrontCrudPermissions(Number(id), dto), 'updated');
+  }
+
+  @Put('grupos-front/:id/permisos-crud')
+  @UseGuards(AdminOnlyGuard)
+  async setGrupoFrontCrudPermissions(
+    @Param('id') id: string,
+    @Body() dto: SetFrontCrudPermissionsDto,
+  ) {
+    const rows = await this.service.setLegacyFrontCrudPermissions(
+      Number(id),
+      dto,
+    );
+    return this.ok(rows, 'updated');
+  }
+
   // -------- FRONT ENROLAMIENTOS --------
   @Get('roles/:id/enrolamientos-front')
+  @UseGuards(ExplicitFrontTotalGuard)
   async getFrontEnrollments(
     @Param('id') id: string,
     @Query('includeInactives') includeInactives?: string,
@@ -276,7 +327,7 @@ export class AccessController {
 
   // -------- FRONT ENROLAMIENTOS USUARIO --------
   @Get('users')
-  @UseGuards(AdminOnlyGuard)
+  @UseGuards(ExplicitFrontTotalGuard)
   async listUsers(
     @Query('includeInactives') includeInactives?: string,
     @Query('suc') suc?: string,
@@ -293,7 +344,7 @@ export class AccessController {
   }
 
   @Get('users/:id/enrolamientos-front')
-  @UseGuards(AdminOnlyGuard)
+  @UseGuards(ExplicitFrontTotalGuard)
   async getFrontUserEnrollments(
     @Param('id') id: string,
     @Query('includeInactives') includeInactives?: string,
@@ -318,10 +369,57 @@ export class AccessController {
   // -------- FRONT MENU (ME) --------
   @Get('me/front-menu')
   async getFrontMenu(@CurrentUser() user: any) {
+    const roleId = parseIdentityNumber(user?.roleId);
+    const userId = parseIdentityNumber(user?.sub);
+
+    if (!Number.isInteger(roleId) || roleId < 0) {
+      throw new ForbiddenException('Rol de usuario inválido');
+    }
+    if (!Number.isInteger(userId) || userId <= 0) {
+      throw new ForbiddenException('Identidad de usuario inválida');
+    }
     const rows = await this.service.getFrontMenu(
-      Number(user.sub),
-      Number(user.roleId),
+      userId,
+      roleId,
     );
-    return this.ok(rows);
+    return {
+      ...this.ok(rows),
+      isAdmin: isAdminIdentity({ roleId }),
+    };
+  }
+
+  @Get('me/permisos-crud')
+  async getMyCrudPermissions(
+    @CurrentUser() user: any,
+    @Query('front') frontCode?: string,
+    @Query('backend') backendCode?: string,
+  ) {
+    const normalizeCode = (value: unknown, field: string) => {
+      if (typeof value !== 'string') {
+        throw new BadRequestException(`${field} es obligatorio`);
+      }
+      const normalized = value.trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{1,80}$/.test(normalized)) {
+        throw new BadRequestException(`${field} inválido`);
+      }
+      return normalized;
+    };
+    const frontModuleCode = normalizeCode(frontCode, 'front');
+    const backendModuleCode = normalizeCode(backendCode, 'backend');
+    const userId = parseIdentityNumber(user?.sub);
+    const roleId = parseIdentityNumber(user?.roleId);
+    if (!Number.isInteger(userId) || userId <= 0 || !Number.isInteger(roleId) || roleId < 0) {
+      throw new ForbiddenException('Identidad de usuario inválida');
+    }
+    const [permissions, accesoTotal] = await Promise.all([
+      this.service.getEffectiveCrudPermissions(
+        user,
+        frontModuleCode,
+        backendModuleCode,
+        true,
+      ),
+      this.service.hasExplicitFrontTotal(userId, roleId),
+    ]);
+    return this.ok({ ...permissions, accesoTotal });
   }
 }

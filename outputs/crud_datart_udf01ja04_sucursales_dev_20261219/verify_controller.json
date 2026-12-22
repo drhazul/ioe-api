@@ -1,0 +1,20 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:30:51.584Z",
+  "scope": [
+    "000",
+    "DF01",
+    "DF04",
+    "DF05",
+    "DF06",
+    "DF14",
+    "DF16"
+  ],
+  "createAllowed": true,
+  "branch000OnlyExplicit": true,
+  "branchDF24Denied": true,
+  "limitations": "Resolver y controlador reales con permisos DEV; commit, usuario de sesión y escritura simulados; sin JWT/HTTP ni SP."
+}

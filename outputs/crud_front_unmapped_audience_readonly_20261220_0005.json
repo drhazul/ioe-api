@@ -1,0 +1,365 @@
+{
+  "readOnly": true,
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "server": "dd7842d7ba7e",
+    "utc": "2026-12-20T00:07:18.3001914"
+  },
+  "codes": [
+    {
+      "IDMOD_FRONT": 1,
+      "CODIGO": "CATALOGOS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 8,
+      "CODIGO": "DAT_JAA_DESC",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 9,
+      "CODIGO": "DAT_JAA_ETB",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 12,
+      "CODIGO": "DAT_JAA_PROV",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 14,
+      "CODIGO": "DAT_JAA_TRAS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 15,
+      "CODIGO": "DAT_JAA_VTAS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 16,
+      "CODIGO": "DAT_JAO_CON",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 21011,
+      "CODIGO": "DAT_JAO_INSUMO",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 22015,
+      "CODIGO": "DAT_JAO_INSUMO_BISELADO",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 22014,
+      "CODIGO": "DAT_JAO_INSUMO_MAQUILADO",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 8005,
+      "CODIGO": "DAT_JAO_ORD_ANULADAS",
+      "ACTIVO": false
+    },
+    {
+      "IDMOD_FRONT": 19,
+      "CODIGO": "DAT_SEG_FAC",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 19008,
+      "CODIGO": "FACTURA_PRUEBAS_QUADRUM",
+      "ACTIVO": false
+    },
+    {
+      "IDMOD_FRONT": 17008,
+      "CODIGO": "FACTURACION_PRUEBASQUADRUM",
+      "ACTIVO": false
+    },
+    {
+      "IDMOD_FRONT": 21,
+      "CODIGO": "SYS_DAT_MAE",
+      "ACTIVO": true
+    }
+  ],
+  "links": [
+    {
+      "front": "CATALOGOS",
+      "frontActive": true,
+      "groupId": 1,
+      "groupActive": true
+    },
+    {
+      "front": "DAT_JAA_TRAS",
+      "frontActive": true,
+      "groupId": 3,
+      "groupActive": true
+    },
+    {
+      "front": "DAT_JAA_TRAS",
+      "frontActive": true,
+      "groupId": 13009,
+      "groupActive": true
+    },
+    {
+      "front": "DAT_JAO_INSUMO",
+      "frontActive": true,
+      "groupId": 7003,
+      "groupActive": true
+    },
+    {
+      "front": "DAT_JAO_INSUMO_BISELADO",
+      "frontActive": true,
+      "groupId": 9005,
+      "groupActive": true
+    },
+    {
+      "front": "DAT_JAO_INSUMO_MAQUILADO",
+      "frontActive": true,
+      "groupId": 9004,
+      "groupActive": true
+    },
+    {
+      "front": "DAT_JAO_ORD_ANULADAS",
+      "frontActive": false,
+      "groupId": 7003,
+      "groupActive": true
+    },
+    {
+      "front": "DAT_JAO_ORD_ANULADAS",
+      "frontActive": false,
+      "groupId": 10006,
+      "groupActive": true
+    },
+    {
+      "front": "FACTURACION_PRUEBASQUADRUM",
+      "frontActive": false,
+      "groupId": 8003,
+      "groupActive": true
+    }
+  ],
+  "roleAssignments": [
+    {
+      "front": "DAT_JAA_TRAS",
+      "groupId": 3,
+      "IDROL": 1,
+      "assignmentActive": true
+    },
+    {
+      "front": "DAT_JAA_TRAS",
+      "groupId": 3,
+      "IDROL": 2,
+      "assignmentActive": true
+    },
+    {
+      "front": "DAT_JAA_TRAS",
+      "groupId": 13009,
+      "IDROL": 13008,
+      "assignmentActive": true
+    },
+    {
+      "front": "DAT_JAO_INSUMO",
+      "groupId": 7003,
+      "IDROL": 7002,
+      "assignmentActive": true
+    },
+    {
+      "front": "DAT_JAO_INSUMO_BISELADO",
+      "groupId": 9005,
+      "IDROL": 9004,
+      "assignmentActive": true
+    },
+    {
+      "front": "DAT_JAO_INSUMO_MAQUILADO",
+      "groupId": 9004,
+      "IDROL": 9003,
+      "assignmentActive": true
+    },
+    {
+      "front": "DAT_JAO_ORD_ANULADAS",
+      "groupId": 7003,
+      "IDROL": 7002,
+      "assignmentActive": true
+    },
+    {
+      "front": "DAT_JAO_ORD_ANULADAS",
+      "groupId": 10006,
+      "IDROL": 10005,
+      "assignmentActive": true
+    },
+    {
+      "front": "FACTURACION_PRUEBASQUADRUM",
+      "groupId": 8003,
+      "IDROL": 8002,
+      "assignmentActive": true
+    }
+  ],
+  "directMembershipCounts": [
+    {
+      "front": "DAT_JAO_ORD_ANULADAS",
+      "groupId": 10006,
+      "activeUsers": "1"
+    }
+  ],
+  "effectiveMembershipsByGroupAndRole": [
+    {
+      "front": "CATALOGOS",
+      "frontActive": true,
+      "groupId": 1,
+      "groupActive": true,
+      "IDROL": null,
+      "effectiveActiveUsers": "0"
+    },
+    {
+      "front": "DAT_JAA_TRAS",
+      "frontActive": true,
+      "groupId": 3,
+      "groupActive": true,
+      "IDROL": 1,
+      "effectiveActiveUsers": "4"
+    },
+    {
+      "front": "DAT_JAA_TRAS",
+      "frontActive": true,
+      "groupId": 3,
+      "groupActive": true,
+      "IDROL": 2,
+      "effectiveActiveUsers": "3"
+    },
+    {
+      "front": "DAT_JAA_TRAS",
+      "frontActive": true,
+      "groupId": 13009,
+      "groupActive": true,
+      "IDROL": null,
+      "effectiveActiveUsers": "0"
+    },
+    {
+      "front": "DAT_JAO_INSUMO",
+      "frontActive": true,
+      "groupId": 7003,
+      "groupActive": true,
+      "IDROL": 7002,
+      "effectiveActiveUsers": "5"
+    },
+    {
+      "front": "DAT_JAO_INSUMO_BISELADO",
+      "frontActive": true,
+      "groupId": 9005,
+      "groupActive": true,
+      "IDROL": 9004,
+      "effectiveActiveUsers": "4"
+    },
+    {
+      "front": "DAT_JAO_INSUMO_MAQUILADO",
+      "frontActive": true,
+      "groupId": 9004,
+      "groupActive": true,
+      "IDROL": 9003,
+      "effectiveActiveUsers": "2"
+    },
+    {
+      "front": "DAT_JAO_ORD_ANULADAS",
+      "frontActive": false,
+      "groupId": 7003,
+      "groupActive": true,
+      "IDROL": 7002,
+      "effectiveActiveUsers": "5"
+    },
+    {
+      "front": "DAT_JAO_ORD_ANULADAS",
+      "frontActive": false,
+      "groupId": 10006,
+      "groupActive": true,
+      "IDROL": 7002,
+      "effectiveActiveUsers": "1"
+    },
+    {
+      "front": "FACTURACION_PRUEBASQUADRUM",
+      "frontActive": false,
+      "groupId": 8003,
+      "groupActive": true,
+      "IDROL": 8002,
+      "effectiveActiveUsers": "3"
+    }
+  ],
+  "crudGrantCounts": [
+    {
+      "front": "CATALOGOS",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "DAT_JAA_DESC",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "DAT_JAA_ETB",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "DAT_JAA_PROV",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "DAT_JAA_TRAS",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "DAT_JAA_VTAS",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "DAT_JAO_CON",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "DAT_JAO_INSUMO",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "DAT_JAO_INSUMO_BISELADO",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "DAT_JAO_INSUMO_MAQUILADO",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "DAT_JAO_ORD_ANULADAS",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "DAT_SEG_FAC",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "FACTURA_PRUEBAS_QUADRUM",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "FACTURACION_PRUEBASQUADRUM",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    },
+    {
+      "front": "SYS_DAT_MAE",
+      "grantRows": 0,
+      "activeGrantRows": 0
+    }
+  ],
+  "umsCounts": [],
+  "limitation": "Effective membership follows API rule: active user-group assignments replace role-group assignments; otherwise active role-group assignments apply. Usernames and credentials omitted."
+}

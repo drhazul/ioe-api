@@ -1,3 +1,4 @@
+import { AccessService } from '../access/access.service';
 import {
   BadRequestException,
   ConflictException,
@@ -10,6 +11,7 @@ import { ConfigService } from '@nestjs/config';
 import { DataSource, QueryFailedError } from 'typeorm';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { FactClientShpService } from '../factclientshp/factclientshp.service';
+
 import type { UpdateFactClientShpDto } from '../factclientshp/dto/update-factclientshp.dto';
 import { fechaCfdi } from '../cfdi/fecha-expedicion';
 import { FacturifyClient } from './facturify.client';
@@ -66,36 +68,18 @@ const FACTURIFY_REGIMEN_DESC_FALLBACK: Record<string, string> = {
 
 @Injectable()
 export class FacturacionService {
-  private static readonly FACTURACION_WRITE_MODULE_CODES = [
-    'FACTURA',
-    'FACTURACION',
-    'PV_FACTURACION',
-    'FACT_IOE',
-  ] as const;
-
-  private static readonly FACTURACION_READ_MODULE_CODES = [
-    'FACTURA_VIEW',
-    ...FacturacionService.FACTURACION_WRITE_MODULE_CODES,
-  ] as const;
-
-  private static readonly FACTURACION_REQF_MODULE_CODES = [
-    'REG_SINREQF',
-    ...FacturacionService.FACTURACION_WRITE_MODULE_CODES,
-  ] as const;
-
   private facSvrShapColumnsCache: Set<string> | null = null;
   private factTicketShpColumnsCache: Set<string> | null = null;
   private factClientShpColumnsCache: Set<string> | null = null;
   private regimenByCodeCache: Map<string, string> | null = null;
-  private facturacionReadAccessCache = new Map<number, boolean>();
-  private facturacionWriteAccessCache = new Map<number, boolean>();
-  private facturacionReqfAccessCache = new Map<number, boolean>();
 
   constructor(
     private readonly dataSource: DataSource,
     private readonly facturify: FacturifyClient,
     private readonly config: ConfigService,
     private readonly factClientShpService: FactClientShpService,
+
+    private readonly access: AccessService,
   ) {}
 
   private getStorageBasePathCandidates() {
@@ -467,12 +451,13 @@ export class FacturacionService {
     }
   }
 
-  async obtenerArtefactos(idFolRaw: string, user?: JwtPayload | null) {
+  async obtenerArtefactos(idFolRaw: string, user?: JwtPayload | null, vista?: string) {
     const idFol = this.normalizeText(idFolRaw);
     if (!idFol) {
       throw new BadRequestException('IDFOL es requerido');
     }
-    await this.assertFacturacionReadAccess(user, 'consultar artefactos CFDI');
+    if(vista==='quadrum')throw new ForbiddenException('Vista no permitida');
+    const scope=await this.invoiceScope(user,vista);
 
     const columns = await this.getFacSvrShapColumns();
     const sucExpr = this.facColumnExpr({
@@ -518,16 +503,7 @@ export class FacturacionService {
     const row = (rows[0] ?? {}) as Record<string, unknown>;
     const rowIdFol = this.normalizeText(row.IDFOL) || idFol;
     const rowSuc = this.normalizeUpper(row.SUC);
-    const canWrite = await this.hasFacturacionWriteAccess(user);
-    if (!canWrite) {
-      const userSuc = this.normalizeUpper(user?.suc ?? '');
-      if (!userSuc || userSuc === '000' || (rowSuc && rowSuc !== userSuc)) {
-        throw new ForbiddenException(
-          `No autorizado para consultar artefactos del folio ${rowIdFol}`,
-        );
-      }
-    }
-
+    this.checkBranch(scope,rowSuc);
     const uuid = this.normalizeText(row.CFDI_UUID);
     let xmlPath = this.normalizeText(row.CFDI_XML_PATH) || null;
     let pdfPath = this.normalizeText(row.CFDI_PDF_PATH) || null;
@@ -650,28 +626,9 @@ export class FacturacionService {
 
   async listarPendientes(
     input: ListarPendientesInput = {},
-    user?: JwtPayload | null,
-  ) {
-    await this.assertFacturacionReadAccess(user, 'consultar facturación');
+    user?: JwtPayload | null, vista?: string) {
+    const scope=await this.invoiceScope(user,vista);
     const columns = await this.getFacSvrShapColumns();
-    const canWrite = await this.hasFacturacionWriteAccess(user);
-    const forcedUserSuc = canWrite
-      ? null
-      : this.normalizeUpper(user?.suc ?? '');
-    if (!canWrite && (!forcedUserSuc || forcedUserSuc === '000')) {
-      return {
-        data: [],
-        total: 0,
-        page: 1,
-        pageSize: Math.min(
-          Math.max(Number(input.pageSize ?? 150) || 150, 1),
-          150,
-        ),
-        totalPages: 0,
-        hasPrevPage: false,
-        hasNextPage: false,
-      };
-    }
     const selectSql = await this.buildPendientesSelectSql();
     const rawPage = Number(input.page ?? 1);
     const page =
@@ -774,10 +731,11 @@ export class FacturacionService {
       where.push(`${sqlExpr} LIKE ${addParam(`%${value}%`)}`);
     };
 
-    if (!canWrite && forcedUserSuc) {
-      where.push(`${sucExpr} = ${addParam(forcedUserSuc)}`);
-    } else {
-      addContainsFilter(sucExpr, input.suc);
+    if(scope) where.push(`${sucExpr} IN (${scope.map(suc=>addParam(suc)).join(',')})`);
+    const selectedSuc=this.normalizeUpper(input.suc);
+    if(selectedSuc){
+      this.checkBranch(scope,selectedSuc);
+      where.push(`${sucExpr} = ${addParam(selectedSuc)}`);
     }
     addContainsFilter(razonSocialExpr, input.razonSocialReceptor);
     addContainsFilter(rfcReceptorExpr, input.rfcReceptor);
@@ -869,11 +827,8 @@ export class FacturacionService {
     };
   }
 
-  async validarIdFolsPendientes(idFols: string[], user?: JwtPayload | null) {
-    await this.assertFacturacionReadAccess(
-      user,
-      'validar lista de folios de facturación',
-    );
+  async validarIdFolsPendientes(idFols: string[], user?: JwtPayload | null, vista?: string) {
+    const scope=await this.invoiceScope(user,vista);
 
     const uniqueIds = this.uniqueIdFols(idFols ?? []);
     if (!uniqueIds.length) {
@@ -888,11 +843,6 @@ export class FacturacionService {
       if (id.length > 255) continue;
       normalizedForQuery.push(id);
     }
-
-    const canWrite = await this.hasFacturacionWriteAccess(user);
-    const forcedUserSuc = canWrite
-      ? null
-      : this.normalizeUpper(user?.suc ?? '');
 
     const rows =
       normalizedForQuery.length === 0
@@ -916,8 +866,9 @@ SELECT
   UPPER(LTRIM(RTRIM(ISNULL(f.SUC, '')))) AS SUC
 FROM @IdFols i
 LEFT JOIN dbo.FAC_SVR_SHAP f
-  ON UPPER(LTRIM(RTRIM(ISNULL(f.IDFOL, '')))) = i.IDFOL;`,
-            [JSON.stringify(normalizedForQuery)],
+  ON UPPER(LTRIM(RTRIM(ISNULL(f.IDFOL, '')))) = i.IDFOL
+  ${scope ? "AND UPPER(LTRIM(RTRIM(f.SUC))) IN (SELECT value FROM OPENJSON(@1))" : ''};`,
+            scope ? [JSON.stringify(normalizedForQuery), JSON.stringify(scope)] : [JSON.stringify(normalizedForQuery)],
           );
 
     const rowsMap = new Map<string, { estatus: string; suc: string }>();
@@ -939,18 +890,6 @@ LEFT JOIN dbo.FAC_SVR_SHAP f
     const rejected: { idFol: string; motivo: string }[] = [];
     const valid: { idFol: string; suc: string }[] = [];
 
-    if (!canWrite && (!forcedUserSuc || forcedUserSuc === '000')) {
-      return {
-        ok: true,
-        total: uniqueIds.length,
-        validos: [],
-        rechazados: uniqueIds.map((idFol) => ({
-          idFol,
-          motivo: 'SUC_NO_AUTORIZADA',
-        })),
-      };
-    }
-
     for (const idFol of uniqueIds) {
       if (idFol.length > 255) {
         rejected.push({ idFol, motivo: 'LONGITUD_MAYOR_255' });
@@ -963,12 +902,7 @@ LEFT JOIN dbo.FAC_SVR_SHAP f
         continue;
       }
 
-      if (
-        !canWrite &&
-        forcedUserSuc &&
-        forcedUserSuc !== '000' &&
-        row.suc !== forcedUserSuc
-      ) {
+      if (scope && !scope.includes(row.suc)) {
         rejected.push({ idFol, motivo: 'SUC_NO_AUTORIZADA' });
         continue;
       }
@@ -989,11 +923,8 @@ LEFT JOIN dbo.FAC_SVR_SHAP f
     };
   }
 
-  async listarPendientesPorIdFols(idFols: string[], user?: JwtPayload | null) {
-    await this.assertFacturacionReadAccess(
-      user,
-      'consultar folios de facturación por listado',
-    );
+  async listarPendientesPorIdFols(idFols: string[], user?: JwtPayload | null, vista?: string) {
+    const scope=await this.invoiceScope(user,vista);
 
     const uniqueIds = this.uniqueIdFols(idFols ?? []);
     if (!uniqueIds.length) {
@@ -1009,22 +940,6 @@ LEFT JOIN dbo.FAC_SVR_SHAP f
     }
     if (uniqueIds.length > 500) {
       throw new BadRequestException('Máximo 500 IDFOL por consulta.');
-    }
-
-    const canWrite = await this.hasFacturacionWriteAccess(user);
-    const forcedUserSuc = canWrite
-      ? null
-      : this.normalizeUpper(user?.suc ?? '');
-    if (!canWrite && (!forcedUserSuc || forcedUserSuc === '000')) {
-      return {
-        data: [],
-        total: 0,
-        page: 1,
-        pageSize: 0,
-        totalPages: 0,
-        hasPrevPage: false,
-        hasNextPage: false,
-      };
     }
 
     const rows = await this.dataSource.query(
@@ -1049,10 +964,10 @@ FROM dbo.FAC_SVR_SHAP f
 INNER JOIN @IdFols i
   ON UPPER(LTRIM(RTRIM(ISNULL(f.IDFOL, '')))) = i.IDFOL
 WHERE UPPER(LTRIM(RTRIM(ISNULL(f.ESTATUS, '')))) = 'PENDIENTE'
-  ${!canWrite && forcedUserSuc ? `AND UPPER(LTRIM(RTRIM(ISNULL(f.SUC, '')))) = @1` : ''}
+  ${scope ? "AND UPPER(LTRIM(RTRIM(f.SUC))) IN (SELECT value FROM OPENJSON(@1))" : ''}
 ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
-      !canWrite && forcedUserSuc
-        ? [JSON.stringify(uniqueIds), forcedUserSuc]
+      scope
+        ? [JSON.stringify(uniqueIds), JSON.stringify(scope)]
         : [JSON.stringify(uniqueIds)],
     );
 
@@ -1085,10 +1000,7 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
     input: ListarReqfFoliosInput = {},
     user?: JwtPayload | null,
   ) {
-    await this.assertFacturacionReqfAccess(
-      user,
-      'consultar procesamiento de folios REQF',
-    );
+    const scope = await this.reqfScope(user);
     const pageSize = 20;
     const requestedPage = Number(input.page ?? 1);
     const page =
@@ -1098,11 +1010,7 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
     const suc = this.normalizeTextFilter(input.suc);
     const fcnm = this.normalizeTextFilter(input.fcnm);
     const search = this.normalizeTextFilter(input.search);
-    const isAdmin = this.isAdminUser(user);
-    const allowedSucs = isAdmin
-      ? []
-      : await this.resolveFacturacionReqfAuthorizedSucs(user);
-    const allowedSucsSet = new Set(allowedSucs);
+    const allowedSucsSet = new Set(scope ?? []);
 
     if (!fcnm && !search) {
       return {
@@ -1116,7 +1024,7 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
       };
     }
 
-    if (!isAdmin && suc && !allowedSucsSet.has(suc)) {
+    if (scope && suc && !allowedSucsSet.has(suc)) {
       throw new ForbiddenException(
         `Sucursal ${suc} no autorizada para el módulo REG_SINREQF`,
       );
@@ -1133,12 +1041,12 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
         @SUC = @0,
         @FCNM = @1,
         @SEARCH = @2`,
-      [suc || null, fcnm, search],
+      [suc || (scope?.length === 1 ? scope[0] : null), fcnm, search],
     );
 
     const allRows = (rows ?? []) as Record<string, unknown>[];
     let scopedRows = allRows;
-    if (!isAdmin) {
+    if (scope) {
       scopedRows = scopedRows.filter((row) => {
         const rowSuc = this.normalizeUpper(this.readRowValue(row, 'SUC'));
         return rowSuc.length > 0 && allowedSucsSet.has(rowSuc);
@@ -1178,21 +1086,14 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
   }
 
   async marcarFolioReqf(idFolRaw: string, user?: JwtPayload | null) {
-    await this.assertFacturacionReqfAccess(
-      user,
-      'marcar REQF en procesamiento de folios',
-    );
+    const scope = await this.reqfScope(user, true);
 
     const idFol = this.normalizeUpper(idFolRaw);
     if (!idFol) {
       throw new BadRequestException('IDFOL es requerido');
     }
 
-    const isAdmin = this.isAdminUser(user);
-    const allowedSucs = isAdmin
-      ? []
-      : await this.resolveFacturacionReqfAuthorizedSucs(user);
-    const allowedSucsSet = new Set(allowedSucs);
+    const allowedSucsSet = new Set(scope ?? []);
 
     await this.ensureStoredProcedure(
       'dbo.sp_fact_sync_folio_vf',
@@ -1272,7 +1173,7 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
           );
         }
 
-        if (!isAdmin) {
+        if (scope) {
           if (!folioSuc || !allowedSucsSet.has(folioSuc)) {
             throw new ForbiddenException(
               `Sucursal ${folioSuc || '(sin sucursal)'} no autorizada para REG_SINREQF`,
@@ -1325,7 +1226,7 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
   }
 
   async previewUnificacion(idFols: string[], user?: JwtPayload | null) {
-    await this.assertFacturacionWriteAccess(user, 'previsualizar unificación');
+    const scope=await this.assertFacturacionWriteAccess(user, 'previsualizar unificación',true);
     const uniqueIdFols = this.uniqueIdFols(idFols);
     if (uniqueIdFols.length < 2) {
       throw new BadRequestException(
@@ -1333,9 +1234,7 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
       );
     }
 
-    // Regla FACTURA: para usuarios con permiso de gestión no se fuerza
-    // sucursal por JWT en unificación (admin y no-admin con rol FACTURA).
-    const userSuc: string | null = null;
+    const userSuc=await this.checkDocuments(scope,uniqueIdFols);
 
     try {
       await this.ensureStoredProcedure(
@@ -1399,7 +1298,7 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
     comentario?: string;
     user?: JwtPayload | null;
   }) {
-    await this.assertFacturacionWriteAccess(input.user, 'crear unificación');
+    const scope=await this.assertFacturacionWriteAccess(input.user, 'crear unificación',true);
     const uniqueIdFols = this.uniqueIdFols(input.idFols);
     if (uniqueIdFols.length < 2) {
       throw new BadRequestException(
@@ -1407,9 +1306,7 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
       );
     }
 
-    // Regla FACTURA: para usuarios con permiso de gestión no se fuerza
-    // sucursal por JWT en unificación (admin y no-admin con rol FACTURA).
-    const userSuc: string | null = null;
+    const userSuc=await this.checkDocuments(scope,uniqueIdFols);
     const comentario = this.normalizeText(input.comentario);
     const usuario = this.normalizeText(input.user?.username ?? '');
 
@@ -1474,7 +1371,7 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
     motivo: string;
     user?: JwtPayload | null;
   }) {
-    await this.assertFacturacionWriteAccess(input.user, 'reversar unificación');
+    const scope=await this.assertFacturacionWriteAccess(input.user, 'reversar unificación');
     const grupoId = this.normalizeUpper(input.grupoId);
     const motivo = this.normalizeText(input.motivo);
     if (!grupoId) {
@@ -1484,6 +1381,7 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
       throw new BadRequestException('El motivo de reversa es obligatorio');
     }
 
+    await this.checkDocuments(scope,[grupoId],true);
     const usuario = this.normalizeText(input.user?.username ?? '');
 
     try {
@@ -1531,15 +1429,13 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
     }
   }
 
-  async detalleUnificacion(grupoIdRaw: string, user?: JwtPayload | null) {
+  async detalleUnificacion(grupoIdRaw: string, user?: JwtPayload | null, vista?: string) {
     const grupoId = this.normalizeUpper(grupoIdRaw);
     if (!grupoId) {
       throw new BadRequestException('GRUPMAS es requerido');
     }
-    await this.assertFacturacionReadAccess(
-      user,
-      'consultar detalle de unificación',
-    );
+    if(vista==='quadrum')throw new ForbiddenException('Vista no permitida');
+    const scope=await this.invoiceScope(user,vista);
 
     try {
       const controlRows = await this.dataSource.query(
@@ -1585,20 +1481,8 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
         [grupoId],
       );
 
-      const canWrite = await this.hasFacturacionWriteAccess(user);
-      const userSuc = canWrite ? null : this.currentUserSuc(user);
-      if (userSuc) {
-        const outsideUserSuc = (folioRows ?? []).some((row: any) => {
-          const suc = this.normalizeUpper(row?.__SUC_NORM);
-          return suc.length > 0 && suc !== userSuc;
-        });
-        if (outsideUserSuc) {
-          throw new ForbiddenException(
-            `No autorizado para consultar el grupo ${grupoId}`,
-          );
-        }
-      }
-
+      if(scope && !folioRows.length)throw new ForbiddenException('Grupo sin sucursal');
+      for(const row of folioRows)this.checkBranch(scope,row.__SUC_NORM);
       const unificado = (folioRows ?? []).find(
         (row: any) => this.normalizeUpper(row?.__IDFOL_NORM) === grupoId,
       );
@@ -1624,205 +1508,69 @@ ORDER BY i.POS ASC, f.FCN DESC, f.IDFOL DESC;`,
     }
   }
 
-  private currentUserSuc(user?: JwtPayload | null) {
-    if (this.isAdminUser(user)) return null;
-    const suc = this.normalizeUpper(user?.suc ?? '');
-    if (!suc || suc === '000') return null;
-    return suc;
-  }
-
-  private normalizeDistinctText(values: unknown[]) {
-    const out: string[] = [];
-    const seen = new Set<string>();
-    for (const value of values ?? []) {
-      const normalized = this.normalizeUpper(value);
-      if (!normalized || seen.has(normalized)) continue;
-      seen.add(normalized);
-      out.push(normalized);
+  private async reqfScope(user?: JwtPayload | null, write = false) {
+    if (!user?.username?.trim()) throw new ForbiddenException('Identidad requerida');
+    const flags = await this.access.getEffectiveCrudPermissions(user, 'REG_SINREQF', 'facturacion', true);
+    if (!flags.canRead || (write && !flags.canUpdate)) {
+      throw new ForbiddenException('Sin permiso para procesar folios REQF');
     }
-    return out;
+    const scope = await this.access.getUserBranchScope(user, 'REG_SINREQF');
+    if (scope.accesoTotal) return null;
+    if (scope.sucursales.length) return scope.sucursales;
+    const suc = this.normalizeUpper(user.suc);
+    if (!suc || suc === '000') throw new ForbiddenException('Sin sucursales autorizadas para REG_SINREQF');
+    return [suc];
   }
 
-  private async resolveFacturacionReqfAuthorizedSucs(user?: JwtPayload | null) {
-    if (this.isAdminUser(user)) return [] as string[];
+  async sucursalesReqf(user: JwtPayload) {
+    const scope = await this.reqfScope(user);
+    const filter = scope ? ' AND SUC IN (' + scope.map((_, i) => '@' + i).join(',') + ')' : '';
+    return this.dataSource.query(
+      `SELECT LTRIM(RTRIM(SUC)) SUC, [DESC] FROM dbo.DAT_SUC WHERE LTRIM(RTRIM(SUC)) <> ''${filter} ORDER BY SUC`,
+      scope ?? [],
+    );
+  }
 
-    const username = this.normalizeUpper(user?.username ?? '');
-    if (!username) {
-      throw new ForbiddenException('Usuario sin username');
+  private async invoiceScope(user?: JwtPayload | null, vista?: string, write?: 'update'|'create') {
+    if (!user?.username?.trim()) throw new ForbiddenException('Identidad requerida');
+    const code = vista === 'consulta' ? 'FACTURA_VIEW' : vista === 'quadrum' ? 'FACTURA_QUADRUM' : vista === undefined ? 'FACTURA' : null;
+    if (!code || (write && code !== 'FACTURA')) throw new ForbiddenException('Vista fiscal no permitida');
+    const flags = await this.access.getEffectiveCrudPermissions(user,code,code==='FACTURA_QUADRUM'?'cfdi':'facturacion',true);
+    if (!flags.canRead || (write && !flags.canUpdate) || (write==='create' && !flags.canCreate)) {
+      throw new ForbiddenException('Sin permiso de facturacion');
     }
-
-    const safeCodes = FacturacionService.FACTURACION_REQF_MODULE_CODES.map(
-      (code) => code.replace(/'/g, "''"),
-    )
-      .map((code) => `'${code}'`)
-      .join(', ');
-
-    const rows = await this.dataSource.query(
-      `SELECT DISTINCT UPPER(LTRIM(RTRIM(ISNULL(CAST(ums.SUC AS NVARCHAR(20)), '')))) AS SUC
-       FROM dbo.USR_MOD_SUC ums
-       WHERE UPPER(LTRIM(RTRIM(ISNULL(ums.USUARIO, '')))) = @0
-         AND ISNULL(ums.ACTIVO, 1) = 1
-         AND UPPER(LTRIM(RTRIM(ISNULL(ums.MODULO, '')))) IN (${safeCodes})`,
-      [username],
-    );
-
-    const sucs = this.normalizeDistinctText(
-      (rows ?? []).map((row: Record<string, unknown>) =>
-        this.readRowValue(row, 'SUC'),
-      ),
-    );
-    if (sucs.length) return sucs;
-
-    // Compatibilidad legacy: si no hay filas en USR_MOD_SUC, usar SUC del JWT.
-    const fallbackSuc = this.currentUserSuc(user);
-    if (fallbackSuc) return [fallbackSuc];
-
-    throw new ForbiddenException(
-      'Usuario sin sucursales autorizadas para el módulo REG_SINREQF',
-    );
+    const scope = await this.access.getUserBranchScope(user,code);
+    if(scope.accesoTotal) return null;
+    if(scope.sucursales.length) return scope.sucursales;
+    const own=this.normalizeUpper(user.suc);
+    if (!own || own==='000') throw new ForbiddenException('Sin sucursal autorizada');
+    return [own];
   }
 
-  private parseIds(...values: Array<string | undefined>) {
-    const out: number[] = [];
-    for (const value of values) {
-      if (!value) continue;
-      for (const part of value.split(',')) {
-        const n = Number(part.trim());
-        if (Number.isFinite(n)) out.push(n);
-      }
-    }
-    return out;
+  private checkBranch(scope:string[] | null, suc:unknown) {
+    if(scope && !scope.includes(this.normalizeUpper(suc))) throw new ForbiddenException('Sucursal no autorizada');
   }
 
-  private isAdminUser(user?: JwtPayload | null) {
-    const username = this.normalizeUpper(user?.username ?? '');
-    if (username === 'ADMIN') return true;
-
-    const roleId = Number(user?.roleId ?? 0);
-    const nivel = Number(user?.nivel ?? 0);
-
-    const adminRoleIds = this.parseIds(
-      this.config.get<string>('ADMIN_ROLE_IDS'),
-      this.config.get<string>('ADMIN_ROLE_ID'),
-      process.env.ADMIN_ROLE_IDS,
-      process.env.ADMIN_ROLE_ID,
-    );
-    const adminNiveles = this.parseIds(
-      this.config.get<string>('ADMIN_NIVELES'),
-      this.config.get<string>('ADMIN_NIVEL'),
-      process.env.ADMIN_NIVELES,
-      process.env.ADMIN_NIVEL,
-    );
-
-    const roleAllowed = (adminRoleIds.length ? adminRoleIds : [1]).includes(
-      roleId,
-    );
-    const nivelAllowed =
-      adminNiveles.length > 0 && adminNiveles.includes(nivel);
-
-    return roleAllowed || nivelAllowed;
+  async sucursales(user:JwtPayload,vista?:string) {
+    if(vista==='quadrum') throw new ForbiddenException('Vista no permitida');
+    const scope=await this.invoiceScope(user,vista);
+    const filter=scope?' AND SUC IN ('+scope.map((_,i)=>'@'+i).join(',')+')':'';
+    return this.dataSource.query(`SELECT LTRIM(RTRIM(SUC)) SUC,[DESC] FROM dbo.DAT_SUC WHERE LTRIM(RTRIM(SUC))<>''${filter} ORDER BY SUC`,scope??[]);
   }
 
-  private async hasFrontModuleAccessByRole(
-    user: JwtPayload | null | undefined,
-    moduleCodes: readonly string[],
-    cache: Map<number, boolean>,
-  ) {
-    if (this.isAdminUser(user)) return true;
-    const roleId = Number(user?.roleId ?? 0);
-    if (!Number.isFinite(roleId) || roleId <= 0) return false;
-
-    const cached = cache.get(roleId);
-    if (cached !== undefined) return cached;
-
-    const safeCodes = moduleCodes
-      .map((code) => code.replace(/'/g, "''"))
-      .map((code) => `'${code}'`)
-      .join(', ');
-
-    try {
-      const rows = await this.dataSource.query(
-        `SELECT TOP 1 1 AS ALLOW_ACCESS
-         FROM dbo.ROL_GRUPMOD_FRONT rgf
-         WHERE rgf.IDROL=@0
-           AND ISNULL(rgf.ACTIVO, 1)=1
-           AND rgf.IDGRUPMOD_FRONT=0
-         UNION ALL
-         SELECT TOP 1 1 AS ALLOW_ACCESS
-         FROM dbo.ROL_GRUPMOD_FRONT rgf
-         INNER JOIN dbo.GRUPMOD_FRONT_MOD gfm
-           ON gfm.IDGRUPMOD_FRONT = rgf.IDGRUPMOD_FRONT
-         INNER JOIN dbo.MOD_FRONT mf
-           ON mf.IDMOD_FRONT = gfm.IDMOD_FRONT
-         WHERE rgf.IDROL=@0
-           AND ISNULL(rgf.ACTIVO, 1)=1
-           AND ISNULL(mf.ACTIVO, 1)=1
-           AND UPPER(LTRIM(RTRIM(ISNULL(mf.CODIGO, '')))) IN (${safeCodes})`,
-        [roleId],
-      );
-      const allow = (rows?.length ?? 0) > 0;
-      cache.set(roleId, allow);
-      return allow;
-    } catch {
-      cache.set(roleId, false);
-      return false;
-    }
+  private async assertFacturacionWriteAccess(user:JwtPayload | null | undefined, _action:string, create=false) {
+    return this.invoiceScope(user,undefined,create?'create':'update');
   }
 
-  private async hasFacturacionReadAccess(user?: JwtPayload | null) {
-    return this.hasFrontModuleAccessByRole(
-      user,
-      FacturacionService.FACTURACION_READ_MODULE_CODES,
-      this.facturacionReadAccessCache,
-    );
-  }
-
-  private async hasFacturacionWriteAccess(user?: JwtPayload | null) {
-    return this.hasFrontModuleAccessByRole(
-      user,
-      FacturacionService.FACTURACION_WRITE_MODULE_CODES,
-      this.facturacionWriteAccessCache,
-    );
-  }
-
-  private async hasFacturacionReqfAccess(user?: JwtPayload | null) {
-    return this.hasFrontModuleAccessByRole(
-      user,
-      FacturacionService.FACTURACION_REQF_MODULE_CODES,
-      this.facturacionReqfAccessCache,
-    );
-  }
-
-  private async assertFacturacionReadAccess(
-    user?: JwtPayload | null,
-    action = 'consultar facturación',
-  ) {
-    if (!user) return;
-    const allowed = await this.hasFacturacionReadAccess(user);
-    if (allowed) return;
-    throw new ForbiddenException(`Sin permisos para ${action}.`);
-  }
-
-  private async assertFacturacionWriteAccess(
-    user?: JwtPayload | null,
-    action = 'operación de facturación',
-  ) {
-    if (!user) return;
-    const allowed = await this.hasFacturacionWriteAccess(user);
-    if (allowed) return;
-    throw new ForbiddenException(
-      `Sin permisos para ${action}. Usuario en modo consulta.`,
-    );
-  }
-
-  private async assertFacturacionReqfAccess(
-    user?: JwtPayload | null,
-    action = 'consultar folios REQF',
-  ) {
-    if (!user) return;
-    const allowed = await this.hasFacturacionReqfAccess(user);
-    if (allowed) return;
-    throw new ForbiddenException(`Sin permisos para ${action}.`);
+  private async checkDocuments(scope:string[]|null,ids:string[],group=false) {
+    if(!scope) return null;
+    const rows=await this.dataSource.query(
+      `SELECT IDFOL,SUC FROM dbo.FAC_SVR_SHAP WHERE IDFOL IN (SELECT value FROM OPENJSON(@0))${group?' OR GRUPMASI=@1':''}`,
+      group?[JSON.stringify(ids),ids[0]]:[JSON.stringify(ids)]);
+    if(!rows.length || (!group && rows.length!==ids.length))throw new ForbiddenException('Folios fuera del alcance');
+    for(const row of rows)this.checkBranch(scope,row.SUC);
+    const distinct = new Set(rows.map((row:{SUC:string}) => this.normalizeUpper(row.SUC)));
+    return distinct.size === 1 ? this.normalizeUpper(rows[0].SUC) : null;
   }
 
   private uniqueIdFols(idFols: string[]) {
@@ -2097,13 +1845,14 @@ SET NUMERIC_ROUNDABORT OFF;`;
       .trim();
   }
 
-  private async getFolioData(idFol: string) {
+  private async getFolioData(idFol: string, scope: string[] | null) {
     const headerSql = await this.buildHeaderSelectSql();
     const cab = await this.dataSource.query(headerSql, [idFol]);
     if (!cab.length) {
       throw new NotFoundException(`Folio ${idFol} no existe en FAC_SVR_SHAP`);
     }
 
+    this.checkBranch(scope, cab[0].SUC);
     const detailColumns = await this.getFactTicketShpColumns();
     const upcExpr = detailColumns.has('UPC')
       ? 't.UPC'
@@ -2306,9 +2055,10 @@ SET NUMERIC_ROUNDABORT OFF;`;
     };
   }
 
-  async validarFolio(idFol: string, user?: JwtPayload | null) {
-    await this.assertFacturacionReadAccess(user, 'validar factura');
-    const full = await this.getFolioData(idFol);
+  async validarFolio(idFol: string, user?: JwtPayload | null, vista?: string) {
+    if(vista==='quadrum')throw new ForbiddenException('Vista no permitida');
+    const scope=await this.invoiceScope(user,vista);
+    const full = await this.getFolioData(idFol,scope);
     const header = full.header;
     const round2 = (value: number) => Number(value.toFixed(2));
 
@@ -2475,7 +2225,7 @@ SET NUMERIC_ROUNDABORT OFF;`;
     dto: UpdateFactClientShpDto,
     user?: JwtPayload | null,
   ) {
-    await this.assertFacturacionWriteAccess(
+    const scope=await this.assertFacturacionWriteAccess(
       user,
       'editar datos fiscales del cliente',
     );
@@ -2484,7 +2234,7 @@ SET NUMERIC_ROUNDABORT OFF;`;
       throw new BadRequestException('IDFOL requerido');
     }
 
-    const full = await this.getFolioData(normalizedIdFol);
+    const full = await this.getFolioData(normalizedIdFol,scope);
     const header = (full.header ?? {}) as Record<string, unknown>;
     const cliente = (full.cliente ?? {}) as Record<string, unknown>;
     const estatus = this.normalizeUpper(this.readRowValue(header, 'ESTATUS'));
@@ -2501,7 +2251,7 @@ SET NUMERIC_ROUNDABORT OFF;`;
       );
     }
 
-    return this.factClientShpService.updateFromFacturacion(clienteId, dto);
+    return this.factClientShpService.updateFromFacturacion(clienteId, dto, scope);
   }
 
   private async reenviarCorreoByUuid(
@@ -2854,7 +2604,7 @@ SET NUMERIC_ROUNDABORT OFF;`;
   }
 
   async emitir(idFol: string, user?: JwtPayload | null) {
-    await this.assertFacturacionWriteAccess(user, 'emitir factura');
+    const scope=await this.assertFacturacionWriteAccess(user, 'emitir factura',true);
     this.facturify.assertCredentials();
     const validacion = await this.validarFolio(idFol, user);
     if (!validacion.validaciones.importeCuadra) {
@@ -2868,7 +2618,7 @@ SET NUMERIC_ROUNDABORT OFF;`;
       );
     }
 
-    const full = await this.getFolioData(idFol);
+    const full = await this.getFolioData(idFol,scope);
     const rfcEmisor = this.normalizeText(
       full.header?.RfcEmisor ?? full.header?.RFCEMISOR ?? full.sucursal?.RFC,
     );
@@ -3003,7 +2753,8 @@ SET NUMERIC_ROUNDABORT OFF;`;
   }
 
   async refrescarEstado(idFol: string, user?: JwtPayload | null) {
-    await this.assertFacturacionWriteAccess(user, 'refrescar estado CFDI');
+    const scope=await this.assertFacturacionWriteAccess(user, 'refrescar estado CFDI');
+    await this.checkDocuments(scope,[idFol]);
     const rows = await this.dataSource.query(
       `SELECT TOP 1 CFDI_UUID, ESTATUS, CFDI_STATUS, CFDI_CANCEL_STATUS FROM FAC_SVR_SHAP WHERE IDFOL=@0`,
       [idFol],
@@ -3120,10 +2871,11 @@ SET NUMERIC_ROUNDABORT OFF;`;
     email?: string,
     user?: JwtPayload | null,
   ) {
-    await this.assertFacturacionWriteAccess(
+    const scope=await this.assertFacturacionWriteAccess(
       user,
       'reenviar XML/PDF por correo',
     );
+    await this.checkDocuments(scope,[idFol]);
     const rows = await this.dataSource.query(
       `SELECT TOP 1 CFDI_UUID, RfcReceptor FROM FAC_SVR_SHAP WHERE IDFOL=@0`,
       [idFol],
@@ -3163,7 +2915,8 @@ SET NUMERIC_ROUNDABORT OFF;`;
   }
 
   async cancelar(idFol: string, motivo?: string, user?: JwtPayload | null) {
-    await this.assertFacturacionWriteAccess(user, 'cancelar CFDI');
+    const scope=await this.assertFacturacionWriteAccess(user, 'cancelar CFDI');
+    await this.checkDocuments(scope,[idFol]);
     this.facturify.assertCredentials();
     const rows = await this.dataSource.query(
       `SELECT TOP 1 CFDI_UUID FROM FAC_SVR_SHAP WHERE IDFOL=@0`,

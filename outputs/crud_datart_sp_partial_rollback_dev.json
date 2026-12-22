@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:22:00.913Z",
+  "during": [
+    {
+      "RENGLON": 1,
+      "ESTADO": "INVALIDO_UK"
+    },
+    {
+      "RENGLON": 2,
+      "ESTADO": "NO_EXISTE"
+    }
+  ],
+  "after": 0,
+  "limitations": "Ensayo parcial: SUC ausente y artículo inexistente; no ejercita actualización de artículo existente, HTTP/JWT ni efectos de consumidores externos. Rollback comprobado por lote."
+}

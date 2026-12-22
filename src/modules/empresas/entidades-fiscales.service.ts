@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
+import { isAdminIdentity } from '../../common/security/admin-identity';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { CreateEntidadFiscalDto } from './dto/create-entidad-fiscal.dto';
 import { CreateEntidadFiscalSucursalDto } from './dto/create-entidad-fiscal-sucursal.dto';
@@ -439,9 +440,9 @@ export class EntidadesFiscalesService {
   }
 
   private authorize(user: JwtPayload) {
-    if (Number(user?.roleId) !== 1) {
+    if (!isAdminIdentity(user)) {
       throw new ForbiddenException(
-        'Catálogo fiscal exclusivo de ADMIN (ROL 1)',
+        'Catálogo fiscal exclusivo de ADMIN',
       );
     }
   }

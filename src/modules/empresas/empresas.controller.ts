@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CreateEmpresaDto } from './dto/create-empresa.dto';
 import { UpdateEmpresaDto } from './dto/update-empresa.dto';
@@ -32,16 +33,19 @@ export class EmpresasController {
   }
 
   @Post()
+  @UseGuards(ExplicitFrontTotalGuard)
   create(@Body() dto: CreateEmpresaDto) {
     return this.service.create(dto);
   }
 
   @Patch(':id')
+  @UseGuards(ExplicitFrontTotalGuard)
   update(@Param('id') id: string, @Body() dto: UpdateEmpresaDto) {
     return this.service.update(Number(id), dto);
   }
 
   @Delete(':id')
+  @UseGuards(ExplicitFrontTotalGuard)
   remove(@Param('id') id: string) {
     return this.service.remove(Number(id));
   }

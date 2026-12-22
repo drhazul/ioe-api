@@ -1,0 +1,10 @@
+{
+  "capturedAt": "2026-12-22T03:16:14.384Z",
+  "identity": {
+    "DB_NAME": "IOEDESARROLLO",
+    "SERVER_NAME": "dd7842d7ba7e",
+    "PRODUCT_VERSION": "16.0.4255.1",
+    "compatibility_level": 160
+  },
+  "sql": "SELECT only; no DDL, DML or procedure execution"
+}

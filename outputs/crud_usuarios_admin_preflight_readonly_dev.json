@@ -1,0 +1,41 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:28:52.054Z",
+  "adminRoleIds": [
+    0
+  ],
+  "adminLevels": [],
+  "links": [
+    {
+      "IDGRUPMOD_FRONT": 1
+    }
+  ],
+  "admins": [
+    {
+      "id": 2,
+      "role": 0,
+      "nivel": 1,
+      "source": "rol",
+      "groups": [
+        0
+      ],
+      "total": true,
+      "linked": []
+    },
+    {
+      "id": 29066,
+      "role": 0,
+      "nivel": 1,
+      "source": "rol",
+      "groups": [
+        0
+      ],
+      "total": true,
+      "linked": []
+    }
+  ],
+  "limitations": "Configuración .env DEV; variables de proceso o sesiones JWT antiguas pueden diferir. No incluye consumidores externos ni uso histórico. Solo SELECT."
+}

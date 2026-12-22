@@ -1,0 +1,32 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T18:16:16.625Z",
+  "action": "--ensayo",
+  "after": [
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 7,
+      "IDMODULO": 11,
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T12:12:23"
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 7,
+      "IDMODULO": 2026,
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true,
+      "FCNR": "2026-12-18T21:32:52"
+    }
+  ]
+}

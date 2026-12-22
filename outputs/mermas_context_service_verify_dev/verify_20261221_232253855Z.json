@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "startedAtUtc": "2026-12-21T23:22:53.856Z",
+  "mode": "DEV service verification with SELECT-only guard",
+  "route": null,
+  "appModuleLoaded": false,
+  "sessionMode": "simulated by harness provider",
+  "jwtMode": "HS256 signed with process-random test secret; never persisted",
+  "databaseWritePolicy": "SELECT-only query guard",
+  "database": {
+    "configuredTarget": {
+      "host": "172.16.100.40",
+      "port": 1434,
+      "database": "IOEDESARROLLO"
+    },
+    "identityMatched": true,
+    "serverName": "dd7842d7ba7e",
+    "state": "ONLINE",
+    "updateability": "READ_WRITE"
+  },
+  "completedAtUtc": "2026-12-21T23:22:55.558Z",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "real-service-context-with-read-and-scope",
+      "pass": true
+    },
+    {
+      "name": "real-permission-resolver-without-read",
+      "pass": true
+    }
+  ],
+  "harness": {
+    "usersInspected": 2,
+    "httpExercised": false,
+    "jwtExercised": false,
+    "simulatedSession": false
+  },
+  "databaseReadGuard": {
+    "selectStatementsObserved": 10,
+    "blockedNonSelectStatements": 0,
+    "persistentDatabaseWrites": 0
+  },
+  "limitations": [
+    "No HTTP or JWT verification; negative case checks resolver only.",
+    "Scope and role data are read from DEV."
+  ]
+}

@@ -1,0 +1,8 @@
+{:candidates [
+ {:score 1.0
+  :language "typescript"
+  :left {:file "src/modules/jrq/jrq-write.guard.ts", :start-line 15, :end-line 18}
+  :right {:file "src/modules/jrq/jrq.service.ts", :start-line 18, :end-line 21}
+  :left-nodes 23
+  :right-nodes 23}
+]}

@@ -1,0 +1,82 @@
+{
+  "sessionRollback": {
+    "created": 4,
+    "revokedHttp": 401,
+    "remaining": 0
+  },
+  "consultaEstado": {
+    "assigned": 200,
+    "outside": 403,
+    "validBranchWithoutRead": 403,
+    "actions": [
+      "VER_DETALLE"
+    ],
+    "scopeSource": "USUARIO.SUC",
+    "flows": 21,
+    "branches": 1,
+    "realDeferredList": true
+  },
+  "checkedAtUtc": "2026-12-20T03:15:54.968Z",
+  "database": "IOEDESARROLLO",
+  "sqlServer": "dd7842d7ba7e",
+  "dbHost": "172.16.100.40",
+  "dbPort": 1434,
+  "sqlMode": "DEV session transaction rolled back; business queries read-only",
+  "endpoint": "POST /ordenes-trabajo/asignar/validar",
+  "module": {
+    "front": "DAT_JAO_ORD_ASIGNAR",
+    "backend": "ordenes-trabajo"
+  },
+  "checks": {
+    "missingJwt": 401,
+    "invalidJwt": 401,
+    "userWithEffectiveReadAndRoleOnAssignedBranch": 201,
+    "sameUserOnUnassignedBranch": 403,
+    "userWithoutEffectiveRead": 403
+  },
+  "selectedScope": {
+    "assignedBranchCount": 5,
+    "usedBranch": "DF04",
+    "unassignedExistingBranch": "DF01",
+    "branchCatalog": "DAT_SUC; entity and live schema expose no active-status column, so catalog row existence is the only available current signal",
+    "globalAccess": false
+  },
+  "operationalPanel": {
+    "endpoint": "GET /ordenes-trabajo?panelMode=operativo",
+    "front": "DAT_JAO_ORD",
+    "backend": "ordenes-trabajo",
+    "checks": {
+      "effectiveReadOnAssignedExistingBranch": 200,
+      "sameUserOnUnassignedExistingBranch": 403,
+      "userWithoutEffectiveRead": 403
+    },
+    "selectedScope": {
+      "assignedBranchCount": 5,
+      "usedBranch": "DF04",
+      "unassignedExistingBranch": "DF01",
+      "branchCatalog": "DAT_SUC; entity and live schema expose no active-status column, so catalog row existence is the only available current signal",
+      "globalAccess": false
+    },
+    "candidatesInspected": 29,
+    "serviceBehavior": "real assertOrdenesTrabajoRead + real resolveSucScope; list result synthetic; sp_ordenes_trabajo_panel not called"
+  },
+  "candidatesInspected": 29,
+  "runtime": {
+    "nestHttp": "in-process Supertest; no listening socket or external API server",
+    "jwtSignature": "actual development JWT_SECRET used in memory; tokens not persisted or printed",
+    "userStatusLookup": "real UsersService.findAuthById backed by guarded SELECT on IOEDESARROLLO",
+    "crudPermission": "real AccessService and live DEV group/role tables",
+    "branchScope": "real AccessService and live DEV USR_MOD_SUC rows",
+    "session": "real SessionTimeoutService inside rolled-back DEV transaction",
+    "audit": "stubbed; no audit row written",
+    "ordLookup": "stubbed after actual CRUD, role and branch guards; no commercial ORD queried",
+    "operationalPanel": "only permission/scope gates run; list response synthetic; no panel stored procedure or commercial ORD query"
+  },
+  "limitations": [
+    "Validates authentication signature, active DEV user lookup, CRUD and branch authorization through actual HTTP controller/guard.",
+    "Does not test password login or existing user sessions.",
+    "Does not validate actual ORD existence or workflow business rules.",
+    "Operational GET test checks route/JWT/CRUD/scope; it does not exercise panel filters or panel SQL.",
+    "No UAT visual or production validation performed."
+  ]
+}

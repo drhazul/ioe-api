@@ -1,0 +1,108 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:16:02.213Z",
+  "results": [
+    {
+      "id": 1002,
+      "total": true,
+      "branches": 0,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 9003,
+      "total": false,
+      "branches": 1,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 12018,
+      "total": false,
+      "branches": 5,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 12019,
+      "total": false,
+      "branches": 5,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 12022,
+      "total": false,
+      "branches": 3,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 12025,
+      "total": false,
+      "branches": 1,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 14022,
+      "total": false,
+      "branches": 8,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 15024,
+      "total": false,
+      "branches": 9,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 16024,
+      "total": false,
+      "branches": 7,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 17027,
+      "total": true,
+      "branches": 0,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 17029,
+      "total": true,
+      "branches": 0,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 17030,
+      "total": true,
+      "branches": 0,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 17031,
+      "total": false,
+      "branches": 9,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    },
+    {
+      "id": 23035,
+      "total": false,
+      "branches": 1,
+      "roleAndCrud": true,
+      "flowAndSpContext": true
+    }
+  ],
+  "limitations": "Resolver CRUD, regla de rol y sucursales DEV reales; usuario simulado, validación y SP simulados. No prueba login, regreso HTTP ni UAT."
+}

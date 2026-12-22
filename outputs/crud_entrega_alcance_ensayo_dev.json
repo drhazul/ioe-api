@@ -1,0 +1,12 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:25:47.773Z",
+  "error": 58224,
+  "oldHash": "db437e80e5409711d6135046f0fb32e8b2dbc8140309bc10ee77ceb4e8110e54",
+  "patchHash": "284581e1893e44382a80473f5e223b807d6e237e5089487fd2dfc0fee3d44766",
+  "originalRestored": true,
+  "limitations": "ALTER temporal revertido; prueba solo lista vacía sin total y orden inexistente. No cubre clientes externos, acceso permitido, firma real ni UAT."
+}

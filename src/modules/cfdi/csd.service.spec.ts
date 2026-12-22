@@ -7,6 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { cifrar, descifrar } from './cripto';
 import {
   CsdRepositorio,
+  EstadoCsdFolio,
   FilaCsd,
   GuardarFilaCsd,
   ResumenFilaCsd,
@@ -21,6 +22,7 @@ const RFC = 'XIQB891116QE4';
 class RepoFalso {
   filas: GuardarFilaCsd[] = [];
   consultas = 0;
+  foliosConsultados: string[] = [];
 
   guardar(fila: GuardarFilaCsd): Promise<void> {
     this.filas = this.filas.filter((f) => f.rfc !== fila.rfc);
@@ -51,6 +53,17 @@ class RepoFalso {
 
   listar(): Promise<ResumenFilaCsd[]> {
     return Promise.resolve([]);
+  }
+
+  estadosPorFolios(idFols: readonly string[]): Promise<EstadoCsdFolio[]> {
+    this.foliosConsultados = [...idFols];
+    return Promise.resolve(
+      idFols.map((idFol) => ({
+        idFol,
+        tieneCsd: idFol === 'FOL-1',
+        noCertificado: idFol === 'FOL-1' ? '12345' : null,
+      })),
+    );
   }
 }
 
@@ -130,6 +143,30 @@ describe('CsdService — alta', () => {
     await expect(service.guardar(alta())).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
+  });
+});
+
+describe('CsdService — estado CSD por folio', () => {
+  it('normaliza y deduplica folios y devuelve solo su estado', async () => {
+    const { service, repo } = armar();
+
+    const estados = await service.estadosPorFolios([' FOL-1 ', 'FOL-1', 'FOL-2']);
+
+    expect(repo.foliosConsultados).toEqual(['FOL-1', 'FOL-2']);
+    expect(estados).toEqual([
+      { idFol: 'FOL-1', tieneCsd: true, noCertificado: '12345' },
+      { idFol: 'FOL-2', tieneCsd: false, noCertificado: null },
+    ]);
+  });
+
+  it('rechaza payloads inválidos y lotes mayores a 500 folios', () => {
+    const { service, repo } = armar();
+
+    expect(() => service.estadosPorFolios('FOL-1')).toThrow(BadRequestException);
+    expect(() => service.estadosPorFolios([''])).toThrow(BadRequestException);
+    expect(() => service.estadosPorFolios([1])).toThrow(BadRequestException);
+    expect(() => service.estadosPorFolios(Array.from({ length: 501 }, (_, i) => `F-${i}`))).toThrow(BadRequestException);
+    expect(repo.foliosConsultados).toEqual([]);
   });
 });
 

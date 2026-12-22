@@ -1,0 +1,22 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:25:25.667Z",
+  "callers": [
+    {
+      "esquema": "dbo",
+      "objeto": "sp_ordenes_trabajo_scan_entregar",
+      "referencia": "sp_ordenes_trabajo_entregar"
+    },
+    {
+      "esquema": "dbo",
+      "objeto": "sp_ordenes_trabajo_entregar",
+      "referencia": "sp_ordenes_trabajo_entregar_lote"
+    }
+  ],
+  "permissions": [],
+  "broader": [],
+  "limitations": "Metadatos no cubren SQL dinámico, permisos heredados por roles/servidor ni uso externo. No demuestra ausencia de clientes directos."
+}

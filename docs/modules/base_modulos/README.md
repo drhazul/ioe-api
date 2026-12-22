@@ -5,7 +5,7 @@ Navega a otros README/AGENTS solo cuando la tarea lo requiera.
 Enlaces relacionados:
 - README principal de la API: `README.md`
 - AGENTS de este módulo: `docs/modules/base_modulos/AGENTS.md`
-- Otros módulos: `docs/modules/core_seguridad/README.md`, `docs/modules/punto_venta/README.md`, `docs/modules/ordenes_trabajo/README.md`, `docs/modules/reloj_checador/README.md`
+- Otros módulos: `docs/modules/core_seguridad/README.md`, `docs/modules/punto_venta/README.md`, `docs/modules/ordenes_trabajo/README.md`
 
 ## Modulos y endpoints principales
 
@@ -24,6 +24,8 @@ Enlaces relacionados:
 - Validacion relevante: `/users` exige `USERNAME` con minimo 3 caracteres.
 - Alta usuarios (2026-03): si `PASSWORD` no se envía, backend genera una contraseña temporal aleatoria de 6 dígitos y marca `FORZAR_CAMBIO_PASS=1` para primer acceso.
 - Primer acceso (2026-03): login emite claim JWT `mustChangePassword` y el endpoint autenticado `POST /auth/change-password` permite actualizar contraseña y limpiar `FORZAR_CAMBIO_PASS=0`.
+- Auditoría de cambio de contraseña (2026-12-13): `AuditInterceptor` redacta `currentPassword/newPassword` case-insensitive antes de guardar body en `AUDIT_LOG.METADATA_JSON`; prueba unitaria y build pasaron, DB real pendiente.
+- Usuarios Cajas (2026-12-13): alta/edición conserva sincronización comercial con `PV_OPV`; el servicio ya no consulta `ATT_TIME_LOG` ni encola comandos biométricos `SYNC_BIOMETRIA` en `COMANDOS_ADMS`.
 - Accesos:
 - `/access/modulos`, `/access/grupos-modulo`, `/access/roles/:id/permisos-backend`
 - `/access/mod-front`, `/access/grupos-front`, `/access/roles/:id/enrolamientos-front`, `/access/users/:id/enrolamientos-front`
@@ -77,7 +79,6 @@ Enlaces relacionados:
 - trazabilidad UI facturación tipografía (2026-03-15): `ioe_app` usa configuración visual por modal para ajustar escala global y fuentes por componente (AppBar, títulos, labels, body, botones, header/celdas), sin impacto en endpoints.
 - trazabilidad UI facturación columnas (2026-03-15): `ioe_app` agrega ajuste persistente de ancho por columna y separación entre campos (cache local `SharedPreferences`), además de separadores arrastrables en el encabezado; no cambia contrato API.
 - unificación facturación sucursal JWT (2026-03-16): `preview/create` de `/facturacion/unificaciones` ya no fuerzan sucursal desde `user.suc` para usuarios con permisos de gestión (`FACTURA`/compat), evitando falsos bloqueos de "folios fuera de la sucursal autorizada".
-- REQF sin facturar (2026-03-16): `GET /facturacion/reqf/folios` requiere `REG_SINREQF` (o gestión `FACTURA`/compat) y filtra no-admin por sucursales autorizadas en `USR_MOD_SUC`; si no hay filas, aplica fallback legado a `user.suc`.
 - Nota integración UI clientes (2026-03): en alta desde `ioe_app`, el modal puede enviar defaults `RFCEMISOR='SELECCIONAR'`, `USOCFDI='SELECCIONAR'`, `REGIMENFISCALRECEPTOR=0` (sentinela numérico) y `EMAILRECEPTOR='COLOCAR'`; el backend mantiene validación actual (no vacío/numérica) sin cambio de endpoint.
 - `GET /pvctrfolasvr` (optimizacion 2026-03) acepta `suc`, `opv`, `search` para listar cotizaciones de panel con filtro backend por `ESTA IN ('PENDIENTE','EDITANDO','PAGADO')` y busqueda por `IDFOL`/`IDFOLINICIAL`/cliente; los clientes administrativos pueden comandar `suc`/`opv` desde el frontend para evaluar el contexto de cada sucursal + OPV sin cambiar el contrato HTTP.
 - compatibilidad (2026-03): el query DTO del listado de cotizaciones acepta `_` opcional como cache-buster legacy para no rechazar clientes antiguos con `400`.
@@ -94,8 +95,10 @@ Enlaces relacionados:
 - `/pv/refdetalle` (flujo PV de creacion/asignacion/eliminacion de referencias por folio)
 - `/pvticketlog/:id/precio` (edicion de `PVTA` con control de autorizacion `SUPERPV`)
 - `/dat-form` (GET lista, POST crea; por defecto lista solo activas, opcional `includeInactive=true`)
+- `/dat-form/consulta/:front` (GET de lectura para callers; actualmente acepta solo `PV_CAJAS` y exige R efectivo del contrato Front/Backend existente; conserva filtros de `/dat-form`)
 - `/dat-form/:idform` (GET detalle, PATCH actualiza, DELETE elimina)
 - `/dat-form/:idform/estado` (PATCH para activar/inactivar forma de pago)
+- `GET /dat-form` permanece como ruta JWT legacy para mantenimiento maestro y clientes externos; PS y cotizaciones usan `/dat-form/consulta/PV_CAJAS`.
 - `/ord-flujo-vis` (GET lista, POST crea sobre `DAT_JAO_ORD_FLUJO_VIS`)
 - `/ord-flujo-vis/:id` (GET detalle, PATCH actualiza, DELETE elimina)
 - `/ord-flujo-vis/:id/estado` (PATCH para activar/inactivar regla de visualización)
@@ -103,3 +106,11 @@ Enlaces relacionados:
 - `ROL`: incorpora `IDDEPTO` (FK `DEPARTAMENTO.IDDEPTO`) y permite filtrar por `iddepto` en `GET /roles`.
 - Clasificadores:
 - `/jrqdepa`, `/jrqsubd`, `/jrqclas`, `/jrqscla`, `/jrqscla2`, `/jrqguia`
+
+El editor nuevo `/jrq/*` administra esas seis tablas con paneles paginados, filtros, exportación, plantilla, previsualización y aplicación independiente por hoja. Requiere R del par `DAT_JAA_CAT`/`jrq`; la aplicación exige C/U según cada fila. No incluye D. Los maestros son globales y no contienen `SUC`.
+
+## Desarrollo 2026-12-18 - Permisos fiscales
+
+El acceso a FACTURA, FACTURA_VIEW y REG_SINREQF se evalua por separado contra el backend facturacion. La lectura usa R del modulo correspondiente. Los cambios requieren R y U en FACTURA, con C adicional al emitir o unificar. La consulta de folios sin requisito requiere REG_SINREQF y marcarlos exige U. El alcance usa USR_MOD_SUC del modulo, en su ausencia la propia distinta de 000, o todas por grupo 0 efectivo. La identidad administrativa no sustituye el grupo. GET /facturacion/sucursales devuelve el catalogo de gestion y con x-ioe-vista consulta devuelve el de FACTURA_VIEW. Para los tres listados de pendientes x-ioe-vista quadrum requiere FACTURA_QUADRUM / cfdi y conserva la excepcion fiscal por RFC. No concede gestion en Facturify.
+
+Los clientes de punto de venta usan PV_CAJAS / factclientshp. La vista mtto usa FACTURA_MTTOCLIENTE y credito usa GES_CRED. Datos fiscales desde un folio pendiente mantienen la sucursal original del cliente. El alcance de la sincronizacion de facturas pendientes proviene de la operacion autorizada.

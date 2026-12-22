@@ -1,3 +1,6 @@
+import { AccessModule } from '../access/access.module';
+import { PvDevolucionesModule } from '../pv-devoluciones/pv-devoluciones.module';
+import { PagosServiciosModule } from '../pagos-servicios/pagos-servicios.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PvCtrFolAsvrController } from './pvctrfolasvr.controller';
@@ -13,7 +16,10 @@ import { CajonEstadoModule } from '../cajon-estado/cajon-estado.module';
 
 @Module({
   imports: [
+    AccessModule,
     CajonEstadoModule,
+    PagosServiciosModule,
+    PvDevolucionesModule,
     TypeOrmModule.forFeature([
       PvCtrFolAsvrEntity,
       PvCtrFolFormEntity,

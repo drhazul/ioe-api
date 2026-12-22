@@ -4,8 +4,6 @@ import { DataSource } from 'typeorm';
 type ConfigPayload = {
   nombreEmpresa: string;
   nitEmpresa: string;
-  gpsObligatorio: boolean;
-  livenessObligatorio: boolean;
   departamentos: string[];
   cargos: string[];
 };
@@ -24,8 +22,6 @@ export class MasterdataConfigService {
     return {
       nombreEmpresa: empresa.nombreEmpresa,
       nitEmpresa: empresa.nitEmpresa,
-      gpsObligatorio: false,
-      livenessObligatorio: false,
       departamentos,
       cargos,
     };
@@ -35,8 +31,6 @@ export class MasterdataConfigService {
     return {
       nombreEmpresa: this.asText(payload.nombreEmpresa),
       nitEmpresa: this.asText(payload.nitEmpresa),
-      gpsObligatorio: this.asBool(payload.gpsObligatorio),
-      livenessObligatorio: this.asBool(payload.livenessObligatorio),
       departamentos: this.asTextArray(payload.departamentos),
       cargos: this.asTextArray(payload.cargos),
     };
@@ -66,7 +60,7 @@ export class MasterdataConfigService {
       .filter((name) => name.length > 0);
   }
 
-  private async fetchEmpresa() {
+  async fetchEmpresa() {
     const rows = await this.dataSource.query(`
       SELECT TOP 1
         LTRIM(RTRIM(ISNULL(empresa, ''))) AS EMPRESA,
@@ -83,16 +77,6 @@ export class MasterdataConfigService {
 
   private asText(value: unknown) {
     return String(value ?? '').trim();
-  }
-
-  private asBool(value: unknown) {
-    if (typeof value === 'boolean') return value;
-    if (typeof value === 'number') return value !== 0;
-    if (typeof value === 'string') {
-      const text = value.trim().toLowerCase();
-      return text === '1' || text === 'true';
-    }
-    return false;
   }
 
   private asTextArray(value: unknown) {

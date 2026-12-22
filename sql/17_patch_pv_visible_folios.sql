@@ -7,6 +7,17 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+IF OBJECT_ID(N'dbo.sp_ps_folio_mutex_acquire_set', N'P') IS NULL
+   OR OBJECT_ID(N'dbo.sp_ps_folio_mutex_acquire', N'P') IS NULL
+   OR OBJECT_ID(N'dbo.TR_PV_CTR_FOL_ASVR_PS_MUTEX_GUARD', N'TR') IS NULL
+   OR TYPE_ID(N'dbo.PS_FOLIO_MUTEX_INPUT') IS NULL
+   OR COL_LENGTH(N'dbo.PV_CTR_FOL_ASVR', N'IDFOL_MUTEX_KEY') IS NULL
+   OR COL_LENGTH(N'dbo.PV_CTR_FOL_ASVR', N'IDFOLINICIAL_MUTEX_KEY') IS NULL
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.PV_CTR_FOL_ASVR') AND name = N'UX_PV_CTR_FOL_ASVR_IDFOL_MUTEX_KEY' AND is_unique = 1 AND is_disabled = 0)
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.PV_CTR_FOL_ASVR') AND name = N'UX_PV_CTR_FOL_ASVR_IDFOLINICIAL_MUTEX_KEY' AND is_unique = 1 AND is_disabled = 0)
+   OR EXISTS (SELECT 1 FROM sys.triggers WHERE object_id = OBJECT_ID(N'dbo.TR_PV_CTR_FOL_ASVR_PS_MUTEX_GUARD') AND is_disabled = 1)
+  THROW 57500, N'Instalar y verificar sql/2026-12-21_ps_folio_mutex_helpers.sql antes de aplicar este overlay.', 1;
+GO
 CREATE OR ALTER PROCEDURE dbo.sp_pv_next_visible_folio
   @SUC NVARCHAR(255),
   @TIPO_FOLIO VARCHAR(2),
@@ -162,6 +173,9 @@ BEGIN
   DECLARE @folioTipo VARCHAR(2);
   DECLARE @folioVisible NVARCHAR(255);
   DECLARE @folioConsec INT;
+  DECLARE @mutexCurrent NVARCHAR(255);
+  DECLARE @mutexInitial NVARCHAR(255);
+  DECLARE @mutexExists BIT = 0;
   DECLARE @processNow DATETIME = CAST(
     SYSUTCDATETIME() AT TIME ZONE 'UTC' AT TIME ZONE 'Central Standard Time (Mexico)'
     AS DATETIME
@@ -209,6 +223,17 @@ BEGIN
 
     IF ISNULL(LTRIM(RTRIM(@folioVisible)), '') = ''
       THROW 57110, 'No se pudo generar folio visible para PV_CTR_FOL_ASVR', 1;
+
+    EXEC dbo.sp_ps_folio_mutex_acquire
+      @IDFOL_INPUT = @folioVisible,
+      @ALLOW_CREATE = 1,
+      @IDFOL_CURRENT = @mutexCurrent OUTPUT,
+      @IDFOL_INITIAL = @mutexInitial OUTPUT,
+      @EXISTE = @mutexExists OUTPUT,
+      @IDFOLINICIAL_NUEVO = @folioVisible;
+    IF @mutexExists = 1
+      THROW 57508, N'El folio candidato ya existe o es alias.', 1;
+    SET @folioVisible = @mutexCurrent;
 
     SET @IDFOL_OUT = @folioVisible;
     SET @TRA_OUT = ISNULL(@folioConsec, 0);
@@ -266,6 +291,15 @@ BEGIN
   DECLARE @idfolActual NVARCHAR(255);
   DECLARE @idfolInicial NVARCHAR(255);
   DECLARE @idfolVisibleNuevo NVARCHAR(255);
+  DECLARE @preIdfolActual NVARCHAR(255);
+  DECLARE @preIdfolInicial NVARCHAR(255);
+  DECLARE @preSucDb NVARCHAR(255);
+  DECLARE @preClien FLOAT;
+  DECLARE @preEsta NVARCHAR(255);
+  DECLARE @candidateRequestId INT;
+  DECLARE @mutexCurrent NVARCHAR(255);
+  DECLARE @mutexInitial NVARCHAR(255);
+  DECLARE @mutexExists BIT = 0;
   DECLARE @folioConsecNuevo INT;
   DECLARE @traVisibleNuevo NVARCHAR(255);
   DECLARE @targetOrigenAut VARCHAR(2);
@@ -362,6 +396,10 @@ BEGIN
   DECLARE @headHasTRA BIT = 0;
   DECLARE @headHasIDFOLINICIAL BIT = 0;
   DECLARE @headHasORIGENAUT BIT = 0;
+  DECLARE @mutexInputs dbo.PS_FOLIO_MUTEX_INPUT;
+  DECLARE @mutexResult TABLE (REQUEST_ID INT PRIMARY KEY, IDFOL_CURRENT NVARCHAR(255), IDFOL_INITIAL NVARCHAR(255), EXISTIA BIT);
+  DECLARE @preOrders TABLE (REQUEST_ID INT IDENTITY(2,1) PRIMARY KEY, IDFOL_INPUT NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NOT NULL UNIQUE);
+  DECLARE @postOrders TABLE (IDFOL_INPUT NVARCHAR(255) COLLATE Latin1_General_100_BIN2 NOT NULL PRIMARY KEY);
 
   IF @idfolNorm = ''
     THROW 51001, 'IDFOL es requerido', 1;
@@ -400,13 +438,102 @@ BEGIN
       @sucDb = LTRIM(RTRIM(ISNULL(SUC, ''))),
       @clien = TRY_CONVERT(FLOAT, CLIEN),
       @esta = UPPER(LTRIM(RTRIM(ISNULL(ESTA, ''))))
-    FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK, ROWLOCK)
-    WHERE IDFOL = @idfolNorm
-       OR IDFOLINICIAL = @idfolNorm
-    ORDER BY CASE WHEN IDFOL = @idfolNorm THEN 0 ELSE 1 END, FCN DESC, FCNM DESC;
+    FROM dbo.PV_CTR_FOL_ASVR WITH (NOLOCK)
+    WHERE IDFOL_MUTEX_KEY = UPPER(@idfolNorm) COLLATE Latin1_General_100_BIN2;
+    IF ISNULL(@idfolActual, '') = ''
+    BEGIN
+      SELECT TOP 1
+        @idfolActual = LTRIM(RTRIM(ISNULL(IDFOL, ''))),
+        @idfolInicial = ISNULL(NULLIF(LTRIM(RTRIM(IDFOLINICIAL)), ''), LTRIM(RTRIM(ISNULL(IDFOL, '')))),
+        @sucDb = LTRIM(RTRIM(ISNULL(SUC, ''))),
+        @clien = TRY_CONVERT(FLOAT, CLIEN),
+        @esta = UPPER(LTRIM(RTRIM(ISNULL(ESTA, ''))))
+      FROM dbo.PV_CTR_FOL_ASVR WITH (NOLOCK)
+      WHERE IDFOLINICIAL_MUTEX_KEY = UPPER(@idfolNorm) COLLATE Latin1_General_100_BIN2;
+    END;
 
     IF ISNULL(@idfolActual, '') = ''
       THROW 51004, 'La cotizacion no existe', 1;
+
+    SET @preIdfolActual = @idfolActual;
+    SET @preIdfolInicial = @idfolInicial;
+    SET @preSucDb = @sucDb;
+    SET @preClien = @clien;
+    SET @preEsta = @esta;
+
+    IF ISNULL(@preSucDb, '') = ''
+      THROW 51005, 'La cotizacion no tiene sucursal asignada', 1;
+
+    IF @preEsta LIKE '%PAGAD%'
+      OR @preEsta LIKE '%TRANSMITIR%'
+      OR @preEsta LIKE '%FINAL%'
+      OR @preEsta LIKE '%PROCES%'
+      OR @preEsta LIKE '%CERRAD%'
+      OR @preEsta LIKE '%CANCEL%'
+      OR @preEsta LIKE '%ENVIAD%'
+      OR @preEsta LIKE '%FACTUR%'
+      OR @preEsta LIKE '%TERMIN%'
+      THROW 51007, 'La cotizacion ya no permite cierre en su estado actual', 1;
+
+    INSERT INTO @preOrders (IDFOL_INPUT)
+    SELECT DISTINCT UPPER(LTRIM(RTRIM(CONVERT(NVARCHAR(255), ORD)))) COLLATE Latin1_General_100_BIN2
+    FROM dbo.PV_TICKET_LOG WITH (NOLOCK)
+    WHERE IDFOL = @preIdfolActual
+      AND NULLIF(LTRIM(RTRIM(CONVERT(NVARCHAR(255), ORD))), '') IS NOT NULL;
+
+    SET @targetOrigenAut = CASE WHEN @tipotranNorm = 'VF' THEN 'VF' ELSE 'CA' END;
+    EXEC dbo.sp_pv_next_visible_folio
+      @SUC = @sucDb,
+      @TIPO_FOLIO = @tipotranNorm,
+      @FECHA = @fechaProcesoDate,
+      @IDFOL_OUT = @idfolVisibleNuevo OUTPUT,
+      @CONSEC_OUT = @folioConsecNuevo OUTPUT;
+    IF NULLIF(LTRIM(RTRIM(@idfolVisibleNuevo)), '') IS NULL
+      THROW 51029, 'No se pudo generar folio visible final para la cotizacion', 1;
+    SET @traVisibleNuevo = CONVERT(NVARCHAR(255), @folioConsecNuevo);
+
+    INSERT INTO @mutexInputs (REQUEST_ID, IDFOL_INPUT, ALLOW_CREATE, IDFOLINICIAL_NUEVO)
+    VALUES (1, @idfolNorm, 0, NULL);
+    INSERT INTO @mutexInputs (REQUEST_ID, IDFOL_INPUT, ALLOW_CREATE, IDFOLINICIAL_NUEVO)
+    SELECT REQUEST_ID, IDFOL_INPUT, 1, NULL FROM @preOrders;
+    SELECT @candidateRequestId = ISNULL(MAX(REQUEST_ID), 1) + 1 FROM @preOrders;
+    INSERT INTO @mutexInputs (REQUEST_ID, IDFOL_INPUT, ALLOW_CREATE, IDFOLINICIAL_NUEVO)
+    VALUES (@candidateRequestId, @idfolVisibleNuevo, 1, @idfolVisibleNuevo);
+
+    INSERT INTO @mutexResult (REQUEST_ID, IDFOL_CURRENT, IDFOL_INITIAL, EXISTIA)
+    EXEC dbo.sp_ps_folio_mutex_acquire_set @INPUTS = @mutexInputs;
+    SELECT @idfolActual = IDFOL_CURRENT, @idfolInicial = IDFOL_INITIAL, @mutexExists = EXISTIA
+    FROM @mutexResult WHERE REQUEST_ID = 1;
+    IF @mutexExists <> 1 OR NULLIF(LTRIM(RTRIM(@idfolActual)), '') IS NULL
+      THROW 57506, N'No existe folio para el identificador solicitado.', 1;
+    IF EXISTS (SELECT 1 FROM @mutexResult WHERE REQUEST_ID = @candidateRequestId AND EXISTIA = 1)
+      THROW 57508, N'El folio visible candidato ya existe o es alias.', 1;
+
+    SELECT TOP 1
+      @idfolActual = LTRIM(RTRIM(ISNULL(IDFOL, ''))),
+      @idfolInicial = ISNULL(NULLIF(LTRIM(RTRIM(IDFOLINICIAL)), ''), LTRIM(RTRIM(ISNULL(IDFOL, '')))),
+      @sucDb = LTRIM(RTRIM(ISNULL(SUC, ''))),
+      @clien = TRY_CONVERT(FLOAT, CLIEN),
+      @esta = UPPER(LTRIM(RTRIM(ISNULL(ESTA, ''))))
+    FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK)
+    WHERE IDFOL = @idfolActual;
+    IF ISNULL(@idfolActual, '') = ''
+       OR UPPER(ISNULL(@idfolActual, '')) <> UPPER(ISNULL(@preIdfolActual, ''))
+       OR UPPER(ISNULL(@idfolInicial, '')) <> UPPER(ISNULL(@preIdfolInicial, ''))
+       OR ISNULL(@sucDb, '') <> ISNULL(@preSucDb, '')
+       OR ISNULL(@clien, -1) <> ISNULL(@preClien, -1)
+       OR ISNULL(@esta, '') <> ISNULL(@preEsta, '')
+      THROW 57507, N'Cambiaron datos de cotización durante mutex; reintente el cierre.', 1;
+    SET @idfolNorm = @idfolActual;
+
+    INSERT INTO @postOrders (IDFOL_INPUT)
+    SELECT DISTINCT UPPER(LTRIM(RTRIM(CONVERT(NVARCHAR(255), ORD)))) COLLATE Latin1_General_100_BIN2
+    FROM dbo.PV_TICKET_LOG WITH (UPDLOCK, HOLDLOCK)
+    WHERE IDFOL = @idfolActual
+      AND NULLIF(LTRIM(RTRIM(CONVERT(NVARCHAR(255), ORD))), '') IS NOT NULL;
+    IF EXISTS (SELECT IDFOL_INPUT FROM @preOrders EXCEPT SELECT IDFOL_INPUT FROM @postOrders)
+       OR EXISTS (SELECT IDFOL_INPUT FROM @postOrders EXCEPT SELECT IDFOL_INPUT FROM @preOrders)
+      THROW 57507, N'Cambiaron referencias de cotización durante mutex; reintente el cierre.', 1;
 
     IF @sucDb = ''
       THROW 51005, 'La cotizacion no tiene sucursal asignada', 1;
@@ -668,17 +795,7 @@ BEGIN
     FROM sys.columns
     WHERE object_id = @folFormObjId;
 
-    EXEC dbo.sp_pv_next_visible_folio
-      @SUC = @sucDb,
-      @TIPO_FOLIO = @tipotranNorm,
-      @FECHA = @fechaProcesoDate,
-      @IDFOL_OUT = @idfolVisibleNuevo OUTPUT,
-      @CONSEC_OUT = @folioConsecNuevo OUTPUT;
 
-    IF ISNULL(LTRIM(RTRIM(@idfolVisibleNuevo)), '') = ''
-      THROW 51029, 'No se pudo generar folio visible final para la cotizacion', 1;
-
-    SET @traVisibleNuevo = CONVERT(NVARCHAR(255), @folioConsecNuevo);
 
     SET @sql = N'DELETE FROM ' + @folFormTable + N' WHERE IDFOL = @pIDFOL';
     EXEC sys.sp_executesql

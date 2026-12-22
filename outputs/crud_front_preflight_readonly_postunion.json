@@ -1,0 +1,1642 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T18:00:08.120Z",
+  "permisos": [
+    {
+      "IDGRUPMOD_FRONT": 2,
+      "front": "PV_PROMO_GES",
+      "backend": "promociones",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_AUDIT_MERMA",
+      "backend": "mermas",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_CONSU_MERMA",
+      "backend": "mermas",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_CONT_CAPTURA",
+      "backend": "capturas",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAA_ALM",
+      "backend": "conteos",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAA_ALM",
+      "backend": "datcontctrl",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAA_ALM",
+      "backend": "datdetsvr",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAA_CAT",
+      "backend": "jrq",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAA_MB51",
+      "backend": "datmb51",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAA_MB52",
+      "backend": "datmb52",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAA_MERM",
+      "backend": "mermas",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAA_SUG",
+      "backend": "sugeridos",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAA_TRAN",
+      "backend": "transferencias",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAO_MERMA_AUTORIZADAS",
+      "backend": "mermas-autorizadas",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_ORD_COMP",
+      "backend": "sugeridos",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_REC",
+      "backend": "recepciones",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_REP_TRAN",
+      "backend": "transferencias",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DEV_PROVD",
+      "backend": "devoluciones-proveedor",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 1003,
+      "front": "DAT_CONT_CAPTURA",
+      "backend": "capturas",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "front": "PV_CAJAS",
+      "backend": "factclientshp",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3003,
+      "front": "DAT_CONS_CTAS",
+      "backend": "ctrl-ctas",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3003,
+      "front": "PV_ENTREGA_CG",
+      "backend": "caja-general",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "front": "FACTURA_VIEW",
+      "backend": "facturacion",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "front": "PV_CAJAS",
+      "backend": "factclientshp",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "front": "PV_ENTREGA_CG",
+      "backend": "caja-general",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "front": "PV_CAJAS",
+      "backend": "factclientshp",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "front": "DAT_JAA_MB51",
+      "backend": "datmb51",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "front": "DAT_JAA_MB52",
+      "backend": "datmb52",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "front": "DAT_JAO_COLABORADOR",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "front": "DAT_JAO_MERMA_AUTORIZADAS",
+      "backend": "mermas-autorizadas",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "front": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "front": "DAT_JAO_ORDENES_VENCER",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "front": "DAT_JAO_REP",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "front": "FACTURA",
+      "backend": "facturacion",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "front": "FACTURA_MTTOCLIENTE",
+      "backend": "factclientshp",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "front": "FACTURA_QUADRUM",
+      "backend": "cfdi",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "front": "FACTURA_QUADRUM",
+      "backend": "cfdi_correo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "front": "FACTURA_VIEW",
+      "backend": "facturacion",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "front": "REG_SINREQF",
+      "backend": "facturacion",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "front": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "front": "DAT_JAO_ORDENES_VENCER",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "front": "DAT_JAO_REP",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "front": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "front": "DAT_JAO_ORDENES_VENCER",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "front": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "front": "DAT_JAO_ORDENES_VENCER",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "front": "DAT_JAA_MB51",
+      "backend": "datmb51",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "front": "DAT_JAA_MB52",
+      "backend": "datmb52",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "access",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "front": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 11006,
+      "front": "DAT_CONSU_MERMA",
+      "backend": "mermas",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 11006,
+      "front": "DAT_JAA_MERM",
+      "backend": "mermas",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 11006,
+      "front": "DAT_JAA_TRAN",
+      "backend": "transferencias",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 11006,
+      "front": "DAT_REC",
+      "backend": "recepciones",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 12006,
+      "front": "DAT_JAA_CAT",
+      "backend": "jrq",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 12006,
+      "front": "DAT_JAA_MB51",
+      "backend": "datmb51",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 12006,
+      "front": "DAT_JAA_MB52",
+      "backend": "datmb52",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "front": "DAT_JAA_CAT",
+      "backend": "jrq",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "front": "DAT_JAA_MB51",
+      "backend": "datmb51",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "front": "DAT_JAA_MB52",
+      "backend": "datmb52",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "front": "DAT_JAA_SUG",
+      "backend": "sugeridos",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "front": "DAT_JAA_TRAN",
+      "backend": "transferencias",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "front": "DAT_ORD_COMP",
+      "backend": "sugeridos",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "front": "DAT_JAA_MB51",
+      "backend": "datmb51",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "front": "DAT_JAA_MB52",
+      "backend": "datmb52",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "front": "DAT_JAA_MERM",
+      "backend": "mermas",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "front": "DAT_REC",
+      "backend": "recepciones",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13008,
+      "front": "MOD_VENTAS",
+      "backend": "MOD_VENTAS",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13010,
+      "front": "MOD_VENTAS",
+      "backend": "MOD_VENTAS",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    }
+  ],
+  "front": [
+    {
+      "IDMOD_FRONT": 1,
+      "CODIGO": "CATALOGOS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 2,
+      "CODIGO": "USUARIOS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 3,
+      "CODIGO": "SUCURSALES",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 4,
+      "CODIGO": "DAT_CONT_CAPTURA",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 6,
+      "CODIGO": "DAT_JAA_ALM",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 7,
+      "CODIGO": "DAT_JAA_CAT",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 8,
+      "CODIGO": "DAT_JAA_DESC",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 9,
+      "CODIGO": "DAT_JAA_ETB",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 10,
+      "CODIGO": "DAT_JAA_MB51",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 11,
+      "CODIGO": "DAT_JAA_MERM",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 12,
+      "CODIGO": "DAT_JAA_PROV",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 13,
+      "CODIGO": "DAT_JAA_TRAN",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 14,
+      "CODIGO": "DAT_JAA_TRAS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 15,
+      "CODIGO": "DAT_JAA_VTAS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 16,
+      "CODIGO": "DAT_JAO_CON",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 17,
+      "CODIGO": "DAT_JAO_ORD",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 18,
+      "CODIGO": "DAT_REC",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 19,
+      "CODIGO": "DAT_SEG_FAC",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 20,
+      "CODIGO": "FACTURA",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 21,
+      "CODIGO": "SYS_DAT_MAE",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 1004,
+      "CODIGO": "PV_CAJAS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 2004,
+      "CODIGO": "DAT_JAA_MB52",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 3004,
+      "CODIGO": "DAT_CONS_CTAS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 4004,
+      "CODIGO": "PV_ENTREGA_CG",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 6005,
+      "CODIGO": "FACTURA_VIEW",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 7005,
+      "CODIGO": "REG_SINREQF",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 8005,
+      "CODIGO": "DAT_JAO_ORD_ANULADAS",
+      "ACTIVO": false
+    },
+    {
+      "IDMOD_FRONT": 8006,
+      "CODIGO": "DAT_JAO_ORD_ENTREGADAS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 9005,
+      "CODIGO": "DAT_JAO_ORD_ENVIAR",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 9006,
+      "CODIGO": "DAT_JAO_ORD_ASIGNAR",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 9007,
+      "CODIGO": "DAT_JAO_ORD_RECIBIR",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 9008,
+      "CODIGO": "DAT_JAO_ORD_REGRESAR_TIENDA",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 9009,
+      "CODIGO": "DAT_JAO_ORD_ENTREGAR",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 10005,
+      "CODIGO": "FACTURA_MTTOCLIENTE",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 12005,
+      "CODIGO": "DAT_JAO_ORD_ESTADO",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 12006,
+      "CODIGO": "DAT_JAO_ORD_TRABAJO_TERMINADO",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 13006,
+      "CODIGO": "PV_PROMO_GES",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 14006,
+      "CODIGO": "DAT_AUDIT_MERMA",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 14007,
+      "CODIGO": "DAT_CONSU_MERMA",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 15006,
+      "CODIGO": "DAT_REP_TRAN",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 15007,
+      "CODIGO": "DAT_JAA_SUG",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 16007,
+      "CODIGO": "DAT_ORD_COMP",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 16008,
+      "CODIGO": "DEV_PROVD",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 17008,
+      "CODIGO": "FACTURACION_PRUEBASQUADRUM",
+      "ACTIVO": false
+    },
+    {
+      "IDMOD_FRONT": 18008,
+      "CODIGO": "FACTURA_CSD",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 19008,
+      "CODIGO": "FACTURA_PRUEBAS_QUADRUM",
+      "ACTIVO": false
+    },
+    {
+      "IDMOD_FRONT": 20008,
+      "CODIGO": "FACTURA_QUADRUM",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 21008,
+      "CODIGO": "DAT_JAO_REP",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 21009,
+      "CODIGO": "DAT_JAO_COLABORADOR",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 21010,
+      "CODIGO": "DAT_JAO_ORDENES_VENCER",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 21011,
+      "CODIGO": "DAT_JAO_INSUMO",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 21012,
+      "CODIGO": "DAT_JAO_MERMA_AUTORIZADAS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 22012,
+      "CODIGO": "MOD_VENTAS",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 22013,
+      "CODIGO": "GES_CRED",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 22014,
+      "CODIGO": "DAT_JAO_INSUMO_MAQUILADO",
+      "ACTIVO": true
+    },
+    {
+      "IDMOD_FRONT": 22015,
+      "CODIGO": "DAT_JAO_INSUMO_BISELADO",
+      "ACTIVO": true
+    }
+  ],
+  "backend": [
+    {
+      "IDMODULO": 1,
+      "CODIGO": "deptos",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2,
+      "CODIGO": "puestos",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 3,
+      "CODIGO": "roles",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 4,
+      "CODIGO": "users",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 5,
+      "CODIGO": "dat-suc",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 6,
+      "CODIGO": "access",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 7,
+      "CODIGO": "admin",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 8,
+      "CODIGO": "auth",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 9,
+      "CODIGO": "capturas",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 10,
+      "CODIGO": "conteos",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 11,
+      "CODIGO": "datart",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 12,
+      "CODIGO": "datcontctrl",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 13,
+      "CODIGO": "datdetsvr",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 14,
+      "CODIGO": "datmb51",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 15,
+      "CODIGO": "datmodulos",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 16,
+      "CODIGO": "health",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 17,
+      "CODIGO": "me",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1006,
+      "CODIGO": "datcatuso",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1007,
+      "CODIGO": "datcatreg",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1008,
+      "CODIGO": "datretctrsvr",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1009,
+      "CODIGO": "datretdetsvr",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1010,
+      "CODIGO": "datretdetefecsvr",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1011,
+      "CODIGO": "factclientshp",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1012,
+      "CODIGO": "pvctrfolasvr",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1013,
+      "CODIGO": "pvctrfolform",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1014,
+      "CODIGO": "pvctrords",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1015,
+      "CODIGO": "pvctrordsdet",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1016,
+      "CODIGO": "pvticketlog",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 1017,
+      "CODIGO": "refdetalle",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2006,
+      "CODIGO": "MOD_VENTAS",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2008,
+      "CODIGO": "recepciones",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2011,
+      "CODIGO": "transferencias",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2012,
+      "CODIGO": "sugeridos",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2014,
+      "CODIGO": "devoluciones-proveedor",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2016,
+      "CODIGO": "mermas",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2018,
+      "CODIGO": "datmb52",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2021,
+      "CODIGO": "cfdi",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2022,
+      "CODIGO": "cfdi_correo",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2024,
+      "CODIGO": "facturacion",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2026,
+      "CODIGO": "jrq",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2028,
+      "CODIGO": "ordenes-trabajo",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2030,
+      "CODIGO": "caja-general",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2032,
+      "CODIGO": "mermas-autorizadas",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2034,
+      "CODIGO": "ctrl-ctas",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2036,
+      "CODIGO": "promociones",
+      "ACTIVO": true
+    }
+  ],
+  "grupos_front": [
+    {
+      "IDGRUPMOD_FRONT": 1,
+      "IDMOD_FRONT": 1
+    },
+    {
+      "IDGRUPMOD_FRONT": 1,
+      "IDMOD_FRONT": 2
+    },
+    {
+      "IDGRUPMOD_FRONT": 1,
+      "IDMOD_FRONT": 3
+    },
+    {
+      "IDGRUPMOD_FRONT": 2,
+      "IDMOD_FRONT": 13006
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 4
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 6
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 7
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 10
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 11
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 13
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 14
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 17
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 18
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 2004
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 14006
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 14007
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 15006
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 15007
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 16007
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 16008
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDMOD_FRONT": 21012
+    },
+    {
+      "IDGRUPMOD_FRONT": 1003,
+      "IDMOD_FRONT": 4
+    },
+    {
+      "IDGRUPMOD_FRONT": 2003,
+      "IDMOD_FRONT": 1004
+    },
+    {
+      "IDGRUPMOD_FRONT": 3003,
+      "IDMOD_FRONT": 3004
+    },
+    {
+      "IDGRUPMOD_FRONT": 3003,
+      "IDMOD_FRONT": 4004
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "IDMOD_FRONT": 1004
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "IDMOD_FRONT": 4004
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "IDMOD_FRONT": 6005
+    },
+    {
+      "IDGRUPMOD_FRONT": 4003,
+      "IDMOD_FRONT": 8006
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "IDMOD_FRONT": 1004
+    },
+    {
+      "IDGRUPMOD_FRONT": 6003,
+      "IDMOD_FRONT": 8006
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 10
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 17
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 2004
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 8005
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 8006
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 9005
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 9006
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 9007
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 9008
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 9009
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 12005
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 12006
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 21008
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 21009
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 21010
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 21011
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "IDMOD_FRONT": 21012
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "IDMOD_FRONT": 20
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "IDMOD_FRONT": 6005
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "IDMOD_FRONT": 7005
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "IDMOD_FRONT": 10005
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "IDMOD_FRONT": 17008
+    },
+    {
+      "IDGRUPMOD_FRONT": 8003,
+      "IDMOD_FRONT": 20008
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "IDMOD_FRONT": 17
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "IDMOD_FRONT": 9005
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "IDMOD_FRONT": 9008
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "IDMOD_FRONT": 9009
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "IDMOD_FRONT": 12005
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "IDMOD_FRONT": 12006
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "IDMOD_FRONT": 21008
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "IDMOD_FRONT": 21010
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "IDMOD_FRONT": 17
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "IDMOD_FRONT": 9006
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "IDMOD_FRONT": 9007
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "IDMOD_FRONT": 12006
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "IDMOD_FRONT": 21010
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "IDMOD_FRONT": 22014
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "IDMOD_FRONT": 17
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "IDMOD_FRONT": 9006
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "IDMOD_FRONT": 9007
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "IDMOD_FRONT": 12006
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "IDMOD_FRONT": 21010
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "IDMOD_FRONT": 22015
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "IDMOD_FRONT": 10
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "IDMOD_FRONT": 17
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "IDMOD_FRONT": 2004
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "IDMOD_FRONT": 17
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "IDMOD_FRONT": 8005
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "IDMOD_FRONT": 8006
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "IDMOD_FRONT": 9005
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "IDMOD_FRONT": 9006
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "IDMOD_FRONT": 9007
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "IDMOD_FRONT": 9008
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "IDMOD_FRONT": 9009
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "IDMOD_FRONT": 12005
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "IDMOD_FRONT": 12006
+    },
+    {
+      "IDGRUPMOD_FRONT": 11006,
+      "IDMOD_FRONT": 11
+    },
+    {
+      "IDGRUPMOD_FRONT": 11006,
+      "IDMOD_FRONT": 13
+    },
+    {
+      "IDGRUPMOD_FRONT": 11006,
+      "IDMOD_FRONT": 18
+    },
+    {
+      "IDGRUPMOD_FRONT": 11006,
+      "IDMOD_FRONT": 14007
+    },
+    {
+      "IDGRUPMOD_FRONT": 12006,
+      "IDMOD_FRONT": 7
+    },
+    {
+      "IDGRUPMOD_FRONT": 12006,
+      "IDMOD_FRONT": 10
+    },
+    {
+      "IDGRUPMOD_FRONT": 12006,
+      "IDMOD_FRONT": 2004
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "IDMOD_FRONT": 7
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "IDMOD_FRONT": 10
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "IDMOD_FRONT": 13
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "IDMOD_FRONT": 2004
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "IDMOD_FRONT": 15007
+    },
+    {
+      "IDGRUPMOD_FRONT": 13006,
+      "IDMOD_FRONT": 16007
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "IDMOD_FRONT": 10
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "IDMOD_FRONT": 11
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "IDMOD_FRONT": 17
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "IDMOD_FRONT": 18
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "IDMOD_FRONT": 2004
+    },
+    {
+      "IDGRUPMOD_FRONT": 13008,
+      "IDMOD_FRONT": 22012
+    },
+    {
+      "IDGRUPMOD_FRONT": 13009,
+      "IDMOD_FRONT": 14
+    },
+    {
+      "IDGRUPMOD_FRONT": 13010,
+      "IDMOD_FRONT": 22012
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:14:56.126Z",
+  "audience": [
+    {
+      "id": 4003,
+      "username": "df10xalapa",
+      "role": 4002,
+      "groups": [
+        4003
+      ],
+      "total": false
+    },
+    {
+      "id": 5003,
+      "username": "5001",
+      "role": 12008,
+      "groups": [
+        4003
+      ],
+      "total": false
+    },
+    {
+      "id": 7004,
+      "username": "superp",
+      "role": 4002,
+      "groups": [
+        4003
+      ],
+      "total": false
+    },
+    {
+      "id": 8003,
+      "username": "supervisoroptica",
+      "role": 4002,
+      "groups": [
+        4003
+      ],
+      "total": false
+    },
+    {
+      "id": 9003,
+      "username": "jefeTallerDF01",
+      "role": 7002,
+      "groups": [
+        7003
+      ],
+      "total": false
+    },
+    {
+      "id": 10003,
+      "username": "5036",
+      "role": 4002,
+      "groups": [
+        4003
+      ],
+      "total": false
+    },
+    {
+      "id": 10004,
+      "username": "5028",
+      "role": 4002,
+      "groups": [
+        4003
+      ],
+      "total": false
+    },
+    {
+      "id": 10007,
+      "username": "5030",
+      "role": 4002,
+      "groups": [
+        4003
+      ],
+      "total": false
+    },
+    {
+      "id": 10009,
+      "username": "5066",
+      "role": 4002,
+      "groups": [
+        4003
+      ],
+      "total": false
+    },
+    {
+      "id": 10012,
+      "username": "GENSUPD16",
+      "role": 4002,
+      "groups": [
+        4003
+      ],
+      "total": false
+    },
+    {
+      "id": 12018,
+      "username": "udf01jeftaller",
+      "role": 7002,
+      "groups": [
+        7003
+      ],
+      "total": false
+    },
+    {
+      "id": 15024,
+      "username": "udf01ad02TALLER",
+      "role": 7002,
+      "groups": [
+        7003
+      ],
+      "total": false
+    },
+    {
+      "id": 16024,
+      "username": "udf01auxjef",
+      "role": 7002,
+      "groups": [
+        10006
+      ],
+      "total": false
+    },
+    {
+      "id": 17031,
+      "username": "udf10jefedetaller@ioebusiness.com.mx",
+      "role": 7002,
+      "groups": [
+        7003
+      ],
+      "total": false
+    },
+    {
+      "id": 18034,
+      "username": "superpdf01",
+      "role": 4002,
+      "groups": [
+        4003
+      ],
+      "total": false
+    },
+    {
+      "id": 23035,
+      "username": "udf05jeftaller",
+      "role": 7002,
+      "groups": [
+        7003
+      ],
+      "total": false
+    },
+    {
+      "id": 29045,
+      "username": "GENSUPDF24",
+      "role": 4002,
+      "groups": [
+        4003
+      ],
+      "total": false
+    }
+  ],
+  "limitations": "Membresía actual con precedencia por usuario; no valida sesiones, roles de negocio ni actividad histórica."
+}

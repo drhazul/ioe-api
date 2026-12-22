@@ -1,0 +1,20 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:38:28.821Z",
+  "action": "--apply",
+  "identityBefore": "2037",
+  "identityAfter": "2038",
+  "after": [
+    {
+      "IDMODULO": 2038,
+      "CODIGO": "sucursales",
+      "NOMBRE": "Gestión de sucursales",
+      "ACTIVO": true,
+      "FCNR": "2026-12-19T15:38:28"
+    }
+  ],
+  "limitations": "Ningún grant creado. Reversa comprueba dependencias SQL declaradas, no consumidores externos."
+}

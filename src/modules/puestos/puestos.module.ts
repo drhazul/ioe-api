@@ -1,3 +1,5 @@
+import { AccessModule } from '../access/access.module';
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PuestosController } from './puestos.controller';
@@ -6,9 +8,9 @@ import { DeptosModule } from '../deptos/deptos.module';
 import { RolEntity } from '../roles/rol.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([RolEntity]), DeptosModule],
+  imports: [AccessModule, TypeOrmModule.forFeature([RolEntity]), DeptosModule],
   controllers: [PuestosController],
-  providers: [PuestosService],
+  providers: [ExplicitFrontTotalGuard, PuestosService],
   exports: [TypeOrmModule, PuestosService],
 })
 export class PuestosModule {}

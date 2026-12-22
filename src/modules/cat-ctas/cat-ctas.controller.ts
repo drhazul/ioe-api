@@ -7,18 +7,18 @@ import {
   Post,
   Put,
   Query,
-  Req,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import { CatCtasService } from './cat-ctas.service';
 import { CreateCatCtaDto } from './dto/create-cat-cta.dto';
 import { UpdateCatCtaDto } from './dto/update-cat-cta.dto';
 
 @ApiTags('cat-ctas')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, ExplicitFrontTotalGuard)
 @Controller('cat-ctas')
 export class CatCtasController {
   constructor(private readonly service: CatCtasService) {}
@@ -29,32 +29,30 @@ export class CatCtasController {
     @Query('suc') suc?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
-    @Req() req?: any,
   ) {
-    return this.service.findAll({ search, suc, page, limit }, req?.user);
+    return this.service.findAll({ search, suc, page, limit });
   }
 
   @Get(':cta')
-  findOne(@Param('cta') cta: string, @Req() req?: any) {
-    return this.service.findOne(cta, req?.user);
+  findOne(@Param('cta') cta: string) {
+    return this.service.findOne(cta);
   }
 
   @Post()
-  create(@Body() dto: CreateCatCtaDto, @Req() req?: any) {
-    return this.service.create(dto, req?.user);
+  create(@Body() dto: CreateCatCtaDto) {
+    return this.service.create(dto);
   }
 
   @Put(':cta')
   update(
     @Param('cta') cta: string,
     @Body() dto: UpdateCatCtaDto,
-    @Req() req?: any,
   ) {
-    return this.service.update(cta, dto, req?.user);
+    return this.service.update(cta, dto);
   }
 
   @Delete(':cta')
-  remove(@Param('cta') cta: string, @Req() req?: any) {
-    return this.service.remove(cta, req?.user);
+  remove(@Param('cta') cta: string) {
+    return this.service.remove(cta);
   }
 }

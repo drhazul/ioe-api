@@ -1,0 +1,22 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:44:56.038Z",
+  "checks": {
+    "missingJwt": 401,
+    "invalidJwt": 401,
+    "withoutFrontPermission": 403,
+    "unauthorizedBranch": 403,
+    "authorizedBranch": 201,
+    "batch": 201,
+    "analystBatch": 403,
+    "operationalCatalog": 200,
+    "sharedCatalog": 200,
+    "analystSharedCatalog": 200,
+    "analystOperationalCatalog": 403
+  },
+  "catalogCount": 3,
+  "limitations": "JWT/estrategia/controlador, permisos, rol, sucursales y consultas SELECT de catálogo reales DEV; sesión, auditoría, validación de ORD y SP simuladas. Sin mutación ni UAT."
+}

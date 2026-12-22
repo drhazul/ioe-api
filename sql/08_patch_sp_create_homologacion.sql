@@ -1,6 +1,16 @@
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
+IF OBJECT_ID(N'dbo.sp_ps_folio_mutex_acquire_set', N'P') IS NULL
+   OR OBJECT_ID(N'dbo.sp_ps_folio_mutex_acquire', N'P') IS NULL
+   OR OBJECT_ID(N'dbo.TR_PV_CTR_FOL_ASVR_PS_MUTEX_GUARD', N'TR') IS NULL
+   OR TYPE_ID(N'dbo.PS_FOLIO_MUTEX_INPUT') IS NULL
+   OR COL_LENGTH(N'dbo.PV_CTR_FOL_ASVR', N'IDFOL_MUTEX_KEY') IS NULL
+   OR COL_LENGTH(N'dbo.PV_CTR_FOL_ASVR', N'IDFOLINICIAL_MUTEX_KEY') IS NULL
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.PV_CTR_FOL_ASVR') AND name = N'UX_PV_CTR_FOL_ASVR_IDFOL_MUTEX_KEY' AND is_unique = 1 AND is_disabled = 0)
+   OR NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.PV_CTR_FOL_ASVR') AND name = N'UX_PV_CTR_FOL_ASVR_IDFOLINICIAL_MUTEX_KEY' AND is_unique = 1 AND is_disabled = 0)
+   OR EXISTS (SELECT 1 FROM sys.triggers WHERE object_id = OBJECT_ID(N'dbo.TR_PV_CTR_FOL_ASVR_PS_MUTEX_GUARD') AND is_disabled = 1)
+  THROW 57500, N'Instalar y verificar sql/2026-12-21_ps_folio_mutex_helpers.sql antes de aplicar este overlay.', 1;
 GO
 
 ALTER PROCEDURE dbo.sp_pvctrfolasvr_create
@@ -26,6 +36,9 @@ BEGIN
   DECLARE @folioTipo VARCHAR(2);
   DECLARE @folioVisible NVARCHAR(255);
   DECLARE @folioConsec INT;
+  DECLARE @mutexCurrent NVARCHAR(255);
+  DECLARE @mutexInitial NVARCHAR(255);
+  DECLARE @mutexExists BIT = 0;
   DECLARE @processNow DATETIME = CAST(
     SYSUTCDATETIME() AT TIME ZONE 'UTC' AT TIME ZONE 'Central Standard Time (Mexico)'
     AS DATETIME
@@ -74,6 +87,17 @@ BEGIN
     IF ISNULL(LTRIM(RTRIM(@folioVisible)), '') = ''
       THROW 57110, 'No se pudo generar folio visible para PV_CTR_FOL_ASVR', 1;
 
+    EXEC dbo.sp_ps_folio_mutex_acquire
+      @IDFOL_INPUT = @folioVisible,
+      @ALLOW_CREATE = 1,
+      @IDFOL_CURRENT = @mutexCurrent OUTPUT,
+      @IDFOL_INITIAL = @mutexInitial OUTPUT,
+      @EXISTE = @mutexExists OUTPUT,
+      @IDFOLINICIAL_NUEVO = @folioVisible;
+    IF @mutexExists = 1
+      THROW 57508, N'El folio candidato ya existe o es alias.', 1;
+    SET @folioVisible = @mutexCurrent;
+
     SET @IDFOL_OUT = @folioVisible;
     SET @TRA_OUT = ISNULL(@folioConsec, 0);
 
@@ -101,7 +125,7 @@ BEGIN
 END;
 GO
 
-ALTER PROCEDURE dbo.sp_ps_folio_create
+CREATE OR ALTER PROCEDURE dbo.sp_ps_folio_create
   @SUC VARCHAR(4),
   @TER NVARCHAR(50) = NULL,
   @OPV NVARCHAR(255),
@@ -116,17 +140,19 @@ BEGIN
   DECLARE @terNorm NVARCHAR(50) = NULLIF(LTRIM(RTRIM(ISNULL(@TER, ''))), '');
   DECLARE @opvNorm NVARCHAR(255) = LTRIM(RTRIM(ISNULL(@OPV, '')));
   DECLARE @idfol NVARCHAR(255);
+  DECLARE @mutexCurrent NVARCHAR(255);
+  DECLARE @mutexInitial NVARCHAR(255);
+  DECLARE @mutexExists BIT = 0;
   DECLARE @nextTra INT;
-  DECLARE @processNow DATETIME = CAST(
-    SYSUTCDATETIME() AT TIME ZONE 'UTC' AT TIME ZONE 'Central Standard Time (Mexico)'
-    AS DATETIME
-  );
-  DECLARE @processDate DATE = CONVERT(DATE, @processNow);
-  DECLARE @lockResult INT;
-  DECLARE @lockResource NVARCHAR(100);
+  DECLARE @instanteUtc DATETIME2(7) = SYSUTCDATETIME();
+  DECLARE @fechaProceso DATETIME = CONVERT(DATETIME, ((@instanteUtc AT TIME ZONE 'UTC') AT TIME ZONE 'Central Standard Time (Mexico)'));
+  DECLARE @fechaProcesoDate DATE = CONVERT(DATE, @fechaProceso);
 
-  IF @sucNorm = '' THROW 57001, 'SUC es requerido', 1;
-  IF @opvNorm = '' THROW 57002, 'OPV es requerido', 1;
+  IF @sucNorm = ''
+    THROW 57001, 'SUC es requerido', 1;
+
+  IF @opvNorm = ''
+    THROW 57002, 'OPV es requerido', 1;
 
   BEGIN TRY
     IF @@TRANCOUNT = 0
@@ -135,46 +161,80 @@ BEGIN
       BEGIN TRANSACTION;
     END;
 
-    SET @lockResource = 'PS_FOLIO_CREATE_' + @sucNorm;
+    EXEC dbo.sp_pv_next_visible_folio
+      @SUC = @sucNorm,
+      @TIPO_FOLIO = 'CP',
+      @FECHA = @fechaProcesoDate,
+      @IDFOL_OUT = @idfol OUTPUT,
+      @CONSEC_OUT = @nextTra OUTPUT;
 
-    EXEC @lockResult = sp_getapplock
-      @Resource = @lockResource,
-      @LockMode = 'Exclusive',
-      @LockOwner = 'Transaction',
-      @LockTimeout = 15000;
+    IF ISNULL(LTRIM(RTRIM(@idfol)), '') = ''
+      THROW 57003, 'No se pudo generar folio CP para Pago de Servicios', 1;
 
-    IF @lockResult < 0 THROW 57003, 'No se pudo obtener lock para crear folio PS', 1;
-
-    SELECT @nextTra = ISNULL(MAX(TRY_CONVERT(INT, TRA)), 0) + 1
-    FROM dbo.PV_CTR_FOL_ASVR WITH (UPDLOCK, HOLDLOCK)
-    WHERE UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) = @sucNorm;
-
-    IF @nextTra IS NULL OR @nextTra < 1 SET @nextTra = 1;
-
-    SET @idfol = CONCAT('PS',@sucNorm,'-',CONVERT(VARCHAR(8), @processDate, 112),'-',RIGHT('000000' + CAST(@nextTra AS VARCHAR(10)), 6));
-
-    WHILE EXISTS (SELECT 1 FROM dbo.PV_CTR_FOL_ASVR WHERE IDFOL = @idfol)
-    BEGIN
-      SET @nextTra = @nextTra + 1;
-      SET @idfol = CONCAT('PS',@sucNorm,'-',CONVERT(VARCHAR(8), @processDate, 112),'-',RIGHT('000000' + CAST(@nextTra AS VARCHAR(10)), 6));
-    END;
+    EXEC dbo.sp_ps_folio_mutex_acquire
+      @IDFOL_INPUT = @idfol,
+      @ALLOW_CREATE = 1,
+      @IDFOL_CURRENT = @mutexCurrent OUTPUT,
+      @IDFOL_INITIAL = @mutexInitial OUTPUT,
+      @EXISTE = @mutexExists OUTPUT,
+      @IDFOLINICIAL_NUEVO = @idfol;
+    IF @mutexExists = 1
+      THROW 57508, N'El folio PS candidato ya existe o ya es alias.', 1;
+    SET @idfol = @mutexCurrent;
 
     INSERT INTO dbo.PV_CTR_FOL_ASVR (
-      IDFOL, CLIEN, FCN, SUC, TER, TRA, OPV, ESTA, IMPT, FPGO, IMPP, AUT, REQF, FCNM, OPVM,
-      IDFOLINICIAL, ORIGEN_AUT
+      IDFOL,
+      CLIEN,
+      FCN,
+      SUC,
+      TER,
+      TRA,
+      OPV,
+      ESTA,
+      IMPT,
+      FPGO,
+      IMPP,
+      AUT,
+      REQF,
+      FCNM,
+      OPVM,
+      IDFOLINICIAL,
+      ORIGEN_AUT
     )
     VALUES (
-      @idfol, 1, @processNow, @sucNorm, @terNorm, CAST(@nextTra AS NVARCHAR(20)), @opvNorm,
-      'PENDIENTE', 0, NULL, 0, 'PS', 0, @processNow, @opvNorm,
-      @idfol, 'CA'
+      @idfol,
+      1,
+      @fechaProceso,
+      @sucNorm,
+      @terNorm,
+      CAST(@nextTra AS NVARCHAR(20)),
+      @opvNorm,
+      'PENDIENTE',
+      0,
+      NULL,
+      0,
+      'PS',
+      0,
+      @fechaProceso,
+      @opvNorm,
+      @idfol,
+      'CA'
     );
 
-    IF @startedTran = 1 AND @@TRANCOUNT > 0 COMMIT TRANSACTION;
+    IF @startedTran = 1 AND @@TRANCOUNT > 0
+      COMMIT TRANSACTION;
 
-    SELECT @idfol AS IDFOL, @sucNorm AS SUC, CAST(@nextTra AS NVARCHAR(20)) AS TRA, @opvNorm AS OPV, 'PENDIENTE' AS ESTA, 'CA' AS ORIGEN_AUT;
+    SELECT
+      @idfol AS IDFOL,
+      @sucNorm AS SUC,
+      CAST(@nextTra AS NVARCHAR(20)) AS TRA,
+      @opvNorm AS OPV,
+      'PENDIENTE' AS ESTA,
+      'CA' AS ORIGEN_AUT;
   END TRY
   BEGIN CATCH
-    IF @startedTran = 1 AND @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    IF @startedTran = 1 AND @@TRANCOUNT > 0
+      ROLLBACK TRANSACTION;
     THROW;
   END CATCH
 END;

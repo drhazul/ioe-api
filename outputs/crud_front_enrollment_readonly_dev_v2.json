@@ -1,0 +1,77 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T18:04:13.994Z",
+  "comparedTo": "2026-12-19T17:17:34.580Z",
+  "roleRowsBefore": 27,
+  "roleRowsAfter": 27,
+  "sameRoles": true,
+  "sameUserTotals": true,
+  "userTotalsBeforeOnly": [],
+  "userTotalsAfterOnly": [],
+  "branchTotals": [
+    {
+      "MODULO": "DAT_CONS_CTAS",
+      "ACTIVO": true,
+      "total": "18"
+    },
+    {
+      "MODULO": "DAT_CONT_CAPTURA",
+      "ACTIVO": true,
+      "total": "7"
+    },
+    {
+      "MODULO": "DAT_JAA_ALM",
+      "ACTIVO": true,
+      "total": "10"
+    },
+    {
+      "MODULO": "DAT_JAA_MERM",
+      "ACTIVO": true,
+      "total": "14"
+    },
+    {
+      "MODULO": "DAT_JAO_ORD",
+      "ACTIVO": false,
+      "total": "2"
+    },
+    {
+      "MODULO": "DAT_JAO_ORD",
+      "ACTIVO": true,
+      "total": "62"
+    },
+    {
+      "MODULO": "FACTURA",
+      "ACTIVO": true,
+      "total": "19"
+    },
+    {
+      "MODULO": "FACTURA_MTTOCLIENTE",
+      "ACTIVO": true,
+      "total": "17"
+    },
+    {
+      "MODULO": "MOD_VENTAS",
+      "ACTIVO": true,
+      "total": "22"
+    },
+    {
+      "MODULO": "PV_ENTREGA_CG",
+      "ACTIVO": true,
+      "total": "11"
+    },
+    {
+      "MODULO": "PV_PROMO_GES",
+      "ACTIVO": true,
+      "total": "14"
+    },
+    {
+      "MODULO": "REG_SINREQF",
+      "ACTIVO": true,
+      "total": "11"
+    }
+  ],
+  "limitations": "Conteos de usuario por grupo no verifican identidad individual; sucursales son línea base actual sin comparación previa."
+}

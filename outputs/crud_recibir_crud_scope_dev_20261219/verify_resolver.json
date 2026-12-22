@@ -1,0 +1,112 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:35:21.504Z",
+  "users": [
+    {
+      "id": 1002,
+      "total": true,
+      "branches": 0
+    },
+    {
+      "id": 9003,
+      "total": false,
+      "branches": 1
+    },
+    {
+      "id": 12018,
+      "total": false,
+      "branches": 5
+    },
+    {
+      "id": 12019,
+      "total": false,
+      "branches": 5
+    },
+    {
+      "id": 12020,
+      "total": false,
+      "branches": 4
+    },
+    {
+      "id": 12021,
+      "total": false,
+      "branches": 4
+    },
+    {
+      "id": 12022,
+      "total": false,
+      "branches": 3
+    },
+    {
+      "id": 12024,
+      "total": false,
+      "branches": 3
+    },
+    {
+      "id": 12025,
+      "total": false,
+      "branches": 1
+    },
+    {
+      "id": 12026,
+      "total": false,
+      "branches": 1
+    },
+    {
+      "id": 14022,
+      "total": false,
+      "branches": 8
+    },
+    {
+      "id": 15024,
+      "total": false,
+      "branches": 9
+    },
+    {
+      "id": 16024,
+      "total": false,
+      "branches": 7
+    },
+    {
+      "id": 17027,
+      "total": true,
+      "branches": 0
+    },
+    {
+      "id": 17029,
+      "total": true,
+      "branches": 0
+    },
+    {
+      "id": 17030,
+      "total": true,
+      "branches": 0
+    },
+    {
+      "id": 17031,
+      "total": false,
+      "branches": 9
+    },
+    {
+      "id": 17032,
+      "total": false,
+      "branches": 1
+    },
+    {
+      "id": 17033,
+      "total": false,
+      "branches": 1
+    },
+    {
+      "id": 23035,
+      "total": false,
+      "branches": 1
+    }
+  ],
+  "condecalCrudGranted": true,
+  "condecalRoleDenied": true,
+  "limitations": "CRUD, roles y sucursales DEV reales; usuario de sesión y validación de ORD simulados, sin SP ni UAT."
+}

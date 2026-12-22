@@ -1,0 +1,40 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:10:47.479Z",
+  "activeUsers": 74,
+  "count": {
+    "read": 11,
+    "create": 9,
+    "update": 9,
+    "delete": 9,
+    "scopeTotal": 6,
+    "scopeAssigned": 0,
+    "scopeOwnFallback": 68,
+    "scopeNone": 0
+  },
+  "catalog": {
+    "assignedOrTotal": 11,
+    "withoutRead": 0,
+    "withoutCreate": 2,
+    "withoutUpdate": 2,
+    "withoutDelete": 2
+  },
+  "massive": {
+    "distinctRecordedIdentities": 3,
+    "activeMatched": 3,
+    "activeMatchedWithoutUpdate": 1,
+    "unmatchedIdentities": 0
+  },
+  "audit": {
+    "totalEvents": 4546,
+    "activeMatchedEvents": 4546,
+    "activeMatchedEventsWithoutFlag": 1085,
+    "activeMatchedUsersWithoutFlag": 1
+  },
+  "flagsDefinition": "Conteos por bandera exigen R y la operacion; no cruzan sucursal. POST de audit requiere C y U de manera conservadora pues puede ser carga masiva.",
+  "scopeDefinition": "Simulacion de DatArtAccess: total explicito, asignaciones activas o sucursal propia distinta de 000 y sin comas",
+  "limitations": "Corte agregado de usuarios activos; historial de staging solo identifica cargas retenidas y no prueba exito ni uso individual actual. AUDIT_LOG puede ser incompleto y POST combina alta y carga; no comprueba sesiones JWT, consumidores externos ni autorizacion de una sucursal concreta. Las rutas actuales datart no aplican estas banderas."
+}

@@ -41,6 +41,13 @@ export interface ResumenFilaCsd {
   quadrumComplementoPagoHabilitado: boolean;
 }
 
+/** Estado minimo de CSD asociado a folios concretos de QUADRUM. */
+export interface EstadoCsdFolio {
+  idFol: string;
+  tieneCsd: boolean;
+  noCertificado: string | null;
+}
+
 export interface GuardarFilaCsd {
   rfc: string;
   nombre?: string;
@@ -212,6 +219,35 @@ export class CsdRepositorio {
         r.QUADRUM_COMPLEMENTO_PAGO_HABILITADO,
       ),
       usuarioAlta: r.USUARIO_ALTA,
+    }));
+  }
+
+  /** Devuelve solo existencia/numero de CSD para los folios solicitados. */
+  async estadosPorFolios(idFols: readonly string[]): Promise<EstadoCsdFolio[]> {
+    await this.assertTabla();
+    if (idFols.length === 0) return [];
+    const parametros = [...idFols];
+    const lista = parametros.map((_, i) => `@${i}`).join(', ');
+    const rows: {
+      IDFOL: string;
+      NO_CERTIFICADO: string | null;
+    }[] = await this.dataSource.query(
+      `SELECT V.IDFOL,
+              C.NO_CERTIFICADO
+         FROM dbo.FAC_SVR_SHAP V
+         OUTER APPLY (
+           SELECT TOP (1) C.NO_CERTIFICADO
+             FROM dbo.FACT_CSD C
+            WHERE C.RFC = V.RfcEmisor AND C.ACTIVO = 1
+            ORDER BY C.VIGENCIA_HASTA DESC, C.NO_CERTIFICADO DESC
+         ) C
+        WHERE V.IDFOL IN (${lista})`,
+      parametros,
+    );
+    return (rows ?? []).map((row) => ({
+      idFol: row.IDFOL,
+      tieneCsd: Boolean(row.NO_CERTIFICADO),
+      noCertificado: row.NO_CERTIFICADO ?? null,
     }));
   }
 

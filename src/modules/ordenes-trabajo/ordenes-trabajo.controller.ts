@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  ForbiddenException,
   Param,
   Patch,
   Post,
@@ -15,6 +16,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
+import { AccessService } from '../access/access.service';
 import { ListOrdenesTrabajoQueryDto } from './dto/list-ordenes-trabajo-query.dto';
 import { MermasAutorizadasQueryDto } from './dto/mermas-autorizadas-query.dto';
 import {
@@ -48,7 +50,10 @@ import { OrdenesTrabajoService } from './ordenes-trabajo.service';
 @UseGuards(JwtAuthGuard)
 @Controller('ordenes-trabajo')
 export class OrdenesTrabajoController {
-  constructor(private readonly service: OrdenesTrabajoService) {}
+  constructor(
+    private readonly service: OrdenesTrabajoService,
+    private readonly access: AccessService,
+  ) {}
 
   @Get()
   list(
@@ -58,12 +63,22 @@ export class OrdenesTrabajoController {
     return this.service.list(query, user);
   }
 
+  @Get('vencer/:iord/detalle')
+  getOrdenesVencerDetail(
+    @Param('iord') iord: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.getOrdenesVencerDetail(iord, user);
+  }
+
   @Get('mermas-autorizadas')
   listMermasAutorizadas(
     @Query() query: MermasAutorizadasQueryDto,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.listMermasAutorizadas(query, user);
+    return this.withMermasAutorizadasRead(user, () =>
+      this.service.listMermasAutorizadas(query, user),
+    );
   }
 
   @Get('mermas-autorizadas/filtros')
@@ -71,7 +86,9 @@ export class OrdenesTrabajoController {
     @Query() query: MermasAutorizadasQueryDto,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.listMermasAutorizadas(query, user, true);
+    return this.withMermasAutorizadasRead(user, () =>
+      this.service.listMermasAutorizadas(query, user, true),
+    );
   }
 
   @Get('mermas-autorizadas/excel')
@@ -80,14 +97,37 @@ export class OrdenesTrabajoController {
     @CurrentUser() user: JwtPayload,
     @Res() res: Response,
   ) {
-    const buffer = await this.service.exportMermasAutorizadasExcel(query, user);
-    res.set({
-      'Content-Type':
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'Content-Disposition':
-        'attachment; filename="mermas_autorizadas_taller.xlsx"',
+    await this.withMermasAutorizadasRead(user, async () => {
+      const buffer = await this.service.exportMermasAutorizadasExcel(
+        query,
+        user,
+      );
+      res.set({
+        'Content-Type':
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition':
+          'attachment; filename="mermas_autorizadas_taller.xlsx"',
+      });
+      res.send(buffer);
     });
-    res.send(buffer);
+  }
+
+  private async withMermasAutorizadasRead<T>(
+    user: JwtPayload,
+    operation: () => Promise<T>,
+  ) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_MERMA_AUTORIZADAS',
+      'mermas-autorizadas',
+      true,
+    );
+    if (!permissions.canRead) {
+      throw new ForbiddenException(
+        'Sin permiso de lectura para mermas autorizadas.',
+      );
+    }
+    return operation();
   }
 
   @Get('export/excel')
@@ -147,6 +187,24 @@ export class OrdenesTrabajoController {
   @Get(':iord')
   getByIord(@Param('iord') iord: string, @CurrentUser() user: JwtPayload) {
     return this.service.getByIord(iord, user);
+  }
+
+  @Get('reportes/:iord/detalle')
+  getReportDetail(@Param('iord') iord: string, @CurrentUser() user: JwtPayload) {
+    return this.service.getReportDetail(iord, user);
+  }
+
+  @Get('estado/:iord/detalle')
+  getConsultaEstadoDetail(
+    @Param('iord') iord: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.getConsultaEstadoDetail(iord, user);
+  }
+
+  @Get('entregadas/:iord/detalle')
+  getEntregadasDetail(@Param('iord') iord: string, @CurrentUser() user: JwtPayload) {
+    return this.service.getEntregadasDetail(iord, user);
   }
 
   @Get(':iord/detalle')
@@ -311,9 +369,23 @@ export class OrdenesTrabajoController {
   @Get('asignar/colaboradores')
   listarColaboradoresAsignar(
     @Query('suc') suc: string,
+    @Query('context') context: string | undefined,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.listarColaboradoresAsignar(suc, user);
+    return this.service.listarColaboradoresAsignar(
+      suc,
+      user,
+      false,
+      context,
+    );
+  }
+
+  @Get('asignar/colaboradores-operacion')
+  listarColaboradoresParaAsignar(
+    @Query('suc') suc: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.listarColaboradoresAsignar(suc, user, true);
   }
 
   @Post('asignar/validar')

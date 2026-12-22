@@ -1,0 +1,137 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e",
+    "utc": "2026-12-19T22:03:45.9773197"
+  },
+  "front": [
+    {
+      "IDMOD_FRONT": 4,
+      "CODIGO": "DAT_CONT_CAPTURA",
+      "NOMBRE": "Captura de inventario por Almacen",
+      "ACTIVO": true
+    }
+  ],
+  "backend": [
+    {
+      "IDMODULO": 9,
+      "CODIGO": "capturas",
+      "NOMBRE": "Capturas",
+      "ACTIVO": true
+    }
+  ],
+  "frontGroups": [
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "NOMBRE": "JEFE INV",
+      "ACTIVO": true,
+      "IDROL": 1,
+      "ROL": "Administrador",
+      "ENROLADO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 1003,
+      "NOMBRE": "TOMADOR INV",
+      "ACTIVO": true,
+      "IDROL": 1,
+      "ROL": "Administrador",
+      "ENROLADO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "NOMBRE": "JEFE INV",
+      "ACTIVO": true,
+      "IDROL": 2,
+      "ROL": "JEFE DE INVENTARIOS",
+      "ENROLADO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 1003,
+      "NOMBRE": "TOMADOR INV",
+      "ACTIVO": true,
+      "IDROL": 1002,
+      "ROL": "TOMADOR DE INVENTARIOS",
+      "ENROLADO": true
+    }
+  ],
+  "directUsers": [
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "IDUSUARIO": 5003,
+      "USERNAME": "5001",
+      "IDROL": 12008,
+      "ESTATUS": "ACTIVO",
+      "SUC": "DF01",
+      "ACTIVO": false
+    }
+  ],
+  "crud": [
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "GRUPO": "JEFE INV",
+      "IDMOD_FRONT": 4,
+      "FRONT": "DAT_CONT_CAPTURA",
+      "IDMODULO": 9,
+      "BACKEND": "capturas",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true,
+      "FCNR": "2026-12-17T23:03:26"
+    },
+    {
+      "IDGRUPMOD_FRONT": 1003,
+      "GRUPO": "TOMADOR INV",
+      "IDMOD_FRONT": 4,
+      "FRONT": "DAT_CONT_CAPTURA",
+      "IDMODULO": 9,
+      "BACKEND": "capturas",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true,
+      "FCNR": "2026-12-17T23:03:26"
+    }
+  ],
+  "ums": [
+    {
+      "MODULO": "DAT_CONT_CAPTURA",
+      "filas": "7",
+      "activas": 7
+    }
+  ],
+  "legacy": [
+    {
+      "IDROL": 2,
+      "IDGRUP_MODULO": 3,
+      "BACKEND_GROUP": "JEFE INV",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDROL": 1,
+      "IDGRUP_MODULO": 1003,
+      "BACKEND_GROUP": "TOMADOR INV",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDROL": 1002,
+      "IDGRUP_MODULO": 1003,
+      "BACKEND_GROUP": "TOMADOR INV",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    }
+  ]
+}

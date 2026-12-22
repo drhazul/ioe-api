@@ -1,0 +1,102 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:29:24.002Z",
+  "usage": [
+    {
+      "USERNAME": "admin",
+      "suc_propia": "000",
+      "SUC": "000",
+      "filas": "6",
+      "lotes": 1
+    },
+    {
+      "USERNAME": "admin",
+      "suc_propia": "000",
+      "SUC": "DF04",
+      "filas": "1",
+      "lotes": 1
+    },
+    {
+      "USERNAME": "admin",
+      "suc_propia": "000",
+      "SUC": "DF14",
+      "filas": "1",
+      "lotes": 1
+    },
+    {
+      "USERNAME": "udf01ja04",
+      "suc_propia": "DF01",
+      "SUC": "000",
+      "filas": "12",
+      "lotes": 2
+    },
+    {
+      "USERNAME": "udf01ja04",
+      "suc_propia": "DF01",
+      "SUC": "DF01",
+      "filas": "6594",
+      "lotes": 59
+    },
+    {
+      "USERNAME": "udf01ja04",
+      "suc_propia": "DF01",
+      "SUC": "DF04",
+      "filas": "6637",
+      "lotes": 86
+    },
+    {
+      "USERNAME": "udf01ja04",
+      "suc_propia": "DF01",
+      "SUC": "DF05",
+      "filas": "178",
+      "lotes": 67
+    },
+    {
+      "USERNAME": "udf01ja04",
+      "suc_propia": "DF01",
+      "SUC": "DF06",
+      "filas": "5967",
+      "lotes": 79
+    },
+    {
+      "USERNAME": "udf01ja04",
+      "suc_propia": "DF01",
+      "SUC": "DF14",
+      "filas": "5463",
+      "lotes": 25
+    },
+    {
+      "USERNAME": "udf01ja04",
+      "suc_propia": "DF01",
+      "SUC": "DF16",
+      "filas": "5886",
+      "lotes": 40
+    }
+  ],
+  "scopes": [
+    {
+      "USUARIO": "5001",
+      "SUC": "DF01"
+    },
+    {
+      "USUARIO": "5001",
+      "SUC": "DF04"
+    },
+    {
+      "USUARIO": "5001",
+      "SUC": "DF05"
+    },
+    {
+      "USUARIO": "5001",
+      "SUC": "DF06"
+    },
+    {
+      "USUARIO": "5001",
+      "SUC": "DF14"
+    }
+  ],
+  "limitations": "Solo lotes COMMITTED aún presentes y enlazables por AUDIT_LOG; auditoría puede ser incompleta, no demuestra permisos vigentes."
+}

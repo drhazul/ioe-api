@@ -49,6 +49,7 @@ async function bootstrap() {
       'Content-Type',
       'Authorization',
       'X-Device-Id',
+      'X-IOE-Vista',
       'X-Cajon-Estado-Token',
     ],
   });

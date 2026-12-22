@@ -1,0 +1,12 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:21:14.867Z",
+  "action": "--ensayo",
+  "after": {
+    "grants": [],
+    "scopes": []
+  }
+}

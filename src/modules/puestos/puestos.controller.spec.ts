@@ -1,3 +1,4 @@
+import { AccessService } from '../access/access.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PuestosController } from './puestos.controller';
 import { PuestosService } from './puestos.service';
@@ -9,6 +10,7 @@ describe('PuestosController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [PuestosController],
       providers: [
+        { provide: AccessService, useValue: { hasExplicitFrontTotal: jest.fn() } },
         {
           provide: PuestosService,
           useValue: {

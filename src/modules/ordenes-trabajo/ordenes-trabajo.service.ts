@@ -1,3 +1,5 @@
+import { AccessService } from '../access/access.service';
+import { parseIdentityNumber } from '../../common/security/admin-identity';
 import {
   BadRequestException,
   ForbiddenException,
@@ -90,23 +92,6 @@ type OrdenesTrabajoPanelCatalogs = {
 @Injectable()
 export class OrdenesTrabajoService {
   private readonly logger = new Logger(OrdenesTrabajoService.name);
-  private static readonly MODULE_CODES = [
-    'DAT_JAO_ORD',
-    'DAT_JAO_MERMA_AUTORIZADAS',
-    'DAT_JAO_ORD_ESTADO',
-    'DAT_JAO_ORD_ANULADAS',
-    'DAT_JAO_ORD_ENTREGADAS',
-    'DAT_JAO_ORD_GARANTIA',
-    'DAT_JAO_ORD_GARANTIAS',
-    'DAT_JAO_ORD_TRABAJO_TERMINADO',
-    'DAT_JAO_ORD_TERMINADO',
-    'DAT_JAO_ORD_FINALIZAR',
-    'DAT_JAO_ORDS',
-    'DAT_JAO_TALLER',
-    'DAT_JAO_BISEL',
-    'PV_ORDS',
-  ] as const;
-  private static readonly MODULE_CODES_INV_SCOPE = ['DAT_JAA_ALM'] as const;
   private flowVisibilityTableExists: boolean | null = null;
   private laboratoriosSchemaCache: {
     expiresAt: number;
@@ -125,7 +110,6 @@ export class OrdenesTrabajoService {
     string,
     Promise<OrdenesTrabajoPanelCatalogs>
   >();
-  private readonly flowVisibilityPanelConfigCache = new Map<string, boolean>();
   private readonly mermasFilterOptionsCache = new Map<
     string,
     { expiresAt: number; value: MermasAutorizadasFilterOptions }
@@ -144,6 +128,7 @@ export class OrdenesTrabajoService {
     private readonly dataSource: DataSource,
     private readonly audit: AuditService,
     private readonly config: ConfigService,
+    private readonly access: AccessService,
   ) {}
 
   private buildOrdLaboratorioJoinSql(ordAlias: string, labAlias: string) {
@@ -213,6 +198,21 @@ export class OrdenesTrabajoService {
       query.ordenesVencerMode === true &&
       query.reportMode !== true &&
       panelMode === 'estado';
+    if (query.reportMode !== true && (panelMode === 'operativo' || panelMode === 'anulados')) {
+      await this.assertOrdenesTrabajoRead(user);
+    }
+    if (isOrdenesVencerMode) await this.assertOrdenesVencerRead(user);
+    if (query.reportMode === true) await this.assertReportesTallerRead(user);
+    if (query.reportMode !== true && panelMode === 'entregadas') {
+      await this.assertEntregadasRead(user);
+    }
+    if (
+      query.reportMode !== true &&
+      panelMode === 'estado' &&
+      !isOrdenesVencerMode
+    ) {
+      await this.assertConsultaEstadoRead(user);
+    }
     // Órdenes a Vencer es una consulta transversal: no hereda los flujos
     // asignados a un rol específico en los paneles operativo o Estado.
     const [roleCodeRaw, isControlCalidadOrdenesPanelUser] = await Promise.all([
@@ -242,7 +242,19 @@ export class OrdenesTrabajoService {
     // El alcance por sucursal y los permisos de flujo son independientes una
     // vez resuelto el rol; consultarlos juntos reduce viajes secuenciales a SQL.
     const [scope, allowedStatusCodes] = await Promise.all([
-      this.resolveSucScope(user, query.suc ?? null, roleCode),
+      this.resolveSucScope(
+        user,
+        query.suc ?? null,
+        query.reportMode
+          ? 'DAT_JAO_REP'
+          : isOrdenesVencerMode
+            ? 'DAT_JAO_ORDENES_VENCER'
+            : panelMode === 'estado'
+              ? 'DAT_JAO_ORD_ESTADO'
+              : panelMode === 'entregadas'
+                ? 'DAT_JAO_ORD_ENTREGADAS'
+                : 'DAT_JAO_ORD',
+      ),
       isOrdenesVencerMode
         ? this.resolveAllFlowStatusCodes()
         : this.resolveAllowedStatusCodes(user, panelRoleCode, dataPanelMode),
@@ -306,36 +318,39 @@ export class OrdenesTrabajoService {
       needsIncidenciaOptions,
       canUseOtros,
     ]);
-    const {
-      flowStatusOptions,
-      laboratorios,
-      incidenciaOptions,
-      otrosOptions,
-    } = await this.resolveCachedPanelCatalogs(panelCatalogKey, () =>
-      Promise.all([
-        this.resolveFlowStatusOptions(flowCatalogStatusCodes, includeNullFlow),
-        this.resolveLaboratorios(scope),
-        needsIncidenciaOptions
-          ? this.resolveIncidenciaOptions()
-          : Promise.resolve([]),
-        canUseOtros
-          ? this.dataSource.query(`
+    const { flowStatusOptions, laboratorios, incidenciaOptions, otrosOptions } =
+      await this.resolveCachedPanelCatalogs(panelCatalogKey, () =>
+        Promise.all([
+          this.resolveFlowStatusOptions(
+            flowCatalogStatusCodes,
+            includeNullFlow,
+          ),
+          this.resolveLaboratorios(scope),
+          needsIncidenciaOptions
+            ? this.resolveIncidenciaOptions()
+            : Promise.resolve([]),
+          canUseOtros
+            ? this.dataSource.query(`
           SELECT CAST(TRY_CONVERT(INT, CMOV) AS NVARCHAR(30)) AS value,
                  LTRIM(RTRIM(TXTM)) AS label
           FROM dbo.DAT_CMOV
           WHERE TRY_CONVERT(INT, CMOV) = 455
         `)
-          : Promise.resolve([]),
-      ]).then(
-        ([flowStatusOptions, laboratorios, incidenciaOptions, otrosOptions]) =>
-          ({
+            : Promise.resolve([]),
+        ]).then(
+          ([
+            flowStatusOptions,
+            laboratorios,
+            incidenciaOptions,
+            otrosOptions,
+          ]) => ({
             flowStatusOptions,
             laboratorios,
             incidenciaOptions,
             otrosOptions,
           }),
-      ),
-    );
+        ),
+      );
     if (this.shouldDeferPanel(query, panelMode, scope.isAdmin)) {
       return {
         ok: true,
@@ -345,6 +360,7 @@ export class OrdenesTrabajoService {
         roleCode: panelResponseRoleCode,
         panelMode,
         showFlowHistoryDetails,
+        accesoTotal: scope.isAdmin,
         allowedSucs: scope.allowedSucs,
         allowedActions,
         flowStatusOptions,
@@ -643,17 +659,19 @@ export class OrdenesTrabajoService {
       return bIord.localeCompare(aIord);
     });
     if (showFlowHistoryDetails && selectedFlow != null) {
-      const actorsPromise = this.attachFlowMovementActors(items, selectedFlow)
-        .catch((error: unknown) => {
-          this.logger.error(
-            'No se pudo cargar quién realizó cada movimiento de Consulta Estado.',
-            error instanceof Error ? error.stack : String(error),
-          );
-          return items.map((item) => ({
-            ...item,
-            QUIEN_REALIZO: 'Sin registro',
-          }));
-        });
+      const actorsPromise = this.attachFlowMovementActors(
+        items,
+        selectedFlow,
+      ).catch((error: unknown) => {
+        this.logger.error(
+          'No se pudo cargar quién realizó cada movimiento de Consulta Estado.',
+          error instanceof Error ? error.stack : String(error),
+        );
+        return items.map((item) => ({
+          ...item,
+          QUIEN_REALIZO: 'Sin registro',
+        }));
+      });
       const durationsPromise = this.attachFlowDurations(items, selectedFlow);
       const [itemsWithActors, itemsWithDurations] = await Promise.all([
         actorsPromise,
@@ -685,6 +703,7 @@ export class OrdenesTrabajoService {
       roleCode: panelResponseRoleCode,
       panelMode,
       showFlowHistoryDetails,
+      accesoTotal: scope.isAdmin,
       allowedSucs: scope.allowedSucs,
       allowedActions,
       flowStatusOptions,
@@ -731,7 +750,11 @@ export class OrdenesTrabajoService {
     }
 
     const suc = this.normalizeText(query.suc) || null;
-    const scope = await this.resolveSucScope(user, suc, roleCode);
+    const scope = await this.resolveSucScope(
+      user,
+      suc,
+      'DAT_JAO_MERMA_AUTORIZADAS',
+    );
     const page = Math.max(1, this.normalizePage(query.page));
     const pageSize = Math.min(100, Math.max(1, Number(query.pageSize) || 25));
     const schemaRows = (await this.dataSource.query(
@@ -908,14 +931,14 @@ export class OrdenesTrabajoService {
     }
     const tipo = this.normalizeText(query.tipo);
     if (tipo) {
-      where.push(
-        `UPPER(LTRIM(RTRIM(ISNULL(o.TIPO, '')))) = @${params.length}`,
-      );
+      where.push(`UPPER(LTRIM(RTRIM(ISNULL(o.TIPO, '')))) = @${params.length}`);
       params.push(tipo.toUpperCase());
     }
     const labor = this.normalizeText(query.labor);
     if (labor) {
-      where.push(`TRY_CONVERT(INT, o.LABOR) = TRY_CONVERT(INT, @${params.length})`);
+      where.push(
+        `TRY_CONVERT(INT, o.LABOR) = TRY_CONVERT(INT, @${params.length})`,
+      );
       params.push(labor);
     }
     const asign = this.normalizeText(query.asign);
@@ -1190,9 +1213,7 @@ export class OrdenesTrabajoService {
     const uniqueOptions = (optionType: string) => {
       const seen = new Set<string>();
       return optionRows.flatMap((row) => {
-        if (
-          this.normalizeUpper(row.OPTION_TYPE) !== optionType
-        ) {
+        if (this.normalizeUpper(row.OPTION_TYPE) !== optionType) {
           return [];
         }
         const value = this.normalizeText(row.VALUE);
@@ -1251,7 +1272,11 @@ export class OrdenesTrabajoService {
       { header: 'Flujo', key: 'FLUJO', width: 18 },
       { header: 'Asignado', key: 'RESPONSABLE_MERMA', width: 32 },
       { header: 'Motivo de Merma', key: 'MOTIVO_MERMA', width: 44 },
-      { header: 'Motivo Cambio de Material', key: 'MOTIVO_CAMBIO_MATERIAL', width: 44 },
+      {
+        header: 'Motivo Cambio de Material',
+        key: 'MOTIVO_CAMBIO_MATERIAL',
+        width: 44,
+      },
       { header: 'IORD autorización', key: 'IORD_NUEVA', width: 22 },
       { header: 'Folio', key: 'IDFOL', width: 28 },
       { header: 'Artículo nuevo', key: 'ART_NUEVA', width: 20 },
@@ -1271,7 +1296,8 @@ export class OrdenesTrabajoService {
     for (const row of pricedRows) {
       sheet.addRow({
         ...row,
-        CLIENTE: `${this.normalizeText(row.CLIEN) ?? ''} ${this.normalizeText(row.NCLIENTE) ?? ''}`.trim(),
+        CLIENTE:
+          `${this.normalizeText(row.CLIEN) ?? ''} ${this.normalizeText(row.NCLIENTE) ?? ''}`.trim(),
         FCN_AUT_CYM:
           row.FCN_AUT_CYM instanceof Date
             ? row.FCN_AUT_CYM
@@ -1512,6 +1538,7 @@ export class OrdenesTrabajoService {
         total: 0,
         roleCode: context.responseRoleCode,
         panelMode: context.panelMode,
+        accesoTotal: context.scope.isAdmin,
         allowedSucs: context.scope.allowedSucs,
         allowedActions: context.allowedActions,
         flowStatusOptions: context.flowStatusOptions,
@@ -1587,7 +1614,9 @@ export class OrdenesTrabajoService {
           h.FCNR,
           ${needsFlowIntervalBoundary ? 'nextFlow.FCNR' : 'CAST(NULL AS DATETIME)'} AS NEXT_FCNR
         FROM dbo.PV_CTR_ORDS_FLUJO_HIST h
-        ${needsFlowIntervalBoundary ? `OUTER APPLY (
+        ${
+          needsFlowIntervalBoundary
+            ? `OUTER APPLY (
           SELECT TOP (1) h2.FCNR
           FROM dbo.PV_CTR_ORDS_FLUJO_HIST h2
           WHERE UPPER(LTRIM(RTRIM(h2.IORD))) = UPPER(LTRIM(RTRIM(h.IORD)))
@@ -1596,7 +1625,9 @@ export class OrdenesTrabajoService {
               OR (h2.FCNR = h.FCNR AND h2.ID > h.ID)
             )
           ORDER BY h2.FCNR, h2.ID
-        ) nextFlow` : ''}
+        ) nextFlow`
+            : ''
+        }
         WHERE h.ESTSEGU = 9.3
       )`
       : query.reportMode !== true
@@ -1620,7 +1651,7 @@ export class OrdenesTrabajoService {
         ) nextFlow
         WHERE ${flowCode == null ? 'h.ESTSEGU IS NULL' : `h.ESTSEGU = ${flowCode}`}
       )`
-      : `FlowHistoryIntervals AS (
+        : `FlowHistoryIntervals AS (
         SELECT
           h.IORD,
           h.ID,
@@ -1820,6 +1851,7 @@ export class OrdenesTrabajoService {
       total: this.toInt(first?.TOTAL_COUNT ?? first?.total_count) ?? 0,
       roleCode: context.responseRoleCode,
       panelMode: context.panelMode,
+      accesoTotal: context.scope.isAdmin,
       allowedSucs: context.scope.allowedSucs,
       allowedActions: context.allowedActions,
       flowStatusOptions: context.flowStatusOptions,
@@ -2153,6 +2185,7 @@ export class OrdenesTrabajoService {
       total,
       roleCode: context.roleCode,
       panelMode: context.panelMode,
+      accesoTotal: context.scope.isAdmin,
       allowedSucs: context.scope.allowedSucs,
       allowedActions: context.allowedActions,
       flowStatusOptions: context.flowStatusOptions,
@@ -2163,19 +2196,60 @@ export class OrdenesTrabajoService {
     };
   }
 
-  async listarColaboradoresTaller(_user: JwtPayload) {
-    const rows = await this.dataSource.query(`
+  private async tallerScope(
+    user: JwtPayload,
+    moduleCode: string,
+    write?: 'canUpdate' | 'canCreate',
+  ) {
+    const flags = await this.access.getEffectiveCrudPermissions(
+      user,
+      moduleCode,
+      'ordenes-trabajo',
+      true,
+    );
+    if (!flags.canRead || (write && !flags[write])) {
+      throw new ForbiddenException('Sin permiso para esta operacion de taller');
+    }
+    const branch = await this.access.getUserBranchScope(user, moduleCode);
+    if (branch.accesoTotal) return null;
+    if (branch.sucursales.length) return branch.sucursales;
+    const own = this.normalizeUpper(user.suc);
+    if (!own || own === '000')
+      throw new ForbiddenException('Sin sucursal autorizada');
+    return [own];
+  }
+
+  private tallerBranchFilter(scope: string[] | null, offset: number) {
+    return scope
+      ? ' AND SUC IN (' +
+          scope.map((_, i) => '@' + (offset + i)).join(',') +
+          ')'
+      : '';
+  }
+
+  async listarColaboradoresTaller(user: JwtPayload) {
+    const scope = await this.tallerScope(user, 'DAT_JAO_COLABORADOR');
+    const filter = this.tallerBranchFilter(scope, 0);
+    const rows = await this.dataSource.query(
+      `
       SELECT IDOPV, NOMB, APELP, APELM, SUC, DEPTO, NIVEL, ESTATUS
       FROM dbo.PV_OPV
       WHERE UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) IN ('TALLER', 'BISELADO')
+      ${filter}
       ORDER BY SUC, NOMB, APELP, APELM, IDOPV
-    `);
-    const sucursalesRows = await this.dataSource.query(`
+    `,
+      scope ?? [],
+    );
+    const sucursalesRows = await this.dataSource.query(
+      `
       SELECT LTRIM(RTRIM(SUC)) AS SUC, LTRIM(RTRIM(ISNULL([DESC], ''))) AS [DESC]
       FROM dbo.DAT_SUC
       WHERE NULLIF(LTRIM(RTRIM(ISNULL(SUC, ''))), '') IS NOT NULL
+      ${filter}
       ORDER BY LTRIM(RTRIM(SUC))
-    `);
+    `,
+      scope ?? [],
+    );
     return {
       ok: true,
       items: rows,
@@ -2185,7 +2259,7 @@ export class OrdenesTrabajoService {
 
   async crearColaboradorTaller(
     body: Record<string, unknown>,
-    _user: JwtPayload,
+    user: JwtPayload,
   ) {
     const nomb = this.normalizeText(body.nomb ?? body.NOMB);
     const apelp = this.normalizeText(body.apelp ?? body.APELP);
@@ -2202,25 +2276,31 @@ export class OrdenesTrabajoService {
         'Nombre, apellido, sucursal y departamento son requeridos',
       );
     }
-    const nextIdRows = await this.dataSource.query(`
-      SELECT COALESCE(MAX(TRY_CONVERT(INT, IDOPV)), 0) + 1 AS NEXT_ID
-      FROM dbo.PV_OPV
-    `);
-    const idopv = String(nextIdRows?.[0]?.NEXT_ID ?? '1');
-    await this.dataSource.query(
-      `
-      INSERT INTO dbo.PV_OPV (IDOPV, NOMB, APELP, APELM, SUC, DEPTO, NIVEL, ESTATUS)
-      VALUES (@0, @1, @2, @3, @4, @5, 41, 'ACTIVO')
-      `,
-      [idopv, nomb, apelp, apelm ?? '', suc, depto],
+    const scope = await this.tallerScope(
+      user,
+      'DAT_JAO_COLABORADOR',
+      'canCreate',
     );
-    return { ok: true, idopv };
+    if (scope && !scope.includes(suc))
+      throw new ForbiddenException('Sucursal no autorizada');
+    return this.dataSource.transaction(async (manager) => {
+      const rows = await manager.query(
+        `INSERT INTO dbo.PV_OPV (IDOPV,NOMB,APELP,APELM,SUC,DEPTO,NIVEL,ESTATUS)
+         OUTPUT INSERTED.IDOPV AS IDOPV
+         SELECT CONVERT(varchar(32),COALESCE(MAX(TRY_CONVERT(INT, IDOPV)),0)+1),@0,@1,@2,@3,@4,41,'ACTIVO'
+         FROM dbo.PV_OPV WITH (UPDLOCK,HOLDLOCK)
+         HAVING EXISTS(SELECT 1 FROM dbo.DAT_SUC WHERE SUC=@3)`,
+        [nomb, apelp, apelm ?? '', suc, depto],
+      );
+      if (!rows?.length) throw new BadRequestException('Sucursal inexistente');
+      return { ok: true, idopv: String(rows[0].IDOPV) };
+    });
   }
 
   async editarColaboradorTaller(
     idopvRaw: string,
     body: Record<string, unknown>,
-    _user: JwtPayload,
+    user: JwtPayload,
   ) {
     const idopv = this.normalizeText(idopvRaw);
     const nomb = this.normalizeText(body.nomb ?? body.NOMB);
@@ -2240,15 +2320,23 @@ export class OrdenesTrabajoService {
         'Nombre, apellido, sucursal y departamento son requeridos',
       );
     }
+    const scope = await this.tallerScope(
+      user,
+      'DAT_JAO_COLABORADOR',
+      'canUpdate',
+    );
+    if (scope && !scope.includes(suc))
+      throw new ForbiddenException('Sucursal no autorizada');
     const result = await this.dataSource.query(
       `
       UPDATE dbo.PV_OPV
       SET NOMB = @0, APELP = @1, APELM = @2, SUC = @3, DEPTO = @4
       OUTPUT INSERTED.IDOPV AS IDOPV
-      WHERE IDOPV = @5
+      WHERE IDOPV = @5 AND EXISTS(SELECT 1 FROM dbo.DAT_SUC WHERE SUC=@3)
+        ${this.tallerBranchFilter(scope, 6)}
         AND UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) IN ('TALLER', 'BISELADO')
       `,
-      [nomb, apelp, apelm, suc, depto, idopv],
+      [nomb, apelp, apelm, suc, depto, idopv, ...(scope ?? [])],
     );
     if (!Array.isArray(result) || result.length === 0) {
       throw new NotFoundException('Colaborador no encontrado');
@@ -2259,23 +2347,31 @@ export class OrdenesTrabajoService {
   async cambiarEstatusColaboradorTaller(
     idopvRaw: string,
     body: { estatus?: string },
-    _user: JwtPayload,
+    user: JwtPayload,
   ) {
     const idopv = this.normalizeText(idopvRaw);
     const estatus = this.normalizeUpper(body.estatus ?? '');
     if (!idopv || !['ACTIVO', 'INACTIVO'].includes(estatus)) {
       throw new BadRequestException('Estatus inválido');
     }
+    const scope = await this.tallerScope(
+      user,
+      'DAT_JAO_COLABORADOR',
+      'canUpdate',
+    );
     const result = await this.dataSource.query(
       `
       UPDATE dbo.PV_OPV
       SET ESTATUS = @0
-      WHERE IDOPV = @1
+      OUTPUT INSERTED.IDOPV AS IDOPV
+      WHERE IDOPV = @1 ${this.tallerBranchFilter(scope, 2)}
         AND UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) IN ('TALLER', 'BISELADO')
       `,
-      [estatus, idopv],
+      [estatus, idopv, ...(scope ?? [])],
     );
-    return { ok: true, idopv, estatus, updated: result?.[1] ?? null };
+    if (!result?.length)
+      throw new NotFoundException('Colaborador no encontrado');
+    return { ok: true, idopv, estatus, updated: result.length };
   }
 
   async exportExcel(
@@ -2444,6 +2540,7 @@ export class OrdenesTrabajoService {
         'tipo debe ser 1 (CAMBIO MATERIAL) o 2 (MERMA)',
       );
     }
+    await this.assertOrdenesTrabajoCrud(user);
     if (tipo == 1) {
       await this.assertActionPermission('CAMBIO_MATERIAL', user);
     } else if (tipo == 2) {
@@ -2472,8 +2569,53 @@ export class OrdenesTrabajoService {
   }
 
   async getDetail(iordRaw: string, user: JwtPayload) {
+    await this.assertOrdenesTrabajoRead(user);
     const iord = this.requireIord(iordRaw);
     const scope = await this.resolveSucScope(user, null);
+    return this.loadDetailWithScope(iord, user, scope);
+  }
+
+  async getReportDetail(iordRaw: string, user: JwtPayload) {
+    await this.assertReportesTallerRead(user);
+    const iord = this.requireIord(iordRaw);
+    const scope = await this.resolveSucScope(user, null, 'DAT_JAO_REP');
+    return this.loadDetailWithScope(iord, user, scope);
+  }
+
+  async getConsultaEstadoDetail(iordRaw: string, user: JwtPayload) {
+    await this.assertConsultaEstadoRead(user);
+    const iord = this.requireIord(iordRaw);
+    const scope = await this.resolveSucScope(user, null, 'DAT_JAO_ORD_ESTADO');
+    return this.loadDetailWithScope(iord, user, scope);
+  }
+
+  async getEntregadasDetail(iordRaw: string, user: JwtPayload) {
+    await this.assertEntregadasRead(user);
+    const iord = this.requireIord(iordRaw);
+    const scope = await this.resolveSucScope(
+      user,
+      null,
+      'DAT_JAO_ORD_ENTREGADAS',
+    );
+    return this.loadDetailWithScope(iord, user, scope);
+  }
+
+  async getOrdenesVencerDetail(iordRaw: string, user: JwtPayload) {
+    await this.assertOrdenesVencerRead(user);
+    const iord = this.requireIord(iordRaw);
+    const scope = await this.resolveSucScope(
+      user,
+      null,
+      'DAT_JAO_ORDENES_VENCER',
+    );
+    return this.loadDetailWithScope(iord, user, scope);
+  }
+
+  private async loadDetailWithScope(
+    iord: string,
+    user: JwtPayload,
+    scope: SucScope,
+  ) {
     await this.assertOrdTypeAccessByIord(iord, user, scope);
 
     const rows = await this.dataSource.query(
@@ -2508,6 +2650,237 @@ export class OrdenesTrabajoService {
     };
   }
 
+  private async assertOrdenesVencerRead(user: JwtPayload) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_ORDENES_VENCER',
+      'ordenes-trabajo',
+      true,
+    );
+    if (!permissions.canRead) {
+      throw new ForbiddenException(
+        'Sin permiso de lectura para órdenes a vencer.',
+      );
+    }
+  }
+
+  private async assertOrdenesTrabajoRead(user: JwtPayload) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_ORD',
+      'ordenes-trabajo',
+      true,
+    );
+    if (!permissions.canRead) {
+      throw new ForbiddenException(
+        'Sin permiso de lectura para órdenes de trabajo.',
+      );
+    }
+  }
+
+  private async assertOrdenesTrabajoCrud(
+    user: JwtPayload,
+    required: Array<'canCreate' | 'canUpdate' | 'canDelete'> = [],
+  ) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_ORD',
+      'ordenes-trabajo',
+      true,
+    );
+    if (!permissions.canRead || required.some((flag) => !permissions[flag])) {
+      throw new ForbiddenException(
+        'Sin permiso CRUD efectivo para órdenes de trabajo.',
+      );
+    }
+  }
+
+  private async assertReportesTallerRead(user: JwtPayload) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_REP',
+      'ordenes-trabajo',
+      true,
+    );
+    if (!permissions.canRead) {
+      throw new ForbiddenException(
+        'Sin permiso de lectura para Reportes de Taller.',
+      );
+    }
+  }
+
+  private async assertConsultaEstadoRead(user: JwtPayload) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_ORD_ESTADO',
+      'ordenes-trabajo',
+      true,
+    );
+    if (!permissions.canRead) {
+      throw new ForbiddenException(
+        'Sin permiso de lectura para Consulta Estado de Órdenes.',
+      );
+    }
+  }
+
+  private async assertEntregadasRead(user: JwtPayload) {
+    return this.assertEntregadasPermission(user, 'read');
+  }
+
+  private async assertEntregadasPermission(
+    user: JwtPayload,
+    operation: 'read' | 'update',
+  ) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_ORD_ENTREGADAS',
+      'ordenes-trabajo',
+      true,
+    );
+    if (
+      !permissions.canRead ||
+      (operation === 'update' && !permissions.canUpdate)
+    ) {
+      throw new ForbiddenException(
+        operation === 'read'
+          ? 'Sin permiso de lectura para órdenes entregadas.'
+          : 'Sin permiso para registrar garantía.',
+      );
+    }
+  }
+
+  private async assertTrabajoTerminadoPermission(
+    user: JwtPayload,
+    operation: 'read' | 'update',
+  ) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_ORD_TRABAJO_TERMINADO',
+      'ordenes-trabajo',
+      true,
+    );
+    if (
+      !permissions.canRead ||
+      (operation === 'update' && !permissions.canUpdate)
+    ) {
+      throw new ForbiddenException(
+        operation === 'read'
+          ? 'Sin permiso de lectura para trabajo terminado.'
+          : 'Sin permiso para actualizar órdenes por trabajo terminado.',
+      );
+    }
+  }
+
+  private async assertEnviarPermission(
+    user: JwtPayload,
+    operation: 'read' | 'update',
+  ) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_ORD_ENVIAR',
+      'ordenes-trabajo',
+      true,
+    );
+    if (
+      !permissions.canRead ||
+      (operation === 'update' && !permissions.canUpdate)
+    ) {
+      throw new ForbiddenException(
+        operation === 'read'
+          ? 'Sin permiso de lectura para enviar órdenes.'
+          : 'Sin permiso para enviar órdenes.',
+      );
+    }
+  }
+
+  private async assertRecibirPermission(
+    user: JwtPayload,
+    operation: 'read' | 'update',
+  ) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_ORD_RECIBIR',
+      'ordenes-trabajo',
+      true,
+    );
+    if (
+      !permissions.canRead ||
+      (operation === 'update' && !permissions.canUpdate)
+    ) {
+      throw new ForbiddenException(
+        operation === 'read'
+          ? 'Sin permiso de lectura para recibir órdenes.'
+          : 'Sin permiso para recibir órdenes.',
+      );
+    }
+  }
+
+  private async assertAsignarPermission(
+    user: JwtPayload,
+    operation: 'read' | 'update',
+  ) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_ORD_ASIGNAR',
+      'ordenes-trabajo',
+      true,
+    );
+    if (
+      !permissions.canRead ||
+      (operation === 'update' && !permissions.canUpdate)
+    ) {
+      throw new ForbiddenException(
+        operation === 'read'
+          ? 'Sin permiso de lectura para asignar órdenes.'
+          : 'Sin permiso para asignar órdenes.',
+      );
+    }
+  }
+
+  private async assertRegresarTiendaPermission(
+    user: JwtPayload,
+    operation: 'read' | 'update',
+  ) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_ORD_REGRESAR_TIENDA',
+      'ordenes-trabajo',
+      true,
+    );
+    if (
+      !permissions.canRead ||
+      (operation === 'update' && !permissions.canUpdate)
+    ) {
+      throw new ForbiddenException(
+        operation === 'read'
+          ? 'Sin permiso de lectura para recibir en tienda.'
+          : 'Sin permiso para recibir en tienda.',
+      );
+    }
+  }
+
+  private async assertEntregarPermission(
+    user: JwtPayload,
+    operation: 'read' | 'update',
+  ) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      'DAT_JAO_ORD_ENTREGAR',
+      'ordenes-trabajo',
+      true,
+    );
+    if (
+      !permissions.canRead ||
+      (operation === 'update' && !permissions.canUpdate)
+    ) {
+      throw new ForbiddenException(
+        operation === 'read'
+          ? 'Sin permiso de lectura para entregar órdenes.'
+          : 'Sin permiso para entregar órdenes.',
+      );
+    }
+  }
+
   async getCambioMermaContext(
     iordRaw: string,
     query: CambioMermaContextDto,
@@ -2515,6 +2888,7 @@ export class OrdenesTrabajoService {
   ) {
     const iord = this.requireIord(iordRaw);
     const tipo = this.normalizeCambioMermaTipo(query.tipo);
+    await this.assertOrdenesTrabajoCrud(user);
     await this.assertCambioMermaContextPermission(tipo, user);
 
     let staging = await this.fetchCambioMermaStagingIfAny(iord, tipo);
@@ -2562,6 +2936,7 @@ export class OrdenesTrabajoService {
         if (
           this.normalizeUpper(stagedIord) !== this.normalizeUpper(finalIord)
         ) {
+          await this.assertOrdenesTrabajoCrud(user, ['canUpdate']);
           await this.markCambioMermaStagingCreated(
             iord,
             tipo,
@@ -2572,6 +2947,9 @@ export class OrdenesTrabajoService {
           staging = await this.fetchCambioMermaStaging(iord, tipo);
         }
       } else {
+        if (!stagedIord || stagedOrdCreated) {
+          await this.assertOrdenesTrabajoCrud(user, ['canUpdate']);
+        }
         const ensuredIord = await this.resolveCambioMermaReservedIord(
           this.normalizeText(original.row.SUC) ?? '',
           staging,
@@ -2579,6 +2957,8 @@ export class OrdenesTrabajoService {
             iord,
             tipo,
             actor,
+            beforeRegenerate: () =>
+              this.assertOrdenesTrabajoCrud(user, ['canUpdate']),
           },
         );
         if (ensuredIord !== (this.normalizeText(staging.NVA_IORD) ?? '')) {
@@ -2635,6 +3015,7 @@ export class OrdenesTrabajoService {
         );
       }
     }
+    await this.assertOrdenesTrabajoCrud(user, ['canUpdate', 'canDelete']);
     await this.assertCambioMermaStagingTable();
 
     // Este contexto valida el acceso por sucursal antes de tomar los bloqueos.
@@ -2659,10 +3040,14 @@ export class OrdenesTrabajoService {
     ];
     const relationSql = [
       ...(hasReeord
-        ? ["NULLIF(LTRIM(RTRIM(ISNULL(CAST(o.REEORD AS NVARCHAR(255)), ''))), '')"]
+        ? [
+            "NULLIF(LTRIM(RTRIM(ISNULL(CAST(o.REEORD AS NVARCHAR(255)), ''))), '')",
+          ]
         : []),
       ...(hasReoord
-        ? ["NULLIF(LTRIM(RTRIM(ISNULL(CAST(o.REOORD AS NVARCHAR(255)), ''))), '')"]
+        ? [
+            "NULLIF(LTRIM(RTRIM(ISNULL(CAST(o.REOORD AS NVARCHAR(255)), ''))), '')",
+          ]
         : []),
     ];
     const hasRelatedOrderSql = relationSql.length
@@ -2688,7 +3073,7 @@ export class OrdenesTrabajoService {
           o.IORD,
           o.SUC,
           TRY_CONVERT(FLOAT, o.ESTSEGU) AS ESTSEGU,
-          ${tipoSql.length > 1 ? `COALESCE(${tipoSql.join(', ')})` : tipoSql[0] ?? 'CAST(NULL AS INT)'} AS TIPOM,
+          ${tipoSql.length > 1 ? `COALESCE(${tipoSql.join(', ')})` : (tipoSql[0] ?? 'CAST(NULL AS INT)')} AS TIPOM,
           TRY_CONVERT(INT, o.selCtrlOrd) AS selCtrlOrd,
           ${hasMotr ? 'TRY_CONVERT(INT, o.MOTR)' : 'CAST(NULL AS INT)'} AS MOTR,
           ${hasCtdCM ? 'TRY_CONVERT(FLOAT, o.CTD_C_M)' : 'CAST(NULL AS FLOAT)'} AS CTD_C_M,
@@ -2742,10 +3127,7 @@ export class OrdenesTrabajoService {
         );
       }
       const selCtrlOrd = this.toInt(locked.selCtrlOrd);
-      if (
-        selCtrlOrd != null &&
-        ![0, 13, 14, 15, 16].includes(selCtrlOrd)
-      ) {
+      if (selCtrlOrd != null && ![0, 13, 14, 15, 16].includes(selCtrlOrd)) {
         throw new BadRequestException(
           `La solicitud no se puede cancelar desde selCtrlOrd=${selCtrlOrd}.`,
         );
@@ -2826,6 +3208,7 @@ export class OrdenesTrabajoService {
       tipo === 1 ? 'CAMBIO_MATERIAL' : 'MERMA',
       user,
     );
+    await this.assertOrdenesTrabajoCrud(user, ['canCreate', 'canUpdate']);
     await this.assertCambioMermaStagingTable();
 
     const original = await this.fetchCambioMermaOriginalContext(
@@ -2940,6 +3323,7 @@ export class OrdenesTrabajoService {
       tipo === 1 ? 'CAMBIO_MATERIAL' : 'MERMA',
       user,
     );
+    await this.assertOrdenesTrabajoCrud(user, ['canUpdate']);
     await this.assertCambioMermaStagingTable();
 
     const original = await this.fetchCambioMermaOriginalContext(
@@ -3054,6 +3438,7 @@ export class OrdenesTrabajoService {
       tipo === 1 ? 'CAMBIO_MATERIAL' : 'MERMA',
       user,
     );
+    await this.assertOrdenesTrabajoCrud(user, ['canCreate', 'canUpdate']);
     await this.assertCambioMermaStagingTable();
 
     const original = await this.fetchCambioMermaOriginalContext(
@@ -3225,6 +3610,12 @@ export class OrdenesTrabajoService {
   ) {
     const iord = this.requireIord(iordRaw);
     const tipo = this.normalizeCambioMermaTipo(query.tipo);
+    await this.assertCambioMermaAuthorizationPermission(user);
+    await this.assertOrdenesTrabajoCrud(user, [
+      'canCreate',
+      'canUpdate',
+      'canDelete',
+    ]);
     const finalized = await this.executeCambioMermaFinalization(
       iord,
       tipo,
@@ -3255,6 +3646,7 @@ export class OrdenesTrabajoService {
     const iord = this.requireIord(iordRaw);
     const tipo = this.normalizeCambioMermaTipo(query.tipo);
     await this.assertCambioMermaAuthorizationPermission(user);
+    await this.assertOrdenesTrabajoCrud(user, ['canUpdate']);
     await this.assertCambioMermaStagingTable();
 
     const original = await this.fetchCambioMermaOriginalContext(
@@ -3329,6 +3721,12 @@ export class OrdenesTrabajoService {
   ) {
     const iord = this.requireIord(iordRaw);
     const tipo = this.normalizeCambioMermaTipo(dto.tipo);
+    await this.assertCambioMermaAuthorizationPermission(user);
+    await this.assertOrdenesTrabajoCrud(user, [
+      'canCreate',
+      'canUpdate',
+      'canDelete',
+    ]);
     const finalized = await this.executeCambioMermaFinalization(
       iord,
       tipo,
@@ -3359,6 +3757,7 @@ export class OrdenesTrabajoService {
         'Tu usuario no tiene permiso para editar laboratorio, comentario o detalle de la ORD',
       );
     }
+    await this.assertOrdenesTrabajoCrud(user, ['canUpdate']);
     await this.assertOrdTypeAccessByIord(iord, user, scope);
     const actor = this.auditActor(user);
     const commentsValue = this.normalizeText(dto.comentarios);
@@ -3512,6 +3911,7 @@ export class OrdenesTrabajoService {
 
   async autorizar(iordRaw: string, user: JwtPayload, ip: string | null) {
     await this.assertActionPermission('AUTORIZAR', user);
+    await this.assertOrdenesTrabajoCrud(user, ['canUpdate']);
     const iord = this.requireIord(iordRaw);
     const scope = await this.resolveSucScope(user, null);
     await this.assertOrdTypeAccessByIord(iord, user, scope);
@@ -3529,6 +3929,7 @@ export class OrdenesTrabajoService {
 
   async anularLote(dto: SendOrdBatchDto, user: JwtPayload, ip: string | null) {
     await this.assertActionPermission('ANULAR', user);
+    await this.assertOrdenesTrabajoCrud(user, ['canUpdate']);
     const roleCode = this.normalizeUpper(await this.resolveRoleCode(user));
     const motivo = this.normalizeText(dto.motivo);
     if (
@@ -3565,6 +3966,7 @@ export class OrdenesTrabajoService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    await this.assertEnviarPermission(user, 'update');
     await this.assertActionPermission('ENVIAR', user);
     return this.executeSimpleAction(
       'sp_ordenes_trabajo_enviar',
@@ -3575,10 +3977,12 @@ export class OrdenesTrabajoService {
       'ORD enviada a taller',
       'ORD_ENVIAR',
       '@ASIGN=@1,@LABOR=@2,',
+      'DAT_JAO_ORD_ENVIAR',
     );
   }
 
   async validarEnviarOrd(dto: ValidateEnviarOrdDto, user: JwtPayload) {
+    await this.assertEnviarPermission(user, 'read');
     await this.assertActionPermission('ENVIAR', user);
     return this.validateOrdByRequiredFlow(
       dto.code,
@@ -3588,22 +3992,25 @@ export class OrdenesTrabajoService {
         requiredFlowLabel: 'NUEVA AUTORIZADA',
         okMessage: 'ORD válida para envío',
         requireLaboratorio: true,
+        scopeFrontCode: 'DAT_JAO_ORD_ENVIAR',
       },
       dto.suc ?? null,
     );
   }
 
   async enviarLote(dto: SendOrdBatchDto, user: JwtPayload, ip: string | null) {
+    await this.assertEnviarPermission(user, 'update');
     await this.assertActionPermission('ENVIAR', user);
     const iords = this.normalizeDistinctIords(dto.iords);
     if (!iords.length) {
       throw new BadRequestException('Debe proporcionar al menos una ORD');
     }
-    const scope = await this.resolveSucScope(user, null);
+    const scope = await this.resolveSucScope(user, null, 'DAT_JAO_ORD_ENVIAR');
     await this.assertBatchOrdTypeAccess(iords, user, scope);
     await this.assertBatchLaboratorioAsignado(iords, scope, user);
     return this.executeLoteAction(dto, user, ip, {
       spName: 'sp_ordenes_trabajo_enviar_lote',
+      scopeFrontCode: 'DAT_JAO_ORD_ENVIAR',
       auditAction: 'ORD_ENVIAR_LOTE',
       fallbackError:
         'No se pudo enviar el lote de ORDs. Verifique estado, laboratorio y permisos.',
@@ -3613,7 +4020,21 @@ export class OrdenesTrabajoService {
     });
   }
 
-  async listarColaboradoresAsignar(sucRaw: string, user: JwtPayload) {
+  async listarColaboradoresAsignar(
+    sucRaw: string,
+    user: JwtPayload,
+    assignmentContext = false,
+    panelContextRaw?: string,
+  ) {
+    const moduleCode = assignmentContext
+      ? 'DAT_JAO_ORD_ASIGNAR'
+      : this.resolveAsignadoCatalogModule(panelContextRaw);
+    if (assignmentContext) {
+      await this.assertAsignarPermission(user, 'read');
+      await this.assertActionPermission('ASIGNAR', user);
+    } else {
+      await this.assertAsignadoCatalogRead(user, moduleCode);
+    }
     const suc = this.normalizeUpper(sucRaw);
     if (!suc) {
       throw new BadRequestException('suc es requerida');
@@ -3628,7 +4049,11 @@ export class OrdenesTrabajoService {
         'Rol no autorizado para consultar asignados del panel',
       );
     }
-    const scope = await this.resolveSucScope(user, suc);
+    const scope = await this.resolveSucScope(
+      user,
+      suc,
+      moduleCode,
+    );
     if (!scope.isAdmin && !scope.allowedSucs.includes(suc)) {
       return {
         ok: true,
@@ -3710,7 +4135,44 @@ export class OrdenesTrabajoService {
     };
   }
 
+  private resolveAsignadoCatalogModule(contextRaw?: string) {
+    const context = this.normalizeUpper(contextRaw ?? 'OPERATIVO');
+    const moduleByContext: Readonly<Record<string, string>> = {
+      OPERATIVO: 'DAT_JAO_ORD',
+      REPORTES: 'DAT_JAO_REP',
+      ESTADO: 'DAT_JAO_ORD_ESTADO',
+      ANULADOS: 'DAT_JAO_ORD',
+      ENTREGADAS: 'DAT_JAO_ORD_ENTREGADAS',
+      VENCER: 'DAT_JAO_ORDENES_VENCER',
+    };
+    const moduleCode = context ? moduleByContext[context] : undefined;
+    if (!moduleCode) {
+      throw new BadRequestException(
+        'context debe ser operativo, reportes, estado, anulados, entregadas o vencer',
+      );
+    }
+    return moduleCode;
+  }
+
+  private async assertAsignadoCatalogRead(
+    user: JwtPayload,
+    frontModuleCode: string,
+  ) {
+    const permissions = await this.access.getEffectiveCrudPermissions(
+      user,
+      frontModuleCode,
+      'ordenes-trabajo',
+      true,
+    );
+    if (!permissions.canRead) {
+      throw new ForbiddenException(
+        'Sin permiso de lectura para el catálogo de asignados.',
+      );
+    }
+  }
+
   async validarAsignarOrd(dto: ValidateEnviarOrdDto, user: JwtPayload) {
+    await this.assertAsignarPermission(user, 'read');
     await this.assertActionPermission('ASIGNAR', user);
     return this.validateOrdByRequiredFlow(
       dto.code,
@@ -3719,6 +4181,7 @@ export class OrdenesTrabajoService {
         requiredFlow: 7,
         requiredFlowLabel: 'RECIBIDA A TALLER',
         okMessage: 'ORD válida para asignación',
+        scopeFrontCode: 'DAT_JAO_ORD_ASIGNAR',
       },
       dto.suc ?? null,
     );
@@ -3729,6 +4192,7 @@ export class OrdenesTrabajoService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    await this.assertAsignarPermission(user, 'update');
     await this.assertActionPermission('ASIGNAR', user);
     const idopv = this.normalizeText(dto.idopv);
     if (!idopv) {
@@ -3736,6 +4200,7 @@ export class OrdenesTrabajoService {
     }
     return this.executeLoteActionWithParams(dto, user, ip, {
       spName: 'sp_ordenes_trabajo_asignar_lote',
+      scopeFrontCode: 'DAT_JAO_ORD_ASIGNAR',
       auditAction: 'ORD_ASIGNAR_LOTE',
       fallbackError:
         'No se pudo asignar el lote de ORDs. Verifique estado, colaborador y permisos.',
@@ -3752,6 +4217,7 @@ export class OrdenesTrabajoService {
     dto: ValidateEnviarOrdDto,
     user: JwtPayload,
   ) {
+    await this.assertTrabajoTerminadoPermission(user, 'read');
     await this.assertActionPermission('TRABAJO_TERMINADO', user);
     return this.validateOrdByRequiredFlow(
       dto.code,
@@ -3760,6 +4226,7 @@ export class OrdenesTrabajoService {
         requiredFlow: 8,
         requiredFlowLabel: 'ASIGNADA',
         okMessage: 'ORD válida para trabajo terminado',
+        scopeFrontCode: 'DAT_JAO_ORD_TRABAJO_TERMINADO',
       },
       dto.suc ?? null,
     );
@@ -3770,9 +4237,11 @@ export class OrdenesTrabajoService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    await this.assertTrabajoTerminadoPermission(user, 'update');
     await this.assertActionPermission('TRABAJO_TERMINADO', user);
     return this.executeLoteAction(dto, user, ip, {
       spName: 'sp_ordenes_trabajo_trabajo_terminado_lote',
+      scopeFrontCode: 'DAT_JAO_ORD_TRABAJO_TERMINADO',
       auditAction: 'ORD_TRABAJO_TERMINADO_LOTE',
       fallbackError:
         'No se pudo marcar trabajo terminado. Verifique estado y permisos.',
@@ -3788,6 +4257,7 @@ export class OrdenesTrabajoService {
     user: JwtPayload,
   ) {
     await this.assertActionPermission('REGRESAR_INCIDENCIA', user);
+    await this.assertOrdenesTrabajoCrud(user);
     return this.validateOrdByRequiredFlow(
       dto.code,
       user,
@@ -3807,6 +4277,7 @@ export class OrdenesTrabajoService {
     ip: string | null,
   ) {
     await this.assertActionPermission('REGRESAR_INCIDENCIA', user);
+    await this.assertOrdenesTrabajoCrud(user, ['canUpdate']);
     const tipom = Math.trunc(Number(dto.tipom ?? 0));
     if (!Number.isFinite(tipom) || tipom <= 0) {
       throw new BadRequestException('tipom es requerido y debe ser mayor a 0');
@@ -3835,6 +4306,7 @@ export class OrdenesTrabajoService {
   }
 
   async validarRegresarTiendaOrd(dto: ValidateEnviarOrdDto, user: JwtPayload) {
+    await this.assertRegresarTiendaPermission(user, 'read');
     await this.assertActionPermission('REGRESAR_TIENDA', user);
     return this.validateOrdByRequiredFlow(
       dto.code,
@@ -3843,6 +4315,7 @@ export class OrdenesTrabajoService {
         requiredFlow: 9,
         requiredFlowLabel: 'TRABAJO TERMINADO',
         okMessage: 'ORD válida para regresar a tienda',
+        scopeFrontCode: 'DAT_JAO_ORD_REGRESAR_TIENDA',
       },
       dto.suc ?? null,
     );
@@ -3853,9 +4326,11 @@ export class OrdenesTrabajoService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    await this.assertRegresarTiendaPermission(user, 'update');
     await this.assertActionPermission('REGRESAR_TIENDA', user);
     return this.executeLoteAction(dto, user, ip, {
       spName: 'sp_ordenes_trabajo_regresar_tienda_lote',
+      scopeFrontCode: 'DAT_JAO_ORD_REGRESAR_TIENDA',
       auditAction: 'ORD_REGRESAR_TIENDA_LOTE',
       fallbackError:
         'No se pudo regresar a tienda. Verifique estado y permisos.',
@@ -3873,6 +4348,7 @@ export class OrdenesTrabajoService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    await this.assertRegresarTiendaPermission(user, 'update');
     await this.assertActionPermission('REGRESAR_TIENDA', user);
     const motivo = this.normalizeText(dto.motivo);
     if (!motivo || motivo.length < 3) {
@@ -3888,6 +4364,7 @@ export class OrdenesTrabajoService {
 
     return this.executeLoteActionWithParams(dto, user, ip, {
       spName: 'sp_ordenes_trabajo_regresar_tienda_rechazar_lote',
+      scopeFrontCode: 'DAT_JAO_ORD_REGRESAR_TIENDA',
       auditAction: 'ORD_RECHAZAR_REGRESAR_TIENDA_LOTE',
       fallbackError:
         'No se pudo rechazar la recepción. Verifique el motivo, el estatus y los permisos.',
@@ -3908,6 +4385,7 @@ export class OrdenesTrabajoService {
     ip: string | null,
   ) {
     await this.assertActionPermission('ASIGNAR_LABORATORIO', user);
+    await this.assertOrdenesTrabajoCrud(user, ['canUpdate']);
     const labor = Number(dto.labor ?? 0);
     if (!Number.isFinite(labor) || labor <= 0) {
       throw new BadRequestException('labor es requerido y debe ser mayor a 0');
@@ -3940,6 +4418,7 @@ export class OrdenesTrabajoService {
   }
 
   async validarRecibirOrd(dto: ValidateEnviarOrdDto, user: JwtPayload) {
+    await this.assertRecibirPermission(user, 'read');
     await this.assertActionPermission('SCAN_RECIBIR', user);
     const roleCode = await this.resolveRoleCode(user);
     const isAnalista = this.isAnalistaRoleForRecepcionExterna(roleCode);
@@ -3953,22 +4432,25 @@ export class OrdenesTrabajoService {
           : 'ENTREGADA A MAQ O BISEL',
         okMessage: 'ORD válida para recepción',
         requireExternalLaboratorioForAnalyst: isAnalista,
+        scopeFrontCode: 'DAT_JAO_ORD_RECIBIR',
       },
       dto.suc ?? null,
     );
   }
 
   async recibirLote(dto: SendOrdBatchDto, user: JwtPayload, ip: string | null) {
+    await this.assertRecibirPermission(user, 'update');
     await this.assertActionPermission('SCAN_RECIBIR', user);
     const iords = this.normalizeDistinctIords(dto.iords);
     if (!iords.length) {
       throw new BadRequestException('Debe proporcionar al menos una ORD');
     }
-    const scope = await this.resolveSucScope(user, null);
+    const scope = await this.resolveSucScope(user, null, 'DAT_JAO_ORD_RECIBIR');
     const roleCode = await this.resolveRoleCode(user);
     await this.assertBatchExternalLaboratorioForAnalyst(iords, scope, roleCode);
     return this.executeLoteAction(dto, user, ip, {
       spName: 'sp_ordenes_trabajo_recibir_lote',
+      scopeFrontCode: 'DAT_JAO_ORD_RECIBIR',
       auditAction: 'ORD_RECIBIR_LOTE',
       fallbackError:
         'No se pudo recibir el lote de ORDs. Verifique estado y permisos.',
@@ -3979,6 +4461,7 @@ export class OrdenesTrabajoService {
   }
 
   async validarEntregarOrd(dto: ValidateEnviarOrdDto, user: JwtPayload) {
+    await this.assertEntregarPermission(user, 'read');
     await this.assertActionPermission('SCAN_ENTREGAR', user);
     return this.validateOrdByRequiredFlow(
       dto.code,
@@ -3987,6 +4470,7 @@ export class OrdenesTrabajoService {
         requiredFlow: 10,
         requiredFlowLabel: 'REGRESADO A TIENDA',
         okMessage: 'ORD válida para entrega a cliente',
+        scopeFrontCode: 'DAT_JAO_ORD_ENTREGAR',
       },
       dto.suc ?? null,
     );
@@ -3997,9 +4481,11 @@ export class OrdenesTrabajoService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    await this.assertEntregarPermission(user, 'update');
     await this.assertActionPermission('SCAN_ENTREGAR', user);
     return this.executeLoteActionWithParams(dto, user, ip, {
       spName: 'sp_ordenes_trabajo_entregar_lote',
+      scopeFrontCode: 'DAT_JAO_ORD_ENTREGAR',
       auditAction: 'ORD_ENTREGAR_LOTE',
       fallbackError:
         'No se pudo entregar el lote de ORDs al cliente. Verifique estado y permisos.',
@@ -4020,6 +4506,7 @@ export class OrdenesTrabajoService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    await this.assertRecibirPermission(user, 'update');
     await this.assertActionPermission('RECIBIR', user);
     return this.executeSimpleAction(
       'sp_ordenes_trabajo_recibir',
@@ -4029,6 +4516,8 @@ export class OrdenesTrabajoService {
       ip,
       'ORD recibida',
       'ORD_RECIBIR',
+      '',
+      'DAT_JAO_ORD_RECIBIR',
     );
   }
 
@@ -4038,6 +4527,7 @@ export class OrdenesTrabajoService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    await this.assertEntregarPermission(user, 'update');
     await this.assertActionPermission('ENTREGAR', user);
     return this.executeSimpleAction(
       'sp_ordenes_trabajo_entregar',
@@ -4051,6 +4541,7 @@ export class OrdenesTrabajoService {
       'ORD entregada a cliente',
       'ORD_ENTREGAR',
       '@OBS=@1,@FIRMA_CLIENTE=@2,',
+      'DAT_JAO_ORD_ENTREGAR',
     );
   }
 
@@ -4060,11 +4551,13 @@ export class OrdenesTrabajoService {
     user: JwtPayload,
     ip: string | null,
   ) {
+    await this.assertEntregadasPermission(user, 'update');
     await this.assertActionPermission('GARANTIA', user);
     await this.validateOrdByRequiredFlow(iordRaw, user, {
       requiredFlow: 11,
       requiredFlowLabel: 'ENTREGADA A CLIENTE',
       okMessage: 'ORD válida para garantía',
+      scopeFrontCode: 'DAT_JAO_ORD_ENTREGADAS',
     });
     const motivo =
       this.normalizeText(dto.motivo) ?? 'Garantía registrada (flujo 9.3)';
@@ -4077,6 +4570,7 @@ export class OrdenesTrabajoService {
       'Garantía registrada',
       'ORD_GARANTIA',
       '@MOTIVO=@1,',
+      'DAT_JAO_ORD_ENTREGADAS',
     );
   }
 
@@ -4097,6 +4591,7 @@ export class OrdenesTrabajoService {
     } else {
       await this.assertActionPermission('MERMA', user);
     }
+    await this.assertOrdenesTrabajoCrud(user, ['canUpdate']);
     await this.validateOrdByRequiredFlow(iordRaw, user, {
       requiredFlow: 9.3,
       requiredFlowLabel: 'GARANTÍA APLICADA',
@@ -4131,6 +4626,7 @@ export class OrdenesTrabajoService {
     ip: string | null,
   ) {
     await this.assertActionPermission('CAMBIO_MATERIAL', user);
+    await this.assertOrdenesTrabajoCrud(user, ['canCreate', 'canUpdate']);
     await this.assertOrdReadyForCambioMerma(iordRaw, user, {
       requiredFlow: 9.1,
       requiredFlowLabel: 'REGRESADO PARA CAMBIO',
@@ -4186,6 +4682,12 @@ export class OrdenesTrabajoService {
     ip: string | null,
   ) {
     await this.assertActionPermission('MERMA', user);
+    await this.assertOrdenesTrabajoCrud(
+      user,
+      dto.crearNuevaOrd == null || dto.crearNuevaOrd
+        ? ['canCreate', 'canUpdate']
+        : ['canUpdate'],
+    );
     await this.assertOrdReadyForCambioMerma(iordRaw, user, {
       requiredFlow: 9.2,
       requiredFlowLabel: 'REGRESADO PARA MERMA',
@@ -4237,8 +4739,13 @@ export class OrdenesTrabajoService {
   }
 
   async scanRecibir(dto: ScanOrdDto, user: JwtPayload, ip: string | null) {
+    await this.assertRecibirPermission(user, 'update');
     await this.assertActionPermission('SCAN_RECIBIR', user);
-    const scope = await this.resolveSucScope(user, dto.suc ?? null);
+    const scope = await this.resolveSucScope(
+      user,
+      dto.suc ?? null,
+      'DAT_JAO_ORD_RECIBIR',
+    );
     const actor = this.auditActor(user);
     const code = this.normalizeText(dto.code);
     if (!code) throw new BadRequestException('code es requerido');
@@ -4291,8 +4798,13 @@ export class OrdenesTrabajoService {
   }
 
   async scanEntregar(dto: ScanOrdDto, user: JwtPayload, ip: string | null) {
+    await this.assertEntregarPermission(user, 'update');
     await this.assertActionPermission('SCAN_ENTREGAR', user);
-    const scope = await this.resolveSucScope(user, dto.suc ?? null);
+    const scope = await this.resolveSucScope(
+      user,
+      dto.suc ?? null,
+      'DAT_JAO_ORD_ENTREGAR',
+    );
     const actor = this.auditActor(user);
     const code = this.normalizeText(dto.code);
     if (!code) throw new BadRequestException('code es requerido');
@@ -4354,6 +4866,7 @@ export class OrdenesTrabajoService {
       requireLaboratorio?: boolean;
       requireAsignado?: boolean;
       requireExternalLaboratorioForAnalyst?: boolean;
+      scopeFrontCode?: string;
     },
     requestedSucRaw?: string | null,
   ) {
@@ -4362,7 +4875,11 @@ export class OrdenesTrabajoService {
       throw new BadRequestException('code es requerido');
     }
 
-    const scope = await this.resolveSucScope(user, requestedSucRaw ?? null);
+    const scope = await this.resolveSucScope(
+      user,
+      requestedSucRaw ?? null,
+      options.scopeFrontCode,
+    );
     const lookupRequestedSuc = this.resolveRequestedSucForCodeLookup(
       scope,
       code,
@@ -4487,6 +5004,7 @@ export class OrdenesTrabajoService {
     ip: string | null,
     options: {
       spName: string;
+      scopeFrontCode?: string;
       auditAction: string;
       fallbackError: string;
       singleMessage: string;
@@ -4500,7 +5018,11 @@ export class OrdenesTrabajoService {
       throw new BadRequestException('Debe proporcionar al menos una ORD');
     }
 
-    const scope = await this.resolveSucScope(user, null);
+    const scope = await this.resolveSucScope(
+      user,
+      null,
+      options.scopeFrontCode,
+    );
     await this.assertBatchOrdTypeAccess(iords, user, scope);
     const actor = this.auditActor(user);
     let rows: unknown[] = [];
@@ -4570,6 +5092,7 @@ export class OrdenesTrabajoService {
       extraSqlParams: string;
       extraParams: unknown[];
       auditMetadataExtra?: Record<string, unknown>;
+      scopeFrontCode?: string;
     },
   ) {
     const iords = this.normalizeDistinctIords(dto.iords);
@@ -4577,7 +5100,11 @@ export class OrdenesTrabajoService {
       throw new BadRequestException('Debe proporcionar al menos una ORD');
     }
 
-    const scope = await this.resolveSucScope(user, null);
+    const scope = await this.resolveSucScope(
+      user,
+      null,
+      options.scopeFrontCode,
+    );
     await this.assertBatchOrdTypeAccess(iords, user, scope);
     const actor = this.auditActor(user);
     let rows: unknown[] = [];
@@ -4643,9 +5170,10 @@ export class OrdenesTrabajoService {
     okMessage: string,
     auditAction: string,
     extraSqlParams = '',
+    scopeFrontCode?: string,
   ) {
     const iord = this.requireIord(iordRaw);
-    const scope = await this.resolveSucScope(user, null);
+    const scope = await this.resolveSucScope(user, null, scopeFrontCode);
     await this.assertOrdTypeAccessByIord(iord, user, scope);
     const actor = this.auditActor(user);
 
@@ -4727,64 +5255,43 @@ export class OrdenesTrabajoService {
   private async resolveSucScope(
     user: JwtPayload,
     requestedSucRaw: string | null,
-    roleCodeHint?: string | null,
+    moduleCode = 'DAT_JAO_ORD',
   ): Promise<SucScope> {
-    const isAdmin = this.isAdmin(user);
-    const requestedSuc = this.normalizeText(requestedSucRaw);
-
+    const userId = parseIdentityNumber(user?.sub);
+    const roleId = parseIdentityNumber(user?.roleId);
+    if (
+      !this.normalizeText(user?.username) ||
+      !Number.isSafeInteger(userId) ||
+      userId <= 0 ||
+      !Number.isSafeInteger(roleId) ||
+      roleId < 0
+    ) {
+      throw new ForbiddenException(
+        'Usuario sin identidad valida para validar sucursal',
+      );
+    }
+    const requestedSuc = this.normalizeUpper(requestedSucRaw) || null;
+    const branch = await this.access.getUserBranchScope(user, moduleCode);
+    const isAdmin = branch.accesoTotal;
+    const homeSuc = this.normalizeUpper(user.suc) || null;
     if (isAdmin) {
       return {
         isAdmin,
-        homeSuc: this.normalizeUpper(user?.suc) || null,
+        homeSuc,
         requestedSuc,
         allowedSucs: [],
         allowedSucsCsv: null,
       };
     }
 
-    const username = this.normalizeText(user?.username);
-    if (!username) {
-      throw new ForbiddenException(
-        'Usuario sin username para validar sucursal',
-      );
-    }
-
-    const roleCode =
-      this.normalizeUpper(roleCodeHint) ||
-      this.normalizeUpper(await this.resolveRoleCode(user));
-    const moduleCodes = this.resolveScopeModuleCodes(roleCode);
-    const isInventoryOrdReviewer =
-      roleCode === 'ANALISTA_INV' || roleCode === 'INVJEF';
-    const rows = isInventoryOrdReviewer
-      ? await this.dataSource.query(`
-          SELECT DISTINCT UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) AS SUC
-          FROM dbo.DAT_SUC
-          WHERE NULLIF(LTRIM(RTRIM(ISNULL(SUC, ''))), '') IS NOT NULL
-        `)
-      : await this.dataSource.query(
-          `
-          SELECT DISTINCT UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) AS SUC
-          FROM dbo.USR_MOD_SUC
-          WHERE UPPER(LTRIM(RTRIM(ISNULL(USUARIO, '')))) = UPPER(@0)
-            AND ACTIVO = 1
-            AND UPPER(LTRIM(RTRIM(ISNULL(MODULO, '')))) IN (${moduleCodes.map((_, idx) => `@${idx + 1}`).join(',')})
-          `,
-          [username, ...moduleCodes],
-        );
-    const ownSuc = this.normalizeUpper(user?.suc);
-    const allowed = this.normalizeUnique([
-      ownSuc,
-      ...(rows ?? []).map((row: Record<string, unknown>) => row.SUC),
-    ]);
-    const homeSuc = ownSuc || allowed[0] || null;
-
+    const allowed = this.normalizeUnique(
+      branch.sucursales.map((suc) => this.normalizeUpper(suc)),
+    );
+    if (!allowed.length && homeSuc && homeSuc !== '000') allowed.push(homeSuc);
     if (!allowed.length) {
-      if (!homeSuc) {
-        throw new ForbiddenException(
-          'Usuario sin sucursal autorizada para modulo de ordenes de trabajo',
-        );
-      }
-      allowed.push(homeSuc);
+      throw new ForbiddenException(
+        'Usuario sin sucursal autorizada para ordenes de trabajo',
+      );
     }
 
     if (requestedSuc && !allowed.includes(this.normalizeUpper(requestedSuc))) {
@@ -4805,7 +5312,11 @@ export class OrdenesTrabajoService {
   private async assertActionPermission(action: string, user: JwtPayload) {
     const roleCode = await this.resolveRoleCode(user);
     if (this.isAdmin(user) && (!roleCode || roleCode === 'ADMIN')) return;
-    if (!roleCode) return;
+    if (!roleCode) {
+      throw new ForbiddenException(
+        'No se pudo determinar el rol para autorizar la accion',
+      );
+    }
 
     const allowedByAction: Record<string, string[]> = {
       AUTORIZAR: ['JEF_TALLER', 'ANALISTA_ORD'],
@@ -4851,8 +5362,12 @@ export class OrdenesTrabajoService {
       SCAN_ENTREGAR: ['JEF_TALLER', 'ANALISTA_ORD'],
     };
 
-    const allowedRoles = allowedByAction[action] ?? [];
-    if (!allowedRoles.length) return;
+    const allowedRoles = allowedByAction[action];
+    if (!allowedRoles?.length) {
+      throw new ForbiddenException(
+        `Accion ${action} sin regla de autorizacion configurada`,
+      );
+    }
     if (!allowedRoles.includes(roleCode)) {
       throw new ForbiddenException(
         `Rol ${roleCode} no autorizado para accion ${action}`,
@@ -4891,17 +5406,6 @@ export class OrdenesTrabajoService {
       [userId],
     );
     return this.firstRow(rows) != null;
-  }
-
-  private resolveScopeModuleCodes(roleCodeRaw: string) {
-    const roleCode = this.normalizeUpper(roleCodeRaw);
-    if (roleCode === 'INVJEF' || roleCode === 'ANALISTA_INV') {
-      return [
-        ...OrdenesTrabajoService.MODULE_CODES,
-        ...OrdenesTrabajoService.MODULE_CODES_INV_SCOPE,
-      ];
-    }
-    return [...OrdenesTrabajoService.MODULE_CODES];
   }
 
   private resolveAsignadoDeptos(user: JwtPayload, roleCodeRaw: string) {
@@ -5118,7 +5622,10 @@ export class OrdenesTrabajoService {
   }
 
   private isAdmin(user?: JwtPayload | null) {
-    const roleId = Number(user?.roleId ?? 0);
+    const roleId =
+      user?.roleId == null || String(user.roleId).trim() === ''
+        ? NaN
+        : Number(user.roleId);
     if (roleId === 1) return true;
 
     const username = this.normalizeUpper(user?.username ?? '');
@@ -5138,9 +5645,10 @@ export class OrdenesTrabajoService {
 
     if (adminRoleIds.includes(roleId)) return true;
 
-    const nivel = Number(
-      (user as Record<string, unknown> | undefined)?.['nivel'] ?? 0,
-    );
+    const nivel =
+      user?.nivel == null || String(user.nivel).trim() === ''
+        ? NaN
+        : Number(user.nivel);
     const adminNiveles = this.normalizeUnique(
       String(
         this.config.get('ADMIN_NIVELES') ??
@@ -7249,9 +7757,14 @@ export class OrdenesTrabajoService {
         (this.toInt(a.PRIORIDAD_PROMO) ?? 100) -
         (this.toInt(b.PRIORIDAD_PROMO) ?? 100);
       if (promoPriority !== 0) return promoPriority;
-      return (this.toInt(a.ID_BENEFICIO) ?? 0) - (this.toInt(b.ID_BENEFICIO) ?? 0);
+      return (
+        (this.toInt(a.ID_BENEFICIO) ?? 0) - (this.toInt(b.ID_BENEFICIO) ?? 0)
+      );
     });
-    const benefitForOne = (candidate: Record<string, unknown>, price: number) => {
+    const benefitForOne = (
+      candidate: Record<string, unknown>,
+      price: number,
+    ) => {
       const kind = this.normalizeUpper(candidate.T_BENEFICIO);
       if (kind === 'PORCENTAJE') {
         return this.roundMoney(
@@ -7259,16 +7772,24 @@ export class OrdenesTrabajoService {
         );
       }
       if (kind === 'IMP_FIJO') {
-        return Math.min(price, this.roundMoney(this.toFloat(candidate.IMP_DESC) ?? 0));
+        return Math.min(
+          price,
+          this.roundMoney(this.toFloat(candidate.IMP_DESC) ?? 0),
+        );
       }
       if (kind === 'ART_GRATIS') {
-        return Math.max(price - (this.toFloat(candidate.PRECIO_GRATIS) ?? 0.01), 0);
+        return Math.max(
+          price - (this.toFloat(candidate.PRECIO_GRATIS) ?? 0.01),
+          0,
+        );
       }
       return 0;
     };
 
     let selected = ordered;
-    if (ordered.some((candidate) => (this.toInt(candidate.ACUMULABLE) ?? 0) !== 1)) {
+    if (
+      ordered.some((candidate) => (this.toInt(candidate.ACUMULABLE) ?? 0) !== 1)
+    ) {
       let best = ordered[0];
       let bestBenefit = -1;
       for (const candidate of ordered) {
@@ -7300,7 +7821,9 @@ export class OrdenesTrabajoService {
       } else if (kind === 'IMP_FIJO') {
         const importe = this.toFloat(candidate.IMP_DESC) ?? 0;
         if (importe <= 0 || precioActual <= 0) continue;
-        precioActual = this.roundMoney(Math.max(precioActual - Math.min(importe, precioActual), 0));
+        precioActual = this.roundMoney(
+          Math.max(precioActual - Math.min(importe, precioActual), 0),
+        );
         descuentoAplicado = true;
       } else if (kind === 'ART_GRATIS') {
         const precioGratis = this.toFloat(candidate.PRECIO_GRATIS) ?? 0.01;
@@ -7475,12 +7998,14 @@ export class OrdenesTrabajoService {
       iord?: string;
       tipo?: number;
       actor?: string;
+      beforeRegenerate?: () => Promise<void>;
     },
   ) {
     const reserved = this.normalizeText(stagingRow?.NVA_IORD);
     if (reserved && !(await this.hasOrdHeader(reserved))) {
       return reserved;
     }
+    await options?.beforeRegenerate?.();
     const regenerated = await this.reserveCambioMermaNvaIord(sucRaw);
     if (
       options?.iord &&
@@ -8498,8 +9023,8 @@ export class OrdenesTrabajoService {
 
     if (panelMode === 'estado') {
       return this.isAdmin(user) ||
-          roleCode === 'JEF_TALLER' ||
-          roleCode === 'ANALISTA_ORD'
+        roleCode === 'JEF_TALLER' ||
+        roleCode === 'ANALISTA_ORD'
         ? ['VER_DETALLE']
         : [];
     }
@@ -8942,13 +9467,8 @@ export class OrdenesTrabajoService {
   private async hasFlowVisibilityPanelConfig(
     panelMode: 'operativo' | 'estado' | 'anulados' | 'entregadas',
   ) {
-    const key = panelMode.toLowerCase();
-    const cached = this.flowVisibilityPanelConfigCache.get(key);
-    if (cached != null) return cached;
-
     const tableExists = await this.hasFlowVisibilityTable();
     if (!tableExists) {
-      this.flowVisibilityPanelConfigCache.set(key, false);
       return false;
     }
 
@@ -8962,9 +9482,7 @@ export class OrdenesTrabajoService {
       `,
       [panelMode],
     );
-    const hasConfig = Array.isArray(rows) && rows.length > 0;
-    this.flowVisibilityPanelConfigCache.set(key, hasConfig);
-    return hasConfig;
+    return Array.isArray(rows) && rows.length > 0;
   }
 
   private async assertBatchExternalLaboratorioForAnalyst(

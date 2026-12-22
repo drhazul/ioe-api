@@ -1,0 +1,139 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T19:17:34.991Z",
+  "columns": [
+    {
+      "name": "MODULO",
+      "tipo": "nvarchar",
+      "max_length": 100,
+      "is_nullable": false,
+      "is_identity": false,
+      "valor_default": null
+    },
+    {
+      "name": "USUARIO",
+      "tipo": "nvarchar",
+      "max_length": 120,
+      "is_nullable": false,
+      "is_identity": false,
+      "valor_default": null
+    },
+    {
+      "name": "SUC",
+      "tipo": "nvarchar",
+      "max_length": 20,
+      "is_nullable": false,
+      "is_identity": false,
+      "valor_default": null
+    },
+    {
+      "name": "ACTIVO",
+      "tipo": "bit",
+      "max_length": 1,
+      "is_nullable": false,
+      "is_identity": false,
+      "valor_default": "((1))"
+    },
+    {
+      "name": "FCNR",
+      "tipo": "datetime2",
+      "max_length": 6,
+      "is_nullable": false,
+      "is_identity": false,
+      "valor_default": "(sysdatetime())"
+    }
+  ],
+  "indexes": [
+    {
+      "name": "PK_USR_MOD_SUC",
+      "is_unique": true,
+      "is_primary_key": true,
+      "key_ordinal": 1,
+      "columna": "MODULO"
+    },
+    {
+      "name": "PK_USR_MOD_SUC",
+      "is_unique": true,
+      "is_primary_key": true,
+      "key_ordinal": 2,
+      "columna": "USUARIO"
+    },
+    {
+      "name": "PK_USR_MOD_SUC",
+      "is_unique": true,
+      "is_primary_key": true,
+      "key_ordinal": 3,
+      "columna": "SUC"
+    },
+    {
+      "name": "IX_USR_MOD_SUC_USUARIO",
+      "is_unique": false,
+      "is_primary_key": false,
+      "key_ordinal": 1,
+      "columna": "USUARIO"
+    },
+    {
+      "name": "IX_USR_MOD_SUC_MODULO",
+      "is_unique": false,
+      "is_primary_key": false,
+      "key_ordinal": 1,
+      "columna": "MODULO"
+    },
+    {
+      "name": "IX_USR_MOD_SUC_SUC",
+      "is_unique": false,
+      "is_primary_key": false,
+      "key_ordinal": 1,
+      "columna": "SUC"
+    }
+  ],
+  "foreignKeys": [
+    {
+      "name": "FK_USR_MOD_SUC_USUARIO",
+      "is_disabled": false,
+      "is_not_trusted": false,
+      "tabla_referenciada": "USUARIO",
+      "columna": "USUARIO",
+      "columna_referenciada": "USERNAME"
+    },
+    {
+      "name": "FK_USR_MOD_SUC_SUC",
+      "is_disabled": false,
+      "is_not_trusted": false,
+      "tabla_referenciada": "DAT_SUC",
+      "columna": "SUC",
+      "columna_referenciada": "SUC"
+    }
+  ],
+  "triggers": [],
+  "checks": [],
+  "existing": [],
+  "branches": [
+    {
+      "SUC": "DF01"
+    },
+    {
+      "SUC": "DF04"
+    },
+    {
+      "SUC": "DF05"
+    },
+    {
+      "SUC": "DF06"
+    },
+    {
+      "SUC": "DF14"
+    }
+  ],
+  "procedure": {
+    "installedHash": "658d17249161f41c0368840b62920c2a06ee57173b8f5dc6a27156c8190533c8",
+    "localHash": "658d17249161f41c0368840b62920c2a06ee57173b8f5dc6a27156c8190533c8",
+    "matchesLocalNormalized": true,
+    "hasMissingBranchInvalidation": true,
+    "hasPendingOnlyUpdate": true
+  },
+  "limitations": "Solo lectura; las comprobaciones textuales del SP no prueban ejecución, transacciones ni consumidores externos. Historial y permisos de otros módulos no prueban concesión vigente en DAT_JAA_CAT."
+}

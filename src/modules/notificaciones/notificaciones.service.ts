@@ -9,16 +9,9 @@ import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronJob } from 'cron';
 import { DataSource } from 'typeorm';
 
-type SourceDefinition = {
-  table: string;
-  userColumn: string;
-  dateColumn: string;
-};
-
 @Injectable()
 export class NotificacionesService implements OnModuleInit {
   private readonly logger = new Logger(NotificacionesService.name);
-  private readonly cronName = 'notificaciones-faltas-23-59';
   private readonly contractsCronName = 'notificaciones-contratos-08-00';
 
   constructor(
@@ -27,30 +20,7 @@ export class NotificacionesService implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.ensureCronRegistered();
     this.ensureContractsCronRegistered();
-  }
-
-  async cronFaltasDelDia() {
-    const today = new Date();
-    const dateIso = this.toDateIso(today);
-
-    try {
-      const result = await this.generarFaltasDelDia(dateIso);
-      this.logger.log(
-        `Cron faltas ejecutado. fecha=${dateIso} inserted=${result.inserted}`,
-      );
-    } catch (error) {
-      this.logger.error(`Cron faltas falló: ${this.extractError(error)}`);
-    }
-  }
-
-  async runManual(dateIso?: string) {
-    const effectiveDate = dateIso?.trim().length
-      ? this.toDateIso(new Date(dateIso))
-      : this.toDateIso(new Date());
-
-    return this.generarFaltasDelDia(effectiveDate);
   }
 
   async cronContratosPorVencer() {
@@ -63,38 +33,6 @@ export class NotificacionesService implements OnModuleInit {
     } catch (error) {
       this.logger.error(`Cron contratos falló: ${this.extractError(error)}`);
     }
-  }
-
-  private ensureCronRegistered() {
-    let job: CronJob | null = null;
-    try {
-      job = this.schedulerRegistry.getCronJob(this.cronName);
-    } catch {
-      job = null;
-    }
-
-    if (job == null) {
-      const newJob = new CronJob(
-        '59 23 * * *',
-        () => {
-          void this.cronFaltasDelDia();
-        },
-        null,
-        false,
-        'America/Mexico_City',
-      );
-      this.schedulerRegistry.addCronJob(this.cronName, newJob);
-      newJob.start();
-      this.logger.log(
-        `Cron registrado: ${this.cronName} (23:59 America/Mexico_City)`,
-      );
-      return;
-    }
-
-    job.start();
-    this.logger.log(
-      `Cron ya existente y activo: ${this.cronName} (23:59 America/Mexico_City)`,
-    );
   }
 
   private ensureContractsCronRegistered() {
@@ -188,22 +126,6 @@ export class NotificacionesService implements OnModuleInit {
     );
 
     return { ok: true, id, leida: true };
-  }
-
-  private async generarFaltasDelDia(dateIso: string) {
-    await this.ensureNotificacionesTable();
-
-    const source = await this.resolveSourceDefinition();
-    const query = this.buildInsertMissingAttendanceQuery(source);
-
-    const rows = await this.dataSource.query(query, [dateIso]);
-
-    return {
-      ok: true,
-      date: dateIso,
-      source: source.table,
-      inserted: Number(rows?.[0]?.inserted ?? rows?.[0]?.INSERTED ?? 0) || 0,
-    };
   }
 
   private async generarContratosPorVencer(dateIso: string) {
@@ -327,125 +249,6 @@ export class NotificacionesService implements OnModuleInit {
     };
   }
 
-  private buildInsertMissingAttendanceQuery(source: SourceDefinition) {
-    const table = this.safeIdentifier(source.table);
-    const userColumn = this.safeIdentifier(source.userColumn);
-    const dateColumn = this.safeIdentifier(source.dateColumn);
-
-    return `
-      DECLARE @fecha DATE = @0;
-
-      ;WITH marcas_dia AS (
-        SELECT DISTINCT
-          c.id AS colaborador_id,
-          c.pin
-        FROM dbo.[${table}] src
-        INNER JOIN dbo.COLABORADORES c
-          ON (
-            TRY_CONVERT(INT, c.pin) = TRY_CONVERT(INT, src.[${userColumn}])
-            OR c.pin = CONVERT(VARCHAR(30), src.[${userColumn}])
-            OR c.id = TRY_CONVERT(INT, src.[${userColumn}])
-          )
-        WHERE CAST(src.[${dateColumn}] AS DATE) = @fecha
-      )
-      INSERT INTO dbo.NOTIFICACIONES (
-        colaborador_id,
-        pin,
-        tipo,
-        titulo,
-        mensaje,
-        leida,
-        fecha_referencia,
-        fecha_creacion
-      )
-      SELECT
-        c.id,
-        c.pin,
-        'FALTA_ASISTENCIA',
-        'Falta de asistencia',
-        CONCAT('No se detectó marcaje el día ', CONVERT(VARCHAR(10), @fecha, 23)),
-        0,
-        @fecha,
-        GETDATE()
-      FROM dbo.COLABORADORES c
-      LEFT JOIN marcas_dia m
-        ON m.colaborador_id = c.id
-      WHERE c.estado = 1
-        AND m.colaborador_id IS NULL
-        AND NOT EXISTS (
-          SELECT 1
-          FROM dbo.NOTIFICACIONES n
-          WHERE UPPER(LTRIM(RTRIM(ISNULL(n.pin, '')))) = UPPER(LTRIM(RTRIM(ISNULL(c.pin, ''))))
-            AND UPPER(LTRIM(RTRIM(ISNULL(n.tipo, '')))) = 'FALTA_ASISTENCIA'
-            AND n.fecha_referencia = @fecha
-        );
-
-      SELECT @@ROWCOUNT AS inserted;
-    `;
-  }
-
-  private async resolveSourceDefinition(): Promise<SourceDefinition> {
-    const availableRows = await this.dataSource.query(`
-      SELECT name
-      FROM sys.tables
-      WHERE schema_id = SCHEMA_ID('dbo')
-        AND name IN ('ATT_ASISTENCIA', 'ATT_TIME_LOG');
-    `);
-
-    const names = new Set(
-      ((availableRows as Record<string, unknown>[]) ?? [])
-        .map((row) => this.readString(row, 'name'))
-        .filter((value): value is string => value != null)
-        .map((value) => value.toUpperCase()),
-    );
-
-    for (const candidate of ['ATT_ASISTENCIA', 'ATT_TIME_LOG']) {
-      if (!names.has(candidate)) continue;
-
-      const columnsRows = await this.dataSource.query(
-        `
-        SELECT c.name
-        FROM sys.columns c
-        INNER JOIN sys.tables t
-          ON t.object_id = c.object_id
-        WHERE t.schema_id = SCHEMA_ID('dbo')
-          AND t.name = @0;
-        `,
-        [candidate],
-      );
-
-      const columns = new Map<string, string>();
-      for (const row of (columnsRows as Record<string, unknown>[]) ?? []) {
-        const value = this.readString(row, 'name');
-        if (value != null) {
-          columns.set(value.toUpperCase(), value);
-        }
-      }
-
-      const userColumn = this.pickColumn(columns, [
-        'IDUSUARIO',
-        'ID_USUARIO',
-        'USUARIO_ID',
-        'PIN',
-      ]);
-      const dateColumn = this.pickColumn(columns, [
-        'FCNR',
-        'FECHA_MARCA',
-        'FECHA_MARCAJE',
-        'FECHA_HORA',
-        'FECHA',
-      ]);
-
-      if (userColumn && dateColumn) {
-        return { table: candidate, userColumn, dateColumn };
-      }
-    }
-
-    throw new BadRequestException(
-      'No existe tabla fuente de asistencia para generar notificaciones.',
-    );
-  }
-
   private async ensureNotificacionesTable() {
     const rows = await this.dataSource.query(
       `
@@ -473,23 +276,6 @@ export class NotificacionesService implements OnModuleInit {
     return Number(rows?.[0]?.exists_flag ?? rows?.[0]?.EXISTS_FLAG ?? 0) === 1;
   }
 
-  private pickColumn(
-    columns: Map<string, string>,
-    candidates: string[],
-  ): string | null {
-    for (const candidate of candidates) {
-      if (columns.has(candidate)) return columns.get(candidate) ?? null;
-    }
-    return null;
-  }
-
-  private safeIdentifier(value: string) {
-    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(value)) {
-      throw new BadRequestException(`Identificador SQL inválido: ${value}`);
-    }
-    return value;
-  }
-
   private normalizePin(value: string) {
     const normalized = String(value ?? '')
       .trim()
@@ -512,13 +298,6 @@ export class NotificacionesService implements OnModuleInit {
     const m = (value.getMonth() + 1).toString().padStart(2, '0');
     const d = value.getDate().toString().padStart(2, '0');
     return `${y}-${m}-${d}`;
-  }
-
-  private readString(row: Record<string, unknown>, key: string) {
-    const direct = row[key] ?? row[key.toLowerCase()] ?? row[key.toUpperCase()];
-    if (direct == null) return null;
-    const value = String(direct).trim();
-    return value.length ? value : null;
   }
 
   private extractError(error: unknown) {

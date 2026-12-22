@@ -1,0 +1,406 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:22:44.761Z",
+  "roles": [
+    {
+      "IDROL": 1,
+      "CODIGO": "ADMIN",
+      "NOMBRE": "Administrador",
+      "ACTIVO": true
+    },
+    {
+      "IDROL": 7002,
+      "CODIGO": "jef_taller",
+      "NOMBRE": "JEFE DE TALLER",
+      "ACTIVO": true
+    },
+    {
+      "IDROL": 9002,
+      "CODIGO": "analista_ord",
+      "NOMBRE": "ANALISTA DE ORDENES DE TRABAJO",
+      "ACTIVO": true
+    }
+  ],
+  "links": [
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "NOMBRE": "JEFE INV",
+      "front": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "NOMBRE": "JEFE TALLER",
+      "front": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "NOMBRE": "ANALISTA TALLER",
+      "front": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "NOMBRE": "ENC MAQUILA",
+      "front": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "NOMBRE": "ENC BISEL",
+      "front": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "NOMBRE": "ANALISTA INVENTARIOS",
+      "front": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "NOMBRE": "JEFE TALLER AUX",
+      "front": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "NOMBRE": "SUPERVISOR DE INVENTARIOS",
+      "front": "DAT_JAO_ORD"
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "NOMBRE": "JEFE TALLER",
+      "front": "DAT_JAO_ORD_ENVIAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "NOMBRE": "ANALISTA TALLER",
+      "front": "DAT_JAO_ORD_ENVIAR"
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "NOMBRE": "JEFE TALLER AUX",
+      "front": "DAT_JAO_ORD_ENVIAR"
+    }
+  ],
+  "grants": [
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 3,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 7003,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9003,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9004,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9005,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "access",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 9006,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": true,
+      "CAN_UPDATE": true,
+      "CAN_DELETE": true,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 10006,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "front": "DAT_JAO_ORD",
+      "backend": "datart",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    },
+    {
+      "IDGRUPMOD_FRONT": 13007,
+      "front": "DAT_JAO_ORD",
+      "backend": "ordenes-trabajo",
+      "CAN_READ": true,
+      "CAN_CREATE": false,
+      "CAN_UPDATE": false,
+      "CAN_DELETE": false,
+      "ACTIVO": true
+    }
+  ],
+  "scopes": [
+    {
+      "MODULO": "DAT_JAO_ORD",
+      "total": "62",
+      "usuarios": 11
+    }
+  ],
+  "audit": [
+    {
+      "IDUSUARIO": 2,
+      "USERNAME": "admin",
+      "IDROL": 0,
+      "FCNR": "2026-03-23T14:49:25.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 2,
+      "USERNAME": "admin",
+      "IDROL": 0,
+      "FCNR": "2026-03-23T14:55:22.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 2,
+      "USERNAME": "admin",
+      "IDROL": 0,
+      "FCNR": "2026-03-23T14:56:46.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 2,
+      "USERNAME": "admin",
+      "IDROL": 0,
+      "FCNR": "2026-03-24T14:31:21.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 2,
+      "USERNAME": "admin",
+      "IDROL": 0,
+      "FCNR": "2026-03-24T14:52:11.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 2,
+      "USERNAME": "admin",
+      "IDROL": 0,
+      "FCNR": "2026-03-26T09:29:35.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 2,
+      "USERNAME": "admin",
+      "IDROL": 0,
+      "FCNR": "2026-03-26T10:12:46.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 2,
+      "USERNAME": "admin",
+      "IDROL": 0,
+      "FCNR": "2026-03-26T10:58:30.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 2,
+      "USERNAME": "admin",
+      "IDROL": 0,
+      "FCNR": "2026-03-26T10:58:50.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 12019,
+      "USERNAME": "udf01analistataller",
+      "IDROL": 9002,
+      "FCNR": "2026-03-27T09:14:17.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 12022,
+      "USERNAME": "udf04analistataller",
+      "IDROL": 9002,
+      "FCNR": "2026-03-27T09:23:35.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 12022,
+      "USERNAME": "udf04analistataller",
+      "IDROL": 9002,
+      "FCNR": "2026-03-27T11:29:05.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-03-27T15:03:17.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-03-27T15:06:02.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-03-27T15:07:08.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-03-27T15:07:58.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-03-27T15:08:38.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-03-27T15:10:56.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 12019,
+      "USERNAME": "udf01analistataller",
+      "IDROL": 9002,
+      "FCNR": "2026-03-27T16:35:30.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    },
+    {
+      "IDUSUARIO": 12019,
+      "USERNAME": "udf01analistataller",
+      "IDROL": 9002,
+      "FCNR": "2026-03-27T16:42:46.000Z",
+      "ruta": "/ordenes-trabajo/enviar/lote"
+    }
+  ],
+  "limitations": "AUDIT_LOG limitado a 20 sin orden; no demuestra cobertura total ni clientes externos. Solo SELECT."
+}

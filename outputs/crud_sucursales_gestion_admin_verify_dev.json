@@ -1,0 +1,18 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:40:05.885Z",
+  "users": [
+    {
+      "id": 2,
+      "allFlags": true
+    },
+    {
+      "id": 29066,
+      "allFlags": true
+    }
+  ],
+  "limitations": "Permisos efectivos DEV para administradores activos de preflight; identidad de sesión simulada, sin HTTP ni UAT."
+}

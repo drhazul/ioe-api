@@ -1,0 +1,25 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T21:26:20.261Z",
+  "httpStatus": 201,
+  "flowDuring": 11,
+  "signatureObserved": true,
+  "orderRestored": true,
+  "historyRestored": true,
+  "deliveryRestored": true,
+  "procedureRestored": true,
+  "identityBefore": "456727",
+  "identityAfter": "456728",
+  "idsBefore": {
+    "cab": "905525",
+    "det": "848053"
+  },
+  "idsAfter": {
+    "cab": "905526",
+    "det": "848054"
+  },
+  "limitations": "JWT firmado/estrategia reales con secreto efímero, usuario y permisos reales DEV; sesión y auditoría simuladas. IDENTITY puede avanzar pese a rollback. Una ORD; no UAT ni concurrencia."
+}

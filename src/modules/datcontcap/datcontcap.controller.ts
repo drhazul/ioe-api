@@ -7,10 +7,11 @@ import { CreateDatContCapDto } from './dto/create-datcontcap.dto';
 import { ListDatContCapDto } from './dto/list-datcontcap.dto';
 import { SummaryDatContCapDto } from './dto/summary-datcontcap.dto';
 import { DatContCapService } from './datcontcap.service';
+import { CapturasAccessGuard } from './capturas-access.guard';
 
 @ApiTags('capturas')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, CapturasAccessGuard)
 @Controller('capturas')
 export class DatContCapController {
   constructor(private readonly service: DatContCapService) {}

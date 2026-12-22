@@ -1,3 +1,4 @@
+import { AccessModule } from '../access/access.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PvRefDetalleController } from './pv-refdetalle.controller';
@@ -6,7 +7,7 @@ import { RefDetalleService } from './refdetalle.service';
 import { RefDetalleEntity } from './refdetalle.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([RefDetalleEntity])],
+  imports: [AccessModule, TypeOrmModule.forFeature([RefDetalleEntity])],
   controllers: [RefDetalleController, PvRefDetalleController],
   providers: [RefDetalleService],
 })

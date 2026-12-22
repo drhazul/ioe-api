@@ -1,3 +1,4 @@
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AccessController } from './access.controller';
@@ -31,6 +32,7 @@ import { UsuarioEntity } from '../users/usuario.entity';
     ]),
   ],
   controllers: [AccessController],
-  providers: [AccessService],
+  providers: [ExplicitFrontTotalGuard, AccessService],
+  exports: [AccessService],
 })
 export class AccessModule {}

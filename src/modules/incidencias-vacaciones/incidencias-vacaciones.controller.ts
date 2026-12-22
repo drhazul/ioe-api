@@ -1,3 +1,4 @@
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import {
   Body,
   Controller,
@@ -27,7 +28,8 @@ import { IncidenciasVacacionesService } from './incidencias-vacaciones.service';
 
 @ApiTags('incidencias-vacaciones')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard)
+
+@UseGuards(JwtAuthGuard, ExplicitFrontTotalGuard)
 @Controller('incidencias')
 export class IncidenciasVacacionesController {
   constructor(private readonly service: IncidenciasVacacionesService) {}

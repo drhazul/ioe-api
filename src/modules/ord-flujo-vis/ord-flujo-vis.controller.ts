@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { ExplicitFrontTotalGuard } from '../access/explicit-front-total.guard';
 import { CreateOrdFlujoVisDto } from './dto/create-ord-flujo-vis.dto';
 import { UpdateOrdFlujoVisDto } from './dto/update-ord-flujo-vis.dto';
 import { UpdateOrdFlujoVisEstadoDto } from './dto/update-ord-flujo-vis-estado.dto';
@@ -18,7 +19,7 @@ import { OrdFlujoVisService } from './ord-flujo-vis.service';
 
 @ApiTags('ord-flujo-vis')
 @ApiBearerAuth('jwt-auth')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, ExplicitFrontTotalGuard)
 @Controller('ord-flujo-vis')
 export class OrdFlujoVisController {
   constructor(private readonly service: OrdFlujoVisService) {}

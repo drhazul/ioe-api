@@ -1,5 +1,9 @@
 # IOE API
 
+## Editor de jerarquías JRQ — desarrollo local
+
+`JrqController` expone `/jrq/exportar`, `/jrq/plantilla`, `/jrq/:tabla`, `POST /jrq/:tabla/preview` y `POST /jrq/:tabla/aplicar`. El módulo protege lectura, descarga y previsualización con R del par `DAT_JAA_CAT`/`jrq`; aplicar requiere R más C para altas o U para cambios según clave. Cada hoja confirma su transacción y auditoría de forma independiente; no elimina filas ausentes ni exige datos de otra hoja. El editor es global: las seis tablas carecen de sucursal. Evidencia y UAT: [plan JRQ](../../docs/jerarquias_jrq/PLAN.md), [seguimiento](../../docs/jerarquias_jrq/SEGUIMIENTO.md), [inventario BD](../../docs/jerarquias_jrq/INVENTARIO_BD.md).
+
 ## Mantenimiento de límite de crédito (2026-11-07)
 
 `PATCH /factclientshp/:id` acepta `L_CRED` opcional, nulo o importe no negativo con hasta dos decimales. Solo admin o usuario con módulo front `GES_CRED` puede modificarlo; se conserva validación existente de sucursal y se guarda en la transacción del cliente.
@@ -88,7 +92,7 @@ Backend NestJS + MSSQL que abastece a `ioe_app` para autenticación, catálogos,
 - Datos Maestros / Acceso por sucursal (2026-05-04): `GET /usr-mod-suc` soporta filtros opcionales `sucUsuario` y `depto` para filtrar por sucursal del usuario y por departamento en usuarios/módulos front.
 - Datos Maestros / Acceso por sucursal (2026-05-06): el filtro `depto` de `GET /usr-mod-suc` aplica coincidencia por `departamento de usuario OR departamento de módulo front`.
 - Datos Maestros / Usuarios y Empresas (2026-06-25): nuevo CRUD `/empresas` administra `dbo.EMPRESA` y sus prefijos de correo; `/users` compone `MAIL` con `USERNAME + EMPRESA.correo`, sincroniza `PV_OPV` para usuarios CAJAS, filtra roles por departamento desde frontend y expone `/users/sugerencias/caja-username` para sugerir consecutivo de cajas según `PV_OPV.IDOPV` en rango `5000-5999`.
-- Datos Maestros / Entidades fiscales (2026-10-21): API `/entidades-fiscales` administra contribuyentes y vínculos históricos con `DAT_SUC.SUC`, protegidos por ADMIN ROL 1; estado `VALIDADA` exige nombre legal, régimen, CP y referencia de evidencia. Los RFC tomados de desarrollo se conservan como candidatos `PENDIENTE`; ningún flujo contable los consume automáticamente. Ver [contrato y control de promoción](docs/CONTROL_CAMBIOS_DESARROLLO_PRODUCCION.md).
+- Datos Maestros / Entidades fiscales (2026-10-21; guard vigente): API `/entidades-fiscales` administra contribuyentes y vínculos históricos con `DAT_SUC.SUC`, protegidos por `AdminOnlyGuard` con `isAdminIdentity()` configurable; el rol ADMIN efectivo depende de configuración de entorno y no se infiere de un IDROL fijo. Estado `VALIDADA` exige nombre legal, régimen, CP y referencia de evidencia. Los RFC tomados de desarrollo se conservan como candidatos `PENDIENTE`; ningún flujo contable los consume automáticamente. Ver [contrato y control de promoción](docs/CONTROL_CAMBIOS_DESARROLLO_PRODUCCION.md).
 - Ordenes de trabajo / Panel ORDs (2026-05-06): `ANALISTA_INV` e `INVJEF` pueden cargar catálogo de asignados del panel sin error de rol; el script `sql/2026-05-06_ord_flujo_vis_analista_inv_invjef_expand.sql` amplía visibilidad operativa en `DAT_JAO_ORD_FLUJO_VIS`.
 - Ordenes de trabajo / Panel ORDs (2026-05-06): se corrige `dbo.sp_ordenes_trabajo_panel` con script `sql/2026-05-06_ordenes_trabajo_panel_analista_inv_selctrl14_fix.sql` para restaurar visibilidad de `ANALISTA_INV/INVJEF` y filtrar su cola por `selCtrlOrd=14`.
 - Ordenes de trabajo / Panel ORDs acceso multi-sucursal analista (2026-05-22): `sp_ordenes_trabajo_panel` ya no restringe por `@HOME_SUC` cuando el usuario consulta una `@SUC` explícita permitida; se corrige caso `ANALISTA_ORD` con acceso `DF04/DF14` que solo veía históricos (script `sql/2026-05-22_ordenes_trabajo_panel_home_suc_scope_fix_df14.sql`).
@@ -118,6 +122,7 @@ Backend NestJS + MSSQL que abastece a `ioe_app` para autenticación, catálogos,
 - Inventarios / Merma (2026-05-26): gestión de cabeceras y validación de acceso por documento usan sucursales autorizadas en `USR_MOD_SUC` (módulos merma), con fallback legacy a la sucursal del token cuando no hay asignaciones explícitas.
 - Inventarios / Transferencias entre sucursales (2026-06-09): nuevo modulo `transferencias` con endpoints `/transferencias/*`, flujo `BORRADOR -> PENDIENTE -> LIBERADA -> PREPARACION -> TRANSITO -> REVISANDO/INCIDENCIA -> CONTABILIZADO`, soporte SQL `sql/2026-06-09_transferencias_modulo_base.sql` y movimientos `DAT_CMOV` 121/122/123/124 sobre `DAT_ART`.
 - Inventarios / Reportes traspaso entre sucursales (2026-06-17): se agregan `/transferencias/reportes` y `/transferencias/reportes/:doc` para `DAT_REP_TRAN`, con filtro libre por estatus de cabecera y marca `hasIncidencia` por detalle.
+- Inventarios / Traspasos entre almacenes (2026-12-20): `TraspasosAlmacenesModule` expone `/traspasos-almacenes/*` bajo `DAT_JAA_TRAS`, con CRUD por método y alcance exacto UMS/sucursal primaria. El Front propaga sus máximas banderas a `traspasos-almacenes`, `datart` y `jrq`; se conserva flujo y cálculo de inventario. DEV: seis grants completos en grupos 3/13009; UAT física pendiente. No se cambió producción.
 - Inventarios / Planeacion y sugeridos de compra (2026-07-10): nuevo modulo `sugeridos` con endpoints `/sugeridos/*`, calculo por `sp_sugeridos_calcular` sobre `DAT_ART/DAT_MB51/DAT_CMOV` con filtros de linea/categoria/marca/tipo de producto y salida alineada al Excel de compra, creacion de O.C. por `sp_sugeridos_crear_oc` en `REC_CAB_PED/REC_DET_PED` y catalogo `ESTATUS_SUG` para flujo `ABIERTO -> PENDIENTE -> PROCESADO`/`ANULADO`.
 - Inventarios / Recepción de mercancías (2026-08-17): `DOCREC` se genera sin colisionar con `DAT_CTR_DOC/DAT_MB51` e `IDREC` usa `REC-{DOCREC}-{fila}`. La recepción y la O.C. `450002277` utilizadas para validar la corrección se eliminaron después y el stock se revirtió de forma transaccional.
 - Inventarios / Recepción de mercancías (2026-08-17): las recepciones de prueba `70000288004/70000288005` de la O.C. `450002311` se eliminaron mediante reversiones transaccionales; se retiraron sus siete movimientos 101, se restauró el stock de cinco artículos y la O.C. regresó a `PROCESADO` con `CTDREC=0`, `DREC=NULL` y `RECI=0`.
@@ -163,12 +168,12 @@ Primera versión preparada en código para Gmail API: outbox durable, worker, OA
 
 | Ruta | Qué hace |
 |---|---|
-| `GET/PUT /cfdi/correo/configuracion` | Consulta/guarda nombre remitente y activación automática (admin). |
-| `POST /cfdi/correo/oauth/iniciar` | Crea estado protegido y entrega URL para conectar Gmail (admin). |
+| `GET/PUT /cfdi/correo/configuracion` | Consulta con R; guardar remitente y activación automática exige R+U de `FACTURA_QUADRUM/cfdi_correo`. |
+| `POST /cfdi/correo/oauth/iniciar` | Crea estado protegido y entrega URL para conectar Gmail; exige R+U del Front. |
 | `GET /auth/google/callback` | Callback público HTTPS; intercambia código y guarda refresh token cifrado. |
-| `POST /cfdi/correo/prueba` | Envía mensaje de prueba sin CFDI (admin). |
-| `GET /cfdi/correo/envios` | Historial reciente, correo de destino enmascarado (admin). |
-| `POST /cfdi/correo/envios/:id/reintentar` | Reintenta estados permitidos luego de validar destinatario/CFDI (admin). |
+| `POST /cfdi/correo/prueba` | Envía mensaje de prueba sin CFDI; exige R+U del Front. |
+| `GET /cfdi/correo/envios` | Historial reciente, correo de destino enmascarado; requiere R. |
+| `POST /cfdi/correo/envios/:id/reintentar` | Reintenta estados permitidos luego de validar destinatario/CFDI; exige R+U. |
 
 La API acepta `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` y `GOOGLE_OAUTH_REDIRECT_URI`; también admite los alias existentes `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `GOOGLE_REDIRECT_URI`. `CFDI_EMAIL_TOKEN_ENCRYPTION_KEY` es independiente y protege refresh token y destinatarios. Mantener secretos solo en el entorno backend. El refresh token se obtiene en el consentimiento OAuth y se guarda cifrado; no se configura manualmente en `.env`. En modo OAuth Testing, `gmail.send` expira autorización de prueba a los siete días; uso continuo requiere resolver publicación/verificación. `ENVIADO` significa aceptación de Gmail, no entrega/lectura confirmada.
 
@@ -215,17 +220,15 @@ Una factura cancelada deja el folio en `ESTATUS='PENDIENTE'` para poder rehacerl
 
 ## Estructura del proyecto
 - `src/app.module.ts`: registro de módulos.
-- `src/modules/*`: características por dominio (auth, masterdata, inventarios, PV, PS, devoluciones, órdenes de trabajo, reloj-checador).
+- `src/modules/*`: características por dominio (auth, masterdata, inventarios, PV, PS, devoluciones y órdenes de trabajo).
 - `sql/`: scripts de base de datos y SPs.
 - `test/`: pruebas.
 
 ## Documentación por módulos
-- Faltantes y Sobrantes: `docs/modules/faltantes_sobrantes/README.md` (instrucciones: `docs/modules/faltantes_sobrantes/AGENTS.md`)
 - Base de módulos: `docs/modules/base_modulos/README.md` (instrucciones: `docs/modules/base_modulos/AGENTS.md`)
 - Core y seguridad: `docs/modules/core_seguridad/README.md` (instrucciones: `docs/modules/core_seguridad/AGENTS.md`)
 - Punto de venta: `docs/modules/punto_venta/README.md` (instrucciones: `docs/modules/punto_venta/AGENTS.md`)
 - Ordenes de trabajo: `docs/modules/ordenes_trabajo/README.md` (instrucciones: `docs/modules/ordenes_trabajo/AGENTS.md`)
-- Reloj checador: `docs/modules/reloj_checador/README.md` (instrucciones: `docs/modules/reloj_checador/AGENTS.md`)
 - Inventarios: `docs/modules/inventarios/README.md` (instrucciones: `docs/modules/inventarios/AGENTS.md`)
 
 ## Tecnologias
@@ -286,3 +289,29 @@ Contrato comercial y guardia global activos. CT/SQL/API/App operan CDMX; migraci
 ## Tiempo de espera de sesión — preproducción (2026-12-08)
 
 Tiempo de espera de sesión integrado en fuente local de preproducción: política Global, control de inactividad y sesiones vinculadas a JWT. Requiere esquema SQL correspondiente; paquete SQL incluido está restringido a IOEDESARROLLO. Validación integrada y migración del destino pendientes; no desplegar sin revisión y autorización correspondientes.
+
+
+## Ventas: acceso y validación local (2026-12-11)
+
+Ventas: todas las rutas requieren JWT y acceso efectivo MOD_VENTAS mediante MeService; AdminOnlyGuard conserva excepciones administrativas. Menú general conserva reglas previas. Alcance no admin, incluidos jefe de ventas y usuario 5001, usa USR_MOD_SUC y, sin asignaciones, USUARIO.SUC; Córdoba requiere DF04, DF14 y DF24 autorizadas. Guardado de proyección exige permisos backend de creación y actualización y sucursal autorizada; no admin no puede guardar configuración global sin sucursal. Pruebas locales con mocks y asignaciones DEV verificadas; UAT y migración pendientes.
+
+
+## Ventas: permisos de operación (2026-12-11)
+
+Ventas: lectura y exportación requieren módulo Front efectivo y alcance por sucursal. Guardado de proyección inserta o actualiza y exige `canCreate && canUpdate` efectivos para el par Front/Backend `MOD_VENTAS`; los flags se agregan desde grupos activos. `USR_MOD_SUC` controla sucursal por separado. El dato de roles 15011/4002 corresponde a snapshot DEV anterior, no revalidado al 2026-12-13. Tests focales 20/20 y build local pasan; DB actual, HTTP/JWT y UAT pendientes.
+
+## Auth y usuarios — actualización local (2026-12-13)
+
+El `AuditInterceptor` redacta claves sensibles del body case-insensitive antes de guardar metadata de mutaciones; incluye `currentPassword/newPassword`. Prueba unitaria focal y `npm run build` pasaron; persistencia DB no verificada. Alta/edición de usuario conserva la sincronización de cuentas CAJAS con `PV_OPV`; se retiró la cola `SYNC_BIOMETRIA` que consultaba `ATT_TIME_LOG` e insertaba en `COMANDOS_ADMS`. No hubo cambios de DB ni publicación.
+
+## CRUD Front y sucursal — Conteos/Inventarios (2026-12-18)
+
+`conteos`, `datcontctrl` y `datdetsvr` exigen banderas CRUD efectivas asociadas al Front `DAT_JAA_ALM` y validan alcance con `USR_MOD_SUC.DAT_JAA_ALM`; solo el grupo Front `0` explícito concede alcance total. GET requiere R, `upload-items` C, y acciones POST restantes U; `datcontctrl`/`datdetsvr` mapean GET/POST/PATCH/DELETE a R/C/U/D. `datestord` queda fuera de ese mapa: sus cinco rutas directas requieren `AdminOnlyGuard` y `ExplicitFrontTotalGuard`, bajo JWT. No hay caller Flutter local; si otro Front lo consume, crear/usar contrato contextual comprobado, sin relajar la ruta directa. Capturas (`DAT_CONT_CAPTURA`/`capturas`) se configuró aparte en IOEDESARROLLO: 2 permisos Front y 7 vínculos UMS; no se crearon grants de Inventarios. Producción y GitHub sin cambios.
+
+## CRUD por mapa Front → Backend (2026-12-21)
+
+Cada Front debe tener relación canónica en `src/modules/access/front-backend-catalog.ts`. `getEffectiveCrudPermissions` deniega Front sin mapa a usuarios no-total y deniega Backend fuera de su lista; no hay fallback exacto. Grupo Front `0` explícito conserva R/C/U/D total antes de validar el mapa. Para Front mapeados, cada bandera toma el máximo sobre todos sus Backends y grupos efectivos. `USR_MOD_SUC` es gate independiente. Todo Backend debe obedecer esas banderas; reglas de negocio adicionales pueden restringir estado/rol/acción, pero no fijar un techo CRUD por Front. En `datart`, cada ruta admite Front canónico del mapa: lectura exige R; POST/PATCH/DELETE y carga masiva verifican C/U/D según verbo, con sucursal de ese Front. Omitir `front` conserva default legacy `DAT_JAA_CAT`; no limita a ese Front a los consumidores contextuales.
+
+## Administración de formas de pago DAT_FORM (2026-12-22)
+
+`/dat-form/admin*` y las mutaciones legacy exigen identidad Admin o ACCESO_TOTAL y la bandera efectiva del verbo en `ADMIN_DAT_FORM/dat-form`. La API resuelve total y CRUD sobre la misma asignación. GET legacy `/dat-form` y `/dat-form/:idform` se conservan para compatibilidad/lectura histórica; PS/cotizaciones cargan dropdowns por `/dat-form/consulta/PV_CAJAS` con R contextual. Los grants de `PV_CAJAS` no sustituyen permisos del Front administrativo.

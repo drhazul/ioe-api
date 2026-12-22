@@ -1,0 +1,160 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-19T20:14:41.107Z",
+  "roles": [
+    {
+      "IDROL": 1,
+      "CODIGO": "ADMIN",
+      "NOMBRE": "Administrador"
+    },
+    {
+      "IDROL": 7002,
+      "CODIGO": "jef_taller",
+      "NOMBRE": "JEFE DE TALLER"
+    }
+  ],
+  "assignments": [
+    {
+      "IDROL": 4002,
+      "IDGRUPMOD_FRONT": 4003
+    },
+    {
+      "IDROL": 6002,
+      "IDGRUPMOD_FRONT": 6003
+    },
+    {
+      "IDROL": 7002,
+      "IDGRUPMOD_FRONT": 7003
+    },
+    {
+      "IDROL": 10005,
+      "IDGRUPMOD_FRONT": 10006
+    }
+  ],
+  "audit": [
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-03-26T15:48:18.000Z"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-04-09T09:54:15.000Z"
+    },
+    {
+      "IDUSUARIO": 2,
+      "USERNAME": "admin",
+      "IDROL": 0,
+      "FCNR": "2026-04-28T23:09:34.000Z"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-05-06T16:21:09.000Z"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-05-06T16:40:33.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-08T11:03:43.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-08T13:49:12.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-08T14:39:26.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-08T16:22:40.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-08T16:55:28.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-08T17:40:15.000Z"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-05-09T09:34:09.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-09T13:30:20.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-11T14:45:48.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-12T09:15:09.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-12T09:59:49.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-12T10:23:50.000Z"
+    },
+    {
+      "IDUSUARIO": 16024,
+      "USERNAME": "udf01auxjef",
+      "IDROL": 7002,
+      "FCNR": "2026-05-12T18:11:45.000Z"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-05-13T11:55:50.000Z"
+    },
+    {
+      "IDUSUARIO": 12018,
+      "USERNAME": "udf01jeftaller",
+      "IDROL": 7002,
+      "FCNR": "2026-05-13T17:01:06.000Z"
+    }
+  ],
+  "limitations": "Muestra limitada a 20 sin orden; AUDIT_LOG puede ser incompleto. Roles y membresías actuales no prueban uso vigente ni autorización histórica exacta. Solo SELECT."
+}
