@@ -45,6 +45,38 @@ export class TraspasosAlmacenesController {
     return this.service.findHistory(page, limit, user);
   }
 
+  @Get('insumos-historial')
+  findInsumoHistory(
+    @Query() filtros: Record<string, string>,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findInsumoHistory(filtros, user);
+  }
+
+  @Get('insumos-historial/colaboradores')
+  findInsumoHistoryCollaborators(
+    @Query() filtros: Record<string, string>,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findInsumoHistoryCollaborators(filtros, user);
+  }
+
+  @Get('insumos-historial/resumen')
+  findInsumoHistorySummary(
+    @Query('suc') suc: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findInsumoHistorySummary(suc, user);
+  }
+
+  @Post('insumos-descargar')
+  downloadWorkshopSupplies(
+    @Body() body: { sucursal: string; tipo: string; articulos: Array<{ art: string; cantidad: number; colaboradorId: string }> },
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.downloadWorkshopSupplies(body, user);
+  }
+
   @Post()
   create(
     @Body() dto: CreateTraspasoAlmacenDto,

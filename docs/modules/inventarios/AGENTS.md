@@ -65,6 +65,7 @@
 - Al contabilizar, `sp_merma_contabilizar` debe guardar `DAT_MB51.CTDA` y `CTOT` negativos porque es una salida de inventario.
 
 ## Traspasos entre almacenes
+- Los módulos `DAT_JAO_INSUMO_MAQUILADO/BISELADO` descargan artículos por clase `30201/30202` desde T001 mediante `POST /traspasos-almacenes/insumos-descargar`; validar existencia y colaborador asignado, registrar salida negativa en `TRASPASO_STOCK_ALMACEN` e historial `INSUMO_HIST` dentro de la misma transacción. Conservar independiente el flujo previo `DAT_JAO_INSUMO`.
 - `ENCARGADO DE SUCURSAL` (`IDROL=13008`) solo usa `DAT_JAA_TRAS` en `DF01/DF04/DF05`. Aplicar el alcance en menú y en cada endpoint, validar que origen y destino correspondan a su sucursal y no permitir inspección de historial o documentos de otras sucursales.
 - Para transferencias `BODEGA ↔ PISO DE VENTA` creadas con documento fuente, los artículos importados inician pendientes de selección. Persistir la confirmación y las inclusiones con `CONF_ART`/`INCLUIR`; el API debe rechazar liberación antes de confirmar y excluir renglones no seleccionados de importes y contabilización.
 - Al usar un traspaso de Piso de Venta como fuente hacia Bodega, aplicar `CONF_ART`/`INCLUIR` solamente cuando el documento fuente tenga estatus `COMPLETADO`; para otros estatus conservar la importación previa de todos los renglones con cantidad positiva.
@@ -72,6 +73,8 @@
 - El historial usa `TRASPASO_HIST (ID, FCND, ALMACEN, DESCRIPCION)`; registrar creación, alta/edición/eliminación de artículos y transiciones de estatus dentro de la transacción del cambio.
 - `GET /traspasos-almacenes/historial` devuelve eventos paginados en orden cronológico descendente. `ALMACEN` describe sucursal y almacenes de origen y destino; `DESCRIPCION` explica en texto claro la acción y el documento.
 - Registrar creación, liberación, envío, contabilización, cancelación/rechazo y cambios de artículos con fecha real dentro de la transacción correspondiente. El script idempotente `sql/2026-12-09_traspasos_historial.sql` recupera transiciones históricas de `AUDIT_LOG`; no inventar fechas para acciones sin timestamp.
+- La migración `sql/2026-12-15_insumo_hist.sql` crea `dbo.INSUMO_HIST` vacía, sin backfill. En contabilizaciones nuevas `COMPLETADO` con destino `T001`, guardar cada renglón elegible (DEPA 3, SUBD 302, CLAS 30201/30202) con colaborador receptor, laboratorio y fecha de contabilización en la misma transacción. DOC/IDPD y el índice único evitan duplicados.
+- `GET /traspasos-almacenes/insumos-historial` lista con filtros de sucursal, colaborador, artículo y fechas; `/insumos-historial/colaboradores` solo muestra colaboradores presentes en los resultados base de esa sucursal y esos filtros de artículo/fecha; `/insumos-historial/resumen` agrupa cantidades por artículo para el inventario de taller.
 - El detalle de artículos debe leer el catálogo y preagrupar existencias para los artículos del documento en una sola consulta; evitar actualizar renglones en un GET. Usar índices por sucursal, almacén y artículo para consultar `DAT_MB51`/`TRASPASO_STOCK_ALMACEN`.
 
 ## Transferencias entre sucursales

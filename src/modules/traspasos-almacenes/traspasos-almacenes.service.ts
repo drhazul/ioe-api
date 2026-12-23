@@ -74,36 +74,54 @@ export class TraspasosAlmacenesService {
       );
     }
 
-    if (query.doc?.trim()) add('DOC LIKE ?', `%${query.doc.trim()}%`);
-    if (query.usuario?.trim()) add('USR LIKE ?', `%${query.usuario.trim()}%`);
+    if (query.doc?.trim()) add('h.DOC LIKE ?', `%${query.doc.trim()}%`);
+    if (query.usuario?.trim()) add('h.USR LIKE ?', `%${query.usuario.trim()}%`);
     if (assignedBranch) {
       const index = params.length;
-      clauses.push(`SUC_SAL = @${index} AND SUC_ENT = @${index}`);
+      clauses.push(`h.SUC_SAL = @${index} AND h.SUC_ENT = @${index}`);
       params.push(assignedBranch);
     } else if (query.sucursal?.trim()) {
       const index = params.length;
-      clauses.push(`(SUC_SAL = @${index} OR SUC_ENT = @${index})`);
+      clauses.push(`(h.SUC_SAL = @${index} OR h.SUC_ENT = @${index})`);
       params.push(query.sucursal.trim().toUpperCase());
     }
-    if (query.tipo) add('ALM_ENT = ?', query.tipo);
-    if (query.estatus) add('ESTATUS = ?', query.estatus);
+    if (query.tipo) add('h.ALM_ENT = ?', query.tipo);
+    if (query.estatus) add('h.ESTATUS = ?', query.estatus);
     if (query.fecha && /^\d{4}-\d{2}-\d{2}$/.test(query.fecha)) {
       clauses.push(
-        `FCND >= @${params.length} AND FCND < DATEADD(day, 1, @${params.length})`,
+        `h.FCND >= @${params.length} AND h.FCND < DATEADD(day, 1, @${params.length})`,
       );
       params.push(query.fecha);
     }
 
     const whereSql = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
     const countRows = await this.dataSource.query(
-      `SELECT COUNT(1) AS total FROM dbo.TRASPASO_CTRL_DOCPRE ${whereSql}`,
+      `SELECT COUNT(1) AS total FROM dbo.TRASPASO_CTRL_DOCPRE h ${whereSql}`,
       params,
     );
     const items = await this.dataSource.query(
-      `SELECT DOC, FCND, FCNC, ESTATUS, CTD, IMP, DOC_ENT, DOC_SAL, CONF_ART,
-              ALM_SAL, ALM_ENT, SUC_SAL, SUC_ENT, OBS, USR
-       FROM dbo.TRASPASO_CTRL_DOCPRE ${whereSql}
-       ORDER BY FCND DESC, DOC DESC
+      `SELECT h.DOC, h.FCND, h.FCNC, h.ESTATUS, h.CTD, h.IMP,
+              h.DOC_ENT, h.DOC_SAL, h.CONF_ART, h.ALM_SAL, h.ALM_ENT,
+              h.SUC_SAL, h.SUC_ENT, h.OBS, h.USR,
+              COALESCE(NULLIF(receptor.NOMBRE, ''), receptor.IDOPV) AS COLABORADOR_RECIBIO
+       FROM dbo.TRASPASO_CTRL_DOCPRE h
+       OUTER APPLY (
+         SELECT TOP (1)
+                LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R))) AS IDOPV,
+                LTRIM(RTRIM(CONCAT(ISNULL(p.NOMB, ''), ' ',
+                                   ISNULL(p.APELP, ''), ' ',
+                                   ISNULL(p.APELM, '')))) AS NOMBRE
+         FROM dbo.TRASPASO_DET_ART d
+         LEFT JOIN dbo.PV_OPV p
+           ON LTRIM(RTRIM(CONVERT(NVARCHAR(50), p.IDOPV))) =
+              LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R)))
+         WHERE d.DOC = h.DOC
+           AND d.USR_R IS NOT NULL
+           AND LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R))) <> ''
+         ORDER BY d.IDPD
+       ) receptor
+       ${whereSql}
+       ORDER BY h.FCND DESC, h.DOC DESC
        OFFSET @${params.length} ROWS FETCH NEXT @${params.length + 1} ROWS ONLY`,
       [...params, (page - 1) * limit, limit],
     );
@@ -139,6 +157,223 @@ export class TraspasosAlmacenesService {
       [...whereParams, (page - 1) * limit, limit],
     );
     return { items, total: Number(count?.[0]?.total ?? 0), page, limit };
+  }
+
+  async findInsumoHistory(
+    filters: Record<string, string>,
+    user: JwtPayload,
+  ) {
+    const sucursal = String(filters.suc ?? user.suc ?? '')
+      .trim()
+      .toUpperCase();
+    if (!sucursal) throw new BadRequestException('La sucursal es requerida.');
+    const assignedBranch = this.branchManagerSucursal(user);
+    if (assignedBranch && assignedBranch !== sucursal) {
+      throw new ForbiddenException(
+        'Solo puedes consultar descargas de tu sucursal asignada.',
+      );
+    }
+
+    const page = Math.max(1, Number.parseInt(filters.page ?? '', 10) || 1);
+    const limit = Math.min(
+      200,
+      Math.max(25, Number.parseInt(filters.limit ?? '', 10) || 100),
+    );
+    const clauses = ['h.SUC = @0'];
+    const params: unknown[] = [sucursal];
+    const add = (sql: string, value: unknown) => {
+      clauses.push(sql.replace('?', `@${params.length}`));
+      params.push(value);
+    };
+
+    const collaborator = (filters.colaborador ?? '').trim();
+    if (collaborator) {
+      const index = params.length;
+      clauses.push(`(
+        NULLIF(LTRIM(RTRIM(h.COLAB_ID)), '') = @${index}
+        OR (NULLIF(LTRIM(RTRIM(h.COLAB_ID)), '') IS NULL
+            AND LTRIM(RTRIM(h.COLAB)) = @${index})
+      )`);
+      params.push(collaborator);
+    }
+    const article = (filters.articulo ?? '').trim();
+    if (article) add('h.ART LIKE ?', `%${article}%`);
+
+    const from = (filters.desde ?? '').trim();
+    if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) {
+      add('h.FCND >= ?', from);
+    }
+    const to = (filters.hasta ?? '').trim();
+    if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) {
+      const index = params.length;
+      clauses.push(`h.FCND < DATEADD(day, 1, @${index})`);
+      params.push(to);
+    }
+
+    const whereSql = `WHERE ${clauses.join(' AND ')}`;
+    const countRows = await this.dataSource.query(
+      `SELECT COUNT(1) AS total FROM dbo.INSUMO_HIST h ${whereSql}`,
+      params,
+    );
+    const items = await this.dataSource.query(
+      `SELECT h.ID, h.SUC, h.LAB, h.ART, h.[DESC], h.CTDA, h.COLAB,
+              COALESCE(NULLIF(LTRIM(RTRIM(h.COLAB)), ''), h.COLAB_ID) AS COLABORADOR,
+              h.FCND
+       FROM dbo.INSUMO_HIST h
+       ${whereSql}
+       ORDER BY h.FCND DESC, h.ID DESC
+       OFFSET @${params.length} ROWS FETCH NEXT @${params.length + 1} ROWS ONLY`,
+      [...params, (page - 1) * limit, limit],
+    );
+    return {
+      items,
+      total: Number(countRows?.[0]?.total ?? 0),
+      page,
+      limit,
+    };
+  }
+
+  async downloadWorkshopSupplies(
+    body: { sucursal: string; tipo: string; articulos: Array<{ art: string; cantidad: number; colaboradorId: string }> },
+    user: JwtPayload,
+  ) {
+    const sucursal = String(body.sucursal ?? user.suc ?? '').trim().toUpperCase();
+    const tipo = String(body.tipo ?? '').trim().toUpperCase();
+    const clase = tipo === 'MAQUILADO' ? 30201 : tipo === 'BISELADO' ? 30202 : 0;
+    const articulos = Array.isArray(body.articulos) ? body.articulos : [];
+    if (!sucursal || !clase || articulos.length === 0 || articulos.length > 100) {
+      throw new BadRequestException('Sucursal, tipo, colaborador y artículos son requeridos.');
+    }
+    this.assertBranchScope(user, [sucursal]);
+    return this.dataSource.transaction(async (manager) => {
+      const descargados: string[] = [];
+      for (const item of articulos) {
+        const art = String(item.art ?? '').trim();
+        const cantidad = Number(item.cantidad);
+        const colaboradorId = String(item.colaboradorId ?? '').trim();
+        if (!art || !colaboradorId || !Number.isFinite(cantidad) || cantidad <= 0) throw new BadRequestException('Artículo, colaborador y cantidad mayor a cero son requeridos.');
+        const collaboratorRows = await manager.query(
+          `SELECT TOP (1) IDOPV, CONCAT(ISNULL(NOMB, ''), ' ', ISNULL(APELP, ''), ' ', ISNULL(APELM, '')) AS NOMBRE, DEPTO
+           FROM dbo.PV_OPV WITH (UPDLOCK, HOLDLOCK)
+           WHERE LTRIM(RTRIM(CONVERT(NVARCHAR(50), IDOPV))) = @0
+             AND UPPER(LTRIM(RTRIM(ISNULL(ESTATUS, '')))) = 'ACTIVO'
+             AND UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) = @1
+             AND UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) = @2`,
+          [colaboradorId, sucursal, tipo === 'BISELADO' ? 'BISELADO' : 'TALLER'],
+        );
+        if (!collaboratorRows?.length) throw new BadRequestException('Colaborador no asignado o inactivo.');
+        const rows = await manager.query(
+          `SELECT TOP (1) a.ART, a.DES AS DESCRIPCION, a.CTOP, j.DCLAS,
+           ISNULL((
+             SELECT SUM(stock.CTDA)
+             FROM (
+               SELECT m.CTDA
+               FROM dbo.DAT_MB51 m WITH (UPDLOCK, HOLDLOCK)
+               WHERE m.SUC = @0 AND m.ALMACEN = 'T001' AND m.ART = a.ART
+               UNION ALL
+               SELECT s.CTDA
+               FROM dbo.TRASPASO_STOCK_ALMACEN s WITH (UPDLOCK, HOLDLOCK)
+               WHERE s.SUC = @0 AND s.ALMACEN = 'T001' AND s.ART = a.ART
+             ) stock
+           ), 0) AS EXISTENCIA
+           FROM dbo.DAT_ART a WITH (UPDLOCK, HOLDLOCK)
+           LEFT JOIN dbo.JRQ_CLAS j ON TRY_CONVERT(FLOAT, a.CLAS) = j.CLAS
+           WHERE a.SUC = @0 AND a.ART = @1 AND TRY_CONVERT(FLOAT, a.DEPA) = 3
+             AND TRY_CONVERT(FLOAT, a.SUBD) = 302 AND TRY_CONVERT(FLOAT, a.CLAS) = @2`,
+          [sucursal, art, clase],
+        );
+        if (!rows?.length) throw new BadRequestException(`El artículo ${art} no pertenece a ${tipo}.`);
+        const article = rows[0];
+        const existencia = Number(article.EXISTENCIA ?? 0);
+        if (cantidad > existencia) throw new BadRequestException(`Existencia insuficiente para ${art}: ${existencia}.`);
+        const doc = `INS-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
+        await manager.query(
+          `INSERT INTO dbo.TRASPASO_STOCK_ALMACEN (DOC, ART, SUC, ALMACEN, CTDA, CTOT, FCND)
+           VALUES (@0, @1, @2, 'T001', -@3, -@3 * ISNULL(@4, 0), SYSDATETIME())`,
+          [doc, art, sucursal, cantidad, Number(article.CTOP ?? 0)],
+        );
+        await manager.query(
+          `INSERT INTO dbo.INSUMO_HIST (SUC, LAB, ART, [DESC], CTDA, COLAB, COLAB_ID, FCND, DOC, IDPD)
+           VALUES (@0, @1, @2, @3, @4, @5, @6, SYSDATETIME(), @7, NULL)`,
+          [sucursal, article.DCLAS, art, article.DESCRIPCION, cantidad,
+            String(collaboratorRows[0].NOMBRE ?? '').trim(), colaboradorId, doc],
+        );
+        descargados.push(art);
+      }
+      return { descargados };
+    });
+  }
+
+  async findInsumoHistorySummary(sucRaw: string, user: JwtPayload) {
+    const sucursal = String(sucRaw ?? user.suc ?? '')
+      .trim()
+      .toUpperCase();
+    if (!sucursal) throw new BadRequestException('La sucursal es requerida.');
+    const assignedBranch = this.branchManagerSucursal(user);
+    if (assignedBranch && assignedBranch !== sucursal) {
+      throw new ForbiddenException(
+        'Solo puedes consultar descargas de tu sucursal asignada.',
+      );
+    }
+    const items = await this.dataSource.query(
+      `SELECT ART, SUM(CTDA) AS CTDA
+       FROM dbo.INSUMO_HIST
+       WHERE SUC = @0
+       GROUP BY ART`,
+      [sucursal],
+    );
+    return { items };
+  }
+
+  async findInsumoHistoryCollaborators(
+    filters: Record<string, string>,
+    user: JwtPayload,
+  ) {
+    const sucursal = String(filters.suc ?? user.suc ?? '')
+      .trim()
+      .toUpperCase();
+    if (!sucursal) throw new BadRequestException('La sucursal es requerida.');
+    const assignedBranch = this.branchManagerSucursal(user);
+    if (assignedBranch && assignedBranch !== sucursal) {
+      throw new ForbiddenException(
+        'Solo puedes consultar colaboradores de tu sucursal asignada.',
+      );
+    }
+
+    const clauses = ['h.SUC = @0'];
+    const params: unknown[] = [sucursal];
+    const add = (sql: string, value: unknown) => {
+      clauses.push(sql.replace('?', `@${params.length}`));
+      params.push(value);
+    };
+    const article = (filters.articulo ?? '').trim();
+    if (article) add('h.ART LIKE ?', `%${article}%`);
+    const from = (filters.desde ?? '').trim();
+    if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) {
+      add('h.FCND >= ?', from);
+    }
+    const to = (filters.hasta ?? '').trim();
+    if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) {
+      clauses.push(`h.FCND < DATEADD(day, 1, @${params.length})`);
+      params.push(to);
+    }
+
+    const items = await this.dataSource.query(
+      `SELECT optionRows.ID, MAX(optionRows.NOMBRE) AS NOMBRE
+       FROM (
+         SELECT
+           COALESCE(NULLIF(LTRIM(RTRIM(h.COLAB_ID)), ''), LTRIM(RTRIM(h.COLAB))) AS ID,
+           COALESCE(NULLIF(LTRIM(RTRIM(h.COLAB)), ''), LTRIM(RTRIM(h.COLAB_ID))) AS NOMBRE
+         FROM dbo.INSUMO_HIST h
+         WHERE ${clauses.join(' AND ')}
+           AND (NULLIF(LTRIM(RTRIM(h.COLAB_ID)), '') IS NOT NULL
+                OR NULLIF(LTRIM(RTRIM(h.COLAB)), '') IS NOT NULL)
+       ) optionRows
+       GROUP BY optionRows.ID
+       ORDER BY NOMBRE, optionRows.ID`,
+      params,
+    );
+    return { items };
   }
 
   async create(dto: CreateTraspasoAlmacenDto, user: JwtPayload) {
@@ -619,8 +854,18 @@ export class TraspasosAlmacenesService {
               ISNULL(stockDestino.EXISTENCIA, 0) AS EXIST_DEST,
               COALESCE(c.IMP, d.IMP, 0) AS IMP,
               ISNULL(d.CTD, 0) * COALESCE(c.IMP, d.IMP, 0) AS TOTAL,
-              d.ESTATUS, d.INCLUIR AS INCLUIDO
+              d.ESTATUS, d.INCLUIR AS INCLUIDO,
+              d.USR_R AS COLABORADOR_ID,
+              LTRIM(RTRIM(CONCAT(ISNULL(receptor.NOMB, ''), ' ',
+                                 ISNULL(receptor.APELP, ''), ' ',
+                                 ISNULL(receptor.APELM, '')))) AS COLABORADOR_RECIBIO
        FROM dbo.TRASPASO_DET_ART d
+       OUTER APPLY (
+         SELECT TOP (1) p.NOMB, p.APELP, p.APELM
+         FROM dbo.PV_OPV p
+         WHERE LTRIM(RTRIM(CONVERT(NVARCHAR(50), p.IDOPV))) =
+               LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R)))
+       ) receptor
        OUTER APPLY (
          SELECT TOP (1) LTRIM(RTRIM(c.DCLAS)) AS LABORATORIO
          FROM dbo.DAT_ART a
@@ -997,6 +1242,13 @@ export class TraspasosAlmacenesService {
         }
       }
 
+      if (workshopReceiverId) {
+        await manager.query(
+          `UPDATE dbo.TRASPASO_DET_ART SET USR_R = @1 WHERE DOC = @0`,
+          [document, workshopReceiverId],
+        );
+      }
+
       if (target === 'COMPLETADO') {
         const sourceBranch = String(headers[0].SUC_SAL ?? user.suc ?? '')
           .trim()
@@ -1098,13 +1350,43 @@ export class TraspasosAlmacenesService {
            WHERE DOC = @0 AND INCLUIR = 1`,
           [document],
         );
-      }
-
-      if (workshopReceiverId) {
-        await manager.query(
-          `UPDATE dbo.TRASPASO_DET_ART SET USR_R = @1 WHERE DOC = @0`,
-          [document, workshopReceiverId],
-        );
+        if (destinationWarehouse === 'T001') {
+          await manager.query(
+            `INSERT INTO dbo.INSUMO_HIST
+               (SUC, LAB, ART, [DESC], CTDA, COLAB, COLAB_ID, FCND, DOC, IDPD)
+             SELECT @1, LTRIM(RTRIM(j.DCLAS)), d.ART, d.[DESC],
+                    CONVERT(DECIMAL(18,3), d.CTD),
+                    COALESCE(
+                      NULLIF(LTRIM(RTRIM(CONCAT(ISNULL(p.NOMB, ''), ' ',
+                                                   ISNULL(p.APELP, ''), ' ',
+                                                   ISNULL(p.APELM, '')))), ''),
+                      LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R)))
+                    ),
+                    LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R))),
+                    SYSDATETIME(), d.DOC, d.IDPD
+             FROM dbo.TRASPASO_DET_ART d
+             INNER JOIN dbo.DAT_ART a
+               ON a.SUC = @1
+              AND UPPER(LTRIM(RTRIM(a.ART))) = UPPER(LTRIM(RTRIM(d.ART)))
+             INNER JOIN dbo.JRQ_CLAS j
+               ON TRY_CONVERT(FLOAT, a.CLAS) = j.CLAS
+             LEFT JOIN dbo.PV_OPV p
+               ON LTRIM(RTRIM(CONVERT(NVARCHAR(50), p.IDOPV))) =
+                  LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R)))
+             WHERE d.DOC = @0
+               AND d.INCLUIR = 1
+               AND ISNULL(d.CTD, 0) > 0
+               AND NULLIF(LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R))), '') IS NOT NULL
+               AND TRY_CONVERT(FLOAT, a.DEPA) = 3
+               AND TRY_CONVERT(FLOAT, a.SUBD) = 302
+               AND TRY_CONVERT(FLOAT, a.CLAS) IN (30201, 30202)
+               AND NOT EXISTS (
+                 SELECT 1 FROM dbo.INSUMO_HIST ih
+                 WHERE ih.DOC = d.DOC AND ih.IDPD = d.IDPD
+               )`,
+            [document, destinationBranch],
+          );
+        }
       }
 
       const rows = await manager.query(
