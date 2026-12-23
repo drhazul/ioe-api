@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
-$ports = @(3000, 8081)
+$apiPort = if ($env:PORT) { [int]$env:PORT } else { 3001 }
+$ports = @($apiPort, 8081)
 $workspaceHint = 'ioe-api'
 
 foreach ($port in $ports) {
@@ -20,12 +21,12 @@ foreach ($port in $ports) {
     $isProjectNode = $name -eq 'node.exe' -and $cmdLower.Contains($workspaceHint)
     if (
       -not $isProjectNode -and
-      $port -eq 3000 -and
+      $port -eq $apiPort -and
       $name -eq 'node.exe' -and
       $cmdLower -match '(?:^|[\s"''])dist[\\/]main(?:\.js)?(?:$|[\s"''])'
     ) {
       try {
-        $health = Invoke-RestMethod -Uri 'http://127.0.0.1:3000/health' -TimeoutSec 2
+        $health = Invoke-RestMethod -Uri "http://127.0.0.1:$apiPort/health" -TimeoutSec 2
         $isProjectNode = $health.service -eq 'IOE-API'
       } catch {
         $isProjectNode = $false

@@ -7,6 +7,7 @@ import { VentasService } from './ventas.service';
 import type { JwtPayload } from '../auth/jwt.strategy';
 
 const moneyFormat = '$#,##0.00;-$#,##0.00';
+const unitsFormat = '#,##0.00';
 
 @Injectable()
 export class VentasExcelService {
@@ -34,7 +35,9 @@ export class VentasExcelService {
     workbook.created = new Date();
 
     if (normalized === 'general') this.general(workbook, data, query, control);
-    else
+    else {
+      const detail = await this.ventas.getDetalleProductosClientes(query, user);
+      this.unitSummary(workbook, detail, query);
       this.matrix(
         workbook,
         data,
@@ -42,6 +45,8 @@ export class VentasExcelService {
         normalized === 'productos' ? 'productos' : 'clientes',
         control,
       );
+      this.detailSheet(workbook, detail, query);
+    }
 
     const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
     if (normalized === 'general')
@@ -52,6 +57,93 @@ export class VentasExcelService {
       query,
       normalized === 'productos' ? 'productos' : 'clientes',
     );
+  }
+
+  private unitSummary(
+    workbook: ExcelJS.Workbook,
+    detail: any,
+    query: any,
+  ): void {
+    const rows = (detail?.filas ?? []) as any[];
+    const clients = new Map<string, any>();
+    const products = new Map<string, any>();
+    const branches = new Map<string, any>();
+    for (const row of rows) {
+      const clientKey = `${row.idc ?? ''}|${row.cliente ?? ''}`;
+      const client = clients.get(clientKey) ?? { idc: row.idc ?? '', cliente: row.cliente ?? 'Sin nombre', unidades: 0, importe: 0, variantes: new Set<string>(), sucursales: new Set<string>() };
+      client.unidades += Number(row.unidades ?? 0);
+      client.importe += Number(row.importe ?? 0);
+      client.variantes.add(`${row.art ?? ''}|${row.upc ?? ''}|${row.producto ?? ''}`);
+      client.sucursales.add(row.suc ?? '');
+      clients.set(clientKey, client);
+      const productKey = `${row.art ?? ''}|${row.upc ?? ''}|${row.producto ?? ''}`;
+      const product = products.get(productKey) ?? { art: row.art ?? '', upc: row.upc ?? '', producto: row.producto ?? 'Sin descripción', unidades: 0, importe: 0, clientes: new Set<string>(), sucursales: new Set<string>() };
+      product.unidades += Number(row.unidades ?? 0);
+      product.importe += Number(row.importe ?? 0);
+      product.clientes.add(clientKey);
+      product.sucursales.add(row.suc ?? '');
+      products.set(productKey, product);
+      const branch = branches.get(row.suc ?? '') ?? { suc: row.suc ?? '', unidades: 0, importe: 0, clientes: new Set<string>(), variantes: new Set<string>() };
+      branch.unidades += Number(row.unidades ?? 0);
+      branch.importe += Number(row.importe ?? 0);
+      branch.clientes.add(clientKey);
+      branch.variantes.add(productKey);
+      branches.set(row.suc ?? '', branch);
+    }
+    const topClients = [...clients.values()].map((row) => ({ ...row, variantes: row.variantes.size, sucursales: row.sucursales.size })).sort((a, b) => b.unidades - a.unidades || b.importe - a.importe).slice(0, 20);
+    const topProducts = [...products.values()].map((row) => ({ ...row, clientes: row.clientes.size, sucursales: row.sucursales.size })).sort((a, b) => b.unidades - a.unidades || b.importe - a.importe).slice(0, 20);
+    const branchRows = [...branches.values()].map((row) => ({ ...row, clientes: row.clientes.size, variantes: row.variantes.size })).sort((a, b) => b.unidades - a.unidades);
+    const sheet = workbook.addWorksheet('Resumen por unidades', this.sheetOptions());
+    this.header(sheet, 'Resumen de ventas por unidades', query);
+    sheet.getCell('D5').value = 'Base principal: unidades vendidas por cliente y variante. Los importes corresponden únicamente a las partidas filtradas.';
+    sheet.getCell('D6').value = 'Se excluyen movimientos ABONO A CREDITO, cancelados/anulados y sucursales fuera del alcance autorizado.';
+    sheet.getCell('D5').font = { italic: true, color: { argb: 'FF52606D' } };
+    sheet.getCell('D6').font = { italic: true, color: { argb: 'FF52606D' } };
+    this.writeRows(sheet, 8, ['INDICADOR', 'VALOR'], [
+      ['Registros detalle', rows.length],
+      ['Clientes', clients.size],
+      ['Variantes', products.size],
+      ['Unidades vendidas', rows.reduce((sum, row) => sum + Number(row.unidades ?? 0), 0)],
+      ['Importe de venta', rows.reduce((sum, row) => sum + Number(row.importe ?? 0), 0)],
+      ['Folios involucrados', rows.reduce((sum, row) => sum + Number(row.folios ?? 0), 0)],
+    ]);
+    this.numberColumn(sheet, 2, 12, 14);
+    this.currencyColumn(sheet, 2, 13, 13);
+    this.writeRows(sheet, 17, ['#', 'CLIENTE ID', 'CLIENTE', 'UNIDADES', 'IMPORTE DE VENTA', 'VARIANTES', 'SUCURSALES'], topClients.map((row, index) => [index + 1, row.idc, row.cliente, row.unidades, row.importe, row.variantes, row.sucursales]));
+    this.numberColumn(sheet, 5, 18, 17 + topClients.length);
+    this.currencyColumn(sheet, 6, 18, 17 + topClients.length);
+    const productsStart = 20 + topClients.length;
+    this.writeRows(sheet, productsStart, ['#', 'ART', 'UPC', 'PRODUCTO / VARIANTE', 'UNIDADES', 'IMPORTE DE VENTA', 'CLIENTES', 'SUCURSALES'], topProducts.map((row, index) => [index + 1, row.art, row.upc, row.producto, row.unidades, row.importe, row.clientes, row.sucursales]));
+    this.numberColumn(sheet, 6, productsStart + 1, productsStart + topProducts.length);
+    this.currencyColumn(sheet, 7, productsStart + 1, productsStart + topProducts.length);
+    const branchesStart = productsStart + topProducts.length + 3;
+    this.writeRows(sheet, branchesStart, ['#', 'SUCURSAL', 'UNIDADES', 'IMPORTE DE VENTA', 'CLIENTES', 'VARIANTES'], branchRows.map((row, index) => [index + 1, row.suc, row.unidades, row.importe, row.clientes, row.variantes]));
+    this.numberColumn(sheet, 4, branchesStart + 1, branchesStart + branchRows.length);
+    this.currencyColumn(sheet, 5, branchesStart + 1, branchesStart + branchRows.length);
+  }
+
+  private detailSheet(
+    workbook: ExcelJS.Workbook,
+    detail: any,
+    query: any,
+  ): void {
+    const sheet = workbook.addWorksheet('Detalle por unidades', this.sheetOptions());
+    this.header(sheet, 'Detalle de ventas por cliente y variante', query);
+    sheet.getCell('D5').value = 'Una fila representa una combinación de periodo, cliente, sucursal y variante del producto.';
+    sheet.getCell('D6').value = 'La información proviene de las partidas de los folios individuales que cumplen los filtros de la consulta.';
+    sheet.getCell('D5').font = { italic: true, color: { argb: 'FF52606D' } };
+    sheet.getCell('D6').font = { italic: true, color: { argb: 'FF52606D' } };
+    const rows = [...(detail?.filas ?? [])].sort((a: any, b: any) => String(a.periodo ?? '').localeCompare(String(b.periodo ?? '')) || String(a.suc ?? '').localeCompare(String(b.suc ?? '')) || String(a.cliente ?? '').localeCompare(String(b.cliente ?? '')) || Number(b.unidades ?? 0) - Number(a.unidades ?? 0));
+    this.writeRows(sheet, 8, ['PERIODO', 'CLIENTE ID', 'CLIENTE', 'SUCURSAL', 'ART', 'UPC', 'PRODUCTO / VARIANTE', 'UNIDADES VENDIDAS', 'IMPORTE DE VENTA', 'FOLIOS'], rows.map((row: any) => [row.periodo ?? '', row.idc ?? '', row.cliente ?? '', row.suc ?? '', row.art ?? '', row.upc ?? '', row.producto ?? '', Number(row.unidades ?? 0), Number(row.importe ?? 0), Number(row.folios ?? 0)]));
+    this.numberColumn(sheet, 9, 9, 8 + rows.length);
+    this.currencyColumn(sheet, 10, 9, 8 + rows.length);
+    sheet.getColumn(7).width = 32;
+    sheet.getColumn(8).width = 20;
+    sheet.getColumn(9).width = 20;
+  }
+
+  private numberColumn(sheet: ExcelJS.Worksheet, column: number, start: number, end: number): void {
+    for (let row = start; row <= Math.max(start, end); row++) sheet.getCell(row, column).numFmt = unitsFormat;
   }
 
   async generateProyeccion(query: any, user: JwtPayload): Promise<Buffer> {
@@ -587,18 +679,20 @@ export class VentasExcelService {
             ? (row.totalVenta ?? 0)
             : (row.total ?? 0),
       );
-    const ranking = filas
-      .map((row) => ({
-        label: String(
-          kind === 'productos'
-            ? (row.producto ?? row.art ?? row.upc ?? '')
-            : (row.cliente ?? row.idc ?? ''),
-        ),
-        value: totalForRow(row),
-      }))
-      .filter((item) => item.label)
+    const rankingMap = new Map<string, number>();
+    for (const row of filas) {
+      const label = String(
+        kind === 'productos'
+          ? (row.producto ?? row.art ?? row.upc ?? '')
+          : (row.cliente ?? row.idc ?? ''),
+      ).trim();
+      if (!label) continue;
+      rankingMap.set(label, (rankingMap.get(label) ?? 0) + totalForRow(row));
+    }
+    const ranking = [...rankingMap.entries()]
+      .map(([label, value]) => ({ label, value }))
       .sort((a, b) => b.value - a.value)
-      .slice(0, 20);
+      .slice(0, 10);
     this.writeRowsAt(
       sheet,
       7,
@@ -622,6 +716,9 @@ export class VentasExcelService {
       this.currencyColumn(sheet, 2, 8, Math.max(8, sheet.rowCount));
     if (!unidades)
       this.currencyColumn(sheet, 5, 8, Math.max(8, sheet.rowCount));
+    sheet.getColumn(1).width = 18;
+    sheet.getColumn(2).width = 22;
+    sheet.getColumn(5).width = 34;
   }
 
   private createGeneralChartDataSheet(
@@ -855,29 +952,32 @@ export class VentasExcelService {
       ),
     );
     const metric = unidades ? 'Unidades' : 'Monto ($)';
-    const ranking = filas
-      .map((row: any) => ({
-        label: String(
-          kind === 'productos'
-            ? (row.producto ?? row.art ?? row.upc ?? '')
-            : (row.cliente ?? row.idc ?? ''),
-        ),
-        value: Number(
-          unidades
-            ? (row.totalUnidades ?? 0)
-            : kind === 'productos'
-              ? (row.totalVenta ?? 0)
-              : (row.total ?? 0),
-        ),
-      }))
-      .filter((item: { label: string }) => item.label)
-      .sort((a: { value: number }, b: { value: number }) => b.value - a.value)
-      .slice(0, 20);
+    const rankingMap = new Map<string, number>();
+    for (const row of filas) {
+      const label = String(
+        kind === 'productos'
+          ? (row.producto ?? row.art ?? row.upc ?? '')
+          : (row.cliente ?? row.idc ?? ''),
+      ).trim();
+      if (!label) continue;
+      const value = Number(
+        unidades
+          ? (row.totalUnidades ?? 0)
+          : kind === 'productos'
+            ? (row.totalVenta ?? 0)
+            : (row.total ?? 0),
+      );
+      rankingMap.set(label, (rankingMap.get(label) ?? 0) + value);
+    }
+    const ranking = [...rankingMap.entries()]
+      .map(([label, value]) => ({ label, value }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 10);
     const rankingLabels = ranking.map((item) => item.label);
     const rankingValues = ranking.map((item) => item.value);
     return this.attachChartsToSheet(
       buffer,
-      2,
+      3,
       labels,
       values,
       rankingLabels,

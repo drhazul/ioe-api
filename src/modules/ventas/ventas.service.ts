@@ -2038,6 +2038,100 @@ export class VentasService {
     return result;
   }
 
+  async getDetalleProductosClientes(
+    query: VentasResumenQueryDto,
+    user: JwtPayload,
+  ) {
+    const desde = this.parseDate(query.desde, 'desde');
+    const hasta = this.parseDate(query.hasta, 'hasta');
+    if (desde > hasta)
+      throw new BadRequestException('desde no puede ser posterior a hasta');
+    const canViewAllBranches = this.canViewAllBranches(user);
+    const requestedSuc = this.normalize(query.suc);
+    const allowedSucs = canViewAllBranches
+      ? []
+      : await this.resolveAuthorizedSucs(user);
+    const suc = requestedSuc || (canViewAllBranches ? '' : allowedSucs.length === 1 ? allowedSucs[0] : '');
+    if (!canViewAllBranches && requestedSuc && !this.canAccessSucursal(requestedSuc, allowedSucs))
+      throw new ForbiddenException('No autorizado para consultar ventas de otra sucursal');
+    if (!canViewAllBranches && !suc && allowedSucs.length === 0)
+      throw new BadRequestException('No se pudo resolver la sucursal del usuario');
+
+    const params: unknown[] = [this.toSqlDate(desde), this.toSqlDate(hasta)];
+    const where: string[] = [
+      "UPPER(LTRIM(RTRIM(ISNULL(pf.FORM, '')))) IN ('EFECTIVO', 'TRANSFERENCIA', 'DEPOSITO 3RO', 'CHEQUE')",
+      "UPPER(LTRIM(RTRIM(COALESCE(l.DES, '')))) NOT LIKE '%ABONO A CREDITO%'",
+      `UPPER(LTRIM(RTRIM(ISNULL(v.SUC, '')))) NOT IN (${SUCURSALES_EXCLUIDAS_SQL})`,
+      "(UPPER(LTRIM(RTRIM(ISNULL(v.ESTA, '')))) NOT IN ('ANULADO', 'ANULADA', 'CANCELADO', 'CANCELADA') OR (UPPER(LTRIM(RTRIM(v.SUC))) = 'DF01' AND LTRIM(RTRIM(v.IDFOL)) IN ('DF01-20260717-CA-0039', 'DF01-20260810-CA-0046', 'DF01-20260529-VF-0040', 'DF01-20260516-VF-0049', 'DF01-20260814-CA-0028'))) ",
+      'pf.FCN >= @0',
+      'pf.FCN < DATEADD(DAY, 1, CONVERT(DATE, @1))',
+    ];
+    if (suc) this.addSucursalFilter(where, params, 'v.SUC', suc);
+    else if (!canViewAllBranches && allowedSucs.length > 0) {
+      where.push(`UPPER(LTRIM(RTRIM(v.SUC))) IN (${allowedSucs.map((_, i) => `@${params.length + i}`).join(', ')})`);
+      params.push(...allowedSucs);
+    }
+    if (query.clienteId?.trim()) {
+      where.push(`CONVERT(VARCHAR(80), v.CLIEN) = @${params.length}`);
+      params.push(query.clienteId.trim());
+    } else if (query.cliente?.trim()) {
+      where.push(`(CONVERT(VARCHAR(80), v.CLIEN) LIKE @${params.length} OR UPPER(LTRIM(RTRIM(COALESCE(cu.Cliente, '')))) LIKE @${params.length})`);
+      params.push(`%${query.cliente.trim().toUpperCase()}%`);
+    }
+    if (query.productoId?.trim()) {
+      const [tipo, ...raw] = query.productoId.trim().toUpperCase().split(':');
+      const value = raw.join(':').trim();
+      if (!value || !['ART', 'UPC', 'DES'].includes(tipo)) throw new BadRequestException('Identificador de producto inválido');
+      const column = tipo === 'ART' ? 'l.ART' : tipo === 'UPC' ? 'l.UPC' : 'l.DES';
+      where.push(`UPPER(LTRIM(RTRIM(COALESCE(${column}, '')))) = @${params.length}`);
+      params.push(value);
+    } else if (query.producto?.trim()) {
+      where.push(`(UPPER(LTRIM(RTRIM(COALESCE(l.ART, '')))) LIKE @${params.length} OR UPPER(LTRIM(RTRIM(COALESCE(l.UPC, '')))) LIKE @${params.length} OR UPPER(LTRIM(RTRIM(COALESCE(l.DES, '')))) LIKE @${params.length})`);
+      params.push(`%${query.producto.trim().toUpperCase()}%`);
+    }
+    const fechaSql = 'TRY_CONVERT(DATE, pf.FCN)';
+    const periodoSql = `CONVERT(VARCHAR(7), ${fechaSql}, 120)`;
+    const periodos = this.parseComparisonPeriods(query.periodos);
+    if (periodos.length > 0) {
+      where.push(`${periodoSql} IN (${periodos.map((_, i) => `@${params.length + i}`).join(', ')})`);
+      params.push(...periodos);
+    }
+    const excluirMeses = this.parseExcludedMonths(query.excluirMeses);
+    if (excluirMeses.length > 0) {
+      where.push(`MONTH(${fechaSql}) NOT IN (${excluirMeses.map((_, i) => `@${params.length + i}`).join(', ')})`);
+      params.push(...excluirMeses);
+    }
+    const importeSql = `TRY_CONVERT(DECIMAL(18, 2), REPLACE(REPLACE(CONVERT(VARCHAR(50), l.PVTAT), '$', ''), ',', ''))`;
+    const rows = await this.dataSource.query(
+      `WITH ClientesUnicos AS (
+         SELECT IDC, MAX(NULLIF(LTRIM(RTRIM(RazonSocialReceptor)), '')) AS Cliente
+         FROM dbo.FACT_CLIENT_SHP GROUP BY IDC
+       )
+       SELECT ${periodoSql} AS periodo, CONVERT(VARCHAR(80), v.CLIEN) AS idc,
+         COALESCE(cu.Cliente, 'Sin nombre') AS cliente, UPPER(LTRIM(RTRIM(v.SUC))) AS suc,
+         NULLIF(LTRIM(RTRIM(l.ART)), '') AS art, NULLIF(LTRIM(RTRIM(l.UPC)), '') AS upc,
+         COALESCE(NULLIF(LTRIM(RTRIM(l.DES)), ''), NULLIF(LTRIM(RTRIM(l.ART)), ''), NULLIF(LTRIM(RTRIM(l.UPC)), ''), 'Sin descripción') AS producto,
+         COALESCE(SUM(COALESCE(l.CTD, 0)), 0) AS unidades,
+         COALESCE(SUM(COALESCE(${importeSql}, 0)), 0) AS importe,
+         COUNT(DISTINCT LTRIM(RTRIM(pf.IDFOL))) AS folios
+       FROM dbo.PV_CTR_FOL_FORM pf
+       INNER JOIN dbo.PV_CTR_FOL_ASVR v ON LTRIM(RTRIM(v.IDFOL)) = LTRIM(RTRIM(pf.IDFOL))
+       INNER JOIN dbo.PV_TICKET_LOG l ON LTRIM(RTRIM(l.IDFOL)) = LTRIM(RTRIM(v.IDFOL))
+       LEFT JOIN ClientesUnicos cu ON cu.IDC = v.CLIEN
+       WHERE ${where.join(' AND ')}
+       GROUP BY ${periodoSql}, v.CLIEN, cu.Cliente, v.SUC, l.ART, l.UPC, l.DES
+       ORDER BY ${periodoSql}, suc, cliente, unidades DESC;`,
+      params,
+    );
+    return {
+      ok: true,
+      filtros: { desde: this.toSqlDate(desde), hasta: this.toSqlDate(hasta), suc: suc || null, cliente: query.cliente?.trim() || null, clienteId: query.clienteId?.trim() || null, producto: query.producto?.trim() || null, productoId: query.productoId?.trim() || null, periodos, excluirMeses },
+      filas: (rows ?? []).map((row: QueryRow) => ({
+        periodo: this.toText(row.periodo), idc: this.toText(row.idc), cliente: this.toText(row.cliente) ?? 'Sin nombre', suc: this.toText(row.suc), art: this.toText(row.art), upc: this.toText(row.upc), producto: this.toText(row.producto) ?? 'Sin descripción', unidades: this.toNumber(row.unidades), importe: this.toNumber(row.importe), folios: this.toNumber(row.folios),
+      })),
+    };
+  }
+
   async getRendimientoProductos(
     query: VentasResumenQueryDto,
     user: JwtPayload,
