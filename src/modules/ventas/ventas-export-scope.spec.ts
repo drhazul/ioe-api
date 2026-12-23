@@ -15,6 +15,12 @@ describe('exportaciones de ventas con alcance parcial', () => {
   const ventas = new VentasService({query} as any,access as any);
   const filters = {desde:'2026-01-01',hasta:'2026-01-01',suc:'DF01'};
   beforeEach(()=>query.mockClear());
+  it('rechaza el detalle de una sucursal no asignada', async () => {
+    await expect(ventas.getDetalleProductosClientes(
+      { desde: '2026-01-01', hasta: '2026-01-31', suc: 'DF02' }, actor,
+    )).rejects.toThrow('No autorizado para consultar ventas de otra sucursal');
+    expect(query.mock.calls.some(([sql]) => sql.includes('WITH ClientesUnicos'))).toBe(false);
+  });
   it.each(['general','clientes','productos','proyeccion'])('genera PDF y Excel para %s en sucursal asignada',async tipo=>{
     const pdf = new VentasPdfService(ventas);
     const excel = new VentasExcelService(ventas);
