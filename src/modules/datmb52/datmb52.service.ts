@@ -6,7 +6,10 @@ import { SearchDatMb52Dto } from './dto/search-datmb52.dto';
 
 @Injectable()
 export class Datmb52Service {
-  constructor(private readonly dataSource: DataSource, private readonly access: MbBranchAccess) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly access: MbBranchAccess,
+  ) {}
 
   private async appendDescripcion(rows: any[]) {
     if (!Array.isArray(rows) || rows.length === 0) return rows;
@@ -68,13 +71,13 @@ export class Datmb52Service {
     });
   }
 
-  async resumen(dto: SearchDatMb52Dto, actor: JwtPayload) {
+  async resumen(dto: SearchDatMb52Dto, actor: JwtPayload, front?: string) {
     const normalizeList = (list?: string[]) =>
       (list ?? [])
         .map((v) => String(v ?? '').trim())
         .filter((v) => v.length > 0);
 
-    const scope = await this.access.resolve(actor, 'datmb52');
+    const scope = await this.access.resolve(actor, 'datmb52', undefined, front);
     const sucs = this.access.select(scope, dto.sucs);
     const almacenes = normalizeList(dto.almacenes);
     const arts = normalizeList(dto.arts);

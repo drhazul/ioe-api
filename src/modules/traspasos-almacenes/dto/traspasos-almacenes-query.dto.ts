@@ -33,4 +33,5 @@ export class TraspasosAlmacenesQueryDto {
   ])
   estatus?: string;
   @IsOptional() @IsString() fecha?: string;
+  @IsOptional() @IsString() front?: string;
 }

@@ -14,7 +14,10 @@ describe('lecturas JRQ contextuales', () => {
         .fn()
         .mockResolvedValue({ canRead: true }),
     };
-    const guard = new JrqWriteGuard(access as never, { query: jest.fn() } as never);
+    const guard = new JrqWriteGuard(
+      access as never,
+      { query: jest.fn() } as never,
+    );
     const ctx = (query: unknown) =>
       ({
         switchToHttp: () => ({
@@ -54,6 +57,49 @@ describe('lecturas JRQ contextuales', () => {
     await expect(
       guard.canActivate(ctx({ front: ['PV_CAJAS'] })),
     ).rejects.toThrow('Front inválido');
+  });
+  it('permite a Insumos leer JRQ usando su grant y sucursales, nunca C/U/D de JRQ', async () => {
+    const user = { sub: 88, username: 'insumos', roleId: 8, suc: 'DF04' };
+    const access = {
+      getEffectiveCrudPermissions: jest.fn().mockResolvedValue({
+        canRead: true,
+        canCreate: true,
+        canUpdate: true,
+        canDelete: true,
+      }),
+      getUserBranchScope: jest.fn().mockResolvedValue({
+        accesoTotal: false,
+        sucursales: ['DF04'],
+      }),
+    };
+    const db = { query: jest.fn().mockResolvedValue([{ SUC: 'DF04' }]) };
+    const guard = new JrqWriteGuard(access as never, db as never);
+    const run = (method: string) =>
+      guard.canActivate({
+        switchToHttp: () => ({
+          getRequest: () => ({
+            user,
+            method,
+            query: { front: 'DAT_JAO_INSUMO' },
+          }),
+        }),
+      } as never);
+
+    await expect(run('GET')).resolves.toBe(true);
+    expect(access.getEffectiveCrudPermissions).toHaveBeenCalledWith(
+      user,
+      'DAT_JAO_INSUMO',
+      'traspasos-almacenes',
+      true,
+      undefined,
+    );
+    expect(access.getUserBranchScope).toHaveBeenCalledWith(
+      user,
+      'DAT_JAO_INSUMO',
+    );
+    await expect(run('POST')).rejects.toThrow(
+      'Insumos no puede modificar jerarquías',
+    );
   });
 });
 import ExcelJS from 'exceljs';
@@ -143,7 +189,9 @@ it.each(['DAT_REC', 'DAT_JAA_SUG', 'DAT_JAO_ORD'])(
   'acepta el Front consumidor %s cuando el mapa canónico lo relaciona con JRQ',
   async (front) => {
     const access = {
-      getEffectiveCrudPermissions: jest.fn().mockResolvedValue({ canRead: true }),
+      getEffectiveCrudPermissions: jest
+        .fn()
+        .mockResolvedValue({ canRead: true }),
     };
     const api = new JrqService({ query: jest.fn() } as never, access as never);
 
@@ -161,10 +209,13 @@ it.each(['DAT_REC', 'DAT_JAA_SUG', 'DAT_JAO_ORD'])(
 );
 
 it('propaga Front explícito durante previsualización, aplicación y revalidación JRQ', async () => {
-  const input = await upload([
-    ['DEPA', 'DDEPA'],
-    [99, 'Nuevo'],
-  ], 'JRQ_DEPA');
+  const input = await upload(
+    [
+      ['DEPA', 'DDEPA'],
+      [99, 'Nuevo'],
+    ],
+    'JRQ_DEPA',
+  );
   const manager = {
     query: jest.fn().mockResolvedValue([{ fila: 2, copies: 1, DEPA: null }]),
     insert: jest.fn().mockResolvedValue({}),
@@ -182,14 +233,19 @@ it('propaga Front explícito durante previsualización, aplicación y revalidaci
   const api = new JrqService(db as never, access as never);
 
   const preview = await api.process(user, 'JRQ_DEPA', input, false, 'DAT_REC');
-  const applied = await api.process(user, 'JRQ_DEPA', input, true, 'DAT_REC', preview.token);
+  const applied = await api.process(
+    user,
+    'JRQ_DEPA',
+    input,
+    true,
+    'DAT_REC',
+    preview.token,
+  );
 
   expect(applied.aplicado).toBe(true);
-  expect(access.getEffectiveCrudPermissions.mock.calls.map((call) => call[1])).toEqual([
-    'DAT_REC',
-    'DAT_REC',
-    'DAT_REC',
-  ]);
+  expect(
+    access.getEffectiveCrudPermissions.mock.calls.map((call) => call[1]),
+  ).toEqual(['DAT_REC', 'DAT_REC', 'DAT_REC']);
 });
 it('acepta hoja aislada con padre ausente y conserva texto', async () => {
   const [row] = parseSheet(
@@ -237,7 +293,13 @@ it('revalida permiso y cambio concurrente antes de escribir', async () => {
     getEffectiveCrudPermissions: jest.fn().mockResolvedValue({ canRead: true }),
   };
   const api = new JrqService(db as never, access as never);
-  const preview = await api.process(user, 'JRQ_GUIA', input, false, 'DAT_JAA_CAT');
+  const preview = await api.process(
+    user,
+    'JRQ_GUIA',
+    input,
+    false,
+    'DAT_JAA_CAT',
+  );
   await expect(
     api.process(user, 'JRQ_GUIA', input, true, 'DAT_JAA_CAT', preview.token),
   ).rejects.toThrow('permisos');
@@ -278,7 +340,13 @@ it('revalida el permiso de escritura con el manager de la transaccion', async ()
       .mockResolvedValueOnce({ canRead: true }),
   };
   const api = new JrqService(db as never, access as never);
-  const preview = await api.process(user, 'JRQ_GUIA', input, false, 'DAT_JAA_CAT');
+  const preview = await api.process(
+    user,
+    'JRQ_GUIA',
+    input,
+    false,
+    'DAT_JAA_CAT',
+  );
 
   await expect(
     api.process(user, 'JRQ_GUIA', input, true, 'DAT_JAA_CAT', preview.token),
@@ -310,7 +378,13 @@ it('usa el manager transaccional para aplicar alta autorizada y auditar', async 
     }),
   };
   const api = new JrqService(db as never, access as never);
-  const preview = await api.process(user, 'JRQ_GUIA', input, false, 'DAT_JAA_CAT');
+  const preview = await api.process(
+    user,
+    'JRQ_GUIA',
+    input,
+    false,
+    'DAT_JAA_CAT',
+  );
   const result = await api.process(
     user,
     'JRQ_GUIA',
@@ -333,7 +407,10 @@ it('las rutas historicas de escritura exigen CRUD independiente y preservan cons
       .fn()
       .mockResolvedValue({ canRead: true, canUpdate: true }),
   };
-  const guard = new JrqWriteGuard(access as never, { query: jest.fn() } as never);
+  const guard = new JrqWriteGuard(
+    access as never,
+    { query: jest.fn() } as never,
+  );
   const run = (method: string) =>
     guard.canActivate({
       switchToHttp: () => ({ getRequest: () => ({ user, method }) }),
@@ -362,10 +439,15 @@ it.each(['DAT_REC', 'DAT_JAA_SUG', 'DAT_JAO_ORD'])(
         canDelete: true,
       }),
     };
-    const guard = new JrqWriteGuard(access as never, { query: jest.fn() } as never);
+    const guard = new JrqWriteGuard(
+      access as never,
+      { query: jest.fn() } as never,
+    );
     const run = (method: string) =>
       guard.canActivate({
-        switchToHttp: () => ({ getRequest: () => ({ user, method, query: { front } }) }),
+        switchToHttp: () => ({
+          getRequest: () => ({ user, method, query: { front } }),
+        }),
       } as never);
 
     await expect(run('GET')).resolves.toBe(true);
@@ -373,12 +455,9 @@ it.each(['DAT_REC', 'DAT_JAA_SUG', 'DAT_JAO_ORD'])(
     await expect(run('PATCH')).resolves.toBe(true);
     await expect(run('DELETE')).resolves.toBe(true);
     expect(access.getEffectiveCrudPermissions).toHaveBeenCalledTimes(4);
-    expect(access.getEffectiveCrudPermissions.mock.calls.map((call) => call[1])).toEqual([
-      front,
-      front,
-      front,
-      front,
-    ]);
+    expect(
+      access.getEffectiveCrudPermissions.mock.calls.map((call) => call[1]),
+    ).toEqual([front, front, front, front]);
   },
 );
 
@@ -391,7 +470,10 @@ it('rechaza Front JRQ no mapeado antes de consultar permisos', async () => {
       canDelete: true,
     }),
   };
-  const guard = new JrqWriteGuard(access as never, { query: jest.fn() } as never);
+  const guard = new JrqWriteGuard(
+    access as never,
+    { query: jest.fn() } as never,
+  );
   await expect(
     guard.canActivate({
       switchToHttp: () => ({
@@ -411,7 +493,10 @@ it('no bloquea C/U/D directos por R independiente y conserva R en consultas', as
       canDelete: true,
     }),
   };
-  const guard = new JrqWriteGuard(access as never, { query: jest.fn() } as never);
+  const guard = new JrqWriteGuard(
+    access as never,
+    { query: jest.fn() } as never,
+  );
   const run = (method: string) =>
     guard.canActivate({
       switchToHttp: () => ({
@@ -454,7 +539,10 @@ it('el guard legacy aplica alcance sucursal válido, inválido y ausente a DAT_J
   await expect(run('GET')).resolves.toBe(true);
   await expect(run('DELETE')).resolves.toBe(true);
   expect(access.getUserBranchScope).toHaveBeenCalledWith(user, 'DAT_JAA_TRAS');
-  expect(db.query).toHaveBeenCalledWith(expect.stringContaining('dbo.DAT_SUC'), ['DF04']);
+  expect(db.query).toHaveBeenCalledWith(
+    expect.stringContaining('dbo.DAT_SUC'),
+    ['DF04'],
+  );
 
   db.query.mockResolvedValueOnce([]);
   await expect(run('GET')).rejects.toThrow('sucursales autorizadas válidas');
@@ -485,7 +573,13 @@ it('una hoja sin cambios no crea una auditoria de escritura', async () => {
     db as never,
     { getEffectiveCrudPermissions: async () => ({ canRead: true }) } as never,
   );
-  const result = await api.process(user, 'JRQ_GUIA', input, false, 'DAT_JAA_CAT');
+  const result = await api.process(
+    user,
+    'JRQ_GUIA',
+    input,
+    false,
+    'DAT_JAA_CAT',
+  );
   expect(result.rows[0].accion).toEqual('sin_cambio');
   expect(result.rows[0].despues.GUIA).toEqual('AC');
   const applied = await api.process(

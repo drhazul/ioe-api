@@ -1,0 +1,679 @@
+{
+  "capturedUtc": "2026-12-23T19:37:52.515Z",
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "databaseName": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e",
+    "sqlVersion": "16.0.4255.1",
+    "databaseStatus": "ONLINE"
+  },
+  "scope": "SELECT-only metadata, Front/Backend registrations, group permission counts, and UMS counts; no user names or credential values.",
+  "modules": [
+    {
+      "CODIGO": "DAT_JAO_INSUMO",
+      "NOMBRE": "INSUMOS DE TALLER",
+      "ACTIVO": true,
+      "DEPTO": "TALLER",
+      "IDMOD_FRONT": 21011,
+      "groupId": 7003,
+      "groupName": "JEFE TALLER",
+      "groupActive": true,
+      "activePermissionRows": 0,
+      "readRows": 0,
+      "createRows": 0,
+      "updateRows": 0,
+      "deleteRows": 0
+    },
+    {
+      "CODIGO": "DAT_JAO_INSUMO_BISELADO",
+      "NOMBRE": "INSUMOS BISELADO",
+      "ACTIVO": true,
+      "DEPTO": "TALLER",
+      "IDMOD_FRONT": 22015,
+      "groupId": 9005,
+      "groupName": "ENC BISEL",
+      "groupActive": true,
+      "activePermissionRows": 0,
+      "readRows": 0,
+      "createRows": 0,
+      "updateRows": 0,
+      "deleteRows": 0
+    },
+    {
+      "CODIGO": "DAT_JAO_INSUMO_MAQUILADO",
+      "NOMBRE": "INSUMOS MAQUILADO",
+      "ACTIVO": true,
+      "DEPTO": "TALLER",
+      "IDMOD_FRONT": 22014,
+      "groupId": 9004,
+      "groupName": "ENC MAQUILA",
+      "groupActive": true,
+      "activePermissionRows": 0,
+      "readRows": 0,
+      "createRows": 0,
+      "updateRows": 0,
+      "deleteRows": 0
+    }
+  ],
+  "backends": [
+    {
+      "IDMODULO": 11,
+      "CODIGO": "datart",
+      "NOMBRE": "Articulos",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2018,
+      "CODIGO": "datmb52",
+      "NOMBRE": "Resumen MB52",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2026,
+      "CODIGO": "jrq",
+      "NOMBRE": "Jerarquias JRQ",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2028,
+      "CODIGO": "ordenes-trabajo",
+      "NOMBRE": "Ordenes de trabajo",
+      "ACTIVO": true
+    },
+    {
+      "IDMODULO": 2041,
+      "CODIGO": "traspasos-almacenes",
+      "NOMBRE": "Traspasos de almacenes",
+      "ACTIVO": true
+    }
+  ],
+  "umAssignments": [],
+  "requiredObjects": [
+    {
+      "objectName": "DAT_ART",
+      "objectId": 1045578763,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "DAT_MB51",
+      "objectId": 1717581157,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "DAT_SUC",
+      "objectId": 50099219,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "GRUPMOD_FRONT",
+      "objectId": 1975678086,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "GRUPMOD_FRONT_MOD",
+      "objectId": 2055678371,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "GRUPMOD_FRONT_PERM",
+      "objectId": 800773960,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "INSUMO_HIST",
+      "objectId": 1344775898,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "MOD_FRONT",
+      "objectId": 1895677801,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "MODULO",
+      "objectId": 1527676490,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "PV_OPV",
+      "objectId": 1346103836,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "TRASPASO_CTRL_DOCPRE",
+      "objectId": 1842157658,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "TRASPASO_DET_ART",
+      "objectId": 1938158000,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "TRASPASO_STOCK_ALMACEN",
+      "objectId": 756249799,
+      "objectType": "TABLE"
+    },
+    {
+      "objectName": "USR_MOD_SUC",
+      "objectId": 160719625,
+      "objectType": "TABLE"
+    }
+  ],
+  "schema": [
+    {
+      "tableName": "INSUMO_HIST",
+      "column_id": 1,
+      "columnName": "ID",
+      "dataType": "bigint",
+      "maxLength": 8,
+      "precision": 19,
+      "scale": 0,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "column_id": 2,
+      "columnName": "SUC",
+      "dataType": "varchar",
+      "maxLength": 10,
+      "precision": 0,
+      "scale": 0,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "column_id": 3,
+      "columnName": "LAB",
+      "dataType": "nvarchar",
+      "maxLength": 200,
+      "precision": 0,
+      "scale": 0,
+      "isNullable": true,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "column_id": 4,
+      "columnName": "ART",
+      "dataType": "nvarchar",
+      "maxLength": 20,
+      "precision": 0,
+      "scale": 0,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "column_id": 5,
+      "columnName": "DESC",
+      "dataType": "nvarchar",
+      "maxLength": 510,
+      "precision": 0,
+      "scale": 0,
+      "isNullable": true,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "column_id": 6,
+      "columnName": "CTDA",
+      "dataType": "decimal",
+      "maxLength": 9,
+      "precision": 18,
+      "scale": 3,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "column_id": 7,
+      "columnName": "COLAB",
+      "dataType": "nvarchar",
+      "maxLength": 300,
+      "precision": 0,
+      "scale": 0,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "column_id": 8,
+      "columnName": "COLAB_ID",
+      "dataType": "nvarchar",
+      "maxLength": 100,
+      "precision": 0,
+      "scale": 0,
+      "isNullable": true,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "column_id": 9,
+      "columnName": "FCND",
+      "dataType": "datetime2",
+      "maxLength": 6,
+      "precision": 19,
+      "scale": 0,
+      "isNullable": false,
+      "defaultDefinition": "(sysdatetime())"
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "column_id": 10,
+      "columnName": "DOC",
+      "dataType": "nvarchar",
+      "maxLength": 60,
+      "precision": 0,
+      "scale": 0,
+      "isNullable": true,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "column_id": 11,
+      "columnName": "IDPD",
+      "dataType": "bigint",
+      "maxLength": 8,
+      "precision": 19,
+      "scale": 0,
+      "isNullable": true,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "column_id": 1,
+      "columnName": "ID",
+      "dataType": "bigint",
+      "maxLength": 8,
+      "precision": 19,
+      "scale": 0,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "column_id": 2,
+      "columnName": "DOC",
+      "dataType": "nvarchar",
+      "maxLength": 60,
+      "precision": 0,
+      "scale": 0,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "column_id": 3,
+      "columnName": "ART",
+      "dataType": "nvarchar",
+      "maxLength": 100,
+      "precision": 0,
+      "scale": 0,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "column_id": 4,
+      "columnName": "SUC",
+      "dataType": "nvarchar",
+      "maxLength": 40,
+      "precision": 0,
+      "scale": 0,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "column_id": 5,
+      "columnName": "ALMACEN",
+      "dataType": "nvarchar",
+      "maxLength": 40,
+      "precision": 0,
+      "scale": 0,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "column_id": 6,
+      "columnName": "CTDA",
+      "dataType": "decimal",
+      "maxLength": 9,
+      "precision": 18,
+      "scale": 4,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "column_id": 7,
+      "columnName": "CTOT",
+      "dataType": "decimal",
+      "maxLength": 9,
+      "precision": 18,
+      "scale": 4,
+      "isNullable": false,
+      "defaultDefinition": null
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "column_id": 8,
+      "columnName": "FCND",
+      "dataType": "datetime2",
+      "maxLength": 6,
+      "precision": 19,
+      "scale": 0,
+      "isNullable": false,
+      "defaultDefinition": "(sysdatetime())"
+    }
+  ],
+  "indexes": [
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_ART",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 1,
+      "columnName": "SUC",
+      "isIncluded": false
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_ART",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 2,
+      "columnName": "ART",
+      "isIncluded": false
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_ART",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "COLAB",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_ART",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "CTDA",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_ART",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "FCND",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_ART",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "LAB",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_COLAB",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 1,
+      "columnName": "SUC",
+      "isIncluded": false
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_COLAB",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 2,
+      "columnName": "COLAB",
+      "isIncluded": false
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_COLAB",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "ART",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_COLAB",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "CTDA",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_COLAB",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "FCND",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_COLAB",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "LAB",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_FCND",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 1,
+      "columnName": "SUC",
+      "isIncluded": false
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_FCND",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 2,
+      "columnName": "FCND",
+      "isIncluded": false
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_FCND",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "ART",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_FCND",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "COLAB",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_FCND",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "CTDA",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_FCND",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "DESC",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "IX_INSUMO_HIST_SUC_FCND",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "LAB",
+      "isIncluded": true
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "PK_INSUMO_HIST",
+      "isUnique": true,
+      "isPrimaryKey": true,
+      "keyOrdinal": 1,
+      "columnName": "ID",
+      "isIncluded": false
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "UX_INSUMO_HIST_DOC_IDPD",
+      "isUnique": true,
+      "isPrimaryKey": false,
+      "keyOrdinal": 1,
+      "columnName": "DOC",
+      "isIncluded": false
+    },
+    {
+      "tableName": "INSUMO_HIST",
+      "indexName": "UX_INSUMO_HIST_DOC_IDPD",
+      "isUnique": true,
+      "isPrimaryKey": false,
+      "keyOrdinal": 2,
+      "columnName": "IDPD",
+      "isIncluded": false
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "indexName": "IX_TRASPASO_STOCK_ALMACEN_UBICACION_ART",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 1,
+      "columnName": "SUC",
+      "isIncluded": false
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "indexName": "IX_TRASPASO_STOCK_ALMACEN_UBICACION_ART",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 2,
+      "columnName": "ALMACEN",
+      "isIncluded": false
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "indexName": "IX_TRASPASO_STOCK_ALMACEN_UBICACION_ART",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 3,
+      "columnName": "ART",
+      "isIncluded": false
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "indexName": "IX_TRASPASO_STOCK_ALMACEN_UBICACION_ART",
+      "isUnique": false,
+      "isPrimaryKey": false,
+      "keyOrdinal": 0,
+      "columnName": "CTDA",
+      "isIncluded": true
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "indexName": "PK_TRASPASO_STOCK_ALMACEN",
+      "isUnique": true,
+      "isPrimaryKey": true,
+      "keyOrdinal": 1,
+      "columnName": "ID",
+      "isIncluded": false
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "indexName": "UQ_TRASPASO_STOCK_ALMACEN_DOC_ART_UBICACION",
+      "isUnique": true,
+      "isPrimaryKey": false,
+      "keyOrdinal": 1,
+      "columnName": "DOC",
+      "isIncluded": false
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "indexName": "UQ_TRASPASO_STOCK_ALMACEN_DOC_ART_UBICACION",
+      "isUnique": true,
+      "isPrimaryKey": false,
+      "keyOrdinal": 2,
+      "columnName": "ART",
+      "isIncluded": false
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "indexName": "UQ_TRASPASO_STOCK_ALMACEN_DOC_ART_UBICACION",
+      "isUnique": true,
+      "isPrimaryKey": false,
+      "keyOrdinal": 3,
+      "columnName": "SUC",
+      "isIncluded": false
+    },
+    {
+      "tableName": "TRASPASO_STOCK_ALMACEN",
+      "indexName": "UQ_TRASPASO_STOCK_ALMACEN_DOC_ART_UBICACION",
+      "isUnique": true,
+      "isPrimaryKey": false,
+      "keyOrdinal": 4,
+      "columnName": "ALMACEN",
+      "isIncluded": false
+    }
+  ],
+  "foreignKeys": [],
+  "triggers": [],
+  "dependencies": [
+    {
+      "objectName": "INSUMO_HIST",
+      "referencingObject": "INSUMO_HIST",
+      "referencedObject": "INSUMO_HIST",
+      "schemaBound": true
+    },
+    {
+      "objectName": "sp_dat_mb52_resumen",
+      "referencingObject": "sp_dat_mb52_resumen",
+      "referencedObject": "TRASPASO_STOCK_ALMACEN",
+      "schemaBound": false
+    }
+  ],
+  "counts": [
+    {
+      "tableName": "INSUMO_HIST",
+      "totalRows": 2,
+      "duplicateDocumentDetailKeys": 0
+    }
+  ]
+}

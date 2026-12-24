@@ -1,4 +1,5 @@
 import { PvDevolucionesService } from '../pv-devoluciones/pv-devoluciones.service';
+import { randomUUID } from 'node:crypto';
 import { PagosServiciosService } from '../pagos-servicios/pagos-servicios.service';
 import { businessSqlDate } from '../../common/time/fecha-negocio';
 import {
@@ -6,13 +7,15 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { AccessService } from '../access/access.service';
 import { alcancePv } from './alcance-pv';
 import { operadoresPv } from './operadores-pv';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, QueryFailedError, Repository } from 'typeorm';
+import { DataSource, QueryFailedError, QueryRunner, Repository } from 'typeorm';
 import { PvCtrFolAsvrEntity } from './pvctrfolasvr.entity';
 import { CreatePvCtrFolAsvrDto } from './dto/create-pvctrfolasvr.dto';
 import { UpdatePvCtrFolAsvrDto } from './dto/update-pvctrfolasvr.dto';
@@ -26,6 +29,15 @@ import {
   normalizeEstadoOperativo,
 } from './pv-folio-homologation.util';
 import { acquirePsFolioMutex } from './ps-folio-mutex';
+
+type AutoCreateContext = {
+  suc: string;
+  opv: string;
+  ter: string | null;
+  cliente: number | null;
+  requestId: string | null;
+  idUsuario: number;
+};
 
 @Injectable()
 export class PvCtrFolAsvrService {
@@ -430,94 +442,273 @@ export class PvCtrFolAsvrService {
   }
 
   async createAuto(dto: CreatePvCtrFolAsvrAutoDto, user: JwtPayload) {
+    const context = await this.resolveAutoCreateContext(dto, user);
+    const runner = this.dataSource.createQueryRunner();
+    await runner.connect();
+    try {
+      await runner.startTransaction();
+      const row = await this.createOrReplayAutoQuote(runner, context);
+      await runner.commitTransaction();
+      return row;
+    } catch (err: any) {
+      await this.rollbackAutoCreate(runner);
+      if (err instanceof ConflictException) throw err;
+      const reference = randomUUID();
+      const sqlNumber = Number(err?.number ?? err?.originalError?.info?.number);
+      Logger.error(`Creación de cotización falló; referencia=${reference}; código SQL=${Number.isFinite(sqlNumber) ? sqlNumber : 'desconocido'}`, 'PvCtrFolAsvrService');
+      throw new InternalServerErrorException(`No se pudo crear la cotización. Referencia: ${reference}`);
+    } finally {
+      await runner.release();
+    }
+  }
+
+  private async resolveAutoCreateContext(
+    dto: CreatePvCtrFolAsvrAutoDto,
+    user: JwtPayload,
+  ): Promise<AutoCreateContext> {
+    const identity = await this.resolveAutoCreateIdentity(dto, user);
+    const requestId = this.normalizeText(dto.REQUEST_ID ?? '').toLowerCase() || null;
+    if (requestId && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(requestId)) {
+      throw new BadRequestException('Identificador de solicitud inválido');
+    }
+    return {
+      ...identity,
+      ter: this.normalizeText(dto.TER ?? '') || null,
+      cliente: dto.CLIEN ?? null,
+      requestId,
+      idUsuario: user.sub,
+    };
+  }
+
+  private async resolveAutoCreateIdentity(
+    dto: CreatePvCtrFolAsvrAutoDto,
+    user: JwtPayload,
+  ): Promise<Pick<AutoCreateContext, 'suc' | 'opv'>> {
     const scope = await this.alcance(user, 'canCreate');
     const isAdmin = scope.accesoTotal;
-    const actorSuc = scope.suc;
-    const actorOpvSource =
-      this.normalizeText(user?.username ?? '') ||
-      this.normalizeText(String(user?.sub ?? ''));
-    const actorOpv = (await this.normalizeOpvToUsername(actorOpvSource)) ?? '';
-
+    const actorOpv = await this.resolveActorOpv(user);
     const requestedSuc = this.normalizeText(dto?.SUC ?? '');
-    const requestedOpv =
-      (await this.normalizeOpvToUsername(dto?.OPV ?? '')) ?? '';
-    const suc = requestedSuc || actorSuc;
+    const requestedOpv = await this.resolveRequestedOpv(dto);
+    this.assertAutoCreateAccess(scope, isAdmin, actorOpv, requestedSuc, requestedOpv);
+    const suc = requestedSuc || scope.suc;
     const opv = requestedOpv || actorOpv;
-
-    if (!isAdmin && actorSuc.length === 0) {
-      throw new ForbiddenException('Usuario sin sucursal');
-    }
-    if (!isAdmin && actorOpv.length === 0) {
-      throw new BadRequestException('OPV requerida');
-    }
-    if (
-      !isAdmin &&
-      requestedSuc &&
-      !scope.sucursales.includes(this.normalizeUpper(requestedSuc))
-    ) {
-      throw new ForbiddenException(
-        'No autorizado para crear cotizaciones en otra sucursal',
-      );
-    }
-    if (
-      !isAdmin &&
-      requestedOpv &&
-      this.normalizeUpper(requestedOpv) !== this.normalizeUpper(actorOpv)
-    ) {
-      throw new ForbiddenException(
-        'No autorizado para crear cotizaciones con otro OPV',
-      );
-    }
     if (!suc) throw new ForbiddenException('Usuario sin sucursal');
     if (!opv) throw new BadRequestException('OPV requerida');
+    return { suc, opv };
+  }
 
-    const ter = this.normalizeText(dto?.TER ?? '') || null;
+  private async resolveActorOpv(user: JwtPayload): Promise<string> {
+    const username = this.normalizeText(user?.username ?? '');
+    const actor = username || this.normalizeText(String(user?.sub ?? ''));
+    return (await this.normalizeOpvToUsername(actor)) ?? '';
+  }
 
-    let result: any[];
-    try {
-      result = await this.dataSource.query(
-        `
-        DECLARE @IDFOL_OUT NVARCHAR(255);
-        DECLARE @TRA_OUT INT;
-        EXEC dbo.sp_pvctrfolasvr_create
-          @SUC=@0,
-          @OPV=@1,
-          @TER=@2,
-          @IDFOL_OUT=@IDFOL_OUT OUTPUT,
-          @TRA_OUT=@TRA_OUT OUTPUT;
-        SELECT @IDFOL_OUT AS IDFOL, @TRA_OUT AS TRA;
-        `,
-        [suc, opv, ter],
-      );
-    } catch (err: any) {
-      throw new BadRequestException(
-        `No se pudo crear PV_CTR_FOL_ASVR: ${err?.message ?? 'error inesperado'}`,
-      );
+  private async resolveRequestedOpv(dto: CreatePvCtrFolAsvrAutoDto): Promise<string> {
+    return (await this.normalizeOpvToUsername(dto?.OPV ?? '')) ?? '';
+  }
+
+  private assertAutoCreateAccess(
+    scope: Awaited<ReturnType<PvCtrFolAsvrService['alcance']>>,
+    isAdmin: boolean,
+    actorOpv: string,
+    requestedSuc: string,
+    requestedOpv: string,
+  ): void {
+    this.assertActorCanCreate(scope, isAdmin, actorOpv);
+    this.assertRequestedAutoCreateAccess(scope, isAdmin, actorOpv, requestedSuc, requestedOpv);
+  }
+
+  private assertActorCanCreate(
+    scope: Awaited<ReturnType<PvCtrFolAsvrService['alcance']>>,
+    isAdmin: boolean,
+    actorOpv: string,
+  ): void {
+    if (!isAdmin && !scope.suc) throw new ForbiddenException('Usuario sin sucursal');
+    if (!isAdmin && !actorOpv) throw new BadRequestException('OPV requerida');
+  }
+
+  private assertRequestedAutoCreateAccess(
+    scope: Awaited<ReturnType<PvCtrFolAsvrService['alcance']>>,
+    isAdmin: boolean,
+    actorOpv: string,
+    requestedSuc: string,
+    requestedOpv: string,
+  ): void {
+    if (!isAdmin && requestedSuc && !scope.sucursales.includes(this.normalizeUpper(requestedSuc))) {
+      throw new ForbiddenException('No autorizado para crear cotizaciones en otra sucursal');
     }
-
-    const firstRow = result?.[0] ?? null;
-    let idfol: any =
-      firstRow?.IDFOL ?? firstRow?.Idfol ?? firstRow?.idfol ?? null;
-    if (!idfol && firstRow) {
-      const key = Object.keys(firstRow).find(
-        (k) => k.toLowerCase() === 'idfol',
-      );
-      if (key) idfol = firstRow[key];
+    if (!isAdmin && requestedOpv && this.normalizeUpper(requestedOpv) !== this.normalizeUpper(actorOpv)) {
+      throw new ForbiddenException('No autorizado para crear cotizaciones con otro OPV');
     }
+  }
 
-    if (!idfol || String(idfol).trim().length === 0) {
-      throw new ConflictException('No se pudo generar IDFOL');
+  private async createOrReplayAutoQuote(
+    runner: QueryRunner,
+    context: AutoCreateContext,
+  ): Promise<Record<string, unknown>> {
+    const previous = await this.findIdempotentAutoQuote(runner, context);
+    return previous ?? this.createAutoQuote(runner, context);
+  }
+
+  private async findIdempotentAutoQuote(
+    runner: QueryRunner,
+    context: AutoCreateContext,
+  ): Promise<Record<string, unknown> | null> {
+    const requestId = context.requestId;
+    if (!requestId) return null;
+    await this.acquireAutoCreateLock(runner, requestId);
+    const saved = await this.readAutoCreateRequest(runner, requestId);
+    if (!saved) return null;
+    this.assertAutoCreateRequestMatches(saved, context);
+    return this.readIdempotentAutoQuote(runner, saved.IDFOL);
+  }
+
+  private async acquireAutoCreateLock(runner: QueryRunner, requestId: string): Promise<void> {
+    const lock = await runner.query(
+      `DECLARE @result int;
+       EXEC @result = sys.sp_getapplock @Resource = @0, @LockMode = 'Exclusive',
+         @LockOwner = 'Transaction', @LockTimeout = 10000;
+       SELECT @result AS LOCK_RESULT;`,
+      [`PV:COT:CREATE:${requestId}`],
+    );
+    if (Number(lock?.[0]?.LOCK_RESULT) < 0 || lock?.[0]?.LOCK_RESULT == null) {
+      throw new ConflictException('No se pudo asegurar la solicitud; intente nuevamente');
     }
+  }
 
-    const rows = await this.dataSource.query(
+  private async readAutoCreateRequest(
+    runner: QueryRunner,
+    requestId: string,
+  ): Promise<Record<string, unknown> | null> {
+    const rows = await runner.query(
+      `SELECT IDUSUARIO, SUC, OPV, CLIEN, IDFOL
+       FROM dbo.PV_COT_CREACION_IDEMPOTENTE WITH (UPDLOCK, HOLDLOCK)
+       WHERE REQUEST_ID = @0`,
+      [requestId],
+    );
+    return rows[0] ?? null;
+  }
+
+  private assertAutoCreateRequestMatches(
+    saved: Record<string, unknown>,
+    context: AutoCreateContext,
+  ): void {
+    const sameRequest = Number(saved.IDUSUARIO) === context.idUsuario &&
+      this.normalizeUpper(String(saved.SUC ?? '')) === this.normalizeUpper(context.suc) &&
+      this.normalizeUpper(String(saved.OPV ?? '')) === this.normalizeUpper(context.opv) &&
+      (saved.CLIEN == null ? null : Number(saved.CLIEN)) === context.cliente;
+    if (!sameRequest) {
+      throw new ConflictException('La solicitud ya corresponde a otra cotización');
+    }
+  }
+
+  private async readIdempotentAutoQuote(
+    runner: QueryRunner,
+    idfol: unknown,
+  ): Promise<Record<string, unknown>> {
+    const rows = await runner.query(
       `SELECT TOP 1 * FROM ${this.repo.metadata.tablePath} WHERE IDFOL = @0`,
       [idfol],
     );
-    if (!rows?.length)
-      throw new NotFoundException(`PV_CTR_FOL_ASVR ${idfol} no existe`);
+    if (!rows?.length) {
+      throw new ConflictException('El folio de la solicitud ya no existe; consulte soporte');
+    }
+    await this.regularizeHistoricalFolioRow(rows[0] as Record<string, unknown>);
+    return rows[0] as Record<string, unknown>;
+  }
 
-    await this.regularizeHistoricalFolioRow(rows[0] as Record<string, unknown>, true, user);
-    return rows[0];
+  private async createAutoQuote(
+    runner: QueryRunner,
+    context: AutoCreateContext,
+  ): Promise<Record<string, unknown>> {
+    const idfol = await this.createAutoFolio(runner, context);
+    const row = await this.readCreatedAutoQuote(runner, idfol);
+    this.assertAutoQuoteClient(row, context.cliente);
+    await this.saveAutoCreateRequest(runner, context, idfol);
+    await this.regularizeHistoricalFolioRow(row);
+    return row;
+  }
+
+  private async createAutoFolio(
+    runner: QueryRunner,
+    context: AutoCreateContext,
+  ): Promise<string> {
+    const result = await runner.query(
+      `
+      DECLARE @IDFOL_OUT NVARCHAR(255);
+      DECLARE @TRA_OUT INT;
+      EXEC dbo.sp_pvctrfolasvr_create
+        @SUC=@0,
+        @OPV=@1,
+        @TER=@2,
+        @IDFOL_OUT=@IDFOL_OUT OUTPUT,
+        @TRA_OUT=@TRA_OUT OUTPUT;
+      IF @3 IS NOT NULL
+        UPDATE dbo.PV_CTR_FOL_ASVR SET CLIEN = @3 WHERE IDFOL = @IDFOL_OUT;
+      SELECT @IDFOL_OUT AS IDFOL, @TRA_OUT AS TRA;
+      `,
+      [context.suc, context.opv, context.ter, context.cliente],
+    );
+    return this.extractCreatedAutoFolioId(result);
+  }
+
+  private extractCreatedAutoFolioId(result: any[]): string {
+    const idfol = this.readAutoFolioId(result?.[0]);
+    if (!idfol || !String(idfol).trim()) throw new Error('Procedimiento no devolvió folio');
+    return String(idfol);
+  }
+
+  private readAutoFolioId(row: any): unknown {
+    return row?.IDFOL ?? row?.Idfol ?? row?.idfol ?? this.readAutoFolioIdCaseInsensitive(row);
+  }
+
+  private readAutoFolioIdCaseInsensitive(row: any): unknown {
+    if (!row || typeof row !== 'object') return null;
+    const key = Object.keys(row).find((name) => name.toLowerCase() === 'idfol');
+    return key ? row[key] : null;
+  }
+
+  private async readCreatedAutoQuote(
+    runner: QueryRunner,
+    idfol: string,
+  ): Promise<Record<string, unknown>> {
+    const rows = await runner.query(
+      `SELECT TOP 1 * FROM ${this.repo.metadata.tablePath} WHERE IDFOL = @0`, [idfol],
+    );
+    if (!rows?.length) throw new Error('Procedimiento no devolvió fila');
+    return rows[0] as Record<string, unknown>;
+  }
+
+  private assertAutoQuoteClient(row: Record<string, unknown>, cliente: number | null): void {
+    if (cliente != null && Number(row.CLIEN) !== cliente) {
+      throw new Error('El cliente del folio no coincide con la solicitud');
+    }
+  }
+
+  private async saveAutoCreateRequest(
+    runner: QueryRunner,
+    context: AutoCreateContext,
+    idfol: string,
+  ): Promise<void> {
+    if (!context.requestId) return;
+    await runner.query(
+      `INSERT INTO dbo.PV_COT_CREACION_IDEMPOTENTE
+       (REQUEST_ID, IDUSUARIO, SUC, OPV, CLIEN, IDFOL)
+       VALUES (@0, @1, @2, @3, @4, @5)`,
+      [context.requestId, context.idUsuario, context.suc, context.opv, context.cliente, idfol],
+    );
+  }
+
+  private async rollbackAutoCreate(runner: QueryRunner): Promise<void> {
+    if (!runner.isTransactionActive) return;
+    try {
+      await runner.rollbackTransaction();
+    } catch (rollbackError: any) {
+      const message = String(rollbackError?.message ?? '').toLowerCase();
+      if (rollbackError?.code !== 'EABORT' && !message.includes('transaction has been aborted')) {
+        throw rollbackError;
+      }
+    }
   }
 
   async update(idfol: string, dto: UpdatePvCtrFolAsvrDto, user: JwtPayload) {

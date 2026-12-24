@@ -315,3 +315,7 @@ Cada Front debe tener relación canónica en `src/modules/access/front-backend-c
 ## Administración de formas de pago DAT_FORM (2026-12-22)
 
 `/dat-form/admin*` y las mutaciones legacy exigen identidad Admin o ACCESO_TOTAL y la bandera efectiva del verbo en `ADMIN_DAT_FORM/dat-form`. La API resuelve total y CRUD sobre la misma asignación. GET legacy `/dat-form` y `/dat-form/:idform` se conservan para compatibilidad/lectura histórica; PS/cotizaciones cargan dropdowns por `/dat-form/consulta/PV_CAJAS` con R contextual. Los grants de `PV_CAJAS` no sustituyen permisos del Front administrativo.
+
+## Preproducción: modificación masiva DAT_ART
+
+Corrección de UPC activada en IOEDESARROLLO y API local; UAT pendiente. Ver [contrato, pruebas y límites](docs/modules/inventarios/DAT_ART_MODIFICACION_MASIVA_UPC_20261222.md).

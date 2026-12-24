@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { creditosControlSqlHabilitado } from '../../common/guards/creditos-business.guard';
+import { mapSqlServerError } from '../../common/sql-server-error';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { AuditService } from '../audit/audit.service';
 import type { JwtPayload } from '../auth/jwt.strategy';
@@ -1374,8 +1375,12 @@ export class PagosServiciosService {
     }
 
     if (error instanceof QueryFailedError) {
-      const message = this.extractSqlMessage(error);
-      return new BadRequestException(message || fallback);
+      return mapSqlServerError(
+        error,
+        fallback,
+        'PagosServiciosService',
+        this.extractSqlMessage(error),
+      );
     }
 
     if (error instanceof Error) {

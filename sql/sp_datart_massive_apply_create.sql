@@ -1,9 +1,13 @@
 CREATE OR ALTER PROCEDURE dbo.sp_datart_massive_apply
   @LOTE_ID UNIQUEIDENTIFIER,
-  @USUARIO NVARCHAR(100) = NULL
+  @USUARIO NVARCHAR(100) = NULL,
+  @CONTRATO_VERSION INT = NULL
 AS
 BEGIN
   SET NOCOUNT ON;
+
+  IF ISNULL(@CONTRATO_VERSION, 0) <> 2
+    THROW 51004, 'Version incompatible de carga masiva DAT_ART.', 1;
 
   IF @LOTE_ID IS NULL
   BEGIN
@@ -18,6 +22,9 @@ BEGIN
   BEGIN
     THROW 51002, 'No existen registros en tabla temporal para el lote indicado.', 1;
   END;
+
+  IF OBJECT_ID('dbo.DAT_ART_MASIVA_AUDIT', 'U') IS NULL
+    THROW 51003, 'Falta instalar DAT_ART_MASIVA_AUDIT.', 1;
 
   DECLARE @AHORA DATETIME2(0) = SYSUTCDATETIME();
 
@@ -44,37 +51,65 @@ BEGIN
     WHERE T.LOTE_ID = @LOTE_ID
       AND (T.SUC IS NULL OR T.ART IS NULL OR T.UPC IS NULL);
 
-    UPDATE T
-    SET
-      ESTADO = 'NO_EXISTE',
-      ERROR_DETALLE = 'Articulo no existe en DAT_ART para la sucursal indicada.',
-      PROCESADO_EN = @AHORA
+    -- Bloquear catalogo hasta terminar para que validacion y escritura compartan estado.
+    SELECT A.SUC, A.ART, A.UPC INTO #CATALOGO
+    FROM dbo.DAT_ART A WITH (UPDLOCK, HOLDLOCK)
+    WHERE EXISTS (SELECT 1 FROM dbo.DAT_ART_MASIVA_TMP T
+      WHERE T.LOTE_ID = @LOTE_ID AND T.SUC = A.SUC);
+
+    UPDATE T SET ESTADO = 'NO_EXISTE',
+      ERROR_DETALLE = 'Articulo no existe en DAT_ART para la sucursal indicada.', PROCESADO_EN = @AHORA
     FROM dbo.DAT_ART_MASIVA_TMP T
-    LEFT JOIN dbo.DAT_ART A
-      ON A.SUC = T.SUC
-      AND A.ART = T.ART
-      AND A.UPC = T.UPC
-    WHERE T.LOTE_ID = @LOTE_ID
-      AND T.ESTADO = 'PENDIENTE'
-      AND A.SUC IS NULL;
+    WHERE T.LOTE_ID = @LOTE_ID AND T.ESTADO = 'PENDIENTE'
+      AND NOT EXISTS (SELECT 1 FROM #CATALOGO A WHERE A.SUC=T.SUC AND A.ART=T.ART);
+
+    UPDATE T SET ESTADO = 'INVALIDO_UK',
+      ERROR_DETALLE = 'Existe mas de un registro para SUC y ART; identificar UPC actual.', PROCESADO_EN = @AHORA
+    FROM dbo.DAT_ART_MASIVA_TMP T
+    WHERE T.LOTE_ID = @LOTE_ID AND T.ESTADO = 'PENDIENTE'
+      AND (SELECT COUNT(*) FROM #CATALOGO A WHERE A.SUC=T.SUC AND A.ART=T.ART) > 1;
 
     ;WITH DUP AS (
-      SELECT
-        ID,
-        ROW_NUMBER() OVER (PARTITION BY SUC, ART, UPC ORDER BY ID DESC) AS RN
-      FROM dbo.DAT_ART_MASIVA_TMP
-      WHERE LOTE_ID = @LOTE_ID
-        AND ESTADO = 'PENDIENTE'
+      SELECT ID, ROW_NUMBER() OVER (PARTITION BY SUC, ART ORDER BY ID DESC) AS RN
+      FROM dbo.DAT_ART_MASIVA_TMP WHERE LOTE_ID = @LOTE_ID AND ESTADO = 'PENDIENTE'
     )
-    UPDATE T
-    SET
-      ESTADO = 'DUPLICADO',
-      ERROR_DETALLE = 'Registro duplicado en archivo. Se conserva el ultimo renglon del mismo articulo.',
-      PROCESADO_EN = @AHORA
+    UPDATE T SET ESTADO = 'DUPLICADO',
+      ERROR_DETALLE = 'Articulo duplicado en archivo. Se conserva el ultimo renglon.', PROCESADO_EN = @AHORA
+    FROM dbo.DAT_ART_MASIVA_TMP T INNER JOIN DUP D ON D.ID=T.ID WHERE D.RN > 1;
+
+    UPDATE T SET ESTADO = 'INVALIDO_UK',
+      ERROR_DETALLE = 'UPC ya asignado a otro articulo en la sucursal.', PROCESADO_EN = @AHORA
     FROM dbo.DAT_ART_MASIVA_TMP T
-    INNER JOIN DUP D
-      ON D.ID = T.ID
-    WHERE D.RN > 1;
+    WHERE T.LOTE_ID = @LOTE_ID AND T.ESTADO = 'PENDIENTE'
+      AND EXISTS (SELECT 1 FROM #CATALOGO A WHERE A.SUC=T.SUC AND A.UPC=T.UPC AND A.ART<>T.ART);
+
+    UPDATE T SET ESTADO = 'INVALIDO_UK',
+      ERROR_DETALLE = 'UPC propuesto para mas de un articulo en el archivo.', PROCESADO_EN = @AHORA
+    FROM dbo.DAT_ART_MASIVA_TMP T
+    WHERE T.LOTE_ID = @LOTE_ID AND T.ESTADO = 'PENDIENTE'
+      AND EXISTS (SELECT 1 FROM dbo.DAT_ART_MASIVA_TMP X WHERE X.LOTE_ID=T.LOTE_ID
+        AND X.ID<>T.ID AND X.ESTADO='PENDIENTE' AND X.SUC=T.SUC AND X.UPC=T.UPC AND X.ART<>T.ART);
+
+    -- Las promociones pueden referenciar UPC sin sucursal; no reescribir reglas automaticamente.
+    UPDATE T SET ESTADO = 'INVALIDO_UK',
+      ERROR_DETALLE = 'UPC actual usado en promocion activa; revisar referencia antes de cambiar.', PROCESADO_EN = @AHORA
+    FROM dbo.DAT_ART_MASIVA_TMP T
+    JOIN #CATALOGO A ON A.SUC=T.SUC AND A.ART=T.ART
+    WHERE T.LOTE_ID=@LOTE_ID AND T.ESTADO='PENDIENTE' AND A.UPC<>T.UPC
+      AND (EXISTS (SELECT 1 FROM dbo.PROMO_REGLA_CRITERIO P WITH (HOLDLOCK)
+            WHERE P.EST=1 AND LTRIM(RTRIM(P.UPC))=LTRIM(RTRIM(A.UPC)))
+        OR EXISTS (SELECT 1 FROM dbo.PROMO_REGLA_BENEFICIO P WITH (HOLDLOCK)
+            WHERE P.EST=1 AND LTRIM(RTRIM(P.UPC_GRATIS))=LTRIM(RTRIM(A.UPC)))
+        OR EXISTS (SELECT 1 FROM dbo.PROMO_CONFIG P WITH (HOLDLOCK)
+            WHERE P.ACTIVO=1 AND CHARINDEX(','+LTRIM(RTRIM(A.UPC))+',',
+              ','+REPLACE(ISNULL(P.UPC_LIST,''),' ','')+',')>0));
+
+    INSERT dbo.DAT_ART_MASIVA_AUDIT (LOTE_ID, RENGLON, SUC, ART, UPC_ANTERIOR, UPC_NUEVO, USUARIO, ANTES_JSON)
+    SELECT T.LOTE_ID, T.RENGLON, T.SUC, T.ART, A.UPC, T.UPC, @USUARIO,
+      (SELECT A.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES)
+    FROM dbo.DAT_ART_MASIVA_TMP T
+    JOIN dbo.DAT_ART A ON A.SUC=T.SUC AND A.ART=T.ART
+    WHERE T.LOTE_ID=@LOTE_ID AND T.ESTADO='PENDIENTE';
 
     ;WITH SRC AS (
       SELECT
@@ -85,6 +120,7 @@ BEGIN
     )
     UPDATE A
     SET
+      A.UPC = S.UPC,
       A.TIPO = S.TIPO,
       A.CLAVESAT = S.CLAVESAT,
       A.UNIMEDSAT = S.UNIMEDSAT,
@@ -124,8 +160,7 @@ BEGIN
     FROM dbo.DAT_ART A
     INNER JOIN SRC S
       ON A.SUC = S.SUC
-      AND A.ART = S.ART
-      AND A.UPC = S.UPC;
+      AND A.ART = S.ART;
     -- STOCK se conserva del registro original de DAT_ART y no se actualiza.
 
     UPDATE T

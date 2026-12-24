@@ -32,9 +32,55 @@ export class TraspasosAlmacenesController {
   @Get()
   findAll(
     @Query() query: TraspasosAlmacenesQueryDto,
+    @Query('front') front: string | undefined,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.findAll(query, user);
+    return this.service.findAll(query, user, front);
+  }
+
+  @Get('insumos-historial')
+  findInsumoHistory(
+    @Query() filtros: Record<string, string>,
+    @Query('front') front: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findInsumoHistory(filtros, user, front);
+  }
+
+  @Get('insumos-historial/colaboradores')
+  findInsumoHistoryCollaborators(
+    @Query() filtros: Record<string, string>,
+    @Query('front') front: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findInsumoHistoryCollaborators(filtros, user, front);
+  }
+
+  @Get('insumos-historial/resumen')
+  findInsumoHistorySummary(
+    @Query('suc') suc: string,
+    @Query('front') front: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.findInsumoHistorySummary(suc, user, front);
+  }
+
+  @Post('insumos-descargar')
+  downloadWorkshopSupplies(
+    @Body()
+    body: {
+      sucursal: string;
+      tipo: string;
+      articulos: Array<{
+        art: string;
+        cantidad: number;
+        colaboradorId: string;
+      }>;
+    },
+    @Query('front') front: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.downloadWorkshopSupplies(body, user, front);
   }
 
   @Get('historial')
@@ -83,9 +129,10 @@ export class TraspasosAlmacenesController {
   findArticles(
     @Param('doc') doc: string,
     @Query() filtros: Record<string, string>,
+    @Query('front') front: string | undefined,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.findArticles(doc, user, filtros);
+    return this.service.findArticles(doc, user, filtros, front);
   }
 
   @Patch(':doc/articulos/seleccion')

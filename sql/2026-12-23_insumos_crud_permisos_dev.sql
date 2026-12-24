@@ -1,0 +1,91 @@
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+IF DB_NAME() <> N'IOEDESARROLLO' OR @@SERVERNAME <> N'dd7842d7ba7e'
+  THROW 51000, 'Este script solo aplica en IOEDESARROLLO del servidor validado.', 1;
+
+DECLARE @expected TABLE (
+  IDGRUPMOD_FRONT int NOT NULL,
+  FRONT_CODE varchar(40) NOT NULL,
+  CAN_READ bit NOT NULL,
+  CAN_CREATE bit NOT NULL,
+  CAN_UPDATE bit NOT NULL,
+  CAN_DELETE bit NOT NULL
+);
+
+INSERT INTO @expected VALUES
+  (7003, 'DAT_JAO_INSUMO', 1, 0, 0, 0),
+  (9004, 'DAT_JAO_INSUMO_MAQUILADO', 1, 1, 0, 0),
+  (9005, 'DAT_JAO_INSUMO_BISELADO', 1, 1, 0, 0);
+
+BEGIN TRY
+  BEGIN TRANSACTION;
+
+  IF (SELECT COUNT(*) FROM @expected) <> 3
+    THROW 51001, 'Configuracion esperada incompleta.', 1;
+
+  IF EXISTS (
+    SELECT 1
+    FROM @expected e
+    LEFT JOIN dbo.MOD_FRONT f
+      ON UPPER(LTRIM(RTRIM(f.CODIGO))) = e.FRONT_CODE
+    LEFT JOIN dbo.GRUPMOD_FRONT g
+      ON g.IDGRUPMOD_FRONT = e.IDGRUPMOD_FRONT
+    LEFT JOIN dbo.GRUPMOD_FRONT_MOD gm
+      ON gm.IDGRUPMOD_FRONT = e.IDGRUPMOD_FRONT
+     AND gm.IDMOD_FRONT = f.IDMOD_FRONT
+    LEFT JOIN dbo.MODULO b
+      ON LOWER(LTRIM(RTRIM(b.CODIGO))) = 'traspasos-almacenes'
+    WHERE f.IDMOD_FRONT IS NULL OR f.ACTIVO <> 1 OR g.ACTIVO <> 1
+       OR gm.IDMOD_FRONT IS NULL OR b.IDMODULO IS NULL OR b.ACTIVO <> 1
+  )
+    THROW 51002, 'Front, grupo o Backend esperado no esta activo o vinculado.', 1;
+
+  IF EXISTS (
+    SELECT 1
+    FROM @expected e
+    JOIN dbo.MOD_FRONT f
+      ON UPPER(LTRIM(RTRIM(f.CODIGO))) = e.FRONT_CODE
+    JOIN dbo.MODULO b
+      ON LOWER(LTRIM(RTRIM(b.CODIGO))) = 'traspasos-almacenes'
+    JOIN dbo.GRUPMOD_FRONT_PERM p WITH (UPDLOCK, HOLDLOCK)
+      ON p.IDGRUPMOD_FRONT = e.IDGRUPMOD_FRONT
+     AND p.IDMOD_FRONT = f.IDMOD_FRONT
+     AND p.IDMODULO = b.IDMODULO
+  )
+    THROW 51003, 'Ya existe una fila objetivo; revisar antes de actualizar.', 1;
+
+  INSERT INTO dbo.GRUPMOD_FRONT_PERM
+    (IDGRUPMOD_FRONT, IDMOD_FRONT, IDMODULO, CAN_READ, CAN_CREATE,
+     CAN_UPDATE, CAN_DELETE, ACTIVO)
+  SELECT e.IDGRUPMOD_FRONT, f.IDMOD_FRONT, b.IDMODULO, e.CAN_READ,
+         e.CAN_CREATE, e.CAN_UPDATE, e.CAN_DELETE, 1
+  FROM @expected e
+  JOIN dbo.MOD_FRONT f ON UPPER(LTRIM(RTRIM(f.CODIGO))) = e.FRONT_CODE
+  JOIN dbo.MODULO b ON LOWER(LTRIM(RTRIM(b.CODIGO))) = 'traspasos-almacenes';
+
+  IF @@ROWCOUNT <> 3
+    THROW 51004, 'No se insertaron exactamente tres permisos.', 1;
+
+  COMMIT TRANSACTION;
+
+  SELECT f.CODIGO AS frontCode, g.IDGRUPMOD_FRONT AS groupId,
+    p.IDMODULO AS backendId, b.CODIGO AS backendCode,
+    p.CAN_READ AS canRead, p.CAN_CREATE AS canCreate,
+    p.CAN_UPDATE AS canUpdate, p.CAN_DELETE AS canDelete,
+    p.ACTIVO AS active
+  FROM dbo.GRUPMOD_FRONT_PERM p
+  JOIN dbo.MOD_FRONT f ON f.IDMOD_FRONT = p.IDMOD_FRONT
+  JOIN dbo.GRUPMOD_FRONT g ON g.IDGRUPMOD_FRONT = p.IDGRUPMOD_FRONT
+  JOIN dbo.MODULO b ON b.IDMODULO = p.IDMODULO
+  WHERE p.IDGRUPMOD_FRONT IN (7003, 9004, 9005)
+    AND LOWER(LTRIM(RTRIM(b.CODIGO))) = 'traspasos-almacenes'
+    AND UPPER(LTRIM(RTRIM(f.CODIGO))) IN (
+      'DAT_JAO_INSUMO', 'DAT_JAO_INSUMO_MAQUILADO', 'DAT_JAO_INSUMO_BISELADO'
+    )
+  ORDER BY f.CODIGO;
+END TRY
+BEGIN CATCH
+  IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+  THROW;
+END CATCH;

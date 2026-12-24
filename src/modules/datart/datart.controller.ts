@@ -41,6 +41,13 @@ export class DatArtController {
     return this.service.findAll(query, scope);
   }
 
+  @Get('consulta/:front/captura-upc')
+  async findQuickUpc(@Param('front') front: string, @Query('suc') suc: string, @Query('upc') upc: string, @CurrentUser() user: JwtPayload) {
+    const scope = await this.access.resolveForFront(user, front, 'canRead');
+    this.access.assertBranch(scope, suc);
+    return this.service.findQuickUpc(suc, upc);
+  }
+
   @Get('consulta/:front/:suc/:art/:upc')
   async findConsumerOne(@Param('front') front: string, @Param('suc') suc: string, @Param('art') art: string, @Param('upc') upc: string, @CurrentUser() user: JwtPayload) {
     const scope = await this.access.resolveForFront(user, front, 'canRead');
@@ -168,6 +175,22 @@ export class DatArtController {
     );
     this.access.assertBranch(scope, suc);
     return this.service.remove(suc, art, upc);
+  }
+
+  @Post('massive-preview')
+  @UseInterceptors(FileInterceptor('file', {
+    storage: memoryStorage(),
+    limits: { fileSize: 20 * 1024 * 1024 },
+  }))
+  async massivePreview(
+    @UploadedFile() file: any,
+    @CurrentUser() user: JwtPayload,
+    @Query('front') front?: string,
+  ) {
+    const context = front?.trim() || 'DAT_JAA_CAT';
+    const readScope = await this.access.resolveForFront(user, context, 'canRead');
+    const updateScope = await this.access.resolveForFront(user, context, 'canUpdate');
+    return this.service.massivePreview(file, readScope, updateScope);
   }
 
   @Post('massive-upload')

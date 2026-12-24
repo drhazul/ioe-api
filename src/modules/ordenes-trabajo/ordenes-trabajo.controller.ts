@@ -154,8 +154,12 @@ export class OrdenesTrabajoController {
   }
 
   @Get('taller-colaboradores')
-  listarColaboradoresTaller(@CurrentUser() user: JwtPayload) {
-    return this.service.listarColaboradoresTaller(user);
+  listarColaboradoresTaller(
+    @CurrentUser() user: JwtPayload,
+    @Query('front') front?: string,
+    @Query('suc') sucursal?: string,
+  ) {
+    return this.service.listarColaboradoresTaller(user, front, sucursal);
   }
 
   @Post('taller-colaboradores')
@@ -190,7 +194,10 @@ export class OrdenesTrabajoController {
   }
 
   @Get('reportes/:iord/detalle')
-  getReportDetail(@Param('iord') iord: string, @CurrentUser() user: JwtPayload) {
+  getReportDetail(
+    @Param('iord') iord: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
     return this.service.getReportDetail(iord, user);
   }
 
@@ -203,7 +210,10 @@ export class OrdenesTrabajoController {
   }
 
   @Get('entregadas/:iord/detalle')
-  getEntregadasDetail(@Param('iord') iord: string, @CurrentUser() user: JwtPayload) {
+  getEntregadasDetail(
+    @Param('iord') iord: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
     return this.service.getEntregadasDetail(iord, user);
   }
 
@@ -372,12 +382,7 @@ export class OrdenesTrabajoController {
     @Query('context') context: string | undefined,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.service.listarColaboradoresAsignar(
-      suc,
-      user,
-      false,
-      context,
-    );
+    return this.service.listarColaboradoresAsignar(suc, user, false, context);
   }
 
   @Get('asignar/colaboradores-operacion')

@@ -8,7 +8,7 @@ import { BusinessClockService } from './common/time/business-clock.service';
 import { BusinessClockGuard } from './common/time/business-clock.guard';
 import { BusinessTimeInterceptor } from './common/time/business-time.interceptor';
 import { RolesGuard } from './common/guards/roles.guard';
-import { envValidationSchema } from './config/env.validation';
+import { validateEnvironment } from './config/env.validation';
 import { DatabaseModule } from './config/database.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -89,7 +89,7 @@ import { VentasModule } from './modules/ventas/ventas.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      validationSchema: envValidationSchema,
+      validate: validateEnvironment,
       // Resolve from the API source/build directory instead of process.cwd().
       // Visual Studio can launch the API with a different working directory.
       envFilePath: resolve(__dirname, '..', '.env'),

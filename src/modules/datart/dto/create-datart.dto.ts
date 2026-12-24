@@ -20,7 +20,7 @@ export class CreateDatArtDto {
 
   @ApiProperty({ example: '1234567890123' })
   @IsString()
-  @Length(1, 15)
+  @Length(1, 18)
   UPC: string;
 
   @ApiPropertyOptional({ type: Number })

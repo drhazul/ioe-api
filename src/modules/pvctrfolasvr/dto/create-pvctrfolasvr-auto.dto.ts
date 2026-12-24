@@ -1,10 +1,21 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, Length } from 'class-validator';
+import { IsInt, IsOptional, IsString, IsUUID, Length, Min } from 'class-validator';
 
 const toTrimmedString = (value: unknown): string => String(value ?? '').trim();
 
 export class CreatePvCtrFolAsvrAutoDto {
+  @ApiPropertyOptional({ description: 'Identificador único para reintentar el alta' })
+  @IsOptional()
+  @IsUUID('4')
+  REQUEST_ID?: string;
+
+  @ApiPropertyOptional({ description: 'Cliente asignado al crear la cotización' })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  CLIEN?: number;
+
   @ApiPropertyOptional()
   @Transform(({ value }) => toTrimmedString(value))
   @IsOptional()

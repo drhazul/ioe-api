@@ -152,7 +152,7 @@ async function main() {
           { provide: AccessService, useValue: api },
           { provide: MeService, useValue: me },
           { provide: VentasPdfService, useValue: {} },
-          { provide: VentasExcelService, useValue: {} },
+          { provide: VentasExcelService, useValue: new VentasExcelService(ventas) },
         ],
       }).compile();
       app = mod.createNestApplication();
@@ -228,6 +228,27 @@ async function main() {
           listed: codes.length,
           outsideReal: outside !== 'NO_ASIGNADA',
         };
+        const exported = await http
+          .get('/ventas/export/excel')
+          .query({ tipo: 'productos', desde: '2026-11-01', hasta: '2026-11-30', suc: codes[0] })
+          .set('Authorization', auth)
+          .buffer(true)
+          .parse((response, callback) => {
+            const chunks = [];
+            response.on('data', (chunk) => chunks.push(chunk));
+            response.on('end', () => callback(null, Buffer.concat(chunks)));
+          })
+          .expect(200);
+        assert.equal(exported.body.subarray(0, 2).toString(), 'PK');
+        const ExcelJS = require('exceljs');
+        const workbook = new ExcelJS.Workbook();
+        await workbook.xlsx.load(exported.body);
+        const sheet = workbook.getWorksheet('Detalle por unidades');
+        assert(sheet);
+        sheet.eachRow((row) => {
+          if (row.number > 8 && row.getCell(4).value) assert(codes.includes(String(row.getCell(4).value)));
+        });
+        report.checks[name].excel = { status: 200, alcanceValido: true };
       }
       await runner.startTransaction('SERIALIZABLE');
       await runner.query('SET LOCK_TIMEOUT 4000');

@@ -1,0 +1,50 @@
+{
+  "utc": "2026-12-23T20:10:07.035Z",
+  "target": {
+    "host": "172.16.100.40",
+    "port": 1434,
+    "databaseName": "IOEDESARROLLO",
+    "serverName": "dd7842d7ba7e",
+    "databaseStatus": "ONLINE"
+  },
+  "operation": "INSERT transaccional de tres filas GRUPMOD_FRONT_PERM; sin cambios a grupos, UMS ni tablas funcionales.",
+  "preimage": [],
+  "preimageSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "postimage": [
+    {
+      "frontCode": "DAT_JAO_INSUMO",
+      "groupId": 7003,
+      "backendId": 2041,
+      "backendCode": "traspasos-almacenes",
+      "canRead": true,
+      "canCreate": false,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true
+    },
+    {
+      "frontCode": "DAT_JAO_INSUMO_BISELADO",
+      "groupId": 9005,
+      "backendId": 2041,
+      "backendCode": "traspasos-almacenes",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true
+    },
+    {
+      "frontCode": "DAT_JAO_INSUMO_MAQUILADO",
+      "groupId": 9004,
+      "backendId": 2041,
+      "backendCode": "traspasos-almacenes",
+      "canRead": true,
+      "canCreate": true,
+      "canUpdate": false,
+      "canDelete": false,
+      "active": true
+    }
+  ],
+  "scriptSha256": "0dc284ad0d0b90972c83722686845edf694034130656947929766b134f2166c0",
+  "rollbackFile": "sql/2026-12-23_insumos_crud_permisos_dev_rollback.sql"
+}

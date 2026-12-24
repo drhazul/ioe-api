@@ -9,6 +9,7 @@ import { AccessService } from '../access/access.service';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { assertTraspasosBranchScope } from './jrq-branch-scope';
 import { resolveJrqAuthorization } from './jrq-front';
+import { isInsumosFrontCode } from '../access/front-backend-catalog';
 
 @Injectable()
 export class JrqWriteGuard implements CanActivate {
@@ -34,13 +35,20 @@ export class JrqWriteGuard implements CanActivate {
       | 'canUpdate'
       | 'canDelete'
       | undefined;
+    if (
+      isInsumosFrontCode(front) &&
+      !['GET', 'HEAD'].includes(String(method).toUpperCase())
+    ) {
+      throw new ForbiddenException('Insumos no puede modificar jerarquías.');
+    }
     if (method === 'GET' || method === 'HEAD') {
       if (flags.canRead) {
-        if (front === 'DAT_JAA_TRAS') {
+        if (front === 'DAT_JAA_TRAS' || isInsumosFrontCode(front)) {
           await assertTraspasosBranchScope(
             user as JwtPayload,
             this.access,
             this.db,
+            front,
           );
         }
         return true;
@@ -48,11 +56,12 @@ export class JrqWriteGuard implements CanActivate {
       throw new ForbiddenException('Sin permiso para consultar jerarquias');
     }
     if (operation && flags[operation]) {
-      if (front === 'DAT_JAA_TRAS') {
+      if (front === 'DAT_JAA_TRAS' || isInsumosFrontCode(front)) {
         await assertTraspasosBranchScope(
           user as JwtPayload,
           this.access,
           this.db,
+          front,
         );
       }
       return true;

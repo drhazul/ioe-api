@@ -18,6 +18,7 @@ import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import { DataSource, QueryFailedError, QueryRunner } from 'typeorm';
 import { businessDateTime } from '../../common/time/fecha-negocio';
+import { mapSqlServerError } from '../../common/sql-server-error';
 import { AuditService } from '../audit/audit.service';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { inferOrigenAut } from '../pvctrfolasvr/pv-folio-homologation.util';
@@ -260,21 +261,20 @@ export class PvDevolucionesService {
         authPassword,
         queryRunner,
       );
+      // La lectura puede completar campos históricos y debe conservar sus bloqueos.
+      await queryRunner.startTransaction();
       const original = await this.loadFolio(queryRunner, idfolOrig, true);
       this.assertFolioOriginalDevolvible(original);
       this.assertUserSucAccess(scope, original.suc);
       await this.assertFolioNoFacturado(queryRunner, idfolOrig);
 
       const autDev = this.resolveAutDevolucionInicial(original.aut);
+      // El procedimiento anida su transacción: el commit exterior incluye folio y líneas.
       const idfolDev = await this.generateFolioWithProcedure(queryRunner, {
         suc: original.suc,
         opv: opvActor,
         ter: original.ter,
       });
-
-      // sp_pvctrfolasvr_create maneja su propia transacción interna; evitamos
-      // envolver su EXEC en la transacción TypeORM para no desbalancear @@TRANCOUNT.
-      await queryRunner.startTransaction();
 
       await this.prepareDevolucionHeader(queryRunner, {
         idfolDev,
@@ -1228,10 +1228,10 @@ export class PvDevolucionesService {
       FROM dbo.USUARIO u
       LEFT JOIN dbo.ROL r ON r.IDROL = u.IDROL
       WHERE UPPER(ISNULL(u.ESTATUS, '')) = 'ACTIVO'
+        AND UPPER(LTRIM(RTRIM(ISNULL(r.CODIGO, '')))) = 'SUPERPV'
       `,
     );
 
-    let matchedAny: SupervisorInfo | null = null;
     for (const raw of rows ?? []) {
       const row = raw as Record<string, unknown>;
       const hash = this.normalizeText(row.PASSWORD_HASH);
@@ -1239,26 +1239,15 @@ export class PvDevolucionesService {
       const valid = await bcrypt.compare(authPassword, hash);
       if (!valid) continue;
 
-      matchedAny = {
+      return {
         idUsuario: Number(row.IDUSUARIO ?? 0) || 0,
         username: this.normalizeText(row.USERNAME),
         roleCode: this.normalizeUpper(row.ROLE_CODE),
         suc: this.nullableText(row.SUC),
       };
-      if (matchedAny.roleCode === 'SUPERPV') {
-        return matchedAny;
-      }
-      throw new ForbiddenException(
-        'El usuario autenticado no es supervisor SUPERPV',
-      );
     }
 
-    if (!matchedAny) {
-      throw new UnauthorizedException('Contraseña de supervisor inválida');
-    }
-    throw new ForbiddenException(
-      'El usuario autenticado no es supervisor SUPERPV',
-    );
+    throw new UnauthorizedException('Contraseña de supervisor inválida');
   }
 
   private async loadFolio(
@@ -1601,11 +1590,9 @@ export class PvDevolucionesService {
         throw error;
       }
 
-      const fallbackIdfol = await this.generateFolioFallback(executor, input);
-      if (!fallbackIdfol) {
-        throw new ConflictException('No se pudo generar IDFOL de devolución');
-      }
-      return fallbackIdfol;
+      // El procedimiento SQL revierte toda la transacción ante error. No ejecutar
+      // un fallback que podría crear un folio fuera de la transacción original.
+      throw new ConflictException('No se pudo generar folio de devolución; vuelva a consultar antes de reintentar');
     }
   }
 
@@ -3877,8 +3864,12 @@ export class PvDevolucionesService {
     }
 
     if (error instanceof QueryFailedError) {
-      const message = this.extractSqlMessage(error);
-      return new BadRequestException(message || fallback);
+      return mapSqlServerError(
+        error,
+        fallback,
+        'PvDevolucionesService',
+        this.extractSqlMessage(error),
+      );
     }
 
     if (error instanceof Error) {

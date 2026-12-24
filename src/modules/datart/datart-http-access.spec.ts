@@ -13,11 +13,13 @@ describe('Artículos HTTP: CRUD y sucursal', () => {
   const access = { getEffectiveCrudPermissions: jest.fn(), getUserBranchScope: jest.fn() };
   const service = {
     findAll: jest.fn().mockResolvedValue([]),
+    findQuickUpc: jest.fn().mockResolvedValue([]),
     findOne: jest.fn().mockResolvedValue({ SUC: 'DF04', ART: 'A', UPC: '1' }),
     update: jest.fn().mockResolvedValue({ ok: true }),
     create: jest.fn(),
     remove: jest.fn(),
     massiveUpload: jest.fn(),
+    massivePreview: jest.fn().mockResolvedValue({ total: 1, rows: [] }),
   };
   beforeAll(async () => {
     const module = await Test.createTestingModule({ controllers: [DatArtController], providers: [DatArtAccess, { provide: AccessService, useValue: access }, { provide: DatArtService, useValue: service }] })
@@ -37,6 +39,17 @@ describe('Artículos HTTP: CRUD y sucursal', () => {
     access.getUserBranchScope.mockResolvedValue({ accesoTotal: false, sucursales: ['DF01', 'DF04'] });
   });
 
+  it('captura UPC exige permiso PV_CAJAS y sucursal autorizada', async () => {
+    const http = request(app.getHttpServer());
+    await http.get('/datart/consulta/PV_CAJAS/captura-upc?suc=DF01&upc=0015100090').expect(401);
+    await http.get('/datart/consulta/PV_CAJAS/captura-upc?suc=DF01&upc=0015100090&prefijo12=false')
+      .set('Authorization', 'Bearer simulated').expect(200);
+    expect(service.findQuickUpc).toHaveBeenCalledWith('DF01', '0015100090');
+    await http.get('/datart/consulta/PV_CAJAS/captura-upc?suc=DF24&upc=0015100090')
+      .set('Authorization', 'Bearer simulated').expect(403);
+    expect(service.findQuickUpc).toHaveBeenCalledTimes(1);
+  });
+
   it('requiere autenticación y valida operación y sucursal antes de escribir', async () => {
     const http = request(app.getHttpServer());
     await http.patch('/datart/DF01/A/1').send({ DES: 'demo' }).expect(401);
@@ -47,6 +60,17 @@ describe('Artículos HTTP: CRUD y sucursal', () => {
     expect(service.update).toHaveBeenCalledTimes(1);
     expect(service.create).not.toHaveBeenCalled();
     expect(service.remove).not.toHaveBeenCalled();
+  });
+
+  it('previsualización HTTP requiere JWT, lectura y actualización', async () => {
+    const http = request(app.getHttpServer());
+    await http.post('/datart/massive-preview').expect(401);
+    await http.post('/datart/massive-preview').set('Authorization', 'Bearer simulated')
+      .attach('file', Buffer.from('fixture'), 'synthetic.xlsx').expect(201);
+    expect(service.massivePreview).toHaveBeenCalledWith(expect.objectContaining({ originalname: 'synthetic.xlsx' }), ['DF01', 'DF04'], ['DF01', 'DF04']);
+    access.getEffectiveCrudPermissions.mockResolvedValue({ canRead: true, canUpdate: false });
+    await http.post('/datart/massive-preview').set('Authorization', 'Bearer simulated').expect(403);
+    expect(service.massivePreview).toHaveBeenCalledTimes(1);
   });
 
   it('revocar lectura no bloquea actualización autorizada por U y sucursal', async () => {

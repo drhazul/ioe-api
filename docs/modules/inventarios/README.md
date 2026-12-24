@@ -1,5 +1,9 @@
 # Inventarios API
 
+## Modificación masiva DAT_ART (preproducción, 2026-12-22)
+
+- UPC se resuelve por sucursal y ART único, con previsualización, protección de promociones y auditoría transaccional. Contrato, dependencias y activación pendiente: [DAT_ART_MODIFICACION_MASIVA_UPC_20261222.md](DAT_ART_MODIFICACION_MASIVA_UPC_20261222.md).
+
 ## Devoluciones a proveedor DEV_PROVD (2026-08-28)
 
 - Módulo `src/modules/devoluciones-proveedor`, ruta `/devoluciones-proveedor`, exclusivo del Jefe de Inventarios y administradores.
@@ -111,4 +115,11 @@ Mermas exige lectura por vista y permiso adicional al escribir. DAT_JAA_MERM ges
 - La API requiere R/C/U/D por verbo en las rutas del módulo. `GET /traspasos-almacenes/catalogos/sucursales` devuelve solo sucursales permitidas con claves `{suc,nombre}`.
 - Lectura de artículos usa `/datart/consulta/DAT_JAA_TRAS` y solo acepta R. Catálogos JRQ usan `GET /jrq/:tabla?front=DAT_JAA_TRAS`, solo con R y alcance de sucursal válido; rutas JRQ históricas conservan su contrato.
 - Para datos del módulo, UMS activa `DAT_JAA_TRAS` es fuente exacta; sin asignaciones se usa `USUARIO.SUC` válida y diferente de `000`. Grupo Front `0` explícito da alcance total. Origen y destino deben estar autorizados en documentos.
-- Se conservaron estados, validaciones de Taller y lógica de existencias. Preflight DEV reporta `MODULO` ID 2041; CRUD/UMS siguen pendientes y esta integración no ejecutó DML ni modificó producción.
+- Se conservaron estados y lógica de existencias. Para el flujo T001, receptor se valida activo y de Taller/Biselado en `SUC_ENT`; las escrituras de traspasos conservan CRUD de `DAT_JAA_TRAS`. Esta integración no cambió grants de ese Front ni creó filas UMS.
+
+## Insumos de Taller — integración selectiva (2026-12-23)
+
+- Fronts `DAT_JAO_INSUMO`, `DAT_JAO_INSUMO_MAQUILADO` y `DAT_JAO_INSUMO_BISELADO` tienen una relación cada uno con Backend `traspasos-almacenes` (DEV `IDMODULO=2041`). Lecturas compartidas `datart`, `datmb52`, `jrq` y colaboradores se mantienen R.
+- `GET /traspasos-almacenes/insumos-historial*` valida R y sucursal del Front enviado. `POST /traspasos-almacenes/insumos-descargar` exige C; U/D no se asignaron. `GET /ordenes-trabajo/taller-colaboradores?front=...&suc=...` valida R del Front y limita la lista a la sucursal solicitada.
+- Descarga directa mueve existencias de T001 e inserta historial dentro de transacción. Completar traspaso a T001 agrega historial de artículos incluidos de clases 30201/30202, único por DOC+IDPD. Ambos flujos validan alcance y longitudes de columnas reales.
+- En IOEDESARROLLO ya existían tabla, índices y relaciones de grupo. Se insertaron tres grants CRUD en DEV; no se ejecutó DDL ni se alteró historial. Detalle de claves, restricciones y reversa: `INVENTARIO_BD_INSUMOS_PABLO_20261223.md`.

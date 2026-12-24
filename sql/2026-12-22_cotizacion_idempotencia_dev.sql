@@ -1,0 +1,16 @@
+-- Solo IOEDESARROLLO. La aplicación en producción requiere un pase autorizado.
+IF DB_NAME() <> N'IOEDESARROLLO' OR @@SERVERNAME <> N'dd7842d7ba7e'
+  THROW 51000, N'Destino distinto de IOEDESARROLLO autorizado', 1;
+
+IF OBJECT_ID(N'dbo.PV_COT_CREACION_IDEMPOTENTE', N'U') IS NOT NULL
+  THROW 51001, N'La tabla ya existe; comparar esquema antes de aplicar', 1;
+
+CREATE TABLE dbo.PV_COT_CREACION_IDEMPOTENTE (
+  REQUEST_ID uniqueidentifier NOT NULL CONSTRAINT PK_PV_COT_CREACION_IDEMPOTENTE PRIMARY KEY,
+  IDUSUARIO int NOT NULL,
+  SUC nvarchar(20) NOT NULL,
+  OPV nvarchar(255) NOT NULL,
+  CLIEN float NULL,
+  IDFOL nvarchar(255) NOT NULL,
+  FCNR datetime2(0) NOT NULL CONSTRAINT DF_PV_COT_CREACION_IDEMPOTENTE_FCNR DEFAULT SYSUTCDATETIME()
+);

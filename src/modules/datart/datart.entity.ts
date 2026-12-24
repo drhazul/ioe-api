@@ -11,7 +11,7 @@ export class DatArtEntity {
   @PrimaryColumn({ type: 'nvarchar', length: 10 })
   ART: string;
 
-  @PrimaryColumn({ type: 'nvarchar', length: 15 })
+  @PrimaryColumn({ type: 'nvarchar', length: 18 })
   UPC: string;
 
   @Column({ type: 'float', nullable: true })

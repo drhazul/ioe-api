@@ -361,7 +361,7 @@ Las tres rutas por folio admiten Caja (`PV_CAJAS → pvctrfolasvr`) o Gestión d
 - `POST /pv/devoluciones/:idfolDev/pago/finalizar`
 - `GET /pv/devoluciones/:idfolDev/print-preview`
 - Reglas de negocio:
-- creación con autorización de supervisor `SUPERPV` por contraseña (`401` inválida, `403` no supervisor).
+- creación con permiso CRUD normal del operador y contraseña de una cuenta activa `SUPERPV`; la API valida la contraseña solo contra esos supervisores y no exige `SUPERPV` al usuario del JWT. Si ninguna contraseña coincide, responde `401`.
 - creación devolución (2026-03): `sp_pvctrfolasvr_create` se ejecuta fuera de transacción TypeORM y la transacción local inicia después del `EXEC` para evitar desbalance `@@TRANCOUNT` (`Previous count = 1, current count = 0`).
 - creación devolución (2026-03): si `sp_pvctrfolasvr_create` falla por duplicado `PK_CTR_FOL`, API ejecuta fallback con `sp_getapplock` y secuencia incremental (`WHILE EXISTS`) para insertar un folio único.
 - folio origen permitido solo para `AUT in ('VF','CA','APF')`.

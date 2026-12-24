@@ -11,6 +11,7 @@ import { AuditLogEntity } from '../audit/audit-log.entity';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { assertTraspasosBranchScope } from './jrq-branch-scope';
 import { resolveJrqAuthorization } from './jrq-front';
+import { isInsumosFrontCode } from '../access/front-backend-catalog';
 import { parseSheet, Sheet, sheetFor, Values, workbook } from './jrq-excel';
 
 @Injectable()
@@ -32,8 +33,8 @@ export class JrqService {
     );
     if (!flags.canRead)
       throw new ForbiddenException('Sin lectura de jerarquias');
-    if (front === 'DAT_JAA_TRAS') {
-      await assertTraspasosBranchScope(user, this.access, this.db);
+    if (front === 'DAT_JAA_TRAS' || isInsumosFrontCode(front)) {
+      await assertTraspasosBranchScope(user, this.access, this.db, front);
     }
     return flags;
   }

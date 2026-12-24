@@ -9,7 +9,7 @@ describe('Control de escrituras DAT_ART', () => {
   const flags = { canRead: true, canCreate: false, canUpdate: true, canDelete: false };
   const api = { getEffectiveCrudPermissions: jest.fn().mockResolvedValue(flags), getUserBranchScope: jest.fn().mockResolvedValue({ accesoTotal: false, sucursales: ['DF01', 'DF04'] }) };
   const access = new DatArtAccess(api as any);
-  const service = { create: jest.fn(), update: jest.fn().mockResolvedValue({ ok: true }), remove: jest.fn(), massiveUpload: jest.fn() };
+  const service = { create: jest.fn(), update: jest.fn().mockResolvedValue({ ok: true }), remove: jest.fn(), massiveUpload: jest.fn(), massivePreview: jest.fn() };
   const controller = new DatArtController(service as any, access);
 
   beforeEach(() => jest.clearAllMocks());
@@ -27,6 +27,20 @@ describe('Control de escrituras DAT_ART', () => {
   it('pasa alcance resuelto a carga masiva', async () => {
     await controller.massiveUpload({ file: true }, user);
     expect(service.massiveUpload).toHaveBeenCalledWith({ file: true }, user, ['DF01', 'DF04']);
+  });
+
+  it('previsualización exige lectura y actualización y transmite ambos alcances', async () => {
+    api.getEffectiveCrudPermissions.mockResolvedValue(flags);
+    await controller.massivePreview({ file: true }, user);
+    expect(service.massivePreview).toHaveBeenCalledWith({ file: true }, ['DF01', 'DF04'], ['DF01', 'DF04']);
+    service.massivePreview.mockClear();
+    api.getEffectiveCrudPermissions.mockResolvedValue({ ...flags, canRead: false });
+    await expect(controller.massivePreview({ file: true }, user)).rejects.toBeInstanceOf(ForbiddenException);
+    expect(service.massivePreview).not.toHaveBeenCalled();
+    api.getEffectiveCrudPermissions.mockResolvedValue({ ...flags, canUpdate: false });
+    await expect(controller.massivePreview({ file: true }, user)).rejects.toBeInstanceOf(ForbiddenException);
+    expect(service.massivePreview).not.toHaveBeenCalled();
+    api.getEffectiveCrudPermissions.mockResolvedValue(flags);
   });
 
   it('resuelve CRUD de consumidor con Front explícito y conserva alcance sucursal', async () => {

@@ -12,6 +12,7 @@ import ExcelJS from 'exceljs';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { AuditService } from '../audit/audit.service';
 import type { JwtPayload } from '../auth/jwt.strategy';
+import { isInsumosFrontCode } from '../access/front-backend-catalog';
 import { ListOrdenesTrabajoQueryDto } from './dto/list-ordenes-trabajo-query.dto';
 import { MermasAutorizadasQueryDto } from './dto/mermas-autorizadas-query.dto';
 import {
@@ -198,7 +199,10 @@ export class OrdenesTrabajoService {
       query.ordenesVencerMode === true &&
       query.reportMode !== true &&
       panelMode === 'estado';
-    if (query.reportMode !== true && (panelMode === 'operativo' || panelMode === 'anulados')) {
+    if (
+      query.reportMode !== true &&
+      (panelMode === 'operativo' || panelMode === 'anulados')
+    ) {
       await this.assertOrdenesTrabajoRead(user);
     }
     if (isOrdenesVencerMode) await this.assertOrdenesVencerRead(user);
@@ -2200,11 +2204,12 @@ export class OrdenesTrabajoService {
     user: JwtPayload,
     moduleCode: string,
     write?: 'canUpdate' | 'canCreate',
+    backendCode = 'ordenes-trabajo',
   ) {
     const flags = await this.access.getEffectiveCrudPermissions(
       user,
       moduleCode,
-      'ordenes-trabajo',
+      backendCode,
       true,
     );
     if (!flags.canRead || (write && !flags[write])) {
@@ -2227,9 +2232,45 @@ export class OrdenesTrabajoService {
       : '';
   }
 
-  async listarColaboradoresTaller(user: JwtPayload) {
-    const scope = await this.tallerScope(user, 'DAT_JAO_COLABORADOR');
-    const filter = this.tallerBranchFilter(scope, 0);
+  async listarColaboradoresTaller(
+    user: JwtPayload,
+    frontCode?: string,
+    sucursalRaw?: string,
+  ) {
+    const supplied = String(frontCode ?? '')
+      .trim()
+      .toUpperCase();
+    if (
+      supplied &&
+      supplied !== 'DAT_JAA_TRAS' &&
+      !isInsumosFrontCode(supplied)
+    ) {
+      throw new ForbiddenException(
+        'Front no autorizado para consulta de colaboradores.',
+      );
+    }
+    const moduleCode = supplied || 'DAT_JAO_COLABORADOR';
+    const backendCode = supplied ? 'traspasos-almacenes' : 'ordenes-trabajo';
+    const scope = await this.tallerScope(
+      user,
+      moduleCode,
+      undefined,
+      backendCode,
+    );
+    const requestedBranch = this.normalizeUpper(sucursalRaw);
+    if (
+      requestedBranch &&
+      requestedBranch !== '000' &&
+      scope &&
+      !scope.includes(requestedBranch)
+    ) {
+      throw new ForbiddenException('Sucursal no autorizada');
+    }
+    if (requestedBranch === '000') {
+      throw new ForbiddenException('Sucursal no autorizada');
+    }
+    const effectiveScope = requestedBranch ? [requestedBranch] : scope;
+    const filter = this.tallerBranchFilter(effectiveScope, 0);
     const rows = await this.dataSource.query(
       `
       SELECT IDOPV, NOMB, APELP, APELM, SUC, DEPTO, NIVEL, ESTATUS
@@ -2238,7 +2279,7 @@ export class OrdenesTrabajoService {
       ${filter}
       ORDER BY SUC, NOMB, APELP, APELM, IDOPV
     `,
-      scope ?? [],
+      effectiveScope ?? [],
     );
     const sucursalesRows = await this.dataSource.query(
       `
@@ -2248,7 +2289,7 @@ export class OrdenesTrabajoService {
       ${filter}
       ORDER BY LTRIM(RTRIM(SUC))
     `,
-      scope ?? [],
+      effectiveScope ?? [],
     );
     return {
       ok: true,
@@ -4049,11 +4090,7 @@ export class OrdenesTrabajoService {
         'Rol no autorizado para consultar asignados del panel',
       );
     }
-    const scope = await this.resolveSucScope(
-      user,
-      suc,
-      moduleCode,
-    );
+    const scope = await this.resolveSucScope(user, suc, moduleCode);
     if (!scope.isAdmin && !scope.allowedSucs.includes(suc)) {
       return {
         ok: true,

@@ -1,4 +1,11 @@
 import * as Joi from 'joi';
+import { isRifaDevelopmentTarget } from './rifa-development-target';
+
+const rifaFlagKeys = [
+  'IOE_RIFA_VENTA_HABILITADA',
+  'IOE_RIFA_CREDITO_HABILITADA',
+  'IOE_RIFA_DEVOLUCION_HABILITADA',
+] as const;
 
 export const envValidationSchema = Joi.object({
   PORT: Joi.number().default(3000),
@@ -15,9 +22,9 @@ export const envValidationSchema = Joi.object({
   JWT_SECRET: Joi.string().required(),
   JWT_EXPIRES_IN: Joi.string().default('15m'),
   REFRESH_EXPIRES_DAYS: Joi.number().default(30),
-  IOE_RIFA_VENTA_HABILITADA: Joi.boolean().default(false),
-  IOE_RIFA_CREDITO_HABILITADA: Joi.boolean().default(false),
-  IOE_RIFA_DEVOLUCION_HABILITADA: Joi.boolean().default(false),
+  IOE_RIFA_VENTA_HABILITADA: Joi.boolean().optional(),
+  IOE_RIFA_CREDITO_HABILITADA: Joi.boolean().optional(),
+  IOE_RIFA_DEVOLUCION_HABILITADA: Joi.boolean().optional(),
   IOE_CREDITOS_CONFIG_HABILITADO: Joi.boolean().optional(),
 
   QUADRUM_ENDPOINT: Joi.string()
@@ -67,3 +74,14 @@ export const envValidationSchema = Joi.object({
   // PV devoluciones
   PV_DEV_ORD_BLOCK_THRESHOLD: Joi.number().integer().min(1).default(5),
 });
+
+export function validateEnvironment(config: Record<string, unknown>): Record<string, unknown> {
+  const { error, value } = envValidationSchema.validate(config, { abortEarly: false, allowUnknown: true });
+  if (error) throw error;
+  const validated = value as Record<string, unknown>;
+  const enabledByDefault = isRifaDevelopmentTarget(validated);
+  for (const key of rifaFlagKeys) {
+    if (validated[key] === undefined) validated[key] = enabledByDefault;
+  }
+  return validated;
+}

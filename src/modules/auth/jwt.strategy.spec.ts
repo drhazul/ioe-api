@@ -106,5 +106,31 @@ describe('JwtStrategy', () => {
         payload,
       ),
     ).resolves.toBe(payload);
+    for (const [method, originalUrl] of [
+      ['POST', '/session-timeout/activity'],
+      ['GET', '/session-timeout/effective'],
+    ]) {
+      await expect(
+        strategy.validate({ method, originalUrl, headers: {} } as Request, payload),
+      ).resolves.toBe(payload);
+    }
+    for (const [method, originalUrl] of [
+      ['GET', '/session-timeout/global'],
+      ['PUT', '/session-timeout/global'],
+      ['GET', '/session-timeout/activity'],
+    ]) {
+      await expect(
+        strategy.validate({ method, originalUrl, headers: {} } as Request, payload),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    }
+    (sessionTimeout.assertActiveSession as jest.Mock).mockRejectedValueOnce(
+      new Error('sesión revocada'),
+    );
+    await expect(
+      strategy.validate(
+        { method: 'POST', originalUrl: '/session-timeout/activity', headers: {} } as Request,
+        payload,
+      ),
+    ).rejects.toThrow('sesión revocada');
   });
 });

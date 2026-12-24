@@ -109,6 +109,31 @@ export class DatArtService {
     };
   }
 
+  async findQuickUpc(suc: string, upc: string) {
+    const branch = (suc ?? '').trim().toUpperCase();
+    const input = (upc ?? '').trim();
+    if (!branch || /[\x00-\x1f\x7f]/.test(input)) {
+      throw new BadRequestException('Sucursal o UPC de captura inválido');
+    }
+    const digits = input.replace(/\D/g, '');
+    const exception = [10, 11, 18].includes(input.length);
+    const exact = exception || [10, 11, 18].includes(digits.length);
+    const code = exception ? input : exact ? digits : digits.slice(0, 12);
+    if (!code || (!exact && code.length !== 12)) {
+      throw new BadRequestException('Capture un código de 10, 11 o al menos 12 dígitos.');
+    }
+    const qb = this.repo.createQueryBuilder('art')
+      .where('art.SUC = :suc', { suc: branch })
+      .andWhere('(art.BLOQ IS NULL OR art.BLOQ <> -1)')
+      .andWhere(exact ? 'art.UPC = :upc' : 'LEFT(art.UPC, 12) = :upc', { upc: code })
+      .orderBy('art.ART', 'ASC')
+      .addOrderBy('art.UPC', 'ASC')
+      .take(2);
+    const items = await qb.getMany();
+    if (items.length > 1) throw new ConflictException('UPC coincide con más de un artículo en la sucursal');
+    return items;
+  }
+
   async findAll(query?: {
     suc?: string;
     sucExact?: string;
@@ -402,6 +427,50 @@ export class DatArtService {
     return this.withEan13Metadata(row);
   }
 
+  async massivePreview(file: any, readScope: string[] | null, updateScope: string[] | null) {
+    const { buffer } = assertTrustedExcelUpload(file);
+    const rows = this.parseExcelRows(buffer);
+    if (!rows.length) throw new BadRequestException('El archivo no contiene renglones con datos');
+    this.access.assertBatchBranches(readScope, rows);
+    this.access.assertBatchBranches(updateScope, rows);
+    const keys = rows.map(({ RENGLON, SUC, ART, UPC }) => ({ RENGLON, SUC, ART, UPC }));
+    const result = await this.dataSource.query(`
+      WITH input AS (
+        SELECT * FROM OPENJSON(@0) WITH (
+          RENGLON int '$.RENGLON', SUC nvarchar(5) '$.SUC',
+          ART nvarchar(10) '$.ART', UPC nvarchar(15) '$.UPC'
+        )
+      ), matches AS (
+        SELECT i.*, c.n, c.upcActual,
+          ROW_NUMBER() OVER (PARTITION BY i.SUC, i.ART ORDER BY i.RENGLON DESC) rn,
+          CASE WHEN EXISTS (SELECT 1 FROM dbo.DAT_ART x
+            WHERE x.SUC=i.SUC AND x.UPC=i.UPC AND x.ART<>i.ART) THEN 1 ELSE 0 END conflict
+        FROM input i OUTER APPLY (
+          SELECT COUNT(*) n, MIN(a.UPC) upcActual FROM dbo.DAT_ART a
+          WHERE a.SUC=i.SUC AND a.ART=i.ART
+        ) c
+      ), classified AS (
+        SELECT *, CASE WHEN SUC IS NULL OR ART IS NULL OR UPC IS NULL THEN 'INVALIDO_UK'
+          WHEN n=0 THEN 'NO_EXISTE' WHEN n>1 THEN 'AMBIGUO'
+          WHEN rn>1 THEN 'DUPLICADO' WHEN conflict=1 THEN 'UPC_OCUPADO'
+          ELSE 'CANDIDATO' END estado
+        FROM matches
+      )
+      SELECT c.RENGLON renglon, c.SUC suc, c.ART art, c.UPC upc,
+        c.upcActual upcActual,
+        CASE WHEN c.estado='CANDIDATO' AND EXISTS (
+          SELECT 1 FROM classified x WHERE x.estado='CANDIDATO'
+            AND x.SUC=c.SUC AND x.UPC=c.UPC AND x.ART<>c.ART
+        ) THEN 'UPC_DUPLICADO'
+        WHEN c.estado='CANDIDATO' AND c.upcActual<>c.UPC AND (
+          EXISTS (SELECT 1 FROM dbo.PROMO_REGLA_CRITERIO p WHERE p.EST=1 AND LTRIM(RTRIM(p.UPC))=LTRIM(RTRIM(c.upcActual))) OR
+          EXISTS (SELECT 1 FROM dbo.PROMO_REGLA_BENEFICIO p WHERE p.EST=1 AND LTRIM(RTRIM(p.UPC_GRATIS))=LTRIM(RTRIM(c.upcActual))) OR
+          EXISTS (SELECT 1 FROM dbo.PROMO_CONFIG p WHERE p.ACTIVO=1 AND CHARINDEX(','+LTRIM(RTRIM(c.upcActual))+',',','+REPLACE(ISNULL(p.UPC_LIST,''),' ','')+',')>0)
+        ) THEN 'UPC_PROMOCION' ELSE c.estado END estado
+      FROM classified c ORDER BY c.RENGLON`, [JSON.stringify(keys)]);
+    return { total: rows.length, rows: result };
+  }
+
   async massiveUpload(
     file: any,
     user: JwtPayload,
@@ -425,7 +494,7 @@ export class DatArtService {
     try {
       await this.insertMassiveRows(queryRunner, loteId, usuario, rows);
       await queryRunner.query(
-        'EXEC dbo.sp_datart_massive_apply @LOTE_ID = @0, @USUARIO = @1',
+        'EXEC dbo.sp_datart_massive_apply @LOTE_ID = @0, @USUARIO = @1, @CONTRATO_VERSION = 2',
         [loteId, usuario],
       );
       await queryRunner.commitTransaction();
@@ -637,7 +706,7 @@ export class DatArtService {
       header: 1,
       defval: null,
       raw: true,
-      blankrows: false,
+      blankrows: true,
     }) as unknown as Array<Array<unknown>>;
     if (!rawRows.length) {
       return [];
@@ -687,8 +756,8 @@ export class DatArtService {
         RENGLON: index + 2,
         SUC: suc,
         TIPO: this.toNullableString(pickCell(values, 'TIPO'), 255),
-        ART: this.toNullableString(pickCell(values, 'ART'), 10),
-        UPC: this.toNullableString(pickCell(values, 'UPC'), 15),
+        ART: this.massiveKey(pickCell(values, 'ART'), 10, 'ART', index + 2),
+        UPC: this.massiveKey(pickCell(values, 'UPC'), 15, 'UPC', index + 2),
         CLAVESAT: this.toNullableNumber(pickCell(values, 'CLAVESAT')),
         UNIMEDSAT: this.toNullableString(pickCell(values, 'UNIMEDSAT'), 255),
         DES: this.toNullableString(pickCell(values, 'DES'), 255),
@@ -752,6 +821,18 @@ export class DatArtService {
     });
 
     return rows;
+  }
+
+  private massiveKey(value: unknown, maxLen: number, name: string, row: number): string | null {
+    if (value == null || String(value).trim() === '') return null;
+    if (name === 'UPC' && typeof value !== 'string') {
+      throw new BadRequestException(`UPC debe ser texto en renglón ${row} para conservar ceros iniciales`);
+    }
+    const text = String(value).trim();
+    if (text.length > maxLen) {
+      throw new BadRequestException(`${name} excede ${maxLen} caracteres en renglón ${row}`);
+    }
+    return text;
   }
 
   private toNullableString(value: unknown, maxLen?: number): string | null {

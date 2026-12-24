@@ -1,0 +1,11 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-23T17:25:47.728Z",
+  "indicesComparados": 78,
+  "anchuraEnsayo": 15,
+  "anchuraFinal": 18,
+  "transaccionExteriorRevertida": true
+}

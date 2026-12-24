@@ -1,0 +1,27 @@
+{
+  "identity": {
+    "db": "IOEDESARROLLO",
+    "servidor": "dd7842d7ba7e"
+  },
+  "utc": "2026-12-23T17:24:53.765Z",
+  "result": {
+    "ten": "0015100090",
+    "eleven": "78581021728",
+    "eighteen": "001234567890123456",
+    "absentOtherBranch": true,
+    "duplicateRejected": true,
+    "ticket": [
+      {
+        "UPC": "001234567890123456",
+        "ART": "UTUPC1801",
+        "CTD": 1,
+        "PVTA": 200
+      }
+    ]
+  },
+  "rollback": {
+    "catalogo": 0,
+    "ticket": 0
+  },
+  "limitation": "Servicio DAT_ART real con SQL DEV; ticket insertado mediante SQL, sin HTTP ni flujo visual."
+}

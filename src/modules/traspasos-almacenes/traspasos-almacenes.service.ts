@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { AccessService } from '../access/access.service';
+import { isInsumosFrontCode } from '../access/front-backend-catalog';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { AddTraspasoArticulosDto } from './dto/add-traspaso-articulos.dto';
 import { UpdateTraspasoArticuloDto } from './dto/update-traspaso-articulo.dto';
@@ -23,25 +24,32 @@ export class TraspasosAlmacenesService {
   ) {}
 
   private normalizeSucursal(value: unknown): string {
-    return String(value ?? '').trim().toUpperCase();
+    return String(value ?? '')
+      .trim()
+      .toUpperCase();
   }
 
-  private async resolveBranchScope(user: JwtPayload): Promise<BranchScope> {
+  private async resolveBranchScope(
+    user: JwtPayload,
+    frontCode = 'DAT_JAA_TRAS',
+  ): Promise<BranchScope> {
     const configured = await this.access.getUserBranchScope(
       {
         sub: user.sub,
         roleId: user.roleId,
         username: user.username,
       },
-      'DAT_JAA_TRAS',
+      frontCode,
     );
     if (configured.accesoTotal) return { accesoTotal: true, sucursales: [] };
 
-    const assigned = [...new Set(
-      configured.sucursales
-        .map((value) => this.normalizeSucursal(value))
-        .filter(Boolean),
-    )];
+    const assigned = [
+      ...new Set(
+        configured.sucursales
+          .map((value) => this.normalizeSucursal(value))
+          .filter(Boolean),
+      ),
+    ];
     const hasExplicitAssignments = assigned.length > 0;
     const candidates = hasExplicitAssignments
       ? assigned
@@ -63,9 +71,13 @@ export class TraspasosAlmacenesService {
         this.normalizeSucursal(row.SUC),
       ),
     );
-    const sucursales = candidates.filter((value) => value !== '000' && valid.has(value));
+    const sucursales = candidates.filter(
+      (value) => value !== '000' && valid.has(value),
+    );
     if (!sucursales.length) {
-      throw new ForbiddenException('Usuario sin sucursales autorizadas válidas.');
+      throw new ForbiddenException(
+        'Usuario sin sucursales autorizadas válidas.',
+      );
     }
     return { accesoTotal: false, sucursales };
   }
@@ -109,7 +121,11 @@ export class TraspasosAlmacenesService {
     }
   }
 
-  async findAll(query: TraspasosAlmacenesQueryDto, user: JwtPayload) {
+  async findAll(
+    query: TraspasosAlmacenesQueryDto,
+    user: JwtPayload,
+    frontCode?: string,
+  ) {
     const page = Math.max(1, Number(query.page) || 1);
     const limit = Math.min(200, Math.max(1, Number(query.limit) || 30));
     const clauses: string[] = [];
@@ -119,7 +135,18 @@ export class TraspasosAlmacenesService {
       params.push(value);
     };
 
-    const scope = await this.resolveBranchScope(user);
+    const front = frontCode?.trim().toUpperCase() || 'DAT_JAA_TRAS';
+    if (front !== 'DAT_JAA_TRAS' && !isInsumosFrontCode(front)) {
+      throw new ForbiddenException(
+        'Módulo Front no autorizado para traspasos.',
+      );
+    }
+    if (isInsumosFrontCode(front) && query.tipo !== 'T001') {
+      throw new ForbiddenException(
+        'Insumos solo puede consultar documentos T001.',
+      );
+    }
+    const scope = await this.resolveBranchScope(user, front);
     const selectedBranch = this.normalizeSucursal(query.sucursal);
     if (selectedBranch) {
       await this.assertBranchScope(scope, [selectedBranch]);
@@ -128,9 +155,13 @@ export class TraspasosAlmacenesService {
     if (query.doc?.trim()) add('DOC LIKE ?', `%${query.doc.trim()}%`);
     if (query.usuario?.trim()) add('USR LIKE ?', `%${query.usuario.trim()}%`);
     if (!scope.accesoTotal) {
-      const sourceParams = scope.sucursales.map((_, index) => `@${params.length + index}`);
+      const sourceParams = scope.sucursales.map(
+        (_, index) => `@${params.length + index}`,
+      );
       params.push(...scope.sucursales);
-      const destinationParams = scope.sucursales.map((_, index) => `@${params.length + index}`);
+      const destinationParams = scope.sucursales.map(
+        (_, index) => `@${params.length + index}`,
+      );
       params.push(...scope.sucursales);
       clauses.push(
         `UPPER(LTRIM(RTRIM(ISNULL(SUC_SAL, '')))) IN (${sourceParams.join(', ')})` +
@@ -145,7 +176,11 @@ export class TraspasosAlmacenesService {
       params.push(selectedBranch);
     }
     if (query.tipo) add('ALM_ENT = ?', query.tipo);
-    if (query.estatus) add('ESTATUS = ?', query.estatus);
+    if (isInsumosFrontCode(front)) {
+      add('ESTATUS = ?', 'COMPLETADO');
+    } else if (query.estatus) {
+      add('ESTATUS = ?', query.estatus);
+    }
     if (query.fecha && /^\d{4}-\d{2}-\d{2}$/.test(query.fecha)) {
       clauses.push(
         `FCND >= @${params.length} AND FCND < DATEADD(day, 1, @${params.length})`,
@@ -160,9 +195,25 @@ export class TraspasosAlmacenesService {
     );
     const items = await this.dataSource.query(
       `SELECT DOC, FCND, FCNC, ESTATUS, CTD, IMP, DOC_ENT, DOC_SAL, CONF_ART,
-              ALM_SAL, ALM_ENT, SUC_SAL, SUC_ENT, OBS, USR
-       FROM dbo.TRASPASO_CTRL_DOCPRE ${whereSql}
-       ORDER BY FCND DESC, DOC DESC
+              ALM_SAL, ALM_ENT, SUC_SAL, SUC_ENT, OBS, USR,
+              COALESCE(NULLIF(receptor.NOMBRE, ''), receptor.IDOPV) AS COLABORADOR_RECIBIO
+       FROM dbo.TRASPASO_CTRL_DOCPRE h
+       OUTER APPLY (
+         SELECT TOP (1)
+                LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R))) AS IDOPV,
+                LTRIM(RTRIM(CONCAT(ISNULL(p.NOMB, ''), ' ',
+                                   ISNULL(p.APELP, ''), ' ',
+                                   ISNULL(p.APELM, '')))) AS NOMBRE
+         FROM dbo.TRASPASO_DET_ART d
+         LEFT JOIN dbo.PV_OPV p
+           ON LTRIM(RTRIM(CONVERT(NVARCHAR(50), p.IDOPV))) =
+              LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R)))
+         WHERE d.DOC = h.DOC
+           AND NULLIF(LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R))), '') IS NOT NULL
+         ORDER BY d.IDPD
+       ) receptor
+       ${whereSql}
+       ORDER BY h.FCND DESC, h.DOC DESC
        OFFSET @${params.length} ROWS FETCH NEXT @${params.length + 1} ROWS ONLY`,
       [...params, (page - 1) * limit, limit],
     );
@@ -175,13 +226,12 @@ export class TraspasosAlmacenesService {
     };
   }
 
-  async findHistory(
-    pageRaw?: string,
-    limitRaw?: string,
-    user?: JwtPayload,
-  ) {
+  async findHistory(pageRaw?: string, limitRaw?: string, user?: JwtPayload) {
     const page = Math.max(1, Number.parseInt(pageRaw ?? '', 10) || 1);
-    const limit = Math.min(200, Math.max(1, Number.parseInt(limitRaw ?? '', 10) || 100));
+    const limit = Math.min(
+      200,
+      Math.max(1, Number.parseInt(limitRaw ?? '', 10) || 100),
+    );
     if (!user) throw new ForbiddenException('Token de usuario inválido.');
     const scope = await this.resolveBranchScope(user);
     const whereParams: string[] = [];
@@ -193,8 +243,10 @@ export class TraspasosAlmacenesService {
           whereParams.push(`${source} · `);
           const destinationParam = `@${whereParams.length}`;
           whereParams.push(` → ${destination} · `);
-          return `(LEFT(LTRIM(RTRIM(ISNULL(ALMACEN, ''))), LEN(${sourceParam})) = ${sourceParam}` +
-            ` AND CHARINDEX(${destinationParam}, ALMACEN) > 0)`;
+          return (
+            `(LEFT(LTRIM(RTRIM(ISNULL(ALMACEN, ''))), LEN(${sourceParam})) = ${sourceParam}` +
+            ` AND CHARINDEX(${destinationParam}, ALMACEN) > 0)`
+          );
         }),
       );
       whereSql = `WHERE ${pairs.join(' OR ')}`;
@@ -231,6 +283,293 @@ export class TraspasosAlmacenesService {
       params,
     );
     return rows;
+  }
+
+  private requireInsumosFront(frontCode: string): string {
+    const front = String(frontCode ?? '')
+      .trim()
+      .toUpperCase();
+    if (!isInsumosFrontCode(front)) {
+      throw new ForbiddenException('Módulo Front de insumos inválido.');
+    }
+    return front;
+  }
+
+  async findInsumoHistory(
+    filters: Record<string, string>,
+    user: JwtPayload,
+    rawFront: string,
+  ) {
+    const front = this.requireInsumosFront(rawFront);
+    const sucursal = this.normalizeSucursal(filters.suc ?? user.suc);
+    if (!sucursal) throw new BadRequestException('La sucursal es requerida.');
+    const scope = await this.resolveBranchScope(user, front);
+    await this.assertBranchScope(scope, [sucursal]);
+
+    const page = Math.max(1, Number.parseInt(filters.page ?? '', 10) || 1);
+    const limit = Math.min(
+      200,
+      Math.max(25, Number.parseInt(filters.limit ?? '', 10) || 100),
+    );
+    const clauses = ['h.SUC = @0'];
+    const params: unknown[] = [sucursal];
+    const add = (sql: string, value: unknown) => {
+      clauses.push(sql.replace('?', `@${params.length}`));
+      params.push(value);
+    };
+    const collaborator = String(filters.colaborador ?? '').trim();
+    if (collaborator) {
+      const index = params.length;
+      clauses.push(`(
+        NULLIF(LTRIM(RTRIM(h.COLAB_ID)), '') = @${index}
+        OR (NULLIF(LTRIM(RTRIM(h.COLAB_ID)), '') IS NULL
+            AND LTRIM(RTRIM(h.COLAB)) = @${index})
+      )`);
+      params.push(collaborator);
+    }
+    const article = String(filters.articulo ?? '').trim();
+    if (article) add('h.ART LIKE ?', `%${article}%`);
+    const from = String(filters.desde ?? '').trim();
+    if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) add('h.FCND >= ?', from);
+    const to = String(filters.hasta ?? '').trim();
+    if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) {
+      clauses.push(`h.FCND < DATEADD(day, 1, @${params.length})`);
+      params.push(to);
+    }
+    const whereSql = `WHERE ${clauses.join(' AND ')}`;
+    const countRows = await this.dataSource.query(
+      `SELECT COUNT(1) AS total FROM dbo.INSUMO_HIST h ${whereSql}`,
+      params,
+    );
+    const items = await this.dataSource.query(
+      `SELECT h.ID, h.SUC, h.LAB, h.ART, h.[DESC], h.CTDA, h.COLAB,
+              COALESCE(NULLIF(LTRIM(RTRIM(h.COLAB)), ''), h.COLAB_ID) AS COLABORADOR,
+              h.FCND
+       FROM dbo.INSUMO_HIST h
+       ${whereSql}
+       ORDER BY h.FCND DESC, h.ID DESC
+       OFFSET @${params.length} ROWS FETCH NEXT @${params.length + 1} ROWS ONLY`,
+      [...params, (page - 1) * limit, limit],
+    );
+    return { items, total: Number(countRows?.[0]?.total ?? 0), page, limit };
+  }
+
+  async downloadWorkshopSupplies(
+    body: {
+      sucursal: string;
+      tipo: string;
+      articulos: Array<{
+        art: string;
+        cantidad: number;
+        colaboradorId: string;
+      }>;
+    },
+    user: JwtPayload,
+    rawFront: string,
+  ) {
+    const front = this.requireInsumosFront(rawFront);
+    const expectedTipo =
+      front === 'DAT_JAO_INSUMO_MAQUILADO'
+        ? 'MAQUILADO'
+        : front === 'DAT_JAO_INSUMO_BISELADO'
+          ? 'BISELADO'
+          : '';
+    const sucursal = this.normalizeSucursal(body.sucursal ?? user.suc);
+    const tipo = String(body.tipo ?? '')
+      .trim()
+      .toUpperCase();
+    const clase =
+      tipo === 'MAQUILADO' ? 30201 : tipo === 'BISELADO' ? 30202 : 0;
+    const articulos = Array.isArray(body.articulos) ? body.articulos : [];
+    if (!expectedTipo || tipo !== expectedTipo) {
+      throw new ForbiddenException(
+        'El Front no autoriza este tipo de descarga.',
+      );
+    }
+    if (
+      !sucursal ||
+      !clase ||
+      articulos.length === 0 ||
+      articulos.length > 100
+    ) {
+      throw new BadRequestException(
+        'Sucursal, tipo, colaborador y artículos son requeridos.',
+      );
+    }
+    const scope = await this.resolveBranchScope(user, front);
+    await this.assertBranchScope(scope, [sucursal]);
+
+    return this.dataSource.transaction(async (manager) => {
+      const descargados: string[] = [];
+      for (const item of articulos) {
+        const art = String(item.art ?? '').trim();
+        const cantidad = Number(item.cantidad);
+        const colaboradorId = String(item.colaboradorId ?? '').trim();
+        if (
+          !art ||
+          !colaboradorId ||
+          !Number.isFinite(cantidad) ||
+          cantidad <= 0
+        ) {
+          throw new BadRequestException(
+            'Artículo, colaborador y cantidad mayor a cero son requeridos.',
+          );
+        }
+        const collaboratorRows = await manager.query(
+          `SELECT TOP (1) IDOPV,
+                  CONCAT(ISNULL(NOMB, ''), ' ', ISNULL(APELP, ''), ' ', ISNULL(APELM, '')) AS NOMBRE
+           FROM dbo.PV_OPV WITH (UPDLOCK, HOLDLOCK)
+           WHERE LTRIM(RTRIM(CONVERT(NVARCHAR(50), IDOPV))) = @0
+             AND UPPER(LTRIM(RTRIM(ISNULL(ESTATUS, '')))) = 'ACTIVO'
+             AND UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) = @1
+             AND UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) = @2`,
+          [
+            colaboradorId,
+            sucursal,
+            tipo === 'BISELADO' ? 'BISELADO' : 'TALLER',
+          ],
+        );
+        if (!collaboratorRows?.length) {
+          throw new BadRequestException('Colaborador no asignado o inactivo.');
+        }
+        const rows = await manager.query(
+          `SELECT TOP (1) a.ART, a.DES AS DESCRIPCION, a.CTOP, j.DCLAS,
+           ISNULL((
+             SELECT SUM(stock.CTDA)
+             FROM (
+               SELECT m.CTDA
+               FROM dbo.DAT_MB51 m WITH (UPDLOCK, HOLDLOCK)
+               WHERE m.SUC = @0 AND m.ALMACEN = 'T001' AND m.ART = a.ART
+               UNION ALL
+               SELECT s.CTDA
+               FROM dbo.TRASPASO_STOCK_ALMACEN s WITH (UPDLOCK, HOLDLOCK)
+               WHERE s.SUC = @0 AND s.ALMACEN = 'T001' AND s.ART = a.ART
+             ) stock
+           ), 0) AS EXISTENCIA
+           FROM dbo.DAT_ART a WITH (UPDLOCK, HOLDLOCK)
+           LEFT JOIN dbo.JRQ_CLAS j ON TRY_CONVERT(FLOAT, a.CLAS) = j.CLAS
+           WHERE a.SUC = @0 AND a.ART = @1 AND TRY_CONVERT(FLOAT, a.DEPA) = 3
+             AND TRY_CONVERT(FLOAT, a.SUBD) = 302 AND TRY_CONVERT(FLOAT, a.CLAS) = @2`,
+          [sucursal, art, clase],
+        );
+        if (!rows?.length) {
+          throw new BadRequestException(
+            `El artículo ${art} no pertenece a ${tipo}.`,
+          );
+        }
+        const article = rows[0];
+        const collaboratorName = String(
+          collaboratorRows[0].NOMBRE ?? '',
+        ).trim();
+        const oversizedHistoryField = [
+          ['Sucursal', sucursal, 10],
+          ['Laboratorio', article.DCLAS, 100],
+          ['Artículo', article.ART, 10],
+          ['Descripción', article.DESCRIPCION, 255],
+          ['Colaborador', collaboratorName || colaboradorId, 150],
+          ['ID del colaborador', colaboradorId, 50],
+        ].find(
+          ([, value, maxLength]) =>
+            value != null && String(value).trim().length > Number(maxLength),
+        );
+        if (oversizedHistoryField) {
+          throw new BadRequestException(
+            `${oversizedHistoryField[0]} supera el tamaño permitido en el historial de Insumos.`,
+          );
+        }
+        const existencia = Number(article.EXISTENCIA ?? 0);
+        if (cantidad > existencia) {
+          throw new BadRequestException(
+            `Existencia insuficiente para ${art}: ${existencia}.`,
+          );
+        }
+        const doc = `INS-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
+        await manager.query(
+          `INSERT INTO dbo.TRASPASO_STOCK_ALMACEN (DOC, ART, SUC, ALMACEN, CTDA, CTOT, FCND)
+           VALUES (@0, @1, @2, 'T001', -@3, -@3 * ISNULL(@4, 0), SYSDATETIME())`,
+          [doc, art, sucursal, cantidad, Number(article.CTOP ?? 0)],
+        );
+        await manager.query(
+          `INSERT INTO dbo.INSUMO_HIST (SUC, LAB, ART, [DESC], CTDA, COLAB, COLAB_ID, FCND, DOC, IDPD)
+           VALUES (@0, @1, @2, @3, @4, @5, @6, SYSDATETIME(), @7, NULL)`,
+          [
+            sucursal,
+            article.DCLAS,
+            art,
+            article.DESCRIPCION,
+            cantidad,
+            collaboratorName,
+            colaboradorId,
+            doc,
+          ],
+        );
+        descargados.push(art);
+      }
+      return { descargados };
+    });
+  }
+
+  async findInsumoHistorySummary(
+    sucRaw: string,
+    user: JwtPayload,
+    rawFront: string,
+  ) {
+    const front = this.requireInsumosFront(rawFront);
+    const sucursal = this.normalizeSucursal(sucRaw ?? user.suc);
+    if (!sucursal) throw new BadRequestException('La sucursal es requerida.');
+    const scope = await this.resolveBranchScope(user, front);
+    await this.assertBranchScope(scope, [sucursal]);
+    const items = await this.dataSource.query(
+      `SELECT ART, SUM(CTDA) AS CTDA
+       FROM dbo.INSUMO_HIST
+       WHERE SUC = @0
+       GROUP BY ART`,
+      [sucursal],
+    );
+    return { items };
+  }
+
+  async findInsumoHistoryCollaborators(
+    filters: Record<string, string>,
+    user: JwtPayload,
+    rawFront: string,
+  ) {
+    const front = this.requireInsumosFront(rawFront);
+    const sucursal = this.normalizeSucursal(filters.suc ?? user.suc);
+    if (!sucursal) throw new BadRequestException('La sucursal es requerida.');
+    const scope = await this.resolveBranchScope(user, front);
+    await this.assertBranchScope(scope, [sucursal]);
+    const clauses = ['h.SUC = @0'];
+    const params: unknown[] = [sucursal];
+    const add = (sql: string, value: unknown) => {
+      clauses.push(sql.replace('?', `@${params.length}`));
+      params.push(value);
+    };
+    const article = String(filters.articulo ?? '').trim();
+    if (article) add('h.ART LIKE ?', `%${article}%`);
+    const from = String(filters.desde ?? '').trim();
+    if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) add('h.FCND >= ?', from);
+    const to = String(filters.hasta ?? '').trim();
+    if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) {
+      clauses.push(`h.FCND < DATEADD(day, 1, @${params.length})`);
+      params.push(to);
+    }
+    const items = await this.dataSource.query(
+      `SELECT optionRows.ID, MAX(optionRows.NOMBRE) AS NOMBRE
+       FROM (
+         SELECT
+           COALESCE(NULLIF(LTRIM(RTRIM(h.COLAB_ID)), ''), LTRIM(RTRIM(h.COLAB))) AS ID,
+           COALESCE(NULLIF(LTRIM(RTRIM(h.COLAB)), ''), LTRIM(RTRIM(h.COLAB_ID))) AS NOMBRE
+         FROM dbo.INSUMO_HIST h
+         WHERE ${clauses.join(' AND ')}
+           AND (NULLIF(LTRIM(RTRIM(h.COLAB_ID)), '') IS NOT NULL
+                OR NULLIF(LTRIM(RTRIM(h.COLAB)), '') IS NOT NULL)
+       ) optionRows
+       GROUP BY optionRows.ID
+       ORDER BY NOMBRE, optionRows.ID`,
+      params,
+    );
+    return { items };
   }
 
   async create(dto: CreateTraspasoAlmacenDto, user: JwtPayload) {
@@ -437,9 +776,14 @@ export class TraspasosAlmacenesService {
       );
     }
     const scope = await this.resolveBranchScope(user);
-    await this.assertBranchScope(scope, [headers[0].SUC_SAL, headers[0].SUC_ENT]);
+    await this.assertBranchScope(scope, [
+      headers[0].SUC_SAL,
+      headers[0].SUC_ENT,
+    ]);
     const sourceCompleted =
-      String(headers[0].ESTATUS ?? '').trim().toUpperCase() === 'COMPLETADO';
+      String(headers[0].ESTATUS ?? '')
+        .trim()
+        .toUpperCase() === 'COMPLETADO';
     if (sourceCompleted && Number(headers[0].CONF_ART ?? 0) !== 1) {
       throw new BadRequestException(
         'El traspaso de Piso de Venta debe tener confirmados sus artículos antes de usarse como origen.',
@@ -491,7 +835,10 @@ export class TraspasosAlmacenesService {
         throw new BadRequestException('No existe la solicitud de traspaso.');
       }
       const scope = await this.resolveBranchScope(user);
-      await this.assertBranchScope(scope, [headers[0].SUC_SAL, headers[0].SUC_ENT]);
+      await this.assertBranchScope(scope, [
+        headers[0].SUC_SAL,
+        headers[0].SUC_ENT,
+      ]);
       if (String(headers[0].ESTATUS).toUpperCase() !== 'BORRADOR') {
         throw new BadRequestException(
           'Solo se pueden agregar artículos a solicitudes en BORRADOR.',
@@ -618,16 +965,34 @@ export class TraspasosAlmacenesService {
     doc: string,
     user: JwtPayload,
     filters: Record<string, string> = {},
+    frontCode?: string,
   ) {
     const document = doc.trim().toUpperCase();
+    const front = frontCode?.trim().toUpperCase() || 'DAT_JAA_TRAS';
+    if (front !== 'DAT_JAA_TRAS' && !isInsumosFrontCode(front)) {
+      throw new ForbiddenException(
+        'Módulo Front no autorizado para traspasos.',
+      );
+    }
     const headers = await this.dataSource.query(
       `SELECT ALM_SAL, SUC_SAL, ALM_ENT, SUC_ENT, CONF_ART
        FROM dbo.TRASPASO_CTRL_DOCPRE WHERE DOC = @0`,
       [document],
     );
     if (!headers?.length) return [];
-    const scope = await this.resolveBranchScope(user);
-    await this.assertBranchScope(scope, [headers[0].SUC_SAL, headers[0].SUC_ENT]);
+    if (
+      isInsumosFrontCode(front) &&
+      String(headers[0].ALM_ENT ?? '')
+        .trim()
+        .toUpperCase() !== 'T001'
+    ) {
+      throw new ForbiddenException('Documento fuera del alcance de insumos.');
+    }
+    const scope = await this.resolveBranchScope(user, front);
+    await this.assertBranchScope(scope, [
+      headers[0].SUC_SAL,
+      headers[0].SUC_ENT,
+    ]);
     const sucursal = String(headers[0].SUC_SAL ?? user.suc ?? '')
       .trim()
       .toUpperCase();
@@ -729,8 +1094,20 @@ export class TraspasosAlmacenesService {
               ISNULL(stockDestino.EXISTENCIA, 0) AS EXIST_DEST,
               COALESCE(c.IMP, d.IMP, 0) AS IMP,
               ISNULL(d.CTD, 0) * COALESCE(c.IMP, d.IMP, 0) AS TOTAL,
-              d.ESTATUS, d.INCLUIR AS INCLUIDO
+              d.ESTATUS, d.INCLUIR AS INCLUIDO,
+              d.USR_R AS COLAB_ID,
+              COALESCE(NULLIF(LTRIM(RTRIM(CONCAT(ISNULL(receptor.NOMB, ''), ' ',
+                                                   ISNULL(receptor.APELP, ''), ' ',
+                                                   ISNULL(receptor.APELM, '')))), ''),
+                       LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R)))
+              ) AS COLABORADOR_RECIBIO
        FROM dbo.TRASPASO_DET_ART d
+       OUTER APPLY (
+         SELECT TOP (1) p.NOMB, p.APELP, p.APELM
+         FROM dbo.PV_OPV p
+         WHERE LTRIM(RTRIM(CONVERT(NVARCHAR(50), p.IDOPV))) =
+               LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R)))
+       ) receptor
        OUTER APPLY (
          SELECT TOP (1) LTRIM(RTRIM(c.DCLAS)) AS LABORATORIO
          FROM dbo.DAT_ART a
@@ -774,7 +1151,10 @@ export class TraspasosAlmacenesService {
         throw new BadRequestException('No existe la solicitud de traspaso.');
       }
       const scope = await this.resolveBranchScope(user);
-      await this.assertBranchScope(scope, [headers[0].SUC_SAL, headers[0].SUC_ENT]);
+      await this.assertBranchScope(scope, [
+        headers[0].SUC_SAL,
+        headers[0].SUC_ENT,
+      ]);
       await this.assertDraft(manager, document);
       if (!headers[0].DOC_ENT && !headers[0].DOC_SAL) {
         throw new BadRequestException(
@@ -862,7 +1242,10 @@ export class TraspasosAlmacenesService {
         throw new BadRequestException('No existe la solicitud de traspaso.');
       }
       const scope = await this.resolveBranchScope(user);
-      await this.assertBranchScope(scope, [headers[0].SUC_SAL, headers[0].SUC_ENT]);
+      await this.assertBranchScope(scope, [
+        headers[0].SUC_SAL,
+        headers[0].SUC_ENT,
+      ]);
       const sucursal = String(headers[0]?.SUC_SAL ?? user.suc ?? '')
         .trim()
         .toUpperCase();
@@ -919,7 +1302,10 @@ export class TraspasosAlmacenesService {
         throw new BadRequestException('No existe la solicitud de traspaso.');
       }
       const scope = await this.resolveBranchScope(user);
-      await this.assertBranchScope(scope, [headers[0].SUC_SAL, headers[0].SUC_ENT]);
+      await this.assertBranchScope(scope, [
+        headers[0].SUC_SAL,
+        headers[0].SUC_ENT,
+      ]);
       await this.assertDraft(manager, document);
       const removed = await manager.query(
         `DELETE FROM dbo.TRASPASO_DET_ART
@@ -965,7 +1351,11 @@ export class TraspasosAlmacenesService {
     );
   }
 
-  private async registerHistory(manager: any, document: string, description: string) {
+  private async registerHistory(
+    manager: any,
+    document: string,
+    description: string,
+  ) {
     const headers = await manager.query(
       `SELECT SUC_SAL, ALM_SAL, SUC_ENT, ALM_ENT
        FROM dbo.TRASPASO_CTRL_DOCPRE WHERE DOC = @0`,
@@ -999,7 +1389,10 @@ export class TraspasosAlmacenesService {
         throw new BadRequestException('No existe la solicitud de traspaso.');
       }
       const scope = await this.resolveBranchScope(user);
-      await this.assertBranchScope(scope, [headers[0].SUC_SAL, headers[0].SUC_ENT]);
+      await this.assertBranchScope(scope, [
+        headers[0].SUC_SAL,
+        headers[0].SUC_ENT,
+      ]);
 
       const current = String(headers[0].ESTATUS).toUpperCase();
       const destination = String(headers[0].ALM_ENT ?? '')
@@ -1033,19 +1426,24 @@ export class TraspasosAlmacenesService {
             'Selecciona al colaborador de Taller que recibirá el traspaso.',
           );
         }
+        const destinationBranch = this.normalizeSucursal(headers[0].SUC_ENT);
+        if (!destinationBranch || destinationBranch === '000') {
+          throw new BadRequestException(
+            'El traspaso no tiene una sucursal destino válida para recibir insumos.',
+          );
+        }
         const receivers = await manager.query(
           `SELECT TOP (1) IDOPV
            FROM dbo.PV_OPV
            WHERE LTRIM(RTRIM(CONVERT(NVARCHAR(50), IDOPV))) = @0
-             AND UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) = 'DF01'
+             AND UPPER(LTRIM(RTRIM(ISNULL(SUC, '')))) = @1
              AND UPPER(LTRIM(RTRIM(ISNULL(DEPTO, '')))) IN ('TALLER', 'BISELADO')
-             AND LTRIM(RTRIM(CONVERT(NVARCHAR(50), IDOPV))) IN ('6003', '6004', '5017')
              AND UPPER(LTRIM(RTRIM(ISNULL(ESTATUS, '')))) = 'ACTIVO'`,
-          [workshopReceiverId],
+          [workshopReceiverId, destinationBranch],
         );
         if (!receivers?.length) {
           throw new BadRequestException(
-            'Solo se puede liberar con los colaboradores activos autorizados de Taller en DF01.',
+            'Selecciona un colaborador activo de Taller o Biselado de la sucursal destino.',
           );
         }
       }
@@ -1115,9 +1513,7 @@ export class TraspasosAlmacenesService {
         const sourceBranch = String(headers[0].SUC_SAL ?? user.suc ?? '')
           .trim()
           .toUpperCase();
-        const destinationBranch = String(
-          headers[0].SUC_ENT ?? user.suc ?? '',
-        )
+        const destinationBranch = String(headers[0].SUC_ENT ?? user.suc ?? '')
           .trim()
           .toUpperCase();
         const sourceWarehouse = String(headers[0].ALM_SAL ?? '')
@@ -1194,6 +1590,48 @@ export class TraspasosAlmacenesService {
           );
         }
 
+        if (destinationWarehouse === 'T001') {
+          const oversizedHistory = await manager.query(
+            `SELECT TOP (1) d.IDPD
+             FROM dbo.TRASPASO_DET_ART d
+             CROSS APPLY (
+               SELECT TOP (1) LTRIM(RTRIM(j.DCLAS)) AS LAB
+               FROM dbo.DAT_ART a
+               INNER JOIN dbo.JRQ_CLAS j
+                 ON TRY_CONVERT(FLOAT, a.CLAS) = j.CLAS
+               WHERE a.SUC = @1
+                 AND UPPER(LTRIM(RTRIM(a.ART))) = UPPER(LTRIM(RTRIM(d.ART)))
+                 AND TRY_CONVERT(FLOAT, a.DEPA) = 3
+                 AND TRY_CONVERT(FLOAT, a.SUBD) = 302
+                 AND TRY_CONVERT(FLOAT, a.CLAS) IN (30201, 30202)
+                 AND j.CLAS IN (30201, 30202)
+               ORDER BY j.CLAS
+             ) clase
+             OUTER APPLY (
+               SELECT TOP (1) LTRIM(RTRIM(CONCAT(ISNULL(p.NOMB, ''), ' ',
+                                                  ISNULL(p.APELP, ''), ' ',
+                                                  ISNULL(p.APELM, '')))) AS NOMBRE
+               FROM dbo.PV_OPV p
+               WHERE LTRIM(RTRIM(CONVERT(NVARCHAR(50), p.IDOPV))) =
+                     LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R)))
+             ) receptor
+             WHERE d.DOC = @0 AND d.INCLUIR = 1 AND ISNULL(d.CTD, 0) > 0
+               AND NULLIF(LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R))), '') IS NOT NULL
+               AND (
+                 LEN(@1) > 10 OR LEN(LTRIM(RTRIM(d.ART))) > 10 OR
+                 LEN(clase.LAB) > 100 OR LEN(d.[DESC]) > 255 OR
+                 LEN(COALESCE(NULLIF(receptor.NOMBRE, ''),
+                              LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R))))) > 150
+               )`,
+            [document, destinationBranch],
+          );
+          if (oversizedHistory?.length) {
+            throw new BadRequestException(
+              'Un dato del traspaso supera el tamaño permitido en el historial de Insumos; revisa artículo, sucursal o colaborador.',
+            );
+          }
+        }
+
         await manager.query(
           `INSERT INTO dbo.TRASPASO_STOCK_ALMACEN
              (DOC, ART, SUC, ALMACEN, CTDA, CTOT, FCND)
@@ -1204,7 +1642,13 @@ export class TraspasosAlmacenesService {
            CROSS JOIN (VALUES (@1, @2, -1), (@3, @4, 1)) loc(SUC, ALMACEN, SIGNO)
            WHERE d.DOC = @0 AND d.INCLUIR = 1 AND ISNULL(d.CTD, 0) > 0
            GROUP BY d.ART, loc.SUC, loc.ALMACEN`,
-          [document, sourceBranch, sourceWarehouse, destinationBranch, destinationWarehouse],
+          [
+            document,
+            sourceBranch,
+            sourceWarehouse,
+            destinationBranch,
+            destinationWarehouse,
+          ],
         );
         await manager.query(
           `UPDATE dbo.TRASPASO_DET_ART
@@ -1212,6 +1656,48 @@ export class TraspasosAlmacenesService {
            WHERE DOC = @0 AND INCLUIR = 1`,
           [document],
         );
+        if (destinationWarehouse === 'T001') {
+          await manager.query(
+            `INSERT INTO dbo.INSUMO_HIST
+               (SUC, LAB, ART, [DESC], CTDA, COLAB, COLAB_ID, FCND, DOC, IDPD)
+             SELECT @1, clase.LAB, d.ART, d.[DESC],
+                    CONVERT(DECIMAL(18,3), d.CTD),
+                    COALESCE(
+                      NULLIF(LTRIM(RTRIM(CONCAT(ISNULL(p.NOMB, ''), ' ',
+                                                   ISNULL(p.APELP, ''), ' ',
+                                                   ISNULL(p.APELM, '')))), ''),
+                      LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R)))
+                    ),
+                    LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R))),
+                    SYSDATETIME(), d.DOC, d.IDPD
+             FROM dbo.TRASPASO_DET_ART d
+             CROSS APPLY (
+               SELECT TOP (1) LTRIM(RTRIM(j.DCLAS)) AS LAB
+               FROM dbo.DAT_ART a
+               INNER JOIN dbo.JRQ_CLAS j
+                 ON TRY_CONVERT(FLOAT, a.CLAS) = j.CLAS
+               WHERE a.SUC = @1
+                 AND UPPER(LTRIM(RTRIM(a.ART))) = UPPER(LTRIM(RTRIM(d.ART)))
+                 AND TRY_CONVERT(FLOAT, a.DEPA) = 3
+                 AND TRY_CONVERT(FLOAT, a.SUBD) = 302
+                 AND TRY_CONVERT(FLOAT, a.CLAS) IN (30201, 30202)
+                 AND j.CLAS IN (30201, 30202)
+               ORDER BY j.CLAS
+             ) clase
+             LEFT JOIN dbo.PV_OPV p
+               ON LTRIM(RTRIM(CONVERT(NVARCHAR(50), p.IDOPV))) =
+                  LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R)))
+             WHERE d.DOC = @0
+               AND d.INCLUIR = 1
+               AND ISNULL(d.CTD, 0) > 0
+               AND NULLIF(LTRIM(RTRIM(CONVERT(NVARCHAR(50), d.USR_R))), '') IS NOT NULL
+               AND NOT EXISTS (
+                 SELECT 1 FROM dbo.INSUMO_HIST h
+                 WHERE h.DOC = d.DOC AND h.IDPD = d.IDPD
+               )`,
+            [document, destinationBranch],
+          );
+        }
       }
 
       if (workshopReceiverId) {
@@ -1234,14 +1720,11 @@ export class TraspasosAlmacenesService {
       const descriptions: Record<string, (doc: string) => string> = {
         LIBERADO: (id) =>
           `La solicitud de traspaso ${id} fue liberada para su preparación.`,
-        ENVIADO: (id) =>
-          `El traspaso ${id} fue enviado al almacén de destino.`,
+        ENVIADO: (id) => `El traspaso ${id} fue enviado al almacén de destino.`,
         COMPLETADO: (id) =>
           `El traspaso ${id} fue contabilizado y actualizó las existencias de origen y destino.`,
-        CANCELADO: (id) =>
-          `La solicitud de traspaso ${id} fue cancelada.`,
-        RECHAZADO: (id) =>
-          `La solicitud de traspaso ${id} fue rechazada.`,
+        CANCELADO: (id) => `La solicitud de traspaso ${id} fue cancelada.`,
+        RECHAZADO: (id) => `La solicitud de traspaso ${id} fue rechazada.`,
       };
       await this.registerHistory(
         manager,

@@ -1,6 +1,7 @@
 import {
   getFrontBackendCandidates,
   getFrontCandidatesForBackend,
+  isInsumosFrontCode,
   unmappedFrontReason,
 } from './front-backend-catalog';
 
@@ -10,7 +11,10 @@ describe('relaciones Front/Backend candidatas', () => {
     expect(first).toEqual(['cfdi', 'cfdi_correo', 'datcatreg', 'datcatuso']);
     (first as string[]).push('auth');
     expect(getFrontBackendCandidates('FACTURA_QUADRUM')).toEqual([
-      'cfdi', 'cfdi_correo', 'datcatreg', 'datcatuso',
+      'cfdi',
+      'cfdi_correo',
+      'datcatreg',
+      'datcatuso',
     ]);
     expect(getFrontBackendCandidates('toString')).toEqual([]);
     expect(getFrontBackendCandidates('DESCONOCIDO')).toEqual([]);
@@ -42,11 +46,21 @@ describe('relaciones Front/Backend candidatas', () => {
       'formas-pago-cambios',
       'pvctrfolasvr',
       'pvticketlog',
-      'pvctrords', 'pvctrordsdet', 'pvctrfolform', 'retiros', 'refdetalle',
+      'pvctrords',
+      'pvctrordsdet',
+      'pvctrfolform',
+      'retiros',
+      'refdetalle',
     ]);
     expect(getFrontBackendCandidates('DAT_ORD_COMP')).toEqual(['sugeridos']);
-    expect(getFrontBackendCandidates('DAT_JAA_SUG')).toEqual(['sugeridos', 'jrq']);
-    expect(getFrontBackendCandidates('DAT_REC')).toEqual(['recepciones', 'jrq']);
+    expect(getFrontBackendCandidates('DAT_JAA_SUG')).toEqual([
+      'sugeridos',
+      'jrq',
+    ]);
+    expect(getFrontBackendCandidates('DAT_REC')).toEqual([
+      'recepciones',
+      'jrq',
+    ]);
     expect(getFrontBackendCandidates('DAT_JAA_DESC')).toEqual([]);
     expect(getFrontCandidatesForBackend('promociones')).toEqual([
       'PV_PROMO_GES',
@@ -54,16 +68,25 @@ describe('relaciones Front/Backend candidatas', () => {
     expect(getFrontBackendCandidates('DEPARTAMENTOS')).toEqual(['deptos']);
     expect(getFrontBackendCandidates('FACTURA_CSD')).toEqual(['cfdi']);
     expect(getFrontBackendCandidates('FACTURA')).toEqual([
-      'facturacion', 'datcatreg', 'datcatuso',
+      'facturacion',
+      'datcatreg',
+      'datcatuso',
     ]);
     expect(getFrontBackendCandidates('FACTURA_MTTOCLIENTE')).toEqual([
-      'factclientshp', 'datcatreg', 'datcatuso',
+      'factclientshp',
+      'datcatreg',
+      'datcatuso',
     ]);
     expect(getFrontBackendCandidates('GES_CRED')).toEqual([
-      'factclientshp', 'datcatreg', 'datcatuso',
+      'factclientshp',
+      'datcatreg',
+      'datcatuso',
     ]);
     expect(getFrontBackendCandidates('FACTURA_QUADRUM')).toEqual([
-      'cfdi', 'cfdi_correo', 'datcatreg', 'datcatuso',
+      'cfdi',
+      'cfdi_correo',
+      'datcatreg',
+      'datcatuso',
     ]);
     expect(getFrontBackendCandidates('DAT_JAA_CAT')).toEqual(['jrq', 'datart']);
     expect(getFrontBackendCandidates('DAT_JAA_TRAS')).toEqual([
@@ -71,6 +94,23 @@ describe('relaciones Front/Backend candidatas', () => {
       'datart',
       'jrq',
     ]);
+    expect(getFrontBackendCandidates('DAT_JAO_INSUMO')).toEqual([
+      'traspasos-almacenes',
+    ]);
+    expect(getFrontBackendCandidates('DAT_JAO_INSUMO_MAQUILADO')).toEqual([
+      'traspasos-almacenes',
+    ]);
+    expect(getFrontBackendCandidates('DAT_JAO_INSUMO_BISELADO')).toEqual([
+      'traspasos-almacenes',
+    ]);
+    for (const front of [
+      'DAT_JAO_INSUMO',
+      'DAT_JAO_INSUMO_MAQUILADO',
+      'DAT_JAO_INSUMO_BISELADO',
+    ]) {
+      expect(getFrontBackendCandidates(front)).toEqual(['traspasos-almacenes']);
+      expect(isInsumosFrontCode(front)).toBe(true);
+    }
     expect(getFrontBackendCandidates('DAT_JAO_ORD')).toEqual([
       'ordenes-trabajo',
       'datart',
@@ -98,13 +138,16 @@ describe('Front sin relación operativa', () => {
     ['DAT_JAA_DESC', 'ALIAS_PROMOCIONES'],
     ['SYS_DAT_MAE', 'MENU_DATOS_MAESTROS'],
     ['DAT_SEG_FAC', 'MENU_FACTURACION'],
-    ...['DAT_JAO_INSUMO', 'DAT_JAO_INSUMO_MAQUILADO', 'DAT_JAO_INSUMO_BISELADO']
-      .map(code => [code, 'INSUMOS_PENDIENTES']),
-    ...['CATALOGOS', 'DAT_JAA_ETB', 'DAT_JAA_PROV', 'DAT_JAA_VTAS', 'DAT_JAO_CON']
-      .map(code => [code, 'SIN_RUTA_FRONT']),
+    ...[
+      'CATALOGOS',
+      'DAT_JAA_ETB',
+      'DAT_JAA_PROV',
+      'DAT_JAA_VTAS',
+      'DAT_JAO_CON',
+    ].map((code) => [code, 'SIN_RUTA_FRONT']),
     ['NUEVO_SIN_MAPA', 'SIN_RELACION_VERIFICADA'],
   ])('%s informa motivo sin generar permisos', (code, motivoSinMapa) => {
-    expect(unmappedFrontReason(code)).toEqual({motivoSinMapa});
+    expect(unmappedFrontReason(code)).toEqual({ motivoSinMapa });
     expect(getFrontBackendCandidates(code)).toEqual([]);
   });
   it('omite el aviso si hay Backend', () => {

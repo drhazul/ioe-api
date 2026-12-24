@@ -4,6 +4,9 @@ const relations: Readonly<Record<string, readonly string[]>> = Object.freeze({
   DAT_JAA_TRAN: ['transferencias'],
   DAT_REP_TRAN: ['transferencias'],
   DAT_JAA_TRAS: ['traspasos-almacenes', 'datart', 'jrq'],
+  DAT_JAO_INSUMO: ['traspasos-almacenes'],
+  DAT_JAO_INSUMO_MAQUILADO: ['traspasos-almacenes'],
+  DAT_JAO_INSUMO_BISELADO: ['traspasos-almacenes'],
   PV_ENTREGA_CG: ['caja-general'],
   FACTURA: ['facturacion', 'datcatreg', 'datcatuso'],
   FACTURA_VIEW: ['facturacion'],
@@ -11,7 +14,24 @@ const relations: Readonly<Record<string, readonly string[]>> = Object.freeze({
   PV_PROMO_GES: ['promociones'],
   FACTURA_MTTOCLIENTE: ['factclientshp', 'datcatreg', 'datcatuso'],
   GES_CRED: ['factclientshp', 'datcatreg', 'datcatuso'],
-  PV_CAJAS: ['factclientshp', 'datart', 'pagos-servicios', 'dat-form', 'datcatreg', 'datcatuso', 'jrq', 'pv-devoluciones', 'formas-pago-cambios', 'pvctrfolasvr', 'pvticketlog', 'pvctrords', 'pvctrordsdet', 'pvctrfolform', 'retiros', 'refdetalle'],
+  PV_CAJAS: [
+    'factclientshp',
+    'datart',
+    'pagos-servicios',
+    'dat-form',
+    'datcatreg',
+    'datcatuso',
+    'jrq',
+    'pv-devoluciones',
+    'formas-pago-cambios',
+    'pvctrfolasvr',
+    'pvticketlog',
+    'pvctrords',
+    'pvctrordsdet',
+    'pvctrfolform',
+    'retiros',
+    'refdetalle',
+  ],
   FACTURA_QUADRUM: ['cfdi', 'cfdi_correo', 'datcatreg', 'datcatuso'],
   FACTURA_CSD: ['cfdi'],
   DAT_JAO_ORDENES_VENCER: ['ordenes-trabajo'],
@@ -83,11 +103,17 @@ export function unmappedFrontReason(frontCode: string) {
       return { motivoSinMapa: 'MENU_FACTURACION' };
     case 'SYS_DAT_MAE':
       return { motivoSinMapa: 'MENU_DATOS_MAESTROS' };
-    case 'DAT_JAO_INSUMO':
-    case 'DAT_JAO_INSUMO_MAQUILADO':
-    case 'DAT_JAO_INSUMO_BISELADO':
-      return { motivoSinMapa: 'INSUMOS_PENDIENTES' };
     default:
       return { motivoSinMapa: 'SIN_RELACION_VERIFICADA' };
   }
+}
+
+const insumosFrontCodes = new Set([
+  'DAT_JAO_INSUMO',
+  'DAT_JAO_INSUMO_MAQUILADO',
+  'DAT_JAO_INSUMO_BISELADO',
+]);
+
+export function isInsumosFrontCode(frontCode: string): boolean {
+  return insumosFrontCodes.has(frontCode.trim().toUpperCase());
 }

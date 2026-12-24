@@ -88,7 +88,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const path = (req.originalUrl || req.url || '').split('?')[0];
     const isPasswordChange =
       req.method === 'POST' && path === '/auth/change-password';
-    if (user.FORZAR_CAMBIO_PASS && !isPasswordChange) {
+    const isSessionControl =
+      (req.method === 'POST' && path === '/session-timeout/activity') ||
+      (req.method === 'GET' && path === '/session-timeout/effective');
+    if (user.FORZAR_CAMBIO_PASS && !isPasswordChange && !isSessionControl) {
       throw new ForbiddenException(
         'Debe cambiar su contraseña antes de continuar',
       );

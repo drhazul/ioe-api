@@ -17,6 +17,7 @@
 - Contabilidad, notas de crédito, reposiciones, reembolsos y conciliación fiscal quedan fuera de `DEV_PROVD`.
 
 ## Catálogo de artículos y lectores compartidos
+- Modificación masiva UPC de preproducción: `massive-preview` lee catálogo y exige R+U; `massive-upload` conserva U independiente y revalida dentro del SP contrato 2. Mantener preimagen transaccional, STOCK y protección de promociones; ver `DAT_ART_MODIFICACION_MASIVA_UPC_20261222.md`. SQL y API local activados en desarrollo; UAT pendiente.
 - `DAT_JAA_CAT` mapea `datart` y `jrq`; las lecturas de `DAT_ART` requieren R, y cada mutación valida únicamente su bandera C/U/D efectiva más sucursal autorizada. Las banderas CRUD son independientes: no exigir R como requisito implícito de una escritura autorizada por separado. `POST /datart/massive-upload` usa U.
 - Lectores MB51/MB52/Merma/Taller/PV/Traspasos consultan artículos bajo su Front propio y solo R; derivar Fronts permitidos desde `getFrontCandidatesForBackend('datart')`, sin duplicar allowlist.
 - `GET /datart/gestion*` y `/datart/consulta/:front*` aplican R y scope. `POST /datart/massive-upload` usa U y valida SUC por fila antes de staging; SQL actualiza existentes, no crea artículos.
@@ -141,3 +142,11 @@ Mermas exige lectura por vista y permiso adicional al escribir. DAT_JAA_MERM ges
 - MB51 usa `GET /dat-cmov/consulta/:front`; la única relación actual es `DAT_JAA_MB51`/`dat-cmov`, y API exige R efectiva de ese par antes de consultar `DAT_CMOV`.
 - `DAT_CMOV` funciona como catálogo global sin filtro de sucursal; no agregar UMS para esta lectura.
 - Conservar `GET /dat-cmov` como ruta legacy con JWT mientras no se inventaríen sus consumidores externos. El Flutter local debe usar la ruta contextual; no retirar ni endurecer la legacy hasta completar esa revisión.
+
+## Insumos de Taller
+
+- Fronts `DAT_JAO_INSUMO`, `DAT_JAO_INSUMO_MAQUILADO` y `DAT_JAO_INSUMO_BISELADO` mapean a `traspasos-almacenes`. Exigir CRUD y alcance del Front llamador; `datart`, `datmb52`, `jrq` y lectura de colaboradores son dependencias R.
+- La descarga directa de insumos requiere C y sucursal autorizada. No habilitar U/D a esos Fronts si no hay función que lo requiera.
+- Los traspasos a T001 permanecen bajo CRUD de `DAT_JAA_TRAS`; el receptor debe estar activo, en Taller/Biselado y en `SUC_ENT`. No fijar sucursal o IDs de personas en código.
+- Al completar T001, registrar en `INSUMO_HIST` solo artículos incluidos de clases 30201/30202; usar la clave DOC+IDPD para evitar duplicados y mantener todo dentro de la transacción de traspaso.
+- Inventario real, grants DEV, scripts y recuperación: `INVENTARIO_BD_INSUMOS_PABLO_20261223.md`.
