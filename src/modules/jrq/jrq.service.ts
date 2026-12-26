@@ -45,6 +45,8 @@ export class JrqService {
     search = '',
     parent = '',
     frontCode = 'DAT_JAA_CAT',
+    ancestorLevel = '',
+    ancestor = '',
   ) {
     await this.flags(user, undefined, frontCode);
     const s = sheetFor(raw),
@@ -79,6 +81,28 @@ export class JrqService {
       qb.andWhere('j.' + s.fields[2] + ' = :parent', {
         parent: Number(parent),
       });
+    }
+    if (ancestorLevel || ancestor) {
+      const levels = [
+        { table: 'JRQ_DEPA', key: 'DEPA' },
+        { table: 'JRQ_SUBD', key: 'SUBD' },
+        { table: 'JRQ_CLAS', key: 'CLAS' },
+        { table: 'JRQ_SCLA', key: 'SCLA' },
+        { table: 'JRQ_SCLA2', key: 'SCLA2' },
+        { table: 'JRQ_GUIA', key: 'GUIA' },
+      ];
+      const target = levels.findIndex((level) => level.table === s.name);
+      const source = levels.findIndex((level) => level.key === ancestorLevel);
+      if (source < 0 || source >= target || !ancestor.trim() || !Number.isFinite(Number(ancestor)))
+        throw new BadRequestException('Jerarquia superior invalida');
+      let predicate = `j.${levels[target - 1].key} = :ancestor`;
+      if (target - source > 1) {
+        let sub = `SELECT h${source + 1}.${levels[source + 1].key} FROM dbo.${levels[source + 1].table} h${source + 1} WHERE h${source + 1}.${levels[source].key} = :ancestor`;
+        for (let i = source + 2; i < target; i++)
+          sub = `SELECT h${i}.${levels[i].key} FROM dbo.${levels[i].table} h${i} WHERE h${i}.${levels[i - 1].key} IN (${sub})`;
+        predicate = `j.${levels[target - 1].key} IN (${sub})`;
+      }
+      qb.andWhere(predicate, { ancestor: Number(ancestor) });
     }
     const [items, total] = await qb
       .orderBy('j.' + s.fields[0])

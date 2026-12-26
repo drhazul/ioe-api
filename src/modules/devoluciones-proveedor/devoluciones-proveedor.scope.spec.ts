@@ -67,6 +67,60 @@ describe('DEV_PROVD alcance de documentos', () => {
     expect(access.getEffectiveCrudPermissions).toHaveBeenCalledWith(expect.anything(), 'DAT_REC', 'recepciones', true);
     expect(query).toHaveBeenCalledTimes(1);
   });
+  it('permite alta manual con ambos documentos vacios, dentro de sucursal autorizada', async () => {
+    const { query, access, service } = fixture();
+    query.mockResolvedValueOnce([{ DOC: 'DEV-MANUAL-1' }]);
+    const findOne = jest.spyOn(service, 'findOne').mockResolvedValue({ DOC: 'DEV-MANUAL-1' } as never);
+
+    await service.create({ suc: 'DF24', provd: 42, tipoDev: 1, docOc: '', docRec: '' } as never, user);
+
+    expect(query).toHaveBeenCalledTimes(2);
+    expect(query.mock.calls[1][0]).toContain('sp_dev_provd_crear');
+    expect(query.mock.calls[1][1]).toEqual(['DF24', '002', 42, 1, null, null, null, 'test']);
+    expect(access.getEffectiveCrudPermissions).not.toHaveBeenCalled();
+    expect(findOne).toHaveBeenCalledWith('DEV-MANUAL-1', user);
+  });
+  it('rechaza alta manual con documentos vacios fuera de sucursal autorizada', async () => {
+    const { query, service } = fixture();
+    await expect(service.create({ suc: 'DF01', provd: 42, tipoDev: 1, docOc: '', docRec: '' } as never, user))
+      .rejects.toThrow('Sucursal no autorizada');
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+  it('mantiene validacion de origen, lectura y sucursal cuando se informa una OC', async () => {
+    const { query, access, service } = fixture();
+    query.mockResolvedValueOnce([{ NPED: 'OC1', ESTATUS: 'PROCESADO' }])
+      .mockResolvedValueOnce([{ DOC: 'DEV-OC-1' }]);
+    jest.spyOn(service, 'findOne').mockResolvedValue({ DOC: 'DEV-OC-1' } as never);
+
+    await service.create({ suc: 'DF24', provd: 42, tipoDev: 1, docOc: 'OC1' } as never, user);
+
+    expect(access.getEffectiveCrudPermissions).toHaveBeenCalledWith(
+      { sub: 10, roleId: 2 }, 'DAT_ORD_COMP', 'sugeridos', true,
+    );
+    expect(query.mock.calls[1][1]).toEqual(['OC1', 'DF24', 42]);
+    expect(query.mock.calls[2][0]).toContain('sp_dev_provd_crear');
+  });
+  it('mantiene validacion de origen, lectura y sucursal cuando se informa una recepcion', async () => {
+    const { query, access, service } = fixture();
+    query.mockResolvedValueOnce([{ DOCREC: 'REC1', ESTATUS_REC: 'CONTABILIZADO' }])
+      .mockResolvedValueOnce([{ DOC: 'DEV-REC-1' }]);
+    jest.spyOn(service, 'findOne').mockResolvedValue({ DOC: 'DEV-REC-1' } as never);
+
+    await service.create({ suc: 'DF24', provd: 42, tipoDev: 1, docRec: 'REC1' } as never, user);
+
+    expect(access.getEffectiveCrudPermissions).toHaveBeenCalledWith(
+      { sub: 10, roleId: 2 }, 'DAT_REC', 'recepciones', true,
+    );
+    expect(query.mock.calls[1][1]).toEqual(['REC1', 'DF24', 42]);
+    expect(query.mock.calls[2][0]).toContain('sp_dev_provd_crear');
+  });
+  it('rechaza alta con OC y recepcion informadas simultaneamente', async () => {
+    const { query, access, service } = fixture();
+    await expect(service.create({ suc: 'DF24', provd: 42, docOc: 'OC1', docRec: 'REC1' } as never, user))
+      .rejects.toThrow('Indique una orden de compra o una recepción');
+    expect(access.getEffectiveCrudPermissions).not.toHaveBeenCalled();
+    expect(query).toHaveBeenCalledTimes(1);
+  });
   it('rechaza orden con alcance de origen distinto', async () => {
     const { access, service } = fixture();
     access.getUserBranchScope.mockResolvedValueOnce({ accesoTotal: false, sucursales: ['DF24'] })

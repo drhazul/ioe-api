@@ -304,7 +304,9 @@ export class DevolucionesProveedorService {
     const docOc = this.nullable(dto.docOc);
     const docRec = this.nullable(dto.docRec);
     this.assertBranch(dto.suc, ctx.branches);
-    await this.validateSource(ctx, dto.suc, dto.provd, docOc, docRec);
+    if (docOc !== null || docRec !== null) {
+      await this.validateSource(ctx, dto.suc, dto.provd, docOc, docRec);
+    }
     try {
       const rows = await this.dataSource.query(
         `EXEC dbo.sp_dev_provd_crear @SUC=@0,@ALMACEN=@1,@PROVD=@2,@TIPO_DEV=@3,@DOC_OC=@4,@DOC_REC=@5,@OBS=@6,@USR=@7`,

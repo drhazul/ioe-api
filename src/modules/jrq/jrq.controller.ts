@@ -49,8 +49,10 @@ export class JrqController {
     @Query('page') page?: string,
     @Query('search') search?: string,
     @Query('parent') parent?: string,
+    @Query('ancestorLevel') ancestorLevel?: string,
+    @Query('ancestor') ancestor?: string,
   ) {
-    return this.service.list(user, tabla, page, search, parent, front);
+    return this.service.list(user, tabla, page, search, parent, front, ancestorLevel, ancestor);
   }
   @Post(':tabla/preview')
   @UseInterceptors(upload)

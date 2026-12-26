@@ -20,7 +20,7 @@
 - DEV_PROVD / Catálogo artículos (2026-09-03): `/catalogos/articulos` filtra por `searchBy=ART|UPC|DES|TODO` y criterios numéricos independientes `depa/subd/clas/scla/scla2/sph/cyl/adic`.
 - DEV_PROVD / Edición y visor (2026-09-03): conservar `PATCH /:doc/detalle/:idpd` para cantidad, motivo, lote y caducidad; `GET /:doc/detalle/:idpd/evidencias` lista imágenes y `PATCH /:doc/detalle/:idpd/evidencias/:evidenceId` reemplaza una, validando documento, renglón activo y estado borrador.
 - DEV_PROVD / Acciones listado (2026-09-03): `POST /:doc/transito` usa `sp_dev_provd_enviar_transito` para crear/reutilizar envío y registrar salida; `POST /:doc/recibir` usa `sp_dev_provd_recibir`, solo desde `EN_TRANSITO`. `RECIBIDA` es estado real de documento y envío. Script: `sql/2026-09-03_devoluciones_proveedor_acciones_listado.sql`.
-- DEV_PROVD / Documento origen (2026-09-08): `POST /devoluciones-proveedor` debe recibir exactamente uno de `docOc` o `docRec`; el servicio valida existencia, sucursal y proveedor contra `REC_CAB_PED`/`REC_CTRL_DOC_REC` antes de ejecutar `sp_dev_provd_crear`.
+- DEV_PROVD / Documento origen (2026-12-25): el alta manual permite omitir `docOc` y `docRec`; la sucursal recibida sigue validándose. Si se informa origen, debe ser exactamente uno de `docOc` o `docRec` y el servicio valida existencia, sucursal y proveedor contra `REC_CAB_PED`/`REC_CTRL_DOC_REC` antes de ejecutar `sp_dev_provd_crear`. Informar ambos se rechaza; PATCH conserva su regla de origen.
 - DEV_PROVD / Costo importado (2026-09-12): `sp_dev_provd_agregar_articulo` interpreta `@CTOP` nulo o cero como costo no informado y usa `DAT_ART.CTOP`; el servicio normaliza costo cero a nulo para recalcular `IMPT` correctamente.
 
 ## Contexto del proyecto

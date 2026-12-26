@@ -2,7 +2,7 @@
 
 ## Modificación masiva DAT_ART (preproducción, 2026-12-22)
 
-- UPC se resuelve por sucursal y ART único, con previsualización, protección de promociones y auditoría transaccional. Contrato, dependencias y activación pendiente: [DAT_ART_MODIFICACION_MASIVA_UPC_20261222.md](DAT_ART_MODIFICACION_MASIVA_UPC_20261222.md).
+- UPC se resuelve por sucursal y ART único, con previsualización, protección de promociones y auditoría transaccional. La captura masiva acepta hasta 15 caracteres; `DAT_ART.UPC` y el UPC anterior/nuevo de auditoría tienen ancho 18. Contrato y dependencias: [DAT_ART_MODIFICACION_MASIVA_UPC_20261222.md](DAT_ART_MODIFICACION_MASIVA_UPC_20261222.md). Activación de desarrollo documentada; UAT local pendiente.
 
 ## Devoluciones a proveedor DEV_PROVD (2026-08-28)
 
@@ -10,7 +10,7 @@
 - DEV_PROVD conserva una sola evidencia fotográfica de 500 bytes a 500 KB por documento; la solicitud valida esa evidencia global y procesa únicamente los detalles activos seleccionados.
 - El catálogo DEV_PROVD soporta búsqueda específica por ART/UPC/descripción y filtros independientes de jerarquía/graduación para el panel equivalente a Transferencias.
 - DEV_PROVD permite editar cantidad, motivo, lote, caducidad y reemplazar fotografías en borrador; los endpoints de evidencias validan que imagen y renglón activo pertenezcan al documento indicado.
-- La creación de DEV_PROVD requiere exactamente una orden de compra o recepción de mercancía válida para la sucursal y proveedor; sus artículos se consultan desde `/sugeridos/:nped` o `/recepciones/documentos/:docrec`.
+- El alta manual de DEV_PROVD permite omitir orden de compra y recepción, manteniendo la validación de sucursal autorizada. Si se informa origen, debe ser exactamente una orden de compra o recepción válida para sucursal y proveedor; informar ambas se rechaza. Los artículos de un origen se consultan desde `/sugeridos/:nped` o `/recepciones/documentos/:docrec`.
 - Las acciones del listado usan los endpoints por documento para autorizar, rechazar, cancelar, enviar a tránsito y recibir; tránsito crea/reutiliza el envío en una transacción y recepción incorpora el estado real `RECIBIDA`.
 - Cuando la importación no proporciona costo, el alta obtiene `DAT_ART.CTOP` y recalcula el importe del renglón; el script `sql/2026-09-12_devoluciones_proveedor_costo_cero_fix.sql` corrige registros previos en cero y actualiza el SP.
 - Script operativo de acciones: `sql/2026-09-03_devoluciones_proveedor_acciones_listado.sql`.

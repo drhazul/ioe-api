@@ -561,7 +561,7 @@ export class DatArtService {
       renglon: this.safeInt(row?.RENGLON),
       suc: this.toNullableString(row?.SUC, 5),
       art: this.toNullableString(row?.ART, 10),
-      upc: this.toNullableString(row?.UPC, 15),
+      upc: this.toNullableString(row?.UPC, 18),
       mensaje: this.toNullableString(row?.ERROR_DETALLE, 500),
     }));
   }

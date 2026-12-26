@@ -7,6 +7,12 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { ConfigService } from '@nestjs/config';
+import { DataSource } from 'typeorm';
+import {
+  assertRifaCloneIdentity,
+  isRifaCloneTarget,
+} from './config/rifa-development-target';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -79,6 +85,28 @@ async function bootstrap() {
   const admsPort = process.env.ADMS_PORT ? Number(process.env.ADMS_PORT) : 8081;
 
   // Escuchar en todas las interfaces para permitir acceso desde tablets y red local
+  const rifaConfig = app.get(ConfigService);
+  if (
+    isRifaCloneTarget({
+      DB_HOST: rifaConfig.get('DB_HOST'),
+      DB_PORT: rifaConfig.get('DB_PORT'),
+      DB_NAME: rifaConfig.get('DB_NAME'),
+      NODE_ENV: rifaConfig.get('NODE_ENV'),
+    }) &&
+    ['VENTA', 'CREDITO', 'DEVOLUCION'].some(
+      (key) => String(rifaConfig.get(`IOE_RIFA_${key}_HABILITADA`)) === 'true',
+    )
+  ) {
+    const [identity] = await app
+      .get(DataSource)
+      .query('SELECT @@SERVERNAME AS servidor, DB_NAME() AS base');
+    assertRifaCloneIdentity(
+      rifaConfig.get('IOE_RIFA_CLONE_SERVER'),
+      identity?.servidor,
+      identity?.base,
+    );
+    logger.log('RIFA: identidad SQL del clon local verificada');
+  }
   await app.listen(port, '0.0.0.0');
 
   console.log(`\n🚀 API IOE lista y corriendo`);
