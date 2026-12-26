@@ -15,6 +15,7 @@ RUN printf 'API_BASE_URL_WEB=/api\nAPI_BASE_URL=\n' > assets/.env \
 FROM node:24-alpine AS api_build
 WORKDIR /api/ioe-api
 COPY ioe-api/package*.json ./
+COPY ioe-api/vendor/ ./vendor/
 RUN npm ci
 COPY ioe-api/ ./
 RUN npm run build && npm prune --omit=dev
