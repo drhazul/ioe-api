@@ -1,6 +1,6 @@
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { Logger, RequestMethod } from '@nestjs/common';
-import { DECORATORS } from '@nestjs/swagger/dist/constants';
+import { DECORATORS } from '@nestjs/swagger';
 import { AdminController } from '../admin/admin.controller';
 import { MeController } from '../me/me.controller';
 import { AccessController } from './access.controller';
